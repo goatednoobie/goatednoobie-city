@@ -148,6 +148,8 @@ body.ovclear #hud,body.ovclear #racehud,body.ovclear #prompt,body.ovclear #hint,
 .ytw-scr{width:200px;height:200px;border-radius:6px;overflow:hidden;background:#050506}.ytw-scr iframe{width:100%;height:100%;border:0;display:block}
 .ytw-cap{position:absolute;left:0;right:0;bottom:2px;text-align:center;font:800 6.5px/1 Arial,sans-serif;font-style:normal;letter-spacing:.6px;color:#ffffffb0;pointer-events:none}
 @media (max-width:900px){.ytwin{bottom:84px}}
+#fade{position:fixed;inset:0;z-index:60;background:#07040c;opacity:0;pointer-events:none;transition:opacity .35s}#fade.on{opacity:1}
+body.inside #mini{visibility:hidden}
 #brick{position:fixed;inset:0;z-index:38;display:grid;place-items:center;background:radial-gradient(110% 95% at 50% 45%,rgba(10,12,20,.08),rgba(10,12,20,.45));touch-action:none;-webkit-user-select:none;user-select:none}
 #brick .x{position:absolute;top:12px;inset-inline-end:12px;z-index:2}
 .bk-wrap{display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -293,6 +295,7 @@ body.ovclear #hud,body.ovclear #racehud,body.ovclear #prompt,body.ovclear #hint,
 <div id="joy" hidden><i></i></div>
 <div id="snack" hidden></div>
 <div id="brick" hidden><button class="x" id="bkX" aria-label="Close">×</button><div class="bk-wrap"><div class="bk-con" id="bkCon"><div class="bk-face"><span class="bk-super">SUPER</span><div class="bk-ic bk-icl"></div><div class="bk-ic bk-icr"></div><div class="bk-lcd"><canvas id="bkCv" width="330" height="400"></canvas></div></div><div class="bk-ridge"></div><div class="bk-emb">BRICK GAME</div></div><p class="bk-hint" id="bkHint"></p></div></div>
+<div id="fade"></div>
 <div id="ytWin" class="ytwin" hidden><div class="ytw-scr"><div id="ytFrame"></div></div><i class="ytw-cap">▶ OFFICIAL VIDEO</i></div>
 <div id="album" hidden><div class="alb-top"><b id="albTitle"></b><button class="x" id="albX" aria-label="Close">×</button></div><div class="alb-stage"><button class="alb-arrow" id="albPrev" aria-label="Previous page">‹</button><div id="book" class="book"></div><div id="pfwrap" hidden></div><button class="alb-arrow" id="albNext" aria-label="Next page">›</button></div><div class="alb-foot"><span id="albPg"></span><span id="albHint"></span></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -318,7 +321,7 @@ const CONFIG={links:{instagram:'https://www.instagram.com/goatednoobie/',youtube
 const T={
 en:{mus_prev:'Previous song',mus_next:'Next song',mus_off:'Mute music',mus_on:'Unmute music',bk_t:'Brick Game',bk_d:'The grey “SUPER” brick game from the school gate. Tetris and Racing, beeps included. Your high scores stay on this device.',bk_b:'Play',bk_hint:'← → move · ↓ drop · Space or ↑ rotate · Enter start/pause · Esc exit. In the menu: ← → pick a game, ↑ speed, ↓ level.',bk_hintT:'Tap the buttons on the console. ← → pick a game, ROTATE starts.',alb_t:'Dragon Ball Z sticker album',alb_d:'The Michoc sticker album we all collected as kids, hoping to win the bike. Flip through the pages.',alb_b:'Open the album',alb_hint:'Grab a page corner and drag it to turn · clicking, swiping and arrow keys work too',alb_page:'Page',jamila_t:'Jamila × GoatedNoobie',jamila_d:'A pink star, a sunny terrace and a cold Jamila. Check out my collab with Jamila.',jamila_b:'Watch the collab',panda_t:'Panda Sushi & Wok × GoatedNoobie',panda_d:'Sushi and wok under the fairy lights. Check out my collab with Panda Sushi & Wok.',panda_b:'Watch the collab',crusty_t:'Crusty × GoatedNoobie',crusty_d:'Chicken, rice and fries. It’s not fast food, it’s good food served quickly. Check out my collab with Crusty.',crusty_b:'Watch the collab',a_chef:'Score 90+ on a GOATED Snack order',sector:'Sector',yt_b:'Main channel',yt_b2:'Second channel (2.0)',live_d:'Catch me live on Kick: gaming, chatting and food talk.',live_b:'Watch on Kick',race_t:'GOATED GP',race_d:'Take the race car around the coast circuit. Pass all four sectors and stay on the track. Your best lap goes on the leaderboard.',lbBtn:'Leaderboard',lap:'Lap',best:'Best',pb:'New personal best!',trackLimits:'Track limits! This lap won’t count.',wrongWay:'Wrong way!',nameLabel:'Racer name',saveName:'Save',needName:'Enter a racer name to post your time.',lbLoading:'Loading the leaderboard…',lbSlow:'The leaderboard can’t be reached yet.',lbErr:'The leaderboard couldn’t be loaded.',lbOff:'Your best time is saved on this device.',lbRO:'You can see the leaderboard. Posting a time needs Contributor access, so your best is saved on this device.',lbEmpty:'No times yet. Set the first one!',lbSaved:'Your time is on the leaderboard!',yourBest:'Your best',rideRace:'E · Drive the race car',startHint:'Cross the start line to begin a lap',a_lap:'Finish a lap at GOATED GP',sub:'Moroccan food reviews, gaming and streams, all in one city.',loading:'Loading the medina…',clickStart:'Click the tagine to lift the lid',clickTouch:'Tap the tagine to lift the lid',
 controls:'WASD move · Shift boost · Space jump · E get in/out · Enter open · B drift · drag to look · M map · R respawn · H honk',controlsTouch:'Drag anywhere to move · buttons to jump, boost and ride',
-rideBike:'E · Ride the bike',rideCar:'E · Drive the taxi',exit:'E · Get out',openP:'Enter · Open',openBtn:'Open',tagines:'Golden tagines',found:'Golden tagine found!',foundAll:'All 5 golden tagines found. You are officially GOATED.',
+rideBike:'E · Ride the bike',rideCar:'E · Drive the taxi',exit:'E · Get out',openP:'Enter · Open',goIn:'Enter · Go inside',backCity:'Enter · Back to the city',inHint:'The EXIT door takes you back to the city',walkIn:'Get out of the vehicle to go inside',openBtn:'Open',tagines:'Golden tagines',found:'Golden tagine found!',foundAll:'All 5 golden tagines found. You are officially GOATED.',
 close:'Close',soundOn:'Sound on',soundOff:'Sound off',jump:'Jump',boost:'Boost',ride:'Ride',exitBtn:'Get out',goat:'GOAT MODE',map:'Map',ach:'Trophies',achUnlocked:'Trophy unlocked',stuck:"I'm stuck",
 qHigh:'Quality: high',qLow:'Quality: low',tAuto:'Time: auto',tDay:'Time: day',tDusk:'Time: sunset',tNight:'Time: night',tDawn:'Time: dawn',deep:'Too deep! Back to the shore.',
 vrFail:"VR couldn't start here. Open the site in your headset's browser.",vrNoVehicle:'In VR you explore on foot. Vehicles are for screen mode.',welcome:'Welcome to the medina. 5 golden tagines are hidden somewhere…',
@@ -332,7 +335,7 @@ ranks:['Noobie','Taster','Critic','GOATED'],
 a_lid:'Lift the lid',a_ride:'Ride a bike',a_drive:'Drive a taxi',a_air:'Big air: one second off the ground',a_crash:'Knock over 25 things',a_boom:'Blow up a spice crate',a_sea:'Drive into the sea',a_socials:'Visit all 4 socials',a_eggs:'Find the 5 golden tagines',a_goat:'Discover GOAT mode',a_critic:'Reach GOATED in Rate the Dish',a_night:'Stay until nightfall'},
 fr:{mus_prev:'Morceau précédent',mus_next:'Morceau suivant',mus_off:'Couper la musique',mus_on:'Remettre la musique',bk_t:'Brick Game',bk_d:'La Brick Game grise « SUPER » de la sortie de l’école. Tetris et course, bips compris. Tes meilleurs scores restent sur cet appareil.',bk_b:'Jouer',bk_hint:'← → bouger · ↓ descendre · Espace ou ↑ tourner · Entrée jouer/pause · Échap quitter. Au menu : ← → choisir le jeu, ↑ vitesse, ↓ niveau.',bk_hintT:'Appuie sur les boutons de la console. ← → choisir le jeu, ROTATE pour lancer.',alb_t:'Album de stickers Dragon Ball Z',alb_d:'L’album Michoc qu’on collectionnait tous petits en rêvant de gagner le VTT. Feuillette les pages.',alb_b:'Ouvrir l’album',alb_hint:'Attrape un coin de page et tire pour la tourner · clic, glissement et flèches marchent aussi',alb_page:'Page',jamila_t:'Jamila × GoatedNoobie',jamila_d:'Une étoile rose, une terrasse au soleil et une Jamila bien fraîche. Découvre ma collab avec Jamila.',jamila_b:'Voir la collab',panda_t:'Panda Sushi & Wok × GoatedNoobie',panda_d:'Sushis et wok sous les guirlandes lumineuses. Découvre ma collab avec Panda Sushi & Wok.',panda_b:'Voir la collab',crusty_t:'Crusty × GoatedNoobie',crusty_d:'Poulet, riz et frites. Ce n’est pas du fast-food, c’est de la bonne bouffe servie vite. Découvre ma collab avec Crusty.',crusty_b:'Voir la collab',a_chef:'Obtenir 90+ sur une commande GOATED Snack',sector:'Secteur',yt_b:'Chaîne principale',yt_b2:'Deuxième chaîne (2.0)',live_d:'Retrouve-moi en direct sur Kick : gaming, discussions et bouffe.',live_b:'Regarder sur Kick',race_t:'GOATED GP',race_d:'Prends la voiture de course sur le circuit côtier. Passe les quatre secteurs et reste sur la piste. Ton meilleur tour va au classement.',lbBtn:'Classement',lap:'Tour',best:'Record',pb:'Nouveau record perso !',trackLimits:'Hors piste ! Ce tour ne compte pas.',wrongWay:'Mauvais sens !',nameLabel:'Nom de pilote',saveName:'Enregistrer',needName:'Entre un nom de pilote pour publier ton temps.',lbLoading:'Chargement du classement…',lbSlow:'Le classement est injoignable pour l’instant.',lbErr:'Impossible de charger le classement.',lbOff:'Ton meilleur temps est gardé sur cet appareil.',lbRO:'Tu peux voir le classement. Publier un temps demande l’accès Contributeur, ton record est donc gardé sur cet appareil.',lbEmpty:'Aucun temps pour l’instant. Sois le premier !',lbSaved:'Ton temps est au classement !',yourBest:'Ton record',rideRace:'E · Conduire la voiture de course',startHint:'Passe la ligne de départ pour lancer un tour',a_lap:'Finir un tour au GOATED GP',sub:'Critiques de cuisine marocaine, gaming et streams, tout dans une seule ville.',loading:'La médina se charge…',clickStart:'Clique sur le tajine pour soulever le couvercle',clickTouch:'Touche le tajine pour soulever le couvercle',
 controls:'ZQSD bouger · Maj boost · Espace sauter · E monter/descendre · Entrée ouvrir · B drift · glisse pour regarder · M carte · R réapparaître · H klaxon',controlsTouch:'Glisse n’importe où pour bouger · boutons pour sauter, booster et monter',
-rideBike:'E · Monter sur le vélo',rideCar:'E · Conduire le taxi',exit:'E · Descendre',openP:'Entrée · Ouvrir',openBtn:'Ouvrir',tagines:'Tajines dorés',found:'Tajine doré trouvé !',foundAll:'Les 5 tajines dorés trouvés. Tu es officiellement GOATED.',
+rideBike:'E · Monter sur le vélo',rideCar:'E · Conduire le taxi',exit:'E · Descendre',openP:'Entrée · Ouvrir',goIn:'Entrée · Entrer',backCity:'Entrée · Retour à la ville',inHint:'La porte EXIT te ramène en ville',walkIn:'Descends du véhicule pour entrer',openBtn:'Ouvrir',tagines:'Tajines dorés',found:'Tajine doré trouvé !',foundAll:'Les 5 tajines dorés trouvés. Tu es officiellement GOATED.',
 close:'Fermer',soundOn:'Son activé',soundOff:'Son coupé',jump:'Sauter',boost:'Boost',ride:'Monter',exitBtn:'Descendre',goat:'MODE GOAT',map:'Carte',ach:'Trophées',achUnlocked:'Trophée débloqué',stuck:'Je suis bloqué',
 qHigh:'Qualité : haute',qLow:'Qualité : basse',tAuto:'Heure : auto',tDay:'Heure : jour',tDusk:'Heure : coucher',tNight:'Heure : nuit',tDawn:'Heure : aube',deep:'Trop profond ! Retour au rivage.',
 vrFail:'La VR ne peut pas démarrer ici. Ouvre le site dans le navigateur de ton casque.',vrNoVehicle:'En VR, on explore à pied. Les véhicules sont pour le mode écran.',welcome:'Bienvenue dans la médina. 5 tajines dorés sont cachés quelque part…',
@@ -346,7 +349,7 @@ ranks:['Noobie','Goûteur','Critique','GOATED'],
 a_lid:'Soulever le couvercle',a_ride:'Monter sur un vélo',a_drive:'Conduire un taxi',a_air:'Grand saut : une seconde en l’air',a_crash:'Renverser 25 objets',a_boom:'Faire exploser une caisse d’épices',a_sea:'Rouler dans la mer',a_socials:'Visiter les 4 réseaux',a_eggs:'Trouver les 5 tajines dorés',a_goat:'Découvrir le mode GOAT',a_critic:'Atteindre GOATED à Note le plat',a_night:'Rester jusqu’à la nuit'},
 ar:{mus_prev:'الأغنية السابقة',mus_next:'الأغنية التالية',mus_off:'كتم الموسيقى',mus_on:'تشغيل الموسيقى',bk_t:'لعبة البريك',bk_d:'لعبة البريك الرمادية «SUPER» من باب المدرسة. تتريس والسباق، مع الصفير. أفضل نتائجك تبقى على هذا الجهاز.',bk_b:'العب',bk_hint:'← → تحريك · ↓ إنزال · المسافة أو ↑ تدوير · Enter بدء/إيقاف · Esc خروج. في القائمة: ← → اختيار اللعبة، ↑ السرعة، ↓ المستوى.',bk_hintT:'المس أزرار الجهاز. ← → لاختيار اللعبة، وROTATE للبدء.',alb_t:'ألبوم ملصقات دراغون بول زد',alb_d:'ألبوم ميشوك الذي جمعناه كلنا صغاراً على أمل الفوز بالدراجة. تصفّح الصفحات.',alb_b:'افتح الألبوم',alb_hint:'أمسك زاوية الصفحة واسحبها لقلبها · النقر والسحب والأسهم تعمل أيضاً',alb_page:'الصفحة',jamila_t:'جميلة × GoatedNoobie',jamila_d:'نجمة وردية، تراس مشمس وجميلة باردة. شاهد تعاوني مع جميلة.',jamila_b:'شاهد التعاون',panda_t:'Panda Sushi & Wok × GoatedNoobie',panda_d:'سوشي ووك تحت الأضواء. شاهد تعاوني مع Panda Sushi & Wok.',panda_b:'شاهد التعاون',crusty_t:'Crusty × GoatedNoobie',crusty_d:'دجاج، أرز وبطاطس. ليس أكلاً سريعاً، بل أكل جيد يُقدَّم بسرعة. شاهد تعاوني مع Crusty.',crusty_b:'شاهد التعاون',a_chef:'احصل على 90+ في طلب GOATED Snack',sector:'القطاع',yt_b:'القناة الرئيسية',yt_b2:'القناة الثانية (2.0)',live_d:'تابعني مباشرة على Kick: ألعاب، دردشة وحديث عن الأكل.',live_b:'شاهد على Kick',race_t:'GOATED GP',race_d:'قُد سيارة السباق على حلبة الساحل. مُرّ بالقطاعات الأربعة وابقَ على المسار. أفضل لفة لك تدخل لوحة الصدارة.',lbBtn:'لوحة الصدارة',lap:'اللفة',best:'الأفضل',pb:'رقم شخصي جديد!',trackLimits:'خرجت عن المسار! هذه اللفة لا تُحتسب.',wrongWay:'الاتجاه خاطئ!',nameLabel:'اسم السائق',saveName:'حفظ',needName:'أدخل اسم سائق لنشر وقتك.',lbLoading:'تحميل لوحة الصدارة…',lbSlow:'تعذّر الوصول إلى لوحة الصدارة حالياً.',lbErr:'تعذّر تحميل لوحة الصدارة.',lbOff:'أفضل وقت لك محفوظ على هذا الجهاز.',lbRO:'يمكنك رؤية لوحة الصدارة. نشر الوقت يتطلب صلاحية مساهم، لذلك يُحفظ أفضل وقت لك على هذا الجهاز.',lbEmpty:'لا توجد أوقات بعد. سجّل أول وقت!',lbSaved:'وقتك على لوحة الصدارة!',yourBest:'أفضل وقت لك',rideRace:'E · قُد سيارة السباق',startHint:'اعبر خط الانطلاق لبدء لفة',a_lap:'أكمل لفة في GOATED GP',sub:'مراجعات الأكل المغربي، الألعاب والبث المباشر، كلها في مدينة واحدة.',loading:'المدينة القديمة تُحمَّل…',clickStart:'انقر على الطاجين لرفع الغطاء',clickTouch:'المس الطاجين لرفع الغطاء',
 controls:'WASD للتحرك · Shift للتسريع · Space للقفز · E للركوب والنزول · Enter للفتح · B للانزلاق · اسحب للنظر · M الخريطة · R العودة · H البوق',controlsTouch:'اسحب في أي مكان للتحرك · الأزرار للقفز والتسريع والركوب',
-rideBike:'E · اركب الدراجة',rideCar:'E · قُد التاكسي',exit:'E · انزل',openP:'Enter · افتح',openBtn:'افتح',tagines:'الطواجن الذهبية',found:'وجدت طاجيناً ذهبياً!',foundAll:'وجدت الطواجن الذهبية الخمسة. أنت GOATED رسمياً.',
+rideBike:'E · اركب الدراجة',rideCar:'E · قُد التاكسي',exit:'E · انزل',openP:'Enter · افتح',goIn:'Enter · ادخل',backCity:'Enter · العودة إلى المدينة',inHint:'باب EXIT يعيدك إلى المدينة',walkIn:'انزل من المركبة لتدخل',openBtn:'افتح',tagines:'الطواجن الذهبية',found:'وجدت طاجيناً ذهبياً!',foundAll:'وجدت الطواجن الذهبية الخمسة. أنت GOATED رسمياً.',
 close:'إغلاق',soundOn:'الصوت مفعّل',soundOff:'الصوت مطفأ',jump:'اقفز',boost:'تسريع',ride:'اركب',exitBtn:'انزل',goat:'وضع GOAT',map:'الخريطة',ach:'الجوائز',achUnlocked:'جائزة جديدة',stuck:'أنا عالق',
 qHigh:'الجودة: عالية',qLow:'الجودة: منخفضة',tAuto:'الوقت: تلقائي',tDay:'الوقت: نهار',tDusk:'الوقت: غروب',tNight:'الوقت: ليل',tDawn:'الوقت: فجر',deep:'عميق جداً! عودة إلى الشاطئ.',
 vrFail:'تعذّر تشغيل الواقع الافتراضي هنا. افتح الموقع من متصفح النظارة.',vrNoVehicle:'في الواقع الافتراضي تستكشف مشياً. المركبات لوضع الشاشة.',welcome:'مرحباً بك في المدينة القديمة. خمسة طواجن ذهبية مخبأة في مكان ما…',
@@ -371,7 +374,7 @@ const DISHES=[
 {s:10,sh:'glass',n:{en:'Mint tea',fr:'Thé à la menthe',ar:'أتاي بالنعناع'},h:{en:'Poured from high, extra sugar, extra foam',fr:'Versé de haut, bien sucré, bien mousseux',ar:'يُسكب من الأعلى، سكر زائد ورغوة زائدة'}},
 {s:2,sh:'tagine',pine:1,n:{en:'Pineapple tagine',fr:"Tajine à l'ananas",ar:'طاجين بالأناناس'},h:{en:'A tourist café special. Trust issues.',fr:'Spécialité de café touristique. Méfiance.',ar:'طبق خاص في مقهى سياحي. لا ثقة.'}}];
 
-const ZC={insta:{color:'#ff4f8b',link:'instagram',plat:'Instagram',handle:'@goatednoobie'},yt:{color:'#ff4040',link:'youtube',plat:'YouTube',handle:'@GOATEDNOOBIE'},tt:{color:'#25f4ee',link:'tiktok',plat:'TikTok',handle:'@goated.noobie'},live:{color:'#53fc18',link:'kick',plat:'Kick',handle:'goatednoobie'},rate:{color:'#f5b52e',plat:'Mini-game'},race:{color:'#ff3b3b',plat:'GOATED GP'},snack:{color:'#ff8a1c',plat:'GOATED Snack'},crusty:{color:'#e3262b',plat:'Crusty',handle:'Collab'},panda:{color:'#f2f2f2',plat:'Panda Sushi & Wok',handle:'Collab'},jamila:{color:'#ff2d8a',plat:'Jamila',handle:'Collab'},album:{color:'#ffc21a',plat:'Nostalgia'},brick:{color:'#dfe3ea',plat:'Brick Game'}};
+const ZC={exit:{color:'#c9d3ea',plat:'Exit'},insta:{color:'#ff4f8b',link:'instagram',plat:'Instagram',handle:'@goatednoobie'},yt:{color:'#ff4040',link:'youtube',plat:'YouTube',handle:'@GOATEDNOOBIE'},tt:{color:'#25f4ee',link:'tiktok',plat:'TikTok',handle:'@goated.noobie'},live:{color:'#53fc18',link:'kick',plat:'Kick',handle:'goatednoobie'},rate:{color:'#f5b52e',plat:'Mini-game'},race:{color:'#ff3b3b',plat:'GOATED GP'},snack:{color:'#ff8a1c',plat:'GOATED Snack'},crusty:{color:'#e3262b',plat:'Crusty',handle:'Collab'},panda:{color:'#f2f2f2',plat:'Panda Sushi & Wok',handle:'Collab'},jamila:{color:'#ff2d8a',plat:'Jamila',handle:'Collab'},album:{color:'#ffc21a',plat:'Nostalgia'},brick:{color:'#dfe3ea',plat:'Brick Game'}};
 const ACH=['lid','ride','drive','air','crash','boom','sea','socials','eggs','goat','critic','night','lap','chef'];
 
 /* ================= state + helpers ================= */
@@ -547,7 +550,8 @@ function logoAt(x,z){if(!LOGO.mask)return 0;const k=1/(LOGO.s*Math.SQRT1_2),du=(
   return ((M[j*w+i]*(1-fu)+M[j*w+i+1]*fu)*(1-fv)+(M[(j+1)*w+i]*(1-fu)+M[(j+1)*w+i+1]*fu)*fv)/255}
 function coastR(x,z){const f=(Math.atan2(z,x)+Math.PI)/(Math.PI*2)*720,i=Math.min(719,Math.floor(f)),k=f-i;return CR[i]*(1-k)+CR[i+1]*k}
 function coastS(x,z){return Math.hypot(x,z)-coastR(x,z)}
-function heightAt(x,z){const s=coastS(x,z);if(s<=0)return 0;return -Math.min(6,s*.13+s*s*.003)}
+let INSIDE=null;
+function heightAt(x,z){if(INSIDE)return 0;const s=coastS(x,z);if(s<=0)return 0;return -Math.min(6,s*.13+s*s*.003)}
 const TW=7,TR=new Float32Array(721);for(let i=0;i<=720;i++)TR[i]=Math.max(RING+RW+7.5,CR[i]-11);
 for(let pass=0;pass<8;pass++){const c=TR.slice();for(let i=0;i<720;i++){let q=0;for(let k=-8;k<=8;k++)q+=c[(i+k+720)%720];TR[i]=q/17}TR[720]=TR[0]}
 for(let i=0;i<=720;i++)TR[i]=Math.max(RING+RW+7.5,Math.min(TR[i],CR[i]-8.5));
@@ -671,7 +675,7 @@ function setupRenderer(){
   const bg=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:U,depthWrite:false,depthTest:false,
     vertexShader:'void main(){gl_Position=vec4(position.xy,.9999,1.);}',
     fragmentShader:'uniform vec3 uFogA;uniform vec3 uFogB;uniform vec2 uRes;void main(){vec2 u=gl_FragCoord.xy/uRes;gl_FragColor=vec4(mix(uFogA,uFogB,smoothstep(.05,1.,length((u-vec2(.5,.95))*vec2(uRes.x/uRes.y,1.))*.85)),1.);}'}));
-  bg.frustumCulled=false;bg.renderOrder=-999;scene.add(bg);
+  bg.frustumCulled=false;bg.renderOrder=-999;bg.userData.keep=true;scene.add(bg);
   sun=new THREE.DirectionalLight(0xffffff,Math.PI);sun.castShadow=true;sun.shadow.mapSize.set(quality?2048:1024,quality?2048:1024);
   const sc=sun.shadow.camera;sc.left=sc.bottom=-28;sc.right=sc.top=28;sc.near=1;sc.far=110;sun.shadow.bias=-.0006;sun.shadow.normalBias=.04;scene.add(sun,sun.target);
   const rt=new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,samples:quality?4:0});
@@ -842,7 +846,8 @@ function zone(id,x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(
   const lab=new THREE.Group();lab.position.y=3;g.add(lab);const tx=signTex(ZC[id].plat,ZC[id].color,4,1.3,'');
   const plate=new THREE.Mesh(new THREE.PlaneGeometry(3.4,1.1),unlit(new THREE.MeshBasicMaterial({map:tx,transparent:true,side:THREE.DoubleSide,color:new THREE.Color(1.6,1.6,1.6)}),{key:'s'}));lab.add(plate);
   const zo={id,x,z,g,ring,lab,tx,scale:0,near:false};zones.push(zo);drawZoneLabel(zo);return zo}
-function drawZoneLabel(z){signTex(ZC[z.id].plat,ZC[z.id].color,4,1.3,isTouch?t('openBtn'):t('openP'),z.tx)}
+function zoneSub(z){if(z.id==='exit')return t('backCity');if(ENTER[z.id]&&!z.inside)return t('goIn');return isTouch?t('openBtn'):t('openP')}
+function drawZoneLabel(z){signTex(ZC[z.id].plat,ZC[z.id].color,4,1.3,zoneSub(z),z.tx)}
 function stall(x,z,awnA,label,col){const L=[],face=Math.atan2(-x,-z);
   bx(L,3.4,1,1.2,0,.5,.6,'#7a4a2a');bx(L,3.6,.08,1.4,0,1.04,.6,'#a8703e');bx(L,3.6,2.4,.25,0,1.2,-.9,'#5a2f4a');
   [[-1.7,1.1],[1.7,1.1],[-1.7,-.9],[1.7,-.9]].forEach(p=>cy(L,.06,.06,2.8,5,p[0],1.4,p[1],'#5a3a2a'));
@@ -1128,7 +1133,7 @@ function rideToggle(){if(!introDone)return;if(xrSession){toast(t('vrNoVehicle'))
   if(player.vehicle){const v=player.vehicle,s=v.kind==='car'?1.8:1;player.pos.set(v.pos.x-Math.cos(v.heading)*s,v.pos.y,v.pos.z+Math.sin(v.heading)*s);collide(player.pos,.35,0);player.vel.set(0,0,0);player.vy=3;player.grounded=false;player.vehicle=null;hero.visible=true;
     if(v.blink)v.blink.forEach(b=>b.visible=false);sfx('click');return}
   const v=nearestVehicle();if(v){player.vehicle=v;sfx(v.kind==='bike'?'bell':'honk');unlock(v.kind==='bike'?'ride':'drive')}}
-function respawn(manual){const v=player.vehicle;if(v&&v.type==='race'){const sp=v.spawn;v.pos.set(sp.x,0,sp.z);v.heading=sp.h;v.vel.set(0,0,0);v.vy=0;player.pos.copy(v.pos);RACE.on=false;camFx.tracking=true;return}const s=player.safe;if(v){v.pos.set(s.x,0,s.z);v.vel.set(0,0,0);v.vy=0}player.pos.set(s.x,0,s.z);player.vel.set(0,0,0);player.vy=0;camFx.tracking=true;if(!manual)toast(t('deep'))}
+function respawn(manual){if(INSIDE){exitBuilding();return}const v=player.vehicle;if(v&&v.type==='race'){const sp=v.spawn;v.pos.set(sp.x,0,sp.z);v.heading=sp.h;v.vel.set(0,0,0);v.vy=0;player.pos.copy(v.pos);RACE.on=false;camFx.tracking=true;return}const s=player.safe;if(v){v.pos.set(s.x,0,s.z);v.vel.set(0,0,0);v.vy=0}player.pos.set(s.x,0,s.z);player.vel.set(0,0,0);player.vy=0;camFx.tracking=true;if(!manual)toast(t('deep'))}
 
 /* ================= updates ================= */
 function updateWalk(dt,inp){
@@ -1212,19 +1217,20 @@ function updateDay(dt){if(timeMode==='auto'&&introDone)dayP=(dayP+dt/240)%1;let 
   for(const nm of nightMats)nm.m.color.copy(nm.base).multiplyScalar(lerp(nm.lo,nm.hi,nightF));
   const o=(dayP+9/16)*Math.PI*2,th=.72+Math.sin(-o)*1.25,ph=.63+Math.cos(-o)*.5*.62;_v.setFromSphericalCoords(1,ph,th);
   sun.position.copy(camFx.focus).addScaledVector(_v,50);sun.target.position.copy(camFx.focus);
-  if(nightF>.9&&timeMode==='auto')unlock('night')}
+  if(nightF>.9&&timeMode==='auto')unlock('night');if(INSIDE)inLight()}
 
 /* ================= camera ================= */
 function camRadius(){const asp=innerWidth/innerHeight;return lerp(15,44,1-camFx.zoomS)*(1+Math.max(0,1.3-asp)*.5)}
-function updateCamera(dt){const v=player.vehicle;const tgt=v?v.pos:player.pos;
+const _inT=new THREE.Vector3();
+function updateCamera(dt){const v=player.vehicle;let tgt=v?v.pos:player.pos;if(INSIDE){const B=IBASE[INSIDE];_inT.set(lerp(player.pos.x,B[0],.42),0,lerp(player.pos.z,B[1]-1,.42));tgt=_inT}
   if(!camFx.tracking){const i=inputVec();if(i.l>.1)camFx.tracking=true}
   if(camFx.tracking)camFx.offset.multiplyScalar(1-Math.min(1,dt*2.2));
   _v.set(tgt.x+camFx.offset.x,Math.max(0,tgt.y)*.6,tgt.z+camFx.offset.z);camFx.focus.lerp(_v,Math.min(1,dt*7));
-  const spd=v?Math.hypot(v.vel.x,v.vel.z):0;const zt=introDone?camFx.zoom-.36*smooth(6,28,spd):(started?.75:.85);camFx.zoomS=lerp(camFx.zoomS,zt,Math.min(1,dt*(introDone?2:1.2)));
+  const spd=v?Math.hypot(v.vel.x,v.vel.z):0;const zt=(introDone?camFx.zoom-.36*smooth(6,28,spd):(started?.75:.85))*(INSIDE?1.32:1);camFx.zoomS=lerp(camFx.zoomS,zt,Math.min(1,dt*(introDone?2:1.2)));
   const r=camRadius();_v.setFromSphericalCoords(r,camFx.phi,camFx.theta);cam.position.copy(camFx.focus).add(_v);cam.lookAt(camFx.focus);
   camFx.rollV+=(-camFx.roll*40-camFx.rollV*7)*dt;camFx.roll+=camFx.rollV*dt;cam.rotation.z+=camFx.roll;
   if(camFx.shake>.001&&!reduce){cam.position.x+=(Math.random()-.5)*camFx.shake;cam.position.y+=(Math.random()-.5)*camFx.shake;camFx.shake*=1-Math.min(1,dt*5)}
-  {U.uSeeP.value.copy(tgt);_v.set(tgt.x,tgt.y+.9,tgt.z);const dc=cam.position.distanceTo(_v);_v.project(cam);U.uSeeC.value.set((_v.x*.5+.5)*U.uRes.value.x,(_v.y*.5+.5)*U.uRes.value.y);U.uSeeR.value=U.uRes.value.y*.17;U.uSeeD.value=dc}
+  {const sP=INSIDE?player.pos:tgt;U.uSeeP.value.copy(sP);_v.set(sP.x,sP.y+.9,sP.z);const dc=cam.position.distanceTo(_v);_v.project(cam);U.uSeeC.value.set((_v.x*.5+.5)*U.uRes.value.x,(_v.y*.5+.5)*U.uRes.value.y);U.uSeeR.value=U.uRes.value.y*.17;U.uSeeD.value=dc}
   U.uGC.value.set(camFx.focus.x,camFx.focus.z);tracks.recenter(camFx.focus.x,camFx.focus.z)}
 
 /* ================= zones, eggs, prompts ================= */
@@ -1241,11 +1247,11 @@ function updateWorldBits(dt){
       if(eggCount===5){sfx('fanfare');toast(t('foundAll'),'',5000);unlock('eggs')}else{sfx('collect');toast(t('found'),eggCount+'/5')}}});
   // prompts
   const pr=$('#prompt');let txt='';let ride='';
-  if(!panelOpen&&!gameOpen&&introDone&&!xrSession){if(activeZone)txt=t('openP')+' '+ZC[activeZone.id].plat;else if(player.vehicle)ride=t('exit');else{const nv=nearestVehicle();if(nv)ride=nv.kind==='bike'?t('rideBike'):nv.type==='race'?t('rideRace'):t('rideCar')}}
+  if(!panelOpen&&!gameOpen&&introDone&&!xrSession){if(activeZone)txt=activeZone.id==='exit'?t('backCity'):(ENTER[activeZone.id]&&!activeZone.inside?t('goIn'):t('openP'))+' '+ZC[activeZone.id].plat;else if(player.vehicle)ride=t('exit');else{const nv=nearestVehicle();if(nv)ride=nv.kind==='bike'?t('rideBike'):nv.type==='race'?t('rideRace'):t('rideCar')}}
   if(isTouch){$('#tOpen').hidden=!activeZone;$('#tRide').hidden=!(ride);$('#tRide').textContent=player.vehicle?t('exitBtn'):t('ride');pr.hidden=true}
   else{const s=txt||ride;pr.hidden=!s;if(s&&pr.textContent!==s)pr.textContent=s}
 }
-function interact(){if(activeZone&&!panelOpen&&!gameOpen)openPanel(activeZone.id)}
+function interact(){if(!activeZone||panelOpen||gameOpen)return;const id=activeZone.id;if(id==='exit')return exitBuilding();if(ENTER[id]&&!activeZone.inside)return enterBuilding(id);openPanel(id)}
 
 /* ================= map ================= */
 let mapRaw=null;const MARK=[];
@@ -1947,6 +1953,197 @@ function buildBrickConsole(px,pz){const g=new THREE.Group();g.position.set(px,0,
   const lcd=new THREE.Mesh(new THREE.PlaneGeometry(54*S,54*S*400/330),unlit(new THREE.MeshBasicMaterial({map:bkDemoTex(),color:new THREE.Color(1.12,1.12,1.12)}),{key:'s'}));lcd.position.set(0,Y(24+54*400/330/2),.156);body.add(lcd);
   const yl=tm('#ffd21c');[[18,130,5.4],[39,130,5.4],[60,130,5.4],[81,130,5.4],[25,145,10],[13,157,10],[37,157,10],[25,169,10],[76,156,18]].forEach(([x,y,d])=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(d*S/2,d*S/2,.06,20),yl);b.rotation.x=Math.PI/2;b.position.set(X(x),Y(y),.17);b.castShadow=true;body.add(b)});
   addCircle(px,pz,1.3,3.6)}
+
+/* ================= enterable buildings: each one is its own world ================= */
+const ENTER={insta:1,yt:1,tt:1,live:1};const INT={};let inBusy=false,inRet=null,inHidden=[],inRev=null;
+const IBASE={yt:[1000,1000],tt:[1200,1000],insta:[1400,1000],live:[1600,1000]};
+const INAME={yt:'GoatedNoobie Cinema',tt:'GoatedNoobie Neon Club',insta:'GoatedNoobie Studio',live:'GoatedNoobie Stream Room'};
+const ILIGHT={yt:{l:['#ffd9c0',.8],s:'#2a0610',fa:'#1a0408',fb:'#3d0b16'},tt:{l:['#c9b8ff',.75],s:'#1c0636',fa:'#05030c',fb:'#1d0733'},
+  insta:{l:['#fff3ec',1.12],s:'#c69ad4',fa:'#ffd6e7',fb:'#ffe6cc'},live:{l:['#c4d2ff',.85],s:'#04120a',fa:'#06080c',fb:'#0b1d10'}};
+function inLight(){const L=ILIGHT[INSIDE];if(!L)return;const B=IBASE[INSIDE];U.uRevealC.value.set(B[0],B[1]);U.uRevealR.value=Math.max(U.uRevealR.value,40);U.uLightColor.value.set(L.l[0]).multiplyScalar(L.l[1]);U.uShadowColor.value.set(L.s);U.uFogA.value.set(L.fa);U.uFogB.value.set(L.fb);U.uFogNear.value=400;U.uFogFar.value=900}
+// animated canvas that only redraws while you are inside that building
+function liveTex(id,w,h,draw){const tx=canvasTex(w,h,(g,W,H)=>draw(g,W,H),true);anim.push(()=>{if(INSIDE!==id||frame%2)return;draw(tx.userData.g,w,h);tx.needsUpdate=true});return tx}
+function iPlane(G,tx,w,h,x,y,z,ry,mult,dbl){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),unlit(new THREE.MeshBasicMaterial({map:tx,transparent:true,side:dbl?THREE.DoubleSide:THREE.FrontSide,color:new THREE.Color(1,1,1).multiplyScalar(mult||1.3)}),{key:'s'}));m.position.set(x,y,z);if(ry)m.rotation.y=ry;G.add(m);return m}
+function iGlow(G,w,h,d,x,y,z,col,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),glow(col,m||2.6));o.position.set(x,y,z);G.add(o);return o}
+function iMesh(G,L,shadow){const m=new THREE.Mesh(mergeGeometries(L),vcMat());m.castShadow=shadow!==false;m.receiveShadow=true;G.add(m);return m}
+const iFont='Lalezar, Cairo, sans-serif';
+// room shell: tall back walls (camera looks from +x,+z), low front edge, door at the front
+function iShell(I,o){const G=I.g,L=[],W=o.w/2,D=o.d/2,h=o.h||7;
+  bx(L,o.w,.2,o.d,0,-.1,0,o.floor);bx(L,o.w+.5,h,.5,0,h/2,-D-.25,o.wall);bx(L,.5,h,o.d+.5,-W-.25,h/2,0,o.wall2||o.wall);
+  bx(L,o.w+.5,.55,.5,0,.27,D+.25,o.trim);bx(L,.5,.55,o.d+.5,W+.25,.27,0,o.trim);bx(L,o.w+.5,.25,.6,0,h+.1,-D-.25,o.trim);bx(L,.6,.25,o.d+.5,-W-.25,h+.1,0,o.trim);
+  // door frame at the front, on the right
+  const dx=o.door;bx(L,.3,3.2,.5,dx-1.35,1.6,D+.25,o.trim);bx(L,.3,3.2,.5,dx+1.35,1.6,D+.25,o.trim);bx(L,3,.35,.5,dx,3.2,D+.25,o.trim);
+  iMesh(G,L);const bxw=(x,z,w,d,hh)=>addBox(I.bx+x,I.bz+z,w,d,hh||9);
+  bxw(0,-D-.25,o.w+.5,.5);bxw(-W-.25,0,.5,o.d+.5);bxw(0,D+.25,o.w+.5,.5);bxw(W+.25,0,.5,o.d+.5);
+  const mat=iGlow(G,2.4,.04,1.2,dx,.03,D-.8,'#ffffff',1.2);mat.material.transparent=true;mat.material.opacity=.35;
+  const ex=sign('EXIT','#ffffff',1.6,.6,'',2);ex.position.set(dx,3.75,D+.52);G.add(ex);
+  I.spawn=[I.bx+dx-.5,I.bz+D-4.2];I.door=[I.bx+dx,I.bz+D-1.1];I.col=bxw}
+function iZone(I,id,x,z){const zo=zone(id,I.bx+x,I.bz+z);zo.inside=true;I.g.attach(zo.g);drawZoneLabel(zo);return zo}
+function iPoster(G,draw,w,h,x,y,z,ry){const tx=canvasTex(Math.round(256*w/h),256,draw,true);const p=iPlane(G,tx,w,h,x,y,z,ry,1.05);const L=[];bx(L,w+.2,h+.2,.08,0,0,-.05,'#1b1410');const f=iMesh(G,L,false);f.position.set(x,y,z);f.rotation.y=ry||0;return p}
+
+function buildInterior(id){const [BX,BZ]=IBASE[id];const g=new THREE.Group();g.position.set(BX,0,BZ);g.userData.interior=true;scene.add(g);
+  const I={id,g,bx:BX,bz:BZ,name:INAME[id]};({yt:inCinema,tt:inClub,insta:inStudio,live:inStream})[id](I);
+  iZone(I,'exit',I.door[0]-BX,I.door[1]-BZ);return I}
+
+/* ---------- YouTube: the cinema ---------- */
+function inCinema(I){const G=I.g;iShell(I,{w:20,d:18,h:7.5,floor:'#3a0c15',wall:'#5c1421',wall2:'#4a0f1a',trim:'#22070d',door:5});
+  const L=[];bx(L,2.6,.03,16.5,0,.015,.2,'#8a1a2b');bx(L,.12,.035,16.5,-1.36,.02,.2,'#d9a441');bx(L,.12,.035,16.5,1.36,.02,.2,'#d9a441');
+  // screen wall: frame, stage and curtains
+  bx(L,15,7,.35,0,4.1,-8.75,'#140306');bx(L,16,.6,2,0,.3,-7.8,'#2a0a10');
+  for(let i=0;i<9;i++){bx(L,.42,7,.5,-7.9+i*.18,3.6,-8.4+(i%2)*.12,i%2?'#b5162a':'#8e1020');bx(L,.42,7,.5,7.9-i*.18,3.6,-8.4+(i%2)*.12,i%2?'#b5162a':'#8e1020')}
+  bx(L,16.5,1,.6,0,7.4,-8.4,'#9e1426');
+  // rows of seats with an aisle in the middle
+  const rows=[-3.6,-1,1.6,4.2];rows.forEach((rz,ri)=>[-1,1].forEach(sd=>{for(let k=0;k<7;k++){const sx=sd*(2+k*.92);
+    bx(L,.82,.42,.78,sx,.42,rz,'#c2263a');bx(L,.82,.95,.16,sx,.85,rz+.42,'#a81d30');bx(L,.1,.55,.8,sx-.46,.5,rz,'#2a0a10')}
+    I.col(sd*(2+3*.92),rz+.1,7*.92+.2,1.05,1.3)}));
+  iMesh(G,L);
+  const scr=liveTex('yt',1024,440,(g,W,H)=>{const t2=time;const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,`hsl(${(t2*12)%360},55%,18%)`);gr.addColorStop(1,'#0a0204');g.fillStyle=gr;g.fillRect(0,0,W,H);
+    for(let i=0;i<14;i++){const x=(i*97+t2*60)%(W+120)-60,y=H*.18+Math.sin(t2+i)*40+(i%4)*70;g.fillStyle=`rgba(255,${120+i*8},90,.08)`;g.beginPath();g.arc(x,y,50+i*3,0,6.3);g.fill()}
+    const s=1+.06*Math.sin(t2*3);g.save();g.translate(W/2,H*.4);g.scale(s,s);g.fillStyle='#ff1f2d';rrect(g,-110,-76,220,152,40);g.fill();g.fillStyle='#fff';g.beginPath();g.moveTo(-30,-42);g.lineTo(48,0);g.lineTo(-30,42);g.closePath();g.fill();g.restore();
+    g.fillStyle='#fff';g.textAlign='center';g.font=`72px ${iFont}`;g.fillText('GoatedNoobie TV',W/2,H*.8);
+    const msg='NEW VIDEO EVERY WEEK  ·  SUBSCRIBE @GOATEDNOOBIE  ·  TAGINE REACTIONS  ·  STREET FOOD  ·  GAMING  ·  ';g.font='800 28px Cairo, sans-serif';g.fillStyle='#ffd27a';const mw=g.measureText(msg).width,ox=-(t2*90)%mw;g.textAlign='left';g.fillText(msg+msg,ox,H*.95);
+    g.fillStyle='rgba(0,0,0,.16)';for(let y=(t2*50)%5;y<H;y+=5)g.fillRect(0,y,W,2)});
+  iPlane(G,scr,13.6,5.85,0,4.15,-8.55,0,1.25);
+  // marquee bulbs around the screen
+  const bl=[];for(let x=-7;x<=7;x+=.5)bl.push({x:I.bx+x,y:7.22,z:I.bz-8.5},{x:I.bx+x,y:1.08,z:I.bz-8.5});for(let y=1.4;y<7;y+=.5)bl.push({x:I.bx-7.3,y,z:I.bz-8.5},{x:I.bx+7.3,y,z:I.bz-8.5});
+  const bim=instanced(new THREE.SphereGeometry(.08,6,4),glow('#ffd27a',3),bl,false);scene.remove(bim);G.attach(bim);
+  // posters on the side wall
+  [['TAGINE','REACTION','#ff8a1c'],['STREET','FOOD TOUR','#ffd23f'],['GAMING','NIGHT','#7a5cff']].forEach((p,i)=>iPoster(G,(g,W,H)=>{const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,p[2]);gr.addColorStop(1,'#1a0508');g.fillStyle=gr;g.fillRect(0,0,W,H);
+    g.fillStyle='rgba(255,255,255,.18)';g.beginPath();g.arc(W/2,H*.38,W*.3,0,6.3);g.fill();g.fillStyle='#fff';g.textAlign='center';g.font=`${W*.2}px ${iFont}`;g.fillText(p[0],W/2,H*.7);g.font=`800 ${W*.09}px Cairo, sans-serif`;g.fillText(p[1],W/2,H*.8);
+    g.font=`800 ${W*.06}px Cairo, sans-serif`;g.fillStyle='#ffd27a';g.fillText('GOATEDNOOBIE',W/2,H*.93)},2,3,-9.48,3.4,-4.5+i*4.4,Math.PI/2));
+  // popcorn counter where you subscribe
+  {const C=[];bx(C,3.2,1.1,1.2,-6.6,.55,6.9,'#f4efe6');for(let i=0;i<8;i++)bx(C,.2,1.1,1.22,-8.1+i*.4,.55,6.9,'#d32032');bx(C,3.4,.12,1.4,-6.6,1.16,6.9,'#2a0a10');
+    cy(C,.3,.22,.55,12,-7.3,1.5,6.8,'#e6343f');for(let i=0;i<9;i++)sp(C,.09,-7.3+(Math.random()-.5)*.4,1.85+Math.random()*.15,6.8+(Math.random()-.5)*.4,'#fff6c8',6,4);cy(C,.3,.22,.55,12,-6.2,1.5,6.9,'#e6343f');
+    iMesh(G,C);I.col(-6.6,6.9,3.4,1.4,1.3);const sg=sign('POPCORN','#ffd27a',2.6,.7,'',2.2);sg.position.set(-6.6,2.4,6.4);G.add(sg)}
+  iZone(I,'yt',-6.4,4.9)}
+
+/* ---------- TikTok: the neon club ---------- */
+function inClub(I){const G=I.g;iShell(I,{w:20,d:18,h:7.5,floor:'#0b0a12',wall:'#120f22',wall2:'#0e0c1b',trim:'#1d1836',door:5});
+  const L=[];
+  // DJ booth + speakers
+  bx(L,5,1.25,1.5,0,.62,-6.9,'#1a1630');bx(L,5.2,.1,1.7,0,1.3,-6.9,'#2c2650');cy(L,.42,.42,.08,20,-1.2,1.38,-6.9,'#0c0a14');cy(L,.42,.42,.08,20,1.2,1.38,-6.9,'#0c0a14');bx(L,1,.12,.6,0,1.39,-6.9,'#3a3466');
+  [-1,1].forEach(sd=>{bx(L,1.6,3.4,1.4,sd*4.2,1.7,-7.4,'#121020');[.9,2.4].forEach(yy=>cy(L,.5,.5,.12,18,sd*4.2,yy,-6.68,'#24203a',Math.PI/2))});
+  // bar on the left wall
+  bx(L,1.4,1.15,7,-8.6,.58,0,'#1a1630');bx(L,1.6,.1,7.2,-8.6,1.2,0,'#2c2650');for(let i=0;i<4;i++)cy(L,.22,.22,.75,12,-7.4,.38,-2.4+i*1.6,'#3a3466');
+  iMesh(G,L);I.col(0,-6.9,5.2,1.7,1.4);I.col(-4.2,-7.4,1.6,1.4,3.5);I.col(4.2,-7.4,1.6,1.4,3.5);I.col(-8.6,0,1.6,7.2,1.3);
+  iGlow(G,5,.06,.06,0,1.05,-6.13,'#25f4ee',3);iGlow(G,5,.06,.06,0,.25,-6.13,'#fe2c55',3);iGlow(G,.06,.06,7,-7.86,1.05,0,'#fe2c55',3);
+  [[-1.2,1.43],[1.2,1.43]].forEach(p=>{const r=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.03,20),glow('#25f4ee',1.4));r.position.set(p[0],p[1],-6.9);G.add(r);anim.push(()=>{if(INSIDE==='tt')r.rotation.y=time*6})});
+  // LED dance floor
+  const fl=liveTex('tt',512,512,(g,W,H)=>{const n=8,c=W/n;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const v=Math.sin(time*3+i*.7+j*.5)+Math.sin(time*2.1-j*.9+i*.3),k=(i+j+Math.floor(time*2))%3;
+    g.fillStyle=v>.6?(k===0?'#25f4ee':k===1?'#fe2c55':'#ffffff'):v>-.4?(k===0?'#13424a':'#4a1426'):'#0d0b16';g.fillRect(i*c+3,j*c+3,c-6,c-6)}});
+  const df=new THREE.Mesh(new THREE.PlaneGeometry(8,8),unlit(new THREE.MeshBasicMaterial({map:fl,color:new THREE.Color(1.6,1.6,1.6)}),{key:'s'}));df.rotation.x=-Math.PI/2;df.position.set(0,.02,-.5);G.add(df);
+  // neon tubes on the walls
+  [['#25f4ee',6.9],['#fe2c55',6.6]].forEach(p=>{iGlow(G,20,.08,.08,0,p[1],-8.95,p[0],3);iGlow(G,.08,.08,18,-9.95,p[1],0,p[0],3)});
+  for(let i=0;i<5;i++)iGlow(G,.08,6,.08,-8+i*4,3.5,-8.95,i%2?'#fe2c55':'#25f4ee',2.6);
+  // three tall phone screens with a "For You" feed
+  [-5.4,0,5.4].forEach((x,k)=>{const col=['#25f4ee','#fe2c55','#ffffff'][k];const tx=liveTex('tt',270,480,(g,W,H)=>{const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,k===1?'#3a0a1e':'#0a2a33');gr.addColorStop(1,'#07060d');g.fillStyle=gr;g.fillRect(0,0,W,H);
+      g.fillStyle='rgba(255,255,255,.9)';g.font='800 20px Cairo, sans-serif';g.textAlign='center';g.fillText('Following   For You',W/2,34);g.fillRect(W/2+8,42,56,3);
+      for(let i=0;i<7;i++){const yy=H-((time*70+i*80+k*40)%(H+40));g.fillStyle=i%2?'#fe2c55':'#ff7aa0';g.font='30px Arial';g.fillText('♥',W-34+Math.sin(time*2+i)*10,yy)}
+      g.fillStyle='#fff';g.font=`44px ${iFont}`;g.fillText(['#tagine','@goated.noobie','#GOATED'][k],W/2,H*.52);g.font='800 18px Cairo, sans-serif';g.fillStyle='#ffffffcc';g.fillText((Math.floor(time*37)%900+100)+'K likes',W/2,H*.6);
+      g.textAlign='left';g.fillStyle='#fff';g.font='800 18px Cairo, sans-serif';g.fillText('@goated.noobie',16,H-60);g.font='16px Cairo, sans-serif';g.fillText('Moroccan food reactions ♪',16,H-34)});
+    const L2=[];bx(L2,2.9,5,.2,0,0,0,'#05040a');const fr=iMesh(G,L2,false);fr.position.set(x,4.2,-8.82);iPlane(G,tx,2.6,4.6,x,4.2,-8.7,0,1.3);iGlow(G,2.95,.06,.06,x,6.75,-8.7,col,3);iGlow(G,2.95,.06,.06,x,1.65,-8.7,col,3)});
+  // disco ball and sweeping light beams
+  const ball=new THREE.Mesh(new THREE.IcosahedronGeometry(.75,1),new THREE.MeshLambertMaterial({color:'#d8d8e8',flatShading:true,emissive:'#3a3a55'}));ball.position.set(0,6.2,-.5);G.add(ball);
+  const rod=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1.4,5),tm('#3a3466'));rod.position.set(0,7.1,-.5);G.add(rod);
+  const beams=[];['#25f4ee','#fe2c55','#25f4ee','#fe2c55'].forEach((c,i)=>{const b=new THREE.Mesh(new THREE.ConeGeometry(1.1,9,18,1,true),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.1,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+    b.geometry.translate(0,-4.5,0);const piv=new THREE.Group();piv.position.set(i<2?-7:7,7.2,i%2?-7:3);piv.add(b);G.add(piv);beams.push(piv)});
+  anim.push(()=>{if(INSIDE!=='tt')return;ball.rotation.y=time*.8;beams.forEach((p,i)=>{p.rotation.z=Math.sin(time*.9+i*1.7)*.55;p.rotation.x=Math.cos(time*.7+i)*.45})});
+  {const s=sign('FOR YOU','#fe2c55',3.4,.9,'',2.4);s.position.set(-9.68,3.6,0);s.rotation.y=Math.PI/2;G.add(s)}
+  iZone(I,'tt',0,-4.3)}
+
+/* ---------- Instagram: the photo studio and gallery ---------- */
+const IG_FOOD=[['Tagine','10/10',(g,W,H)=>{g.fillStyle='#b4542a';g.beginPath();g.moveTo(W*.5,H*.2);g.lineTo(W*.72,H*.6);g.lineTo(W*.28,H*.6);g.closePath();g.fill();g.fillStyle='#8a3a1a';g.fillRect(W*.2,H*.6,W*.6,H*.07);g.beginPath();g.arc(W*.5,H*.19,W*.04,0,6.3);g.fill()}],
+  ['Msemen','9/10',(g,W,H)=>{g.fillStyle='#e0a556';g.fillRect(W*.28,H*.3,W*.44,H*.34);g.strokeStyle='#b97b32';g.lineWidth=6;g.strokeRect(W*.34,H*.36,W*.32,H*.22)}],
+  ['Harira','10/10',(g,W,H)=>{g.fillStyle='#e7dccb';g.beginPath();g.ellipse(W*.5,H*.5,W*.28,H*.16,0,0,6.3);g.fill();g.fillStyle='#c0502a';g.beginPath();g.ellipse(W*.5,H*.47,W*.22,H*.1,0,0,6.3);g.fill()}],
+  ['Couscous','10/10',(g,W,H)=>{g.fillStyle='#e8c46a';g.beginPath();g.arc(W*.5,H*.6,W*.26,Math.PI,0);g.fill();g.fillStyle='#d4572a';g.beginPath();g.arc(W*.5,H*.42,W*.06,0,6.3);g.fill();g.fillStyle='#6aa83a';g.fillRect(W*.4,H*.5,W*.06,H*.05)}],
+  ['Chebakia','9/10',(g,W,H)=>{g.fillStyle='#c27a2c';for(let i=0;i<6;i++){g.beginPath();g.ellipse(W*.5+Math.cos(i)*W*.12,H*.48+Math.sin(i)*H*.1,W*.09,H*.05,i,0,6.3);g.fill()}g.fillStyle='#f2e6c8';for(let i=0;i<12;i++)g.fillRect(W*(.35+Math.random()*.3),H*(.38+Math.random()*.2),3,3)}],
+  ['Atay','11/10',(g,W,H)=>{g.fillStyle='rgba(200,240,210,.7)';g.fillRect(W*.4,H*.3,W*.2,H*.34);g.fillStyle='#c9882a';g.fillRect(W*.4,H*.44,W*.2,H*.2);g.fillStyle='#3f9a3a';g.beginPath();g.arc(W*.5,H*.28,W*.05,0,6.3);g.fill()}]];
+function igGrad(g,W,H){const gr=g.createLinearGradient(0,H,W,0);gr.addColorStop(0,'#feda75');gr.addColorStop(.3,'#fa7e1e');gr.addColorStop(.55,'#d62976');gr.addColorStop(.8,'#962fbf');gr.addColorStop(1,'#4f5bd5');return gr}
+function inStudio(I){const G=I.g;iShell(I,{w:20,d:18,h:7.5,floor:'#ead5b6',wall:'#fff3f7',wall2:'#ffe6ee',trim:'#f1c7d6',door:5});
+  const L=[];for(let i=0;i<10;i++)bx(L,20,.012,.04,0,.006,-8.6+i*1.8,'#d9bf9c');
+  // photo set: paper backdrop, ring light, softbox, camera on a tripod
+  bx(L,5.4,5.2,.1,-6.3,2.6,-8.7,'#ffb3cf');bx(L,5.4,.1,3,-6.3,.05,-7.2,'#ffb3cf');cy(L,.18,.18,5.6,10,-6.3,5.3,-8.6,'#f4f4f4',0,Math.PI/2);
+  cy(L,.05,.05,2.6,6,-3.2,1.3,-5.6,'#333');[0,2.1,4.2].forEach(a=>cy(L,.04,.04,1.3,5,-3.2+Math.sin(a)*.4,.5,-5.6+Math.cos(a)*.4,'#333',.35*Math.cos(a),-.35*Math.sin(a)));
+  cy(L,.05,.05,2.2,6,-8.6,1.1,-4.8,'#333');bx(L,1.4,1.4,.5,-8.6,2.6,-4.8,'#222');
+  cy(L,.04,.04,1.5,6,-4.4,.75,-3.2,'#333');bx(L,.7,.45,.35,-4.4,1.65,-3.2,'#1c1c1c');cy(L,.13,.13,.3,12,-4.4,1.65,-3.45,'#2a2a2a',Math.PI/2);
+  // table with a tagine and tea in the middle
+  cy(L,1.2,1.2,.1,24,2,1.05,.4,'#fff');cy(L,.12,.18,1,8,2,.5,.4,'#e6c2d0');cy(L,.45,.38,.18,16,1.7,1.19,.3,'#8a3a1a');cy(L,0,.42,.6,16,1.7,1.58,.3,'#b4542a');
+  [[2.6,.8],[2.4,-.1]].forEach(p=>cy(L,.08,.06,.22,8,p[0],1.21,p[1],'#cfe9d6'));
+  iMesh(G,L);I.col(-6.3,-7.4,5.4,3.4,.3);I.col(2,.4,2.4,2.4,1.2);I.col(-8.6,-4.8,1.4,1,3);I.col(-3.2,-5.6,.9,.9,3);I.col(-4.4,-3.2,.8,.8,2);
+  const rl=new THREE.Mesh(new THREE.TorusGeometry(.75,.08,10,36),glow('#ffffff',3));rl.position.set(-3.2,3.1,-5.6);rl.rotation.y=.5;G.add(rl);
+  iGlow(G,1.25,1.25,.04,-8.6,2.6,-4.53,'#fff6ee',2);
+  // gallery of food posts on the back wall
+  IG_FOOD.forEach((f,i)=>{const col=i%3,row=Math.floor(i/3),x=-.4+col*3,y=5+(row?-2.75:0);iPoster(G,(g,W,H)=>{g.fillStyle='#fff';g.fillRect(0,0,W,H);const gr=g.createLinearGradient(0,0,0,H*.78);gr.addColorStop(0,['#ffe1c4','#ffd9e8','#e4dcff'][i%3]);gr.addColorStop(1,'#fff');g.fillStyle=gr;g.fillRect(W*.05,W*.05,W*.9,H*.7);
+      f[2](g,W,H*.8);g.fillStyle='#222';g.textAlign='left';g.font=`800 ${W*.075}px Cairo, sans-serif`;g.fillText('♥ '+(i*7+23)+'K',W*.07,H*.86);g.textAlign='right';g.fillStyle='#d62976';g.font=`${W*.1}px ${iFont}`;g.fillText(f[0]+' '+f[1],W*.95,H*.95)},2.4,2.4,x+3,y,-8.95)});
+  // giant Instagram camera sign and the @ handle in neon
+  {const tx=canvasTex(512,512,(g,W,H)=>{g.fillStyle=igGrad(g,W,H);rrect(g,16,16,W-32,H-32,120);g.fill();g.strokeStyle='#fff';g.lineWidth=40;rrect(g,96,96,W-192,H-192,80);g.stroke();g.beginPath();g.arc(W/2,H/2,80,0,6.3);g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(W-150,150,22,0,6.3);g.fill()},true);
+    iPlane(G,tx,3.4,3.4,-9.45,4.6,3.2,Math.PI/2,1.25,true)}
+  {const tx=canvasTex(1024,200,(g,W,H)=>{g.clearRect(0,0,W,H);g.textAlign='center';g.textBaseline='middle';g.font=`140px ${iFont}`;g.shadowColor='#ff4f8b';g.shadowBlur=30;g.fillStyle='#ff4f8b';g.fillText('@goatednoobie',W/2,H/2+8);g.shadowBlur=0;g.fillStyle='#fff';g.fillText('@goatednoobie',W/2,H/2+8)},true);
+    iPlane(G,tx,6.4,1.25,4.4,6.9,-8.92,0,1.6)}
+  // floating heart balloons
+  const hearts=[];[[3.2,3.8,-6],[8.2,4.6,-1],[7.2,3.4,2.5],[-1,4.2,-6.5]].forEach((p,i)=>{const H2=new THREE.Group();const m=glow(i%2?'#ff4f8b':'#ff7aa8',1.15);
+    const a=new THREE.Mesh(new THREE.SphereGeometry(.32,14,10),m),b=a.clone(),c=new THREE.Mesh(new THREE.ConeGeometry(.45,.6,14),m);a.position.set(-.2,.12,0);b.position.set(.2,.12,0);c.rotation.z=Math.PI;c.position.y=-.3;H2.add(a,b,c);
+    const s=new THREE.Mesh(new THREE.CylinderGeometry(.01,.01,p[1],4),tm('#ffffff'));s.position.y=-p[1]/2-.5;H2.add(s);H2.position.set(p[0],p[1],p[2]);G.add(H2);hearts.push(H2)});
+  anim.push(()=>{if(INSIDE!=='insta')return;hearts.forEach((h,i)=>{h.position.y+=Math.sin(time*1.4+i)*.004;h.rotation.y=Math.sin(time*.8+i)*.4})});
+  // giant phone showing your profile: this is where you follow
+  {const L3=[];bx(L3,1.7,3,.22,0,0,0,'#111');const ph=iMesh(G,L3);ph.position.set(6.4,1.75,-3.6);I.col(6.4,-3.6,1.5,.8,3.2);ph.rotation.y=-.5;
+    const tx=liveTex('insta',300,520,(g,W,H)=>{g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#111';g.font='800 22px Cairo, sans-serif';g.textAlign='left';g.fillText('goatednoobie',20,40);
+      g.fillStyle=igGrad(g,W,H);g.beginPath();g.arc(62,110,44,0,6.3);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(62,110,38,0,6.3);g.fill();g.fillStyle='#f4b860';g.beginPath();g.arc(62,110,34,0,6.3);g.fill();
+      g.fillStyle='#111';g.textAlign='center';[['Posts',412],['Followers',Math.floor(84000+time*3)],['Following',310]].forEach((s,i)=>{g.font='800 20px Cairo, sans-serif';g.fillText(String(s[1]).replace(/\B(?=(\d{3})+(?!\d))/g,','),150+i*52-10+i*8,104);g.font='12px Cairo, sans-serif';g.fillText(s[0],150+i*60-10,124)});
+      g.fillStyle='#4f5bd5';rrect(g,20,170,W-40,40,10);g.fill();g.fillStyle='#fff';g.font='800 20px Cairo, sans-serif';g.fillText('Follow',W/2,197);
+      for(let i=0;i<9;i++){const x=(i%3)*(W/3),y=230+Math.floor(i/3)*(W/3);g.fillStyle=['#ffe1c4','#ffd9e8','#e4dcff'][i%3];g.fillRect(x+2,y+2,W/3-4,W/3-4);g.fillStyle='#b4542a';g.beginPath();g.arc(x+W/6,y+W/6,18+Math.sin(time*2+i)*3,0,6.3);g.fill()}});
+    const scr=iPlane(G,tx,1.5,2.7,0,0,.12,0,1.15);ph.add(scr)}
+  iZone(I,'insta',4.2,-2.2)}
+
+/* ---------- Kick: the stream room ---------- */
+function inStream(I){const G=I.g;iShell(I,{w:20,d:18,h:7.5,floor:'#15171c',wall:'#17191f',wall2:'#121419',trim:'#0b0c10',door:5});
+  const L=[];
+  // acoustic foam on the back wall
+  for(let j=0;j<4;j++)for(let i=0;i<8;i++){const x=-8.2+i*1.05,y=1.6+j*1.05;if(i>=3&&i<=4&&j>=1)continue;bx(L,.95,.95,.2,x,y+1.4,-8.82,(i+j)%2?'#1d2622':'#192019')}
+  // desk with three monitors, chair, mic
+  bx(L,6.4,.14,2.2,0,1.05,-6.6,'#101114');[-3,3].forEach(sx=>bx(L,.12,1,2,sx,.5,-6.6,'#2a2c33'));bx(L,3.4,.05,.9,0,1.15,-6.1,'#1c1e24');
+  bx(L,2.9,1.65,.12,0,2.35,-7.35,'#0b0b0e');bx(L,2,1.3,.12,-2.45,2.25,-7.1,'#0b0b0e',.45);bx(L,2,1.3,.12,2.45,2.25,-7.1,'#0b0b0e',-.45);cy(L,.05,.05,.8,6,0,1.5,-7.4,'#2a2c33');
+  bx(L,1.5,.06,.5,0,1.15,-5.95,'#202228');bx(L,.25,.06,.4,1.2,1.15,-5.95,'#202228');
+  cy(L,.04,.04,1.2,6,-1.9,1.7,-6.4,'#333',.6);cy(L,.11,.11,.36,10,-1.6,2.3,-6,'#1a1a1a',.6);
+  bx(L,1.1,.2,1.1,0,.75,-4.6,'#101010');bx(L,1.1,1.4,.2,0,1.5,-4.1,'#0f0f0f');bx(L,1.1,.18,.18,0,.95,-4.6,'#53fc18');cy(L,.06,.06,.6,6,0,.35,-4.6,'#333');
+  // shelves with collectibles and a fridge full of Jamila on the left wall
+  [2.2,3.4,4.6].forEach(y=>bx(L,.5,.08,4,-9.7,y,-3,'#24262d'));for(let i=0;i<9;i++){const c=['#53fc18','#ff4f8b','#ffd23f','#25f4ee','#7a5cff'][i%5];sp(L,.18,-9.65,2.45+Math.floor(i/3)*1.2,-4.5+(i%3)*1.4,c,8,6)}
+  bx(L,1.2,2.2,1.1,-9.2,1.1,2.4,'#d8dbe2');
+  // couch and coffee table
+  bx(L,4.2,.6,1.4,-4.6,.3,5.6,'#232a3a');bx(L,4.2,1.1,.35,-4.6,.85,6.3,'#1e2433');[-6.6,-2.6].forEach(x=>bx(L,.35,.85,1.4,x,.55,5.6,'#1e2433'));bx(L,2,.4,1,-4.6,.2,3.8,'#2a2c33');bx(L,.5,.08,.3,-4.4,.44,3.8,'#101010');
+  iMesh(G,L);I.col(0,-6.8,6.6,2.4,1.3);I.col(0,-4.4,1.2,1.2,2);I.col(-9.6,-3,.8,4.2,6);I.col(-9.2,2.4,1.3,1.2,2.4);I.col(-4.6,5.7,4.8,1.8,1.3);I.col(-4.6,3.8,2.1,1.1,.5);
+  // green LED strips
+  iGlow(G,20,.07,.07,0,.08,-8.5,'#53fc18',2.8);iGlow(G,.07,.07,18,-9.5,.08,0,'#53fc18',2.8);iGlow(G,20,.07,.07,0,7.2,-8.5,'#53fc18',2.4);iGlow(G,6.4,.04,.04,0,.98,-5.48,'#53fc18',3);
+  iGlow(G,1,.9,.04,-9.2,1.5,2.98,'#9ff7d6',1.1);
+  // monitors: game, chat, dashboard
+  const game=liveTex('live',512,288,(g,W,H)=>{g.fillStyle='#0b1a2a';g.fillRect(0,0,W,H);g.fillStyle='#3d3550';g.beginPath();g.moveTo(W*.42,0);g.lineTo(W*.58,0);g.lineTo(W*.9,H);g.lineTo(W*.1,H);g.fill();
+    g.strokeStyle='#fff';g.lineWidth=4;g.setLineDash([24,24]);g.lineDashOffset=-time*300;g.beginPath();g.moveTo(W/2,0);g.lineTo(W/2,H);g.stroke();g.setLineDash([]);
+    const cx=W/2+Math.sin(time*1.6)*W*.16;g.fillStyle='#ff3355';rrect(g,cx-26,H*.68,52,70,10);g.fill();g.fillStyle='#53fc18';g.font='800 22px Cairo, sans-serif';g.textAlign='left';g.fillText('LAP '+(1+Math.floor(time/9)%3)+'/3',16,30);g.textAlign='right';g.fillText((Math.floor(time*10)%600/10).toFixed(1)+'s',W-16,30)});
+  const chatN=['tagine_lord','MoroccoGamer','zellige_king','GOAT_fan','atay_time','casa_boy','harira4life'],chatM=['GOATED 🐐','W stream','that drift was crazy','tagine review when?','LET\'S GOOO','first time here','GG'];
+  const chat=liveTex('live',300,300,(g,W,H)=>{g.fillStyle='#0f1114';g.fillRect(0,0,W,H);g.fillStyle='#53fc18';g.font='800 16px Cairo, sans-serif';g.textAlign='left';g.fillText('STREAM CHAT',12,22);const st=Math.floor(time*1.2);
+    for(let i=0;i<9;i++){const k=st+i,y=50+i*28;g.fillStyle=['#53fc18','#ff4f8b','#25f4ee','#ffd23f'][k%4];g.font='800 14px Cairo, sans-serif';g.fillText(chatN[k%chatN.length]+':',12,y);g.fillStyle='#e8e8e8';g.font='14px Cairo, sans-serif';g.fillText(chatM[(k*3)%chatM.length],12+g.measureText(chatN[k%chatN.length]+': ').width+18,y)}});
+  const dash=liveTex('live',300,300,(g,W,H)=>{g.fillStyle='#0f1114';g.fillRect(0,0,W,H);g.fillStyle=Math.sin(time*4)>0?'#ff3355':'#a01026';rrect(g,12,12,74,28,8);g.fill();g.fillStyle='#fff';g.font='800 16px Cairo, sans-serif';g.textAlign='center';g.fillText('● LIVE',49,32);
+    g.textAlign='left';g.fillStyle='#53fc18';g.font=`40px ${iFont}`;g.fillText((1200+Math.floor(Math.sin(time*.3)*90+time*2)%400).toLocaleString('en-US'),14,100);g.fillStyle='#aaa';g.font='14px Cairo, sans-serif';g.fillText('viewers',14,122);
+    g.strokeStyle='#53fc18';g.lineWidth=3;g.beginPath();for(let x=0;x<=W-28;x+=8){const y=230-((Math.sin(x*.05+time)+Math.sin(x*.021+time*.4))*28+40);x?g.lineTo(14+x,y):g.moveTo(14,y)}g.stroke();g.fillStyle='#fff';g.font='800 14px Cairo, sans-serif';g.fillText('kick.com/goatednoobie',14,H-16)});
+  iPlane(G,game,2.7,1.5,0,2.35,-7.28,0,1.3);const cm=iPlane(G,chat,1.85,1.2,-2.42,2.25,-7.02,.45,1.25);const dm=iPlane(G,dash,1.85,1.2,2.42,2.25,-7.02,-.45,1.25);
+  // big Kick logo and ON AIR light on the back wall
+  {const tx=canvasTex(256,256,(g,W,H)=>{g.fillStyle='#0b0b0b';rrect(g,8,8,240,240,44);g.fill();g.fillStyle='#53fc18';[[1,1,4,9],[4,3.5,5.5,6.5],[5.5,2,7,4],[5.5,6,7,8],[7,1,9,2.5],[7,7.5,9,9]].forEach(r=>g.fillRect(28+r[0]*20,28+r[1]*20,(r[2]-r[0])*20,(r[3]-r[1])*20))},true);
+    iPlane(G,tx,2.4,2.4,0,5.4,-8.9,0,1.6)}
+  const onair=sign('ON AIR','#ff3355',2.8,.9,'',2.6);onair.position.set(5.6,5.6,-8.85);G.add(onair);anim.push(()=>{if(INSIDE==='live')onair.material.color.setScalar(Math.sin(time*4)>-.3?2.6:.7)});
+  {const s=sign('GOATED','#53fc18',3.2,1,'GAMING',2.2);s.position.set(-9.68,5.6,-3);s.rotation.y=Math.PI/2;G.add(s)}
+  {const tx=canvasTex(256,128,(g,W,H)=>{g.fillStyle='#e8f6ff';g.fillRect(0,0,W,H);g.fillStyle='#0a6a3a';g.font=`64px ${iFont}`;g.textAlign='center';g.textBaseline='middle';g.fillText('JAMILA',W/2,H/2)},true);iPlane(G,tx,.9,.45,-9.2,2.35,2.97,0,1.1)}
+  iZone(I,'live',0,-3.1)}
+
+/* ---------- moving in and out ---------- */
+function snapCam(){if(INSIDE){const B=IBASE[INSIDE];camFx.focus.set(lerp(player.pos.x,B[0],.42),0,lerp(player.pos.z,B[1]-1,.42))}else camFx.focus.set(player.pos.x,0,player.pos.z);camFx.offset.set(0,0,0);camFx.tracking=true}
+function hideWorld(h){if(h){inHidden=[];for(const o of scene.children){if(o===cam||o===sun||o===sun.target||o===hero||o===pIM||o.userData.keep||o.userData.interior)continue;if(o.visible){o.visible=false;inHidden.push(o)}}}else{inHidden.forEach(o=>o.visible=true);inHidden=[]}}
+function enterBuilding(id){if(inBusy||INSIDE)return;if(player.vehicle){toast(t('walkIn'));return}inBusy=true;sfx('open');const f=$('#fade');f.classList.add('on');
+  setTimeout(()=>{const I=INT[id]||(INT[id]=buildInterior(id));inRet={x:player.pos.x,z:player.pos.z,rot:player.rot};inRev=[U.uRevealC.value.clone(),U.uRevealR.value];hideWorld(true);for(const k in INT)INT[k].g.visible=k===id;
+    INSIDE=id;document.body.classList.add('inside');player.pos.set(I.spawn[0],0,I.spawn[1]);player.vel.set(0,0,0);player.vy=0;player.rot=Math.PI;player.safe.copy(player.pos);snapCam();inLight();
+    setTimeout(()=>{f.classList.remove('on');inBusy=false},60);toast(I.name,t('inHint'),3600)},380)}
+function exitBuilding(){if(inBusy||!INSIDE)return;inBusy=true;sfx('open');const f=$('#fade');f.classList.add('on');
+  setTimeout(()=>{INT[INSIDE].g.visible=false;INSIDE=null;if(inRev){U.uRevealC.value.copy(inRev[0]);U.uRevealR.value=inRev[1]}document.body.classList.remove('inside');hideWorld(false);const r=inRet||{x:0,z:4.4,rot:0};player.pos.set(r.x,0,r.z);player.vel.set(0,0,0);player.vy=0;player.rot=r.rot+Math.PI;player.safe.copy(player.pos);snapCam();
+    setTimeout(()=>{f.classList.remove('on');inBusy=false},60)},380)}
 
 function buildNostalgia(){
   const C=[42.5,42.5],F=[Math.SQRT1_2,Math.SQRT1_2],Rt=[Math.SQRT1_2,-Math.SQRT1_2],at=(f,r)=>[C[0]+F[0]*f+Rt[0]*r,C[1]+F[1]*f+Rt[1]*r];
