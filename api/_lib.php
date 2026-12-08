@@ -1,0 +1,186 @@
+<?php
+// GoatedNoobie City: shared helpers for the sign-in service.
+// Secrets live in gn-config.php, one folder ABOVE public_html, never in this repository.
+declare(strict_types=1);
+
+const GN_GAMES = ['race' => 'asc', 'tetris' => 'desc', 'racing' => 'desc', 'dish' => 'desc', 'snack' => 'desc'];
+
+function gn_config(): array {
+    static $cfg = null;
+    if ($cfg !== null) return $cfg;
+    $paths = [dirname(__DIR__, 2) . '/gn-config.php', dirname(__DIR__) . '/../gn-config.php'];
+    foreach ($paths as $p) { if (is_file($p)) { $cfg = require $p; if (is_array($cfg)) return $cfg; } }
+    $cfg = [];
+    return $cfg;
+}
+
+function gn_base_url(): string {
+    $cfg = gn_config();
+    if (!empty($cfg['base_url'])) return rtrim($cfg['base_url'], '/');
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    return ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'goatednoobie.live');
+}
+
+function gn_session(): void {
+    if (session_status() === PHP_SESSION_ACTIVE) return;
+    $secure = str_starts_with(gn_base_url(), 'https://');
+    session_name('gnsid');
+    session_set_cookie_params(['lifetime' => 60 * 60 * 24 * 90, 'path' => '/', 'secure' => $secure, 'httponly' => true, 'samesite' => 'Lax']);
+    ini_set('session.gc_maxlifetime', (string)(60 * 60 * 24 * 90));
+    session_start();
+}
+
+function gn_json($data, int $code = 200): never {
+    http_response_code($code);
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
+// Write requests must come from this site's own page (blocks other sites posting on a visitor's behalf).
+function gn_require_post(): array {
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') gn_json(['error' => 'method'], 405);
+    if (($_SERVER['HTTP_X_GN'] ?? '') !== '1') gn_json(['error' => 'forbidden'], 403);
+    $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+    if ($origin !== '' && rtrim($origin, '/') !== gn_base_url()) gn_json(['error' => 'origin'], 403);
+    $raw = file_get_contents('php://input') ?: '';
+    if (strlen($raw) > 20000) gn_json(['error' => 'too_large'], 413);
+    $body = json_decode($raw, true);
+    return is_array($body) ? $body : [];
+}
+
+function gn_db(): PDO {
+    static $db = null;
+    if ($db) return $db;
+    $cfg = gn_config();
+    if (($cfg['db'] ?? 'sqlite') === 'mysql') {
+        $db = new PDO($cfg['mysql_dsn'], $cfg['mysql_user'], $cfg['mysql_pass'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+        $db->exec('CREATE TABLE IF NOT EXISTS users (id INT AUTO_INCREMENT PRIMARY KEY, provider VARCHAR(16) NOT NULL, pid VARCHAR(128) NOT NULL, name VARCHAR(64) NOT NULL, avatar VARCHAR(600) NOT NULL DEFAULT "", created INT NOT NULL, last INT NOT NULL, UNIQUE KEY up (provider, pid)) CHARACTER SET utf8mb4');
+        $db->exec('CREATE TABLE IF NOT EXISTS progress (uid INT PRIMARY KEY, data MEDIUMTEXT NOT NULL, updated INT NOT NULL) CHARACTER SET utf8mb4');
+        $db->exec('CREATE TABLE IF NOT EXISTS scores (uid INT NOT NULL, game VARCHAR(16) NOT NULL, value INT NOT NULL, at INT NOT NULL, PRIMARY KEY (uid, game), KEY gv (game, value))');
+    } else {
+        $dir = $cfg['data_dir'] ?? (dirname(__DIR__, 2) . '/gn-data');
+        if (!is_dir($dir)) @mkdir($dir, 0700, true);
+        $db = new PDO('sqlite:' . $dir . '/gn.sqlite', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+        $db->exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=4000;');
+        $db->exec('CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, provider TEXT NOT NULL, pid TEXT NOT NULL, name TEXT NOT NULL, avatar TEXT NOT NULL DEFAULT "", created INTEGER NOT NULL, last INTEGER NOT NULL, UNIQUE(provider, pid))');
+        $db->exec('CREATE TABLE IF NOT EXISTS progress (uid INTEGER PRIMARY KEY, data TEXT NOT NULL, updated INTEGER NOT NULL)');
+        $db->exec('CREATE TABLE IF NOT EXISTS scores (uid INTEGER NOT NULL, game TEXT NOT NULL, value INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (uid, game))');
+        $db->exec('CREATE INDEX IF NOT EXISTS gv ON scores (game, value)');
+    }
+    return $db;
+}
+
+function gn_is_mysql(): bool { return (gn_config()['db'] ?? 'sqlite') === 'mysql'; }
+
+function gn_clean_name(string $n): string {
+    $n = preg_replace('/[\x00-\x1f\x7f<>]/u', '', $n) ?? '';
+    $n = trim($n);
+    if (function_exists('mb_substr')) $n = mb_substr($n, 0, 24); else $n = substr($n, 0, 24);
+    return $n !== '' ? $n : 'Player';
+}
+
+function gn_clean_url(string $u): string {
+    return (str_starts_with($u, 'https://') && strlen($u) < 600) ? $u : '';
+}
+
+function gn_upsert_user(string $provider, string $pid, string $name, string $avatar): int {
+    $db = gn_db(); $now = time(); $name = gn_clean_name($name); $avatar = gn_clean_url($avatar);
+    if (gn_is_mysql()) {
+        $st = $db->prepare('INSERT INTO users (provider, pid, name, avatar, created, last) VALUES (?,?,?,?,?,?) ON DUPLICATE KEY UPDATE name=VALUES(name), avatar=VALUES(avatar), last=VALUES(last)');
+    } else {
+        $st = $db->prepare('INSERT INTO users (provider, pid, name, avatar, created, last) VALUES (?,?,?,?,?,?) ON CONFLICT(provider, pid) DO UPDATE SET name=excluded.name, avatar=excluded.avatar, last=excluded.last');
+    }
+    $st->execute([$provider, $pid, $name, $avatar, $now, $now]);
+    $q = $db->prepare('SELECT id FROM users WHERE provider=? AND pid=?');
+    $q->execute([$provider, $pid]);
+    return (int)$q->fetchColumn();
+}
+
+function gn_user(): ?array {
+    gn_session();
+    $uid = (int)($_SESSION['uid'] ?? 0);
+    if (!$uid) return null;
+    $q = gn_db()->prepare('SELECT id, provider, name, avatar FROM users WHERE id=?');
+    $q->execute([$uid]);
+    $u = $q->fetch(PDO::FETCH_ASSOC);
+    if (!$u) { unset($_SESSION['uid']); return null; }
+    return ['id' => (int)$u['id'], 'provider' => $u['provider'], 'name' => $u['name'], 'avatar' => $u['avatar']];
+}
+
+// ---- progress: merged so nothing a player earned is ever lost ----
+function gn_int($v, int $min, int $max): int { $v = (int)$v; return ($v < $min || $v > $max) ? 0 : $v; }
+
+function gn_clean_progress($p): array {
+    $p = is_array($p) ? $p : [];
+    $ach = [];
+    foreach ((array)($p['ach'] ?? []) as $k => $v) { if (is_string($k) && preg_match('/^[a-z0-9_]{1,24}$/', $k) && $v) $ach[$k] = 1; if (count($ach) > 60) break; }
+    $eggs = [];
+    foreach ((array)($p['eggs'] ?? []) as $e) { $e = (int)$e; if ($e >= 0 && $e < 20) $eggs[$e] = $e; }
+    $brick = (array)($p['brick'] ?? []);
+    $sn = is_array($p['snack'] ?? null) ? $p['snack'] : [];
+    $ups = [];
+    foreach ((array)($sn['ups'] ?? []) as $k => $v) { if (is_string($k) && preg_match('/^[a-z0-9_]{1,24}$/i', $k)) $ups[$k] = gn_int($v, 0, 99); if (count($ups) > 40) break; }
+    return [
+        'ach' => (object)$ach,
+        'eggs' => array_values($eggs),
+        'lap' => gn_int($p['lap'] ?? 0, 12000, 3600000),
+        'dish' => gn_int($p['dish'] ?? 0, 0, 1000000),
+        'brick' => [gn_int($brick[0] ?? 0, 0, 9999999), gn_int($brick[1] ?? 0, 0, 9999999)],
+        'snack' => ['day' => gn_int($sn['day'] ?? 1, 1, 100000) ?: 1, 'money' => gn_int($sn['money'] ?? 0, 0, 100000000), 'xp' => gn_int($sn['xp'] ?? 0, 0, 100000000), 'ups' => (object)$ups],
+    ];
+}
+
+function gn_merge_progress(array $a, array $b): array {
+    $ach = array_merge((array)$a['ach'], (array)$b['ach']);
+    $eggs = array_values(array_unique(array_merge($a['eggs'], $b['eggs'])));
+    $lap = ($a['lap'] && $b['lap']) ? min($a['lap'], $b['lap']) : max($a['lap'], $b['lap']);
+    $sa = $a['snack']; $sb = $b['snack'];
+    $snack = (($sb['day'] <=> $sa['day']) ?: ($sb['xp'] <=> $sa['xp'])) > 0 ? $sb : $sa;
+    return ['ach' => (object)$ach, 'eggs' => $eggs, 'lap' => $lap, 'dish' => max($a['dish'], $b['dish']),
+        'brick' => [max($a['brick'][0], $b['brick'][0]), max($a['brick'][1], $b['brick'][1])], 'snack' => $snack];
+}
+
+function gn_load_progress(int $uid): array {
+    $q = gn_db()->prepare('SELECT data FROM progress WHERE uid=?');
+    $q->execute([$uid]);
+    $d = $q->fetchColumn();
+    return gn_clean_progress($d ? json_decode((string)$d, true) : []);
+}
+
+function gn_save_progress(int $uid, array $p): void {
+    $db = gn_db(); $now = time(); $json = json_encode($p, JSON_UNESCAPED_UNICODE);
+    $sql = gn_is_mysql() ? 'INSERT INTO progress (uid, data, updated) VALUES (?,?,?) ON DUPLICATE KEY UPDATE data=VALUES(data), updated=VALUES(updated)'
+                         : 'INSERT INTO progress (uid, data, updated) VALUES (?,?,?) ON CONFLICT(uid) DO UPDATE SET data=excluded.data, updated=excluded.updated';
+    $db->prepare($sql)->execute([$uid, $json, $now]);
+    $vals = ['race' => $p['lap'], 'tetris' => $p['brick'][0], 'racing' => $p['brick'][1], 'dish' => $p['dish'], 'snack' => ($p['snack']['day'] ?? 1) > 1 ? $p['snack']['day'] : 0];
+    $up = gn_is_mysql() ? 'INSERT INTO scores (uid, game, value, at) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE value=VALUES(value), at=VALUES(at)'
+                        : 'INSERT INTO scores (uid, game, value, at) VALUES (?,?,?,?) ON CONFLICT(uid, game) DO UPDATE SET value=excluded.value, at=excluded.at';
+    $st = $db->prepare($up);
+    foreach ($vals as $g => $v) { if ($v > 0) $st->execute([$uid, $g, $v, $now]); }
+}
+
+// ---- outgoing HTTPS calls to Kick, Google and Facebook ----
+function gn_http(string $method, string $url, array $form = [], array $headers = []): array {
+    $ch = curl_init($url);
+    $h = array_merge(['Accept: application/json'], $headers);
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_HTTPHEADER => $h, CURLOPT_USERAGENT => 'GoatedNoobieCity/1.0']);
+    if ($method === 'POST') { curl_setopt($ch, CURLOPT_POST, true); curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($form)); }
+    $body = curl_exec($ch);
+    $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    $data = is_string($body) ? json_decode($body, true) : null;
+    return [$code, is_array($data) ? $data : []];
+}
+
+function gn_provider(string $p): ?array {
+    $cfg = gn_config();
+    if (!in_array($p, ['kick', 'google', 'facebook'], true)) return null;
+    $c = $cfg[$p] ?? null;
+    if (!is_array($c) || empty($c['client_id']) || empty($c['client_secret'])) return null;
+    $c['redirect'] = gn_base_url() . '/api/cb-' . $p . '.php';
+    return $c;
+}
+
+function gn_b64url(string $s): string { return rtrim(strtr(base64_encode($s), '+/', '-_'), '='); }

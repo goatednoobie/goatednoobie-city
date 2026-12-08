@@ -1,0 +1,4 @@
+# helper files are only included by the other scripts, never opened directly
+<FilesMatch "^_">
+  Require all denied
+</FilesMatch>
