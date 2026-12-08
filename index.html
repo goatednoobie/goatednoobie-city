@@ -2389,6 +2389,15 @@ function buildNostalgia(){
       c.fillStyle='rgba(0,0,0,.18)';for(let y=0;y<H;y+=4)c.fillRect(0,y,Wd,2)});
     const sc=new THREE.Mesh(new THREE.PlaneGeometry(1.3,1),unlit(new THREE.MeshBasicMaterial({map:scr,color:new THREE.Color(1.5,1.5,1.5)}),{key:'s'}));sc.position.set(0,1.52,.66);g.add(sc);
     [-1,1].forEach(sd=>{const an=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,1,4),tm('#888888'));an.position.set(sd*.3,2.55,-.2);an.rotation.z=sd*.5;g.add(an)});addCircle(p2[0],p2[1],1,2.3)}
+  // giant open album on a lectern
+  {const b=at(0,0),g=new THREE.Group();g.position.set(b[0],0,b[1]);g.rotation.y=Math.PI/4;scene.add(g);
+    const st=new THREE.Mesh(new THREE.CylinderGeometry(.25,.4,1.6,10),tm('#6a4024'));st.position.y=.8;st.castShadow=true;g.add(st);
+    const desk=new THREE.Mesh(new THREE.BoxGeometry(3.6,.15,2.4),tm('#7a4a2a'));desk.position.set(0,1.65,0);desk.rotation.x=.45;desk.castShadow=true;g.add(desk);
+    const tl=new THREE.TextureLoader();const pg=(src,x,ry)=>{const tx=tl.load(src);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;const m2=new THREE.Mesh(new THREE.PlaneGeometry(1.55,2.15),unlit(new THREE.MeshBasicMaterial({map:tx,color:new THREE.Color(1.15,1.15,1.15)}),{key:'s'}));
+      const pv=new THREE.Group();pv.position.set(0,1.78,0);pv.rotation.x=.45-Math.PI/2;g.add(pv);m2.position.set(x,0,.02);m2.rotation.x=0;m2.rotation.y=ry;pv.add(m2);return pv};
+    const pv=pg('album/p01.jpg',-.8,.12);pg('album/p02.jpg',.8,-.12);
+    addCircle(b[0],b[1],1.2,2.2)}
+  {const q=at(4.8,-5.8);buildBrickConsole(q[0],q[1])}
   {const hz=at(-2.9,-1.8);zone('hanout',hz[0],hz[1])}
   clears.push({x:C[0],z:C[1],r:11});
 }
