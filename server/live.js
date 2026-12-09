@@ -12,7 +12,7 @@ const MAX_PER_IP = +process.env.MAX_PER_IP || 6;
 const ORIGINS = (process.env.ORIGINS || 'https://goatednoobie.live,https://www.goatednoobie.live').split(',').map(s => s.trim()).filter(Boolean);
 const TICK_MS = 100;
 
-const GAMES = new Set(['race', 'tetris', 'racing', 'dish', 'snack']);
+const GAMES = new Set(['race', 'tetris', 'racing', 'dish', 'snack', 'farm']);
 const server = http.createServer((req, res) => {
   // leaderboard changed: only from the PHP API on this same machine (nginx never forwards this path)
   if (req.url === '/_notify' && req.method === 'POST') {
