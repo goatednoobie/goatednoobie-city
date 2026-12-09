@@ -2720,7 +2720,8 @@ function mpInit(){if(MP.ws||!SRV||!/^https?:$/.test(location.protocol))return;le
     if(m.t==='w'){MP.id=m.you;MP.on=true;MP.tries=0;MP.count=m.c||1;ws.send(JSON.stringify({t:'n',n:mpName()}));MP.sent.x=1e9;(m.all||[]).forEach(a=>{const p=mpSetPeer(a[0],a[2],a[3],a[4],a[5],a[6],a[7]||m.ts||0,false,a[8]);if(p)mpSetName(p,a[1])});mpHud()}
     else if(m.t==='s'){MP.count=m.c||MP.count;(m.p||[]).forEach(a=>mpSetPeer(a[0],a[1],a[2],a[3],a[4],a[5],a[6]||m.ts||0,false,a[7]));mpHud()}
     else if(m.t==='n'){const p=MP.peers.get(m.id)||mpSetPeer(m.id,0,0,0,0,0,0,true);if(p)mpSetName(p,m.n)}
-    else if(m.t==='x')mpDrop(m.id)};
+    else if(m.t==='x')mpDrop(m.id)
+    else if(m.t==='b')(m.g||[]).forEach(g=>{if(boardCache[g])boardCache[g].t=-1e9;if(g==='race'||(panelOpen==='race'&&lbTab===g))setTimeout(()=>loadBoard(g,true),Math.random()*1200)})};   // a leaderboard changed somewhere: refresh it
   ws.onclose=()=>{const was=MP.on;MP.on=false;MP.ws=null;for(const id of [...MP.peers.keys()])mpDrop(id);mpHud();if(++MP.tries<=(was?30:3)){clearTimeout(MP.timer);MP.timer=setTimeout(mpInit,Math.min(30000,1500*MP.tries))}};
   ws.onerror=()=>{}}
 function mpRetrack(){if(MP.on&&MP.ws&&MP.ws.readyState===1)MP.ws.send(JSON.stringify({t:'n',n:mpName()}))}

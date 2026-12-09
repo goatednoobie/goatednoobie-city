@@ -12,7 +12,17 @@ const MAX_PER_IP = +process.env.MAX_PER_IP || 6;
 const ORIGINS = (process.env.ORIGINS || 'https://goatednoobie.live,https://www.goatednoobie.live').split(',').map(s => s.trim()).filter(Boolean);
 const TICK_MS = 100;
 
+const GAMES = new Set(['race', 'tetris', 'racing', 'dish', 'snack']);
 const server = http.createServer((req, res) => {
+  // leaderboard changed: only from the PHP API on this same machine (nginx never forwards this path)
+  if (req.url === '/_notify' && req.method === 'POST') {
+    const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress) && !req.headers['x-forwarded-for'];
+    if (!local) { res.writeHead(403); res.end(); return; }
+    let body = ''; req.on('data', d => { if (body.length < 512) body += d; });
+    req.on('end', () => { let g = []; try { g = (JSON.parse(body).g || []).filter(x => GAMES.has(x)); } catch {}
+      if (g.length) broadcast({ t: 'b', g }); res.writeHead(204); res.end(); });
+    return;
+  }
   if (req.url === '/live/health') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ ok: true, online: clients.size })); return; }
   res.writeHead(404); res.end();
 });

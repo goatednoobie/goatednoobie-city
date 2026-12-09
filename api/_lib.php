@@ -157,8 +157,22 @@ function gn_save_progress(int $uid, array $p): void {
     $vals = ['race' => $p['lap'], 'tetris' => $p['brick'][0], 'racing' => $p['brick'][1], 'dish' => $p['dish'], 'snack' => ($p['snack']['day'] ?? 1) > 1 ? $p['snack']['day'] : 0];
     $up = gn_is_mysql() ? 'INSERT INTO scores (uid, game, value, at) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE value=VALUES(value), at=VALUES(at)'
                         : 'INSERT INTO scores (uid, game, value, at) VALUES (?,?,?,?) ON CONFLICT(uid, game) DO UPDATE SET value=excluded.value, at=excluded.at';
-    $st = $db->prepare($up);
-    foreach ($vals as $g => $v) { if ($v > 0) $st->execute([$uid, $g, $v, $now]); }
+    $old = [];
+    $q = $db->prepare('SELECT game, value FROM scores WHERE uid = ?'); $q->execute([$uid]);
+    foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) $old[$r['game']] = (int)$r['value'];
+    $st = $db->prepare($up); $changed = [];
+    foreach ($vals as $g => $v) { if ($v > 0) { $st->execute([$uid, $g, $v, $now]); if (($old[$g] ?? null) !== (int)$v) $changed[] = $g; } }
+    if ($changed) gn_notify_live($changed);
+}
+
+// Tell the live server (same machine) that some leaderboards changed, so every open page refreshes them.
+function gn_notify_live(array $games): void {
+    if (!function_exists('curl_init')) return;
+    $ch = curl_init('http://127.0.0.1:8787/_notify');
+    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => json_encode(['g' => array_values($games)]),
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json'], CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT_MS => 200, CURLOPT_TIMEOUT_MS => 400]);
+    @curl_exec($ch);
 }
 
 // ---- outgoing HTTPS calls to Kick, Google and Facebook ----
