@@ -2710,21 +2710,19 @@ function buildNostalgia(){
 
 /* ================= main loop ================= */
 let mapT=0;
-/* ================= Live visitors: see other people walking around the city (Supabase Realtime) ================= */
-const MP={on:false,busy:false,ch:null,id:Math.random().toString(36).slice(2,10),peers:new Map(),sent:{x:1e9,z:1e9,r:0,h:1},sendT:0,beatT:0,count:1};
-function mpName(){return (ME&&ME.name)?ME.name:'Guest '+MP.id.slice(0,3).toUpperCase()}
+/* ================= Live visitors: see other people walking around the city (own WebSocket server at /live) ================= */
+const MP={on:false,ws:null,id:null,peers:new Map(),sent:{x:1e9,z:1e9,r:0,h:1},sendT:0,beatT:0,count:1,tries:0,timer:0};
+function mpName(){return (ME&&ME.name)?ME.name:'Guest '+(MP.id||'xxx').slice(-3).toUpperCase()}
 function mpCleanName(n){return String(n||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,22)||'Guest'}
-async function mpInit(){if(MP.busy||MP.on||!SRV)return;MP.busy=true;try{
-  const r=await api('rt.php');const c=r&&r.ok&&r.j;if(!c||!c.url||!c.key)return;
-  const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-  const sb=createClient(c.url,c.key,{auth:{persistSession:false,autoRefreshToken:false},realtime:{params:{eventsPerSecond:10}}});
-  const ch=sb.channel('gn-city',{config:{broadcast:{self:false,ack:false},presence:{key:MP.id}}});
-  ch.on('broadcast',{event:'p'},m=>mpRecv(m.payload));
-  ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState();MP.count=Math.max(1,Object.keys(st).length);
-    for(const id of [...MP.peers.keys()])if(!st[id])mpDrop(id);for(const k in st){const p=MP.peers.get(k),meta=st[k]&&st[k][0];if(p&&meta)mpSetName(p,meta.n)}mpHud()});
-  ch.subscribe(async s=>{if(s==='SUBSCRIBED'){MP.ch=ch;MP.on=true;await ch.track({n:mpName()});MP.sent.x=1e9;mpHud()}else if(s==='CLOSED'||s==='CHANNEL_ERROR'){MP.on=false;mpHud()}});
- }catch(e){console.warn('live visitors off',e)}finally{MP.busy=false}}
-function mpRetrack(){if(MP.on&&MP.ch)MP.ch.track({n:mpName()}).catch(()=>{})}
+function mpInit(){if(MP.ws||!SRV||!/^https?:$/.test(location.protocol))return;let ws;try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/live')}catch(e){return}MP.ws=ws;
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}
+    if(m.t==='w'){MP.id=m.you;MP.on=true;MP.tries=0;MP.count=m.c||1;ws.send(JSON.stringify({t:'n',n:mpName()}));MP.sent.x=1e9;(m.all||[]).forEach(a=>{mpSetPeer(a[0],a[2],a[3],a[4],a[5],a[6],true);const p=MP.peers.get(a[0]);if(p)mpSetName(p,a[1])});mpHud()}
+    else if(m.t==='s'){MP.count=m.c||MP.count;(m.p||[]).forEach(a=>mpSetPeer(a[0],a[1],a[2],a[3],a[4],a[5]));mpHud()}
+    else if(m.t==='n'){const p=MP.peers.get(m.id)||mpSetPeer(m.id,0,0,0,0,0,true,true);if(p)mpSetName(p,m.n)}
+    else if(m.t==='x')mpDrop(m.id)};
+  ws.onclose=()=>{const was=MP.on;MP.on=false;MP.ws=null;for(const id of [...MP.peers.keys()])mpDrop(id);mpHud();if(++MP.tries<=(was?30:3)){clearTimeout(MP.timer);MP.timer=setTimeout(mpInit,Math.min(30000,1500*MP.tries))}};
+  ws.onerror=()=>{}}
+function mpRetrack(){if(MP.on&&MP.ws&&MP.ws.readyState===1)MP.ws.send(JSON.stringify({t:'n',n:mpName()}))}
 function mpAvatar(){const g=hero.clone(true),b=g.children[0],ix=k=>hero.children[0].children.indexOf(heroP[k]);
   const P={g,body:b,legL:b.children[ix('legL')],legR:b.children[ix('legR')],armL:b.children[ix('armL')],armR:b.children[ix('armR')]};
   g.traverse(o=>{if(o.isMesh&&o.geometry.type==='ConeGeometry')o.visible=false});
@@ -2733,26 +2731,22 @@ function mpAvatar(){const g=hero.clone(true),b=g.children[0],ix=k=>hero.children
 function mpSetName(p,n){n=mpCleanName(n);if(p.name===n)return;p.name=n;const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.font='800 54px Cairo,system-ui,sans-serif';
   const w=Math.min(500,g.measureText(n).width+56);g.fillStyle='rgba(20,12,34,.72)';g.beginPath();g.roundRect((512-w)/2,22,w,84,42);g.fill();g.fillStyle='#ffffff';g.textAlign='center';g.textBaseline='middle';g.fillText(n,256,66);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;if(p.tag.material.map)p.tag.material.map.dispose();p.tag.material.map=t;p.tag.material.needsUpdate=true}
-function mpRecv(d){if(!d||typeof d.id!=='string'||d.id===MP.id||!isFinite(d.x)||!isFinite(d.z))return;const now=performance.now();let p=MP.peers.get(d.id);
-  if(!p){if(MP.peers.size>=60)return;p=mpAvatar();p.id=d.id;p.x=d.x;p.y=d.y||0;p.z=d.z;p.r=d.r||0;p.vx=p.vz=0;p.t=now;p.ph=0;MP.peers.set(d.id,p);p.g.position.set(p.x,p.y,p.z);mpSetName(p,d.n)}
-  else{if(now-p.t<60)return;const dt=(now-p.t)/1000;p.vx=Math.max(-12,Math.min(12,(d.x-p.tx)/dt));p.vz=Math.max(-12,Math.min(12,(d.z-p.tz)/dt));if(d.m===0)p.vx=p.vz=0;p.t=now;if(d.n)mpSetName(p,d.n)}
-  p.tx=d.x;p.ty=d.y||0;p.tz=d.z;p.tr=d.r||0;p.vis=d.h!==0;p.seen=now}
+function mpSetPeer(id,x,y,z,r,h,snap,hidden){if(typeof id!=='string'||id===MP.id||!isFinite(x)||!isFinite(z))return null;const now=performance.now();let p=MP.peers.get(id);
+  if(!p){if(MP.peers.size>=120)return null;p=mpAvatar();p.id=id;p.tx=x;p.ty=y||0;p.tz=z;p.tr=r||0;p.vx=p.vz=0;p.t=now;p.ph=0;MP.peers.set(id,p);p.g.position.set(x,y||0,z);p.g.rotation.y=r||0;mpSetName(p,'Guest')}
+  else if(!snap){const dt=Math.max(.05,(now-p.t)/1000);p.vx=Math.max(-14,Math.min(14,(x-p.tx)/dt));p.vz=Math.max(-14,Math.min(14,(z-p.tz)/dt));p.t=now}
+  p.tx=x;p.ty=y||0;p.tz=z;p.tr=r||0;p.vis=!hidden&&h!==0;p.seen=now;if(snap){p.vx=p.vz=0;p.g.position.set(x,y||0,z)}return p}
 function mpDrop(id){const p=MP.peers.get(id);if(!p)return;scene.remove(p.g);if(p.tag.material.map)p.tag.material.map.dispose();MP.peers.delete(id)}
 function mpHud(){const el=$('#bLive');if(!el)return;el.hidden=!MP.on;$('#liveN').textContent=MP.count}
-function mpTick(dt){if(!MP.on)return;const now=performance.now();
-  // send: fewer updates as the crowd grows, so the whole city stays inside the free message budget
-  const N=MP.count,iv=Math.min(3,Math.max(.22,N*(N-1)/60));MP.sendT-=dt;MP.beatT-=dt;
-  const x=+hero.position.x.toFixed(2),z=+hero.position.z.toFixed(2),r=+hero.rotation.y.toFixed(2),h=hero.visible?1:0,moved=Math.hypot(x-MP.sent.x,z-MP.sent.z)>.05||Math.abs(r-MP.sent.r)>.05||h!==MP.sent.h;
-  if(MP.ch&&MP.sendT<=0&&(moved||MP.beatT<=0)&&N>1){const still=!moved;MP.ch.send({type:'broadcast',event:'p',payload:{id:MP.id,x,y:+hero.position.y.toFixed(2),z,r,h,m:still?0:1,n:mpName()}}).catch(()=>{});
-    MP.sent={x,z,r,h};MP.sendT=iv;MP.beatT=12}
-  // draw: glide each visitor toward where they are heading
-  for(const p of MP.peers.values()){if(now-p.seen>45000){mpDrop(p.id);continue}const age=Math.min((now-p.t)/1000,iv*1.3),px=p.tx+p.vx*age,pz=p.tz+p.vz*age,k=1-Math.exp(-9*dt);
+function mpTick(dt){const now=performance.now();
+  if(MP.on&&MP.ws&&MP.ws.readyState===1){MP.sendT-=dt;MP.beatT-=dt;
+    const x=+hero.position.x.toFixed(2),z=+hero.position.z.toFixed(2),r=+hero.rotation.y.toFixed(2),h=hero.visible?1:0,moved=Math.hypot(x-MP.sent.x,z-MP.sent.z)>.03||Math.abs(r-MP.sent.r)>.04||h!==MP.sent.h;
+    if(MP.sendT<=0&&(moved||MP.beatT<=0)){MP.ws.send(JSON.stringify({t:'p',x,y:+hero.position.y.toFixed(2),z,r,h}));MP.sent={x,z,r,h};MP.sendT=.1;MP.beatT=15}}
+  for(const p of MP.peers.values()){if(now-p.seen>90000&&!p.vis){continue}const age=Math.min((now-p.t)/1000,.25),moving=now-p.t<400,px=p.tx+(moving?p.vx*age:0),pz=p.tz+(moving?p.vz*age:0),k=1-Math.exp(-12*dt);
     const ox=p.g.position.x,oz=p.g.position.z;p.g.position.x+=(px-ox)*k;p.g.position.z+=(pz-oz)*k;p.g.position.y+=(p.ty-p.g.position.y)*k;
-    let dr=p.tr-p.g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));p.g.rotation.y+=dr*k;p.g.visible=p.vis;
+    let dr=p.tr-p.g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));p.g.rotation.y+=dr*k;p.g.visible=!!p.vis;
     const sp=Math.hypot(p.g.position.x-ox,p.g.position.z-oz)/Math.max(dt,1e-3);p.ph+=dt*sp*1.9;const sw=Math.sin(p.ph)*.8*Math.min(1,sp/5);
     p.legL.rotation.x=sw;p.legR.rotation.x=-sw;p.armL.rotation.x=-sw*.8;p.armR.rotation.x=sw*.8}}
-addEventListener('pagehide',()=>{try{MP.ch&&MP.ch.untrack()}catch(e){}});
-if(location.hash==='#debug')window.__gnMP={recv:d=>mpRecv(d),MP,hud:()=>{MP.on=true;mpHud()}};
+if(location.hash==='#debug')window.__gnMP={MP,init:()=>{SRV=true;mpInit()}};
 function tick(){
   const dt=Math.min(clock.getDelta(),.05);time+=dt;frame++;U.uTime.value=time;
   updTweens(dt);mpTick(dt);

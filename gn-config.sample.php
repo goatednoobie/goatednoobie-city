@@ -8,6 +8,4 @@ return [
     'kick'     => ['client_id' => '', 'client_secret' => ''],
     'google'   => ['client_id' => '', 'client_secret' => ''],
     'facebook' => ['client_id' => '', 'client_secret' => ''],
-    // Live visitors: Supabase project URL + the PUBLIC anon (or sb_publishable_...) key. Never the secret/service_role key.
-    'supabase' => ['url' => '', 'anon_key' => ''],
 ];
