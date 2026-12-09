@@ -77,6 +77,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--saffron);outline-of
 #hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);text-align:center;background:var(--glass);border-radius:14px;padding:6px 14px;font-size:13px;color:var(--mute);backdrop-filter:blur(6px)}
 #racehud{position:absolute;bottom:108px;left:50%;transform:translateX(-50%);background:var(--glass);backdrop-filter:blur(6px);border-radius:16px;padding:6px 20px;text-align:center;min-width:180px;pointer-events:none}
 #rhTime{font:400 34px/1.05 Lalezar,Cairo,sans-serif;color:#fff;font-variant-numeric:tabular-nums}#rhSub{font-size:13px;color:var(--mute);font-weight:600;white-space:nowrap}#rhMsg{font-size:14px;font-weight:800;color:var(--saffron);min-height:0}
+.hb.live{display:inline-flex;align-items:center;gap:6px;cursor:default}.hb.live i{width:8px;height:8px;border-radius:50%;background:#53fc18;box-shadow:0 0 8px #53fc18;animation:lvp 1.6s infinite}@keyframes lvp{50%{opacity:.35}}.hb.live[hidden]{display:none}
 .hb.join{background:#ffc21a;color:#1a0f2e;font-weight:800;display:inline-flex;align-items:center;gap:6px}.hb.join.me{background:var(--glass);color:#fff;max-width:170px}
 .hb.join img{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none}.hb.join span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .joinbtns{display:grid;gap:10px;margin:16px 0 10px}.jb{display:flex;align-items:center;gap:12px;min-height:52px;border-radius:14px;border:0;padding:0 16px;font:700 16px Cairo,system-ui,sans-serif;cursor:pointer;text-align:start}
@@ -303,7 +304,7 @@ body.inside #mini{visibility:hidden}
 <div id="hud" hidden>
   <div class="tl"><div class="tl-row"><span class="brand">GoatedNoobie</span><div id="music" class="mp3"><span class="mp3-ring"></span><div class="mp3-rim"><button id="mPrev"><svg viewBox="0 0 24 12"><path d="M12 1v10L4 6zM20 1v10l-8-5z"/></svg></button><button id="mNext"><svg viewBox="0 0 24 12"><path d="M4 1v10l8-5zM12 1v10l8-5z"/></svg></button><label class="mp3-vol"><span>VOL</span><input id="mVol" type="range" min="0" max="10" step="1"></label></div><div class="mp3-body"><span class="mp3-dots"><i></i><i></i><i></i></span><button id="mMute" class="mp3-play"></button><div class="mp3-scr"><i class="mp3-t">DIGITAL MP3 PLAYER</i><div class="mp3-lcd"><span class="mp3-eq"><b></b><b></b><b></b><b></b></span><div class="mp3-mq"><span id="mName"></span></div></div><i class="mp3-t">MP3/WMA/REC</i></div><div class="mp3-cap"><i>USB</i></div></div></div></div><span class="chip"><span data-i="tagines"></span> <b id="eggs">0/5</b></span><canvas id="mini" width="236" height="236" aria-label="Map"></canvas></div>
   <div class="tr">
-    <button class="hb join" id="bJoin"><img id="joinAv" alt="" referrerpolicy="no-referrer" hidden><span id="joinTx">Join</span></button><button class="hb" id="bMap" data-i="map"></button><button class="hb" id="bMenu" aria-expanded="false">Menu</button><button class="hb more" id="bTime"></button><button class="hb more" id="bAch" data-i="ach"></button><button class="hb more" id="bBoard" data-i="lbBtn"></button>
+    <span class="hb live" id="bLive" hidden title="Live visitors"><i></i><b id="liveN">1</b></span><button class="hb join" id="bJoin"><img id="joinAv" alt="" referrerpolicy="no-referrer" hidden><span id="joinTx">Join</span></button><button class="hb" id="bMap" data-i="map"></button><button class="hb" id="bMenu" aria-expanded="false">Menu</button><button class="hb more" id="bTime"></button><button class="hb more" id="bAch" data-i="ach"></button><button class="hb more" id="bBoard" data-i="lbBtn"></button>
     <button class="hb more" id="bQual"></button><button class="hb more" id="bStuck" data-i="stuck"></button><button class="hb more" id="bSound"></button><button class="hb more" id="bLang"></button><button class="hb more" id="bVR" hidden>VR</button><button class="hb more" id="bHelp" aria-label="Controls">?</button>
   </div>
   <div id="racehud" hidden><div id="rhTime">0:00.00</div><div id="rhSub"></div><div id="rhMsg"></div></div>
@@ -2313,7 +2314,7 @@ function updateJoinBtn(){const b=$('#bJoin'),im=$('#joinAv'),tx=$('#joinTx');if(
   if(ME){tx.textContent=ME.name;if(ME.avatar){im.src=ME.avatar;im.hidden=false}else im.hidden=true;b.setAttribute('aria-label',t('auProfile'))}
   else{tx.textContent=t('auJoin');im.hidden=true;b.setAttribute('aria-label',t('auJoin'))}}
 async function authInit(fromLogin){
-  try{const r=await api('me.php');if(!r.ok||!r.j||r.j.ok!==true)throw 0;SRV=true;PROV=r.j.providers||[];ME=r.j.user||null;
+  try{const r=await api('me.php');if(!r.ok||!r.j||r.j.ok!==true)throw 0;SRV=true;PROV=r.j.providers||[];ME=r.j.user||null;mpInit();mpRetrack();
     if(ME){applyProg(r.j.progress);await pushProg()}
     if(fromLogin){if(ME){toast(t('auWelcome')+', '+ME.name,PROVN[ME.provider]||'',3200);sfx('fanfare');burst(innerWidth/2,90,60,['#ffc21a','#53fc18','#fff','#ff4f8b']);if(panelOpen==='join')closePanel()}else toast(t('auFail'))}
     loadBoard('race',true)}
@@ -2322,7 +2323,7 @@ async function authInit(fromLogin){
 const PROVN={kick:'Kick',google:'Google',facebook:'Facebook'};
 function startLogin(p){if(!SRV||!PROV.includes(p))return;sfx('click');const u='/api/login.php?p='+p;const w=window.open(u+'&popup=1','gnlogin','width=520,height=720');if(!w)location.href=u}
 addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||!('gnLogin' in e.data))return;if(e.data.gnLogin)authInit(true);else toast(t('auFail'))});
-async function signOut(){try{await api('logout.php',{})}catch(e){}ME=null;updateJoinBtn();closePanel();toast(t('auOut'));if(boardCache.race)loadBoard('race',true)}
+async function signOut(){try{await api('logout.php',{})}catch(e){}ME=null;updateJoinBtn();mpRetrack();closePanel();toast(t('auOut'));if(boardCache.race)loadBoard('race',true)}
 let delArm=0;async function deleteAccount(){if(performance.now()-delArm>4000){delArm=performance.now();const b=$('#auDel');if(b)b.textContent=t('auDelSure');return}
   try{const r=await api('delete.php',{});if(r.ok){ME=null;updateJoinBtn();closePanel();toast(t('auDeleted'));loadBoard('race',true)}}catch(e){toast(t('auFail'))}}
 const JOIN_ICON={kick:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#0b0b0b"/><path fill="#53fc18" d="M5 4h4v5h2V7h2V5h2V4h4v5h-2v2h-2v2h2v2h2v5h-4v-1h-2v-2h-2v-2H9v5H5z"/></svg>',
@@ -2709,9 +2710,52 @@ function buildNostalgia(){
 
 /* ================= main loop ================= */
 let mapT=0;
+/* ================= Live visitors: see other people walking around the city (Supabase Realtime) ================= */
+const MP={on:false,busy:false,ch:null,id:Math.random().toString(36).slice(2,10),peers:new Map(),sent:{x:1e9,z:1e9,r:0,h:1},sendT:0,beatT:0,count:1};
+function mpName(){return (ME&&ME.name)?ME.name:'Guest '+MP.id.slice(0,3).toUpperCase()}
+function mpCleanName(n){return String(n||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,22)||'Guest'}
+async function mpInit(){if(MP.busy||MP.on||!SRV)return;MP.busy=true;try{
+  const r=await api('rt.php');const c=r&&r.ok&&r.j;if(!c||!c.url||!c.key)return;
+  const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+  const sb=createClient(c.url,c.key,{auth:{persistSession:false,autoRefreshToken:false},realtime:{params:{eventsPerSecond:10}}});
+  const ch=sb.channel('gn-city',{config:{broadcast:{self:false,ack:false},presence:{key:MP.id}}});
+  ch.on('broadcast',{event:'p'},m=>mpRecv(m.payload));
+  ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState();MP.count=Math.max(1,Object.keys(st).length);
+    for(const id of [...MP.peers.keys()])if(!st[id])mpDrop(id);for(const k in st){const p=MP.peers.get(k),meta=st[k]&&st[k][0];if(p&&meta)mpSetName(p,meta.n)}mpHud()});
+  ch.subscribe(async s=>{if(s==='SUBSCRIBED'){MP.ch=ch;MP.on=true;await ch.track({n:mpName()});MP.sent.x=1e9;mpHud()}else if(s==='CLOSED'||s==='CHANNEL_ERROR'){MP.on=false;mpHud()}});
+ }catch(e){console.warn('live visitors off',e)}finally{MP.busy=false}}
+function mpRetrack(){if(MP.on&&MP.ch)MP.ch.track({n:mpName()}).catch(()=>{})}
+function mpAvatar(){const g=hero.clone(true),b=g.children[0],ix=k=>hero.children[0].children.indexOf(heroP[k]);
+  const P={g,body:b,legL:b.children[ix('legL')],legR:b.children[ix('legR')],armL:b.children[ix('armL')],armR:b.children[ix('armR')]};
+  g.traverse(o=>{if(o.isMesh&&o.geometry.type==='ConeGeometry')o.visible=false});
+  const tag=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthWrite:false}));tag.position.y=2.55;tag.scale.set(2.4,.6,1);tag.renderOrder=5;g.add(tag);P.tag=tag;
+  g.userData.keep=true;g.scale.copy(hero.scale);scene.add(g);return P}
+function mpSetName(p,n){n=mpCleanName(n);if(p.name===n)return;p.name=n;const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.font='800 54px Cairo,system-ui,sans-serif';
+  const w=Math.min(500,g.measureText(n).width+56);g.fillStyle='rgba(20,12,34,.72)';g.beginPath();g.roundRect((512-w)/2,22,w,84,42);g.fill();g.fillStyle='#ffffff';g.textAlign='center';g.textBaseline='middle';g.fillText(n,256,66);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;if(p.tag.material.map)p.tag.material.map.dispose();p.tag.material.map=t;p.tag.material.needsUpdate=true}
+function mpRecv(d){if(!d||typeof d.id!=='string'||d.id===MP.id||!isFinite(d.x)||!isFinite(d.z))return;const now=performance.now();let p=MP.peers.get(d.id);
+  if(!p){if(MP.peers.size>=60)return;p=mpAvatar();p.id=d.id;p.x=d.x;p.y=d.y||0;p.z=d.z;p.r=d.r||0;p.vx=p.vz=0;p.t=now;p.ph=0;MP.peers.set(d.id,p);p.g.position.set(p.x,p.y,p.z);mpSetName(p,d.n)}
+  else{if(now-p.t<60)return;const dt=(now-p.t)/1000;p.vx=Math.max(-12,Math.min(12,(d.x-p.tx)/dt));p.vz=Math.max(-12,Math.min(12,(d.z-p.tz)/dt));if(d.m===0)p.vx=p.vz=0;p.t=now;if(d.n)mpSetName(p,d.n)}
+  p.tx=d.x;p.ty=d.y||0;p.tz=d.z;p.tr=d.r||0;p.vis=d.h!==0;p.seen=now}
+function mpDrop(id){const p=MP.peers.get(id);if(!p)return;scene.remove(p.g);if(p.tag.material.map)p.tag.material.map.dispose();MP.peers.delete(id)}
+function mpHud(){const el=$('#bLive');if(!el)return;el.hidden=!MP.on;$('#liveN').textContent=MP.count}
+function mpTick(dt){if(!MP.on)return;const now=performance.now();
+  // send: fewer updates as the crowd grows, so the whole city stays inside the free message budget
+  const N=MP.count,iv=Math.min(3,Math.max(.22,N*(N-1)/60));MP.sendT-=dt;MP.beatT-=dt;
+  const x=+hero.position.x.toFixed(2),z=+hero.position.z.toFixed(2),r=+hero.rotation.y.toFixed(2),h=hero.visible?1:0,moved=Math.hypot(x-MP.sent.x,z-MP.sent.z)>.05||Math.abs(r-MP.sent.r)>.05||h!==MP.sent.h;
+  if(MP.ch&&MP.sendT<=0&&(moved||MP.beatT<=0)&&N>1){const still=!moved;MP.ch.send({type:'broadcast',event:'p',payload:{id:MP.id,x,y:+hero.position.y.toFixed(2),z,r,h,m:still?0:1,n:mpName()}}).catch(()=>{});
+    MP.sent={x,z,r,h};MP.sendT=iv;MP.beatT=12}
+  // draw: glide each visitor toward where they are heading
+  for(const p of MP.peers.values()){if(now-p.seen>45000){mpDrop(p.id);continue}const age=Math.min((now-p.t)/1000,iv*1.3),px=p.tx+p.vx*age,pz=p.tz+p.vz*age,k=1-Math.exp(-9*dt);
+    const ox=p.g.position.x,oz=p.g.position.z;p.g.position.x+=(px-ox)*k;p.g.position.z+=(pz-oz)*k;p.g.position.y+=(p.ty-p.g.position.y)*k;
+    let dr=p.tr-p.g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));p.g.rotation.y+=dr*k;p.g.visible=p.vis;
+    const sp=Math.hypot(p.g.position.x-ox,p.g.position.z-oz)/Math.max(dt,1e-3);p.ph+=dt*sp*1.9;const sw=Math.sin(p.ph)*.8*Math.min(1,sp/5);
+    p.legL.rotation.x=sw;p.legR.rotation.x=-sw;p.armL.rotation.x=-sw*.8;p.armR.rotation.x=sw*.8}}
+addEventListener('pagehide',()=>{try{MP.ch&&MP.ch.untrack()}catch(e){}});
+if(location.hash==='#debug')window.__gnMP={recv:d=>mpRecv(d),MP,hud:()=>{MP.on=true;mpHud()}};
 function tick(){
   const dt=Math.min(clock.getDelta(),.05);time+=dt;frame++;U.uTime.value=time;
-  updTweens(dt);
+  updTweens(dt);mpTick(dt);
   if(TG&&TG.lid.userData.float&&!reduce){const L=TG.lid;L.position.y=4.4+Math.sin(time*1.6)*.25;L.rotation.y=time*.4;L.rotation.z=Math.sin(time*1.1)*.05;L.rotation.x=Math.cos(time*.9)*.05}
   const paused=!!(panelOpen||gameOpen||mapOpen||achOpen||snackOpen||albumOpen||brickOpen||inspOpen);const inp=paused?{x:0,y:0,l:0}:inputVec();
   if(xrSession){vrUpdate(dt)}
