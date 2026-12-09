@@ -2483,6 +2483,50 @@ function buildCassette(simple){const T=casTextures(),G=new THREE.Group(),D=.24,W
   G.userData.tick=dt=>{if(!dir)return;a=Math.min(1,Math.max(0,a+dir*dt*.22));const [l,r]=setR(),w=dir*13;ang+=w*dt;hL.rotation.z=ang;pen.rotation.z=ang;hR.rotation.z-=0;hR.rotation.z+=w*dt*l/r;if(a>=1||a<=0){dir=0;casClick(false)}};
   G.userData.act=()=>{dir=dir?-dir:(a>.5?-1:1);casClick(true)};
   G.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return G}
+// --- SOLIDARITY BADGE 1999: domed pin-back button, crimped metal back, pin that opens ---
+let BDG_TEX=null;
+function bdgTextures(){if(BDG_TEX)return BDG_TEX;const R=Math.random,S=1024,C=512;
+  const [fc,fg]=cvs(S,S);const gr=fg.createRadialGradient(C,C*.9,40,C,C,C);gr.addColorStop(0,'#2b8f58');gr.addColorStop(1,'#16603a');fg.fillStyle=gr;fg.fillRect(0,0,S,S);
+  for(let i=0;i<3000;i++){fg.fillStyle=`rgba(255,255,255,${R()*.05})`;fg.fillRect(R()*S,R()*S,2,2)}
+  // original motif: a ring of children holding hands around a heart
+  const cx=C,cy=395,rr=175;fg.strokeStyle='#f6edd6';fg.fillStyle='#f6edd6';fg.lineCap='round';fg.lineWidth=20;
+  for(let i=0;i<10;i++){const a=i/10*Math.PI*2-Math.PI/2,x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr,nx=Math.cos(a),ny=Math.sin(a);
+    fg.beginPath();fg.arc(x+nx*42,y+ny*42,19,0,7);fg.fill();fg.beginPath();fg.moveTo(x+nx*18,y+ny*18);fg.lineTo(x-nx*26,y-ny*26);fg.stroke();
+    const a2=(i+1)/10*Math.PI*2-Math.PI/2;fg.beginPath();fg.moveTo(x+nx*10,y+ny*10);fg.quadraticCurveTo(cx+Math.cos((a+a2)/2)*(rr+34),cy+Math.sin((a+a2)/2)*(rr+34),cx+Math.cos(a2)*rr+Math.cos(a2)*10,cy+Math.sin(a2)*rr+Math.sin(a2)*10);fg.stroke()}
+  fg.fillStyle='#e0352b';fg.beginPath();fg.moveTo(cx,cy+70);fg.bezierCurveTo(cx-130,cy-10,cx-70,cy-110,cx,cy-45);fg.bezierCurveTo(cx+70,cy-110,cx+130,cy-10,cx,cy+70);fg.fill();
+  fg.fillStyle='#f6edd6';fg.textAlign='center';fg.direction='rtl';fg.font='800 112px Cairo,"Noto Naskh Arabic",Tahoma,sans-serif';fg.fillText('التضامن',C,720);
+  fg.fillRect(C-190,752,380,7);fg.direction='ltr';fg.font='900 104px Arial,sans-serif';fg.fillText('1999',C,860);
+  // cream rolled edge with grime and fading
+  fg.globalCompositeOperation='source-over';fg.lineWidth=44;fg.strokeStyle='#efe5cc';fg.beginPath();fg.arc(C,C,C-14,0,7);fg.stroke();
+  for(let i=0;i<70;i++){const a=R()*7,r=C-6-R()*34;fg.strokeStyle=`rgba(60,48,36,${.06+R()*.16})`;fg.lineWidth=1+R()*2.5;fg.beginPath();fg.arc(C,C,r,a,a+.05+R()*.4);fg.stroke()}
+  const fade=fg.createRadialGradient(C,C,C*.6,C,C,C);fade.addColorStop(0,'rgba(255,255,255,0)');fade.addColorStop(1,'rgba(255,240,210,.12)');fg.fillStyle=fade;fg.fillRect(0,0,S,S);
+  // mylar wrinkles for the bump
+  const [wc,wg]=cvs(S,S);wg.fillStyle='#808080';wg.fillRect(0,0,S,S);for(let i=0;i<90;i++){wg.strokeStyle=`rgba(${R()<.5?255:0},${R()<.5?255:0},${R()<.5?255:0},${.05+R()*.1})`;wg.lineWidth=1+R()*3;wg.beginPath();const x=R()*S,y=R()*S;wg.moveTo(x,y);wg.bezierCurveTo(x+R()*200-100,y+R()*200-100,x+R()*300-150,y+R()*300-150,x+R()*400-200,y+R()*400-200);wg.stroke()}
+  // crinkled tin back with the ridged crimp
+  const [bc,bg]=cvs(S,S);bg.fillStyle='#8d9196';bg.fillRect(0,0,S,S);for(let i=0;i<500;i++){const q=R()<.5?225:55;bg.strokeStyle=`rgba(${q},${q},${q+4},${.04+R()*.08})`;bg.lineWidth=1+R()*2;bg.beginPath();const x=R()*S,y=R()*S;bg.moveTo(x,y);for(let k=0;k<4;k++)bg.lineTo(x+R()*120-60,y+R()*120-60);bg.stroke()}
+  for(let i=0;i<180;i++){const a=i/180*Math.PI*2;bg.strokeStyle=i%2?'#5a5e63':'#d4d7da';bg.lineWidth=7;bg.beginPath();bg.moveTo(C+Math.cos(a)*(C-60),C+Math.sin(a)*(C-60));bg.lineTo(C+Math.cos(a)*C,C+Math.sin(a)*C);bg.stroke()}
+  BDG_TEX={front:texOf(fc,true),wrink:texOf(wc),back:texOf(bc,true)};return BDG_TEX}
+function planarLathe(pts,seg){const g=new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),seg),pa=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<pa.count;i++)uv.setXY(i,.5+pa.getX(i)/2,.5-pa.getZ(i)/2);g.rotateX(Math.PI/2);return g}
+function buildBadge(){const T=bdgTextures(),G=new THREE.Group();
+  const front=new THREE.Mesh(planarLathe([[0,.15],[.3,.145],[.6,.126],[.82,.095],[.93,.065],[.975,.04],[1,0],[.996,-.04],[.978,-.075],[.95,-.092]],128),new THREE.MeshPhysicalMaterial({map:T.front,roughness:.55,clearcoat:1,clearcoatRoughness:.06,bumpMap:T.wrink,bumpScale:.6,side:THREE.DoubleSide}));G.add(front);
+  const tin=new THREE.MeshStandardMaterial({map:T.back,color:'#f2f4f7',metalness:.55,roughness:.42,bumpMap:T.back,bumpScale:1.2,side:THREE.DoubleSide});
+  const back=new THREE.Mesh(planarLathe([[.95,-.092],[.968,-.105],[.975,-.125],[.962,-.142],[.925,-.152],[.88,-.15],[.84,-.165],[.6,-.172],[0,-.175]],128),tin);G.add(back);
+  // the wire pin: hinge loops, long pin, catch
+  const wire=new THREE.MeshStandardMaterial({color:'#d5d8dc',metalness:1,roughness:.22}),zb=-.19;
+  const tab=(x)=>{const s=new THREE.Shape(),w=.2,h=.15,r=.05;s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);
+    const g=new THREE.ExtrudeGeometry(s,{depth:.012,bevelEnabled:true,bevelThickness:.004,bevelSize:.006,bevelSegments:2});const m=new THREE.Mesh(g,tin);m.position.set(x,0,-.19);G.add(m)};tab(-.52);tab(.56);
+  const hinge=new THREE.Group();hinge.position.set(-.52,0,zb);G.add(hinge);
+  for(const y of[-.03,.03]){const t=new THREE.Mesh(new THREE.TorusGeometry(.035,.009,10,28),wire);t.rotation.y=Math.PI/2;t.position.y=y;hinge.add(t)}
+  const d=new THREE.Mesh(new THREE.TorusGeometry(.06,.009,10,28,Math.PI),wire);d.position.set(-.03,0,-.01);d.rotation.set(0,Math.PI/2,Math.PI/2);hinge.add(d);
+  const pin=new THREE.Group();hinge.add(pin);const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,1.08,12).rotateZ(Math.PI/2),wire);shaft.position.x=.54;pin.add(shaft);
+  const pt=new THREE.Mesh(new THREE.ConeGeometry(.009,.05,12).rotateZ(-Math.PI/2),wire);pt.position.x=1.105;pin.add(pt);
+  const ccurve=new THREE.CatmullRomCurve3([new THREE.Vector3(.48,-.04,-.192),new THREE.Vector3(.56,-.05,-.2),new THREE.Vector3(.64,-.02,-.215),new THREE.Vector3(.66,.02,-.225),new THREE.Vector3(.6,.035,-.235),new THREE.Vector3(.5,.03,-.225)]);
+  G.add(new THREE.Mesh(new THREE.TubeGeometry(ccurve,40,.012,8,false),wire));
+  let open=0,goal=0;G.userData.open=false;
+  G.userData.tick=dt=>{open+=(goal-open)*(1-Math.pow(.004,dt));pin.rotation.y=open*.42;pin.position.z=-open*.01};
+  G.userData.act=()=>{G.userData.open=!G.userData.open;goal=G.userData.open?1:0;if(G.userData.open)INS.target=new THREE.Quaternion().setFromEuler(new THREE.Euler(.28,Math.PI+.55,0));sfx('click')};
+  G.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return G}
+
 let casSnd=null;
 function casClick(on){if(casSnd){try{casSnd.stop()}catch(e){}casSnd=null}if(!on||!AC||muted)return;const sr=AC.sampleRate,len=sr*5,b=AC.createBuffer(1,len,sr),d=b.getChannelData(0);
   for(let i=0;i<len;i++){const t=i/sr,ph=(t*26)%1;d[i]=(Math.random()*2-1)*(Math.exp(-ph*60)*.6+.04)}const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=2400;f.Q.value=.8;g.gain.value=.35;s.connect(f);f.connect(g);g.connect(sfxG);s.start();casSnd=s}
@@ -2495,7 +2539,12 @@ const VITRINE=[{id:'troumbiya',name:'TROUMBIYA',ar:'الطرومبية',build:bu
    btn:{en:'Rewind it with the pen',fr:'Rembobiner au stylo',ar:'رجّع الكاسيط بالستيلو'},
    desc:{en:'Every kid had one in his pocket. When the tape got tangled, or to save the walkman batteries, you pushed a hexagon pen into the reel and rewound it by hand. It fit the teeth perfectly, like it was made for it.',
     fr:'Chaque enfant en avait une dans la poche. Quand la bande s\'emmêlait, ou pour économiser les piles du walkman, on glissait un stylo hexagonal dans la bobine et on rembobinait à la main. Il s\'emboîtait parfaitement, comme s\'il était fait pour ça.',
-    ar:'كل واحد كانت عندو كاسيط فجيبو. ملي كيتلوى الشريط، ولا باش توفر البيلات ديال الووكمان، كتدخل الستيلو فالبكرة وترجعها بيدك. كان كيدخل مزيان فالسنان بحال إلا تصاوب ليها.'}}];
+    ar:'كل واحد كانت عندو كاسيط فجيبو. ملي كيتلوى الشريط، ولا باش توفر البيلات ديال الووكمان، كتدخل الستيلو فالبكرة وترجعها بيدك. كان كيدخل مزيان فالسنان بحال إلا تصاوب ليها.'}},
+  {id:'badge',name:'SHARAT TADAMON',ar:'شارة التضامن',build:()=>buildBadge(),center:0,size:2.35,base:[.12,-.32,0],
+   btn:()=>{const o=INS&&INS.item&&INS.item.userData.open;return o?{en:'Close the pin',fr:'Fermer l\'épingle',ar:'سدّ الإبرة'}:{en:'Turn it over · open the pin',fr:'Retourner · ouvrir l\'épingle',ar:'قلبها · حلّ الإبرة'}},
+   desc:{en:'Every year the solidarity campaign sold a little pin badge for a few dirhams, and the money went to families in need. Dads brought them home from work or the post office, and kids proudly pinned them on their school tablier.',
+    fr:'Chaque année, la campagne de solidarité vendait un petit badge à quelques dirhams, et l\'argent allait aux familles dans le besoin. Les papas les ramenaient du travail ou de la poste, et les enfants les accrochaient fièrement sur leur tablier d\'école.',
+    ar:'كل عام كانت حملة التضامن كتبيع شارة صغيرة بشي دريهمات، والفلوس كتمشي للعائلات المحتاجة. الواليد كانو كيجيبوها من الخدمة ولا من البوسطة، والدراري كيعلقوها بالفخر على الطابلية ديال المدرسة.'}}];
 let inspOpen=false,INS=null,insIdx=0;
 function insInit(){if(INS)return INS;const cv=$('#inspCv');const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.05;r.outputColorSpace=THREE.SRGBColorSpace;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
   const sc=new THREE.Scene(),cm=new THREE.PerspectiveCamera(32,1,.05,50);cm.position.set(0,.15,3.2);
@@ -2531,9 +2580,9 @@ function insLoop(now){if(!inspOpen){insRaf=0;return}const dt=Math.min(.05,(now-(
   if(!I.drag&&!I.target){if(Math.abs(I.vel.x)+Math.abs(I.vel.y)>.0004){I.rot(I.vel.x,I.vel.y);I.vel.x*=Math.pow(.04,dt);I.vel.y*=Math.pow(.04,dt)}else if(I.idle>2.5&&I.spin<=0)I.rot(dt*.35,0)}
   I.dist+=(I.distT-I.dist)*(1-Math.pow(.002,dt));const asp=I.cm.aspect,fk=asp<1?Math.min(2.3,.95/asp):1,ly=asp<1?.42:-.05;I.cm.position.set(0,.12+ly+.17,I.dist*fk);I.cm.lookAt(0,ly,0);I.r.render(I.sc,I.cm);insRaf=requestAnimationFrame(insLoop)}
 function insCord(v){INS.item&&INS.item.traverse(o=>{if(o.userData.cord)o.visible=v})}
-function insBtn(){const it=VITRINE[insIdx];if(it.btn){$('#inSpin').textContent=it.btn[lang]||it.btn.en;return}$('#inSpin').textContent=t(INS&&!INS.wound?'vWind':'vSpin')}
+function insBtn(){const it=VITRINE[insIdx];if(it.btn){const b=typeof it.btn==='function'?it.btn():it.btn;$('#inSpin').textContent=b[lang]||b.en;return}$('#inSpin').textContent=t(INS&&!INS.wound?'vWind':'vSpin')}
 function insWind(){if(insHum){try{insHum.stop()}catch(e){}insHum=null}INS.wound=true;INS.spin=0;INS.item.rotation.y=0;insCord(true);insReset();insBtn()}
-function insSpin(){if(!INS)return;if(INS.item.userData.act){INS.item.userData.act();return}if(!INS.wound)return insWind();if(INS.spin>0)return;INS.wound=false;insBtn();INS.spin=7;insCord(false);INS.target=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI-.38,0,0));INS.vel.x=INS.vel.y=0;INS.idle=0;INS.distT=VITRINE[insIdx].size*2.3;
+function insSpin(){if(!INS)return;if(INS.item.userData.act){INS.item.userData.act();insBtn();return}if(!INS.wound)return insWind();if(INS.spin>0)return;INS.wound=false;insBtn();INS.spin=7;insCord(false);INS.target=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI-.38,0,0));INS.vel.x=INS.vel.y=0;INS.idle=0;INS.distT=VITRINE[insIdx].size*2.3;
   if(AC&&!muted){const o=AC.createOscillator(),g=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain();o.type='sawtooth';o.frequency.value=150;l.frequency.value=22;lg.gain.value=40;l.connect(lg);lg.connect(o.frequency);
     const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=600;o.connect(f);f.connect(g);g.connect(sfxG);const t0=AC.currentTime;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.05,t0+.2);g.gain.linearRampToValueAtTime(.04,t0+4.2);g.gain.linearRampToValueAtTime(0,t0+5.4);
     o.frequency.linearRampToValueAtTime(90,t0+5.4);o.start(t0);l.start(t0);o.stop(t0+5.5);l.stop(t0+5.5);insHum=o}}
