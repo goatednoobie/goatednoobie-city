@@ -125,7 +125,7 @@ function gn_clean_progress($p): array {
     return [
         'ach' => (object)$ach,
         'eggs' => array_values($eggs),
-        'lap' => gn_int($p['lap'] ?? 0, 12000, 3600000),
+        'lap' => gn_int($p['lap'] ?? 0, 7000, 3600000),
         'dish' => gn_int($p['dish'] ?? 0, 0, 1000000),
         'brick' => [gn_int($brick[0] ?? 0, 0, 9999999), gn_int($brick[1] ?? 0, 0, 9999999)],
         'snack' => ['day' => gn_int($sn['day'] ?? 1, 1, 100000) ?: 1, 'money' => gn_int($sn['money'] ?? 0, 0, 100000000), 'xp' => gn_int($sn['xp'] ?? 0, 0, 100000000), 'ups' => (object)$ups],
