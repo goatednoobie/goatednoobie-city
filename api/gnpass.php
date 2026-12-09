@@ -172,6 +172,10 @@ try {
             $db->prepare('UPDATE gp_ideas SET status=?, reward=?, note=?, reviewed=?, reviewer=? WHERE id=?')->execute([$ok ? 'approved' : 'declined', $reward, mb_substr(trim((string)($b['note'] ?? '')), 0, 200), time(), $uid, $id]);
             if ($ok) gp_add((int)$row['uid'], $reward, 'idea approved');
         }
+    } elseif ($a === 'grant') {
+        // mods only: top up their own wallet for testing (no pass XP)
+        if (!gp_is_mod($u)) { $db->rollBack(); gn_json(['error' => 'forbidden'], 403); }
+        gp_add($uid, max(1, min(5000, (int)($b['amount'] ?? 0))), 'mod test coins', false);
     } else $msg = 'unknown';
     $db->commit();
 } catch (Throwable $e) {
