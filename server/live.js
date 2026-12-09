@@ -34,7 +34,7 @@ server.on('upgrade', (req, sock, head) => {
     const c = { id, ws, ip, name: 'Guest', st: null, dirty: false, named: false, tokens: 30, last: Date.now() };
     clients.set(id, c); perIp.set(ip, (perIp.get(ip) || 0) + 1);
     // hello: your id, everyone's names and last positions
-    send(ws, { t: 'w', you: id, c: clients.size, all: [...clients.values()].filter(o => o !== c && o.named).map(o => [o.id, o.name, ...(o.st || [0, 0, 0, 0, 0])]) });
+    send(ws, { t: 'w', ts: Date.now(), you: id, c: clients.size, all: [...clients.values()].filter(o => o !== c && o.named).map(o => [o.id, o.name, ...(o.st || [0, 0, 0, 0, 0, Date.now()])]) });
     ws.on('message', raw => {
       c.last = Date.now();
       if (--c.tokens < 0) return;               // more than ~20 messages a second: ignore
@@ -44,9 +44,9 @@ server.on('upgrade', (req, sock, head) => {
         c.name = clean(m.n); c.named = true;
         broadcast({ t: 'n', id, n: c.name }, c);
       } else if (m.t === 'p') {
-        const x = num(m.x, 5000), y = num(m.y, 500), z = num(m.z, 5000), r = num(m.r, 10);
+        const x = num(m.x, 5000), y = num(m.y, 500), z = num(m.z, 5000), r = num(typeof m.r === 'number' ? Math.atan2(Math.sin(m.r), Math.cos(m.r)) : 0, 4);
         if (x === null || z === null) return;
-        c.st = [x, y || 0, z, r || 0, m.h ? 1 : 0]; c.dirty = true;
+        c.st = [x, y || 0, z, r || 0, m.h ? 1 : 0, Date.now()]; c.dirty = true;
       }
     });
     ws.on('close', () => {
@@ -66,7 +66,7 @@ setInterval(() => {
     if (now - c.last > 60000) { c.ws.terminate(); continue; }   // silent for a minute: drop
     if (c.dirty && c.named) { moved.push([c.id, ...c.st]); c.dirty = false; }
   }
-  const s = JSON.stringify({ t: 's', c: clients.size, p: moved });
+  const s = JSON.stringify({ t: 's', ts: now, c: clients.size, p: moved });
   if (!moved.length && (now / TICK_MS | 0) % 20) return;     // nothing moved: only send the count every 2 s
   for (const c of clients.values()) if (c.ws.readyState === 1 && c.ws.bufferedAmount < 256 * 1024) c.ws.send(s);
 }, TICK_MS);

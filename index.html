@@ -2716,9 +2716,10 @@ function mpName(){return (ME&&ME.name)?ME.name:'Guest '+(MP.id||'xxx').slice(-3)
 function mpCleanName(n){return String(n||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,22)||'Guest'}
 function mpInit(){if(MP.ws||!SRV||!/^https?:$/.test(location.protocol))return;let ws;try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/live')}catch(e){return}MP.ws=ws;
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}
-    if(m.t==='w'){MP.id=m.you;MP.on=true;MP.tries=0;MP.count=m.c||1;ws.send(JSON.stringify({t:'n',n:mpName()}));MP.sent.x=1e9;(m.all||[]).forEach(a=>{mpSetPeer(a[0],a[2],a[3],a[4],a[5],a[6],true);const p=MP.peers.get(a[0]);if(p)mpSetName(p,a[1])});mpHud()}
-    else if(m.t==='s'){MP.count=m.c||MP.count;(m.p||[]).forEach(a=>mpSetPeer(a[0],a[1],a[2],a[3],a[4],a[5]));mpHud()}
-    else if(m.t==='n'){const p=MP.peers.get(m.id)||mpSetPeer(m.id,0,0,0,0,0,true,true);if(p)mpSetName(p,m.n)}
+    if(m.ts)mpClock(m.ts);
+    if(m.t==='w'){MP.id=m.you;MP.on=true;MP.tries=0;MP.count=m.c||1;ws.send(JSON.stringify({t:'n',n:mpName()}));MP.sent.x=1e9;(m.all||[]).forEach(a=>{const p=mpSetPeer(a[0],a[2],a[3],a[4],a[5],a[6],a[7]||m.ts||0);if(p)mpSetName(p,a[1])});mpHud()}
+    else if(m.t==='s'){MP.count=m.c||MP.count;(m.p||[]).forEach(a=>mpSetPeer(a[0],a[1],a[2],a[3],a[4],a[5],a[6]||m.ts||0));mpHud()}
+    else if(m.t==='n'){const p=MP.peers.get(m.id)||mpSetPeer(m.id,0,0,0,0,0,0,true);if(p)mpSetName(p,m.n)}
     else if(m.t==='x')mpDrop(m.id)};
   ws.onclose=()=>{const was=MP.on;MP.on=false;MP.ws=null;for(const id of [...MP.peers.keys()])mpDrop(id);mpHud();if(++MP.tries<=(was?30:3)){clearTimeout(MP.timer);MP.timer=setTimeout(mpInit,Math.min(30000,1500*MP.tries))}};
   ws.onerror=()=>{}}
@@ -2731,20 +2732,29 @@ function mpAvatar(){const g=hero.clone(true),b=g.children[0],ix=k=>hero.children
 function mpSetName(p,n){n=mpCleanName(n);if(p.name===n)return;p.name=n;const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.font='800 54px Cairo,system-ui,sans-serif';
   const w=Math.min(500,g.measureText(n).width+56);g.fillStyle='rgba(20,12,34,.72)';g.beginPath();g.roundRect((512-w)/2,22,w,84,42);g.fill();g.fillStyle='#ffffff';g.textAlign='center';g.textBaseline='middle';g.fillText(n,256,66);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;if(p.tag.material.map)p.tag.material.map.dispose();p.tag.material.map=t;p.tag.material.needsUpdate=true}
-function mpSetPeer(id,x,y,z,r,h,snap,hidden){if(typeof id!=='string'||id===MP.id||!isFinite(x)||!isFinite(z))return null;const now=performance.now();let p=MP.peers.get(id);
-  if(!p){if(MP.peers.size>=120)return null;p=mpAvatar();p.id=id;p.tx=x;p.ty=y||0;p.tz=z;p.tr=r||0;p.vx=p.vz=0;p.t=now;p.ph=0;MP.peers.set(id,p);p.g.position.set(x,y||0,z);p.g.rotation.y=r||0;mpSetName(p,'Guest')}
-  else if(!snap){const dt=Math.max(.05,(now-p.t)/1000);p.vx=Math.max(-14,Math.min(14,(x-p.tx)/dt));p.vz=Math.max(-14,Math.min(14,(z-p.tz)/dt));p.t=now}
-  p.tx=x;p.ty=y||0;p.tz=z;p.tr=r||0;p.vis=!hidden&&h!==0;p.seen=now;if(snap){p.vx=p.vz=0;p.g.position.set(x,y||0,z)}return p}
+const MP_DELAY=220;   // play other visitors this many ms in the past, so there are always two real positions to blend between
+function mpClock(ts){const d=Date.now()-ts;MP.off=MP.off==null||d<MP.off?d:MP.off+(d-MP.off)*.01}
+function mpSetPeer(id,x,y,z,r,h,ts,hidden){if(typeof id!=='string'||id===MP.id||!isFinite(x)||!isFinite(z))return null;let p=MP.peers.get(id);const t=ts||(Date.now()-(MP.off||0));
+  if(!p){if(MP.peers.size>=120)return null;p=mpAvatar();p.id=id;p.buf=[];p.ph=0;MP.peers.set(id,p);p.g.position.set(x,y||0,z);p.g.rotation.y=r||0;mpSetName(p,'Guest')}
+  if(hidden){p.hid=true;return p}p.hid=false;
+  const last=p.buf[p.buf.length-1];if(last&&t<=last.t)return p;
+  if(last&&Math.hypot(x-last.x,z-last.z)>10)p.buf.length=0;   // respawn / entered a building: jump straight there
+  if(last&&t-last.t>300)p.buf.push({...last,t:t-100});   // standing still, then starts walking: start from where they stood
+  p.buf.push({t,x,y:y||0,z,r:r||0,h:h!==0});if(p.buf.length>40)p.buf.shift();if(p.buf.length===1){p.g.position.set(x,y||0,z);p.g.rotation.y=r||0}return p}
 function mpDrop(id){const p=MP.peers.get(id);if(!p)return;scene.remove(p.g);if(p.tag.material.map)p.tag.material.map.dispose();MP.peers.delete(id)}
 function mpHud(){const el=$('#bLive');if(!el)return;el.hidden=!MP.on;$('#liveN').textContent=MP.count}
 function mpTick(dt){const now=performance.now();
   if(MP.on&&MP.ws&&MP.ws.readyState===1){MP.sendT-=dt;MP.beatT-=dt;
-    const x=+hero.position.x.toFixed(2),z=+hero.position.z.toFixed(2),r=+hero.rotation.y.toFixed(2),h=hero.visible?1:0,moved=Math.hypot(x-MP.sent.x,z-MP.sent.z)>.03||Math.abs(r-MP.sent.r)>.04||h!==MP.sent.h;
+    const x=+hero.position.x.toFixed(2),z=+hero.position.z.toFixed(2),r=+Math.atan2(Math.sin(hero.rotation.y),Math.cos(hero.rotation.y)).toFixed(2),h=hero.visible?1:0,moved=Math.hypot(x-MP.sent.x,z-MP.sent.z)>.03||Math.abs(r-MP.sent.r)>.04||h!==MP.sent.h;
     if(MP.sendT<=0&&(moved||MP.beatT<=0)){MP.ws.send(JSON.stringify({t:'p',x,y:+hero.position.y.toFixed(2),z,r,h}));MP.sent={x,z,r,h};MP.sendT=.1;MP.beatT=15}}
-  for(const p of MP.peers.values()){if(now-p.seen>90000&&!p.vis){continue}const age=Math.min((now-p.t)/1000,.25),moving=now-p.t<400,px=p.tx+(moving?p.vx*age:0),pz=p.tz+(moving?p.vz*age:0),k=1-Math.exp(-12*dt);
-    const ox=p.g.position.x,oz=p.g.position.z;p.g.position.x+=(px-ox)*k;p.g.position.z+=(pz-oz)*k;p.g.position.y+=(p.ty-p.g.position.y)*k;
-    let dr=p.tr-p.g.rotation.y;dr=Math.atan2(Math.sin(dr),Math.cos(dr));p.g.rotation.y+=dr*k;p.g.visible=!!p.vis;
-    const sp=Math.hypot(p.g.position.x-ox,p.g.position.z-oz)/Math.max(dt,1e-3);p.ph+=dt*sp*1.9;const sw=Math.sin(p.ph)*.8*Math.min(1,sp/5);
+  const rt=Date.now()-(MP.off||0)-MP_DELAY;
+  for(const p of MP.peers.values()){const B=p.buf;if(!B||!B.length){p.g.visible=false;continue}
+    while(B.length>2&&B[1].t<=rt)B.shift();
+    let x,y,z,r,v;const A=B[0],C=B[1];
+    if(C&&rt>A.t){const k=Math.min(1,(rt-A.t)/Math.max(1,C.t-A.t));x=A.x+(C.x-A.x)*k;y=A.y+(C.y-A.y)*k;z=A.z+(C.z-A.z)*k;let dr=C.r-A.r;dr=Math.atan2(Math.sin(dr),Math.cos(dr));r=A.r+dr*k;v=k<.5?A.h:C.h}
+    else{const L=rt<=A.t?A:B[B.length-1];x=L.x;y=L.y;z=L.z;r=L.r;v=L.h}
+    const ox=p.g.position.x,oz=p.g.position.z;p.g.position.set(x,y,z);p.g.rotation.y=r;p.g.visible=v&&!p.hid;
+    const sp=Math.hypot(x-ox,z-oz)/Math.max(dt,1e-3);p.sp=(p.sp||0)+(Math.min(sp,12)-(p.sp||0))*Math.min(1,dt*10);p.ph+=dt*p.sp*1.9;const sw=Math.sin(p.ph)*.8*Math.min(1,p.sp/5);
     p.legL.rotation.x=sw;p.legR.rotation.x=-sw;p.armL.rotation.x=-sw*.8;p.armR.rotation.x=sw*.8}}
 if(location.hash==='#debug')window.__gnMP={MP,init:()=>{SRV=true;mpInit()}};
 function tick(){
