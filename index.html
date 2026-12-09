@@ -1895,7 +1895,7 @@ function rUpdate(dt){const R=BK.R;if(R.crash){R.crash-=dt;if(R.crash<=0){R.crash
   let iv=RSPD[BK.speed-1];if(BK.held.rotate||BK.held.up)iv*=.45;R.acc+=dt;
   while(R.acc>=iv){R.acc-=iv;R.off=(R.off+1)%4;R.cars.forEach(c=>c.y++);
     const gone=R.cars.filter(c=>c.y>19);if(gone.length){R.cars=R.cars.filter(c=>c.y<=19);gone.forEach(()=>{R.passed++;BK.score+=10;bkBeep(1200,.025,.035);if(R.passed%12===0&&BK.speed<10){BK.speed++;bkBeep(990,.12,.06)}})}
-    if(--R.gap<=0){const l=bkR(2);R.cars.push({lane:l,y:-4});R.gap=l!==R.lastLane?9+bkR(4):5+bkR(5);R.lastLane=l}
+    if(--R.gap<=0){const l=bkR(2);R.cars.push({lane:l,y:-4});R.gap=l!==R.lastLane?7+Math.max(4,Math.ceil(400/RSPD[BK.speed-1]))+bkR(4):5+bkR(5);R.lastLane=l}
     if(rHit()){rCrash();break}}}
 function rDisplay(){const R=BK.R,D=bkGrid();for(let y=0;y<20;y++)if((y-R.off+400)%4!==3){D[y][0]=1;D[y][9]=1}
   R.cars.forEach(c=>carCells(c.lane,c.y).forEach(([x,y])=>{if(y>=0&&y<20)D[y][x]=1}));
