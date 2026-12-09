@@ -2717,8 +2717,8 @@ function mpCleanName(n){return String(n||'').replace(/[\u0000-\u001f<>]/g,'').tr
 function mpInit(){if(MP.ws||!SRV||!/^https?:$/.test(location.protocol))return;let ws;try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/live')}catch(e){return}MP.ws=ws;
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}
     if(m.ts)mpClock(m.ts);
-    if(m.t==='w'){MP.id=m.you;MP.on=true;MP.tries=0;MP.count=m.c||1;ws.send(JSON.stringify({t:'n',n:mpName()}));MP.sent.x=1e9;(m.all||[]).forEach(a=>{const p=mpSetPeer(a[0],a[2],a[3],a[4],a[5],a[6],a[7]||m.ts||0);if(p)mpSetName(p,a[1])});mpHud()}
-    else if(m.t==='s'){MP.count=m.c||MP.count;(m.p||[]).forEach(a=>mpSetPeer(a[0],a[1],a[2],a[3],a[4],a[5],a[6]||m.ts||0));mpHud()}
+    if(m.t==='w'){MP.id=m.you;MP.on=true;MP.tries=0;MP.count=m.c||1;ws.send(JSON.stringify({t:'n',n:mpName()}));MP.sent.x=1e9;(m.all||[]).forEach(a=>{const p=mpSetPeer(a[0],a[2],a[3],a[4],a[5],a[6],a[7]||m.ts||0,false,a[8]);if(p)mpSetName(p,a[1])});mpHud()}
+    else if(m.t==='s'){MP.count=m.c||MP.count;(m.p||[]).forEach(a=>mpSetPeer(a[0],a[1],a[2],a[3],a[4],a[5],a[6]||m.ts||0,false,a[7]));mpHud()}
     else if(m.t==='n'){const p=MP.peers.get(m.id)||mpSetPeer(m.id,0,0,0,0,0,0,true);if(p)mpSetName(p,m.n)}
     else if(m.t==='x')mpDrop(m.id)};
   ws.onclose=()=>{const was=MP.on;MP.on=false;MP.ws=null;for(const id of [...MP.peers.keys()])mpDrop(id);mpHud();if(++MP.tries<=(was?30:3)){clearTimeout(MP.timer);MP.timer=setTimeout(mpInit,Math.min(30000,1500*MP.tries))}};
@@ -2734,28 +2734,35 @@ function mpSetName(p,n){n=mpCleanName(n);if(p.name===n)return;p.name=n;const c=d
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;if(p.tag.material.map)p.tag.material.map.dispose();p.tag.material.map=t;p.tag.material.needsUpdate=true}
 const MP_DELAY=220;   // play other visitors this many ms in the past, so there are always two real positions to blend between
 function mpClock(ts){const d=Date.now()-ts;MP.off=MP.off==null||d<MP.off?d:MP.off+(d-MP.off)*.01}
-function mpSetPeer(id,x,y,z,r,h,ts,hidden){if(typeof id!=='string'||id===MP.id||!isFinite(x)||!isFinite(z))return null;let p=MP.peers.get(id);const t=ts||(Date.now()-(MP.off||0));
+function mpSetPeer(id,x,y,z,r,h,ts,hidden,vi){if(typeof id!=='string'||id===MP.id||!isFinite(x)||!isFinite(z))return null;let p=MP.peers.get(id);const t=ts||(Date.now()-(MP.off||0));
   if(!p){if(MP.peers.size>=120)return null;p=mpAvatar();p.id=id;p.buf=[];p.ph=0;MP.peers.set(id,p);p.g.position.set(x,y||0,z);p.g.rotation.y=r||0;mpSetName(p,'Guest')}
   if(hidden){p.hid=true;return p}p.hid=false;
   const last=p.buf[p.buf.length-1];if(last&&t<=last.t)return p;
+  if(last&&last.v!==(Number.isInteger(vi)?vi:-1))p.buf.length=0;   // got in or out of a vehicle: switch straight away
   if(last&&Math.hypot(x-last.x,z-last.z)>10)p.buf.length=0;   // respawn / entered a building: jump straight there
   if(last&&t-last.t>300)p.buf.push({...last,t:t-100});   // standing still, then starts walking: start from where they stood
-  p.buf.push({t,x,y:y||0,z,r:r||0,h:h!==0});if(p.buf.length>40)p.buf.shift();if(p.buf.length===1){p.g.position.set(x,y||0,z);p.g.rotation.y=r||0}return p}
-function mpDrop(id){const p=MP.peers.get(id);if(!p)return;scene.remove(p.g);if(p.tag.material.map)p.tag.material.map.dispose();MP.peers.delete(id)}
+  p.buf.push({t,x,y:y||0,z,r:r||0,h:h!==0,v:Number.isInteger(vi)?vi:-1});if(p.buf.length>40)p.buf.shift();if(p.buf.length===1){p.g.position.set(x,y||0,z);p.g.rotation.y=r||0}return p}
+function mpDrop(id){const p=MP.peers.get(id);if(!p)return;scene.remove(p.g);if(p.veh)scene.remove(p.veh);if(p.tag.material.map)p.tag.material.map.dispose();MP.peers.delete(id)}
 function mpHud(){const el=$('#bLive');if(!el)return;el.hidden=!MP.on;$('#liveN').textContent=MP.count}
 function mpTick(dt){const now=performance.now();
   if(MP.on&&MP.ws&&MP.ws.readyState===1){MP.sendT-=dt;MP.beatT-=dt;
-    const x=+hero.position.x.toFixed(2),z=+hero.position.z.toFixed(2),r=+Math.atan2(Math.sin(hero.rotation.y),Math.cos(hero.rotation.y)).toFixed(2),h=hero.visible?1:0,moved=Math.hypot(x-MP.sent.x,z-MP.sent.z)>.03||Math.abs(r-MP.sent.r)>.04||h!==MP.sent.h;
-    if(MP.sendT<=0&&(moved||MP.beatT<=0)){MP.ws.send(JSON.stringify({t:'p',x,y:+hero.position.y.toFixed(2),z,r,h}));MP.sent={x,z,r,h};MP.sendT=.1;MP.beatT=15}}
+    const V=player.vehicle,vi=V?vehicles.indexOf(V):-1,src=V?V.pos:hero.position,ang=V?V.heading:hero.rotation.y;
+    const x=+src.x.toFixed(2),z=+src.z.toFixed(2),y=+src.y.toFixed(2),r=+Math.atan2(Math.sin(ang),Math.cos(ang)).toFixed(2),h=(V||hero.visible)?1:0,moved=Math.hypot(x-MP.sent.x,z-MP.sent.z)>.03||Math.abs(r-MP.sent.r)>.04||h!==MP.sent.h||vi!==MP.sent.v;
+    if(MP.sendT<=0&&(moved||MP.beatT<=0)){MP.ws.send(JSON.stringify({t:'p',x,y,z,r,h,v:vi}));MP.sent={x,z,r,h,v:vi};MP.sendT=.1;MP.beatT=15}}
   const rt=Date.now()-(MP.off||0)-MP_DELAY;
   for(const p of MP.peers.values()){const B=p.buf;if(!B||!B.length){p.g.visible=false;continue}
     while(B.length>2&&B[1].t<=rt)B.shift();
-    let x,y,z,r,v;const A=B[0],C=B[1];
+    let x,y,z,r,v,vi;const A=B[0],C=B[1];vi=(C&&rt>=C.t?C:A).v;
     if(C&&rt>A.t){const k=Math.min(1,(rt-A.t)/Math.max(1,C.t-A.t));x=A.x+(C.x-A.x)*k;y=A.y+(C.y-A.y)*k;z=A.z+(C.z-A.z)*k;let dr=C.r-A.r;dr=Math.atan2(Math.sin(dr),Math.cos(dr));r=A.r+dr*k;v=k<.5?A.h:C.h}
     else{const L=rt<=A.t?A:B[B.length-1];x=L.x;y=L.y;z=L.z;r=L.r;v=L.h}
+    const VV=vi>=0?vehicles[vi]:null;if((p.vehI??-1)!==(VV?vi:-1)){if(p.veh){scene.remove(p.veh);p.veh=null}p.vehI=VV?vi:-1;if(VV){p.veh=VV.g.clone(true);p.veh.userData.keep=true;scene.add(p.veh)}}
+    if(p.veh){p.veh.position.set(x,y,z);p.veh.rotation.set(0,r,0,'YXZ');p.veh.visible=!p.hid;p.vx2=x;p.vz2=z;p.vs=(p.vs||0);
+      if(VV.kind==='bike'){const fx=Math.sin(r),fz=Math.cos(r);x-=fx*.28;z-=fz*.28;y+=.42}else{v=true;y+=.6}}
+    p.body.visible=!(p.veh&&VV.kind!=='bike');
     const ox=p.g.position.x,oz=p.g.position.z;p.g.position.set(x,y,z);p.g.rotation.y=r;p.g.visible=v&&!p.hid;
     const sp=Math.hypot(x-ox,z-oz)/Math.max(dt,1e-3);p.sp=(p.sp||0)+(Math.min(sp,12)-(p.sp||0))*Math.min(1,dt*10);p.ph+=dt*p.sp*1.9;const sw=Math.sin(p.ph)*.8*Math.min(1,p.sp/5);
-    p.legL.rotation.x=sw;p.legR.rotation.x=-sw;p.armL.rotation.x=-sw*.8;p.armR.rotation.x=sw*.8}}
+    p.legL.rotation.x=sw;p.legR.rotation.x=-sw;p.armL.rotation.x=-sw*.8;p.armR.rotation.x=sw*.8;
+    if(p.veh&&vehicles[p.vehI].kind==='bike'){p.legL.rotation.x=p.legR.rotation.x=-1.2;p.armL.rotation.x=p.armR.rotation.x=-1.15}}}
 if(location.hash==='#debug')window.__gnMP={MP,init:()=>{SRV=true;mpInit()}};
 function tick(){
   const dt=Math.min(clock.getDelta(),.05);time+=dt;frame++;U.uTime.value=time;
