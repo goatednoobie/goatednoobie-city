@@ -2483,6 +2483,65 @@ function buildCassette(simple){const T=casTextures(),G=new THREE.Group(),D=.24,W
   G.userData.tick=dt=>{if(!dir)return;a=Math.min(1,Math.max(0,a+dir*dt*.22));const [l,r]=setR(),w=dir*13;ang+=w*dt;hL.rotation.z=ang;pen.rotation.z=ang;hR.rotation.z-=0;hR.rotation.z+=w*dt*l/r;if(a>=1||a<=0){dir=0;casClick(false)}};
   G.userData.act=()=>{dir=dir?-dir:(a>.5?-1:1);casClick(true)};
   G.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return G}
+// --- SPARK RAY GUN: gold space pistol, red sparking barrel, green jewel ---
+let RAY_TEX=null;
+function rayTextures(){if(RAY_TEX)return RAY_TEX;const R=Math.random;
+  const [gc,gg]=cvs(512,512);gg.fillStyle='#c9a35a';gg.fillRect(0,0,512,512);for(let i=0;i<2500;i++){const v=R();gg.fillStyle=v<.5?`rgba(70,50,20,${R()*.25})`:`rgba(255,225,150,${R()*.18})`;gg.fillRect(R()*512,R()*512,1+R()*4,1+R()*2)}
+  for(let i=0;i<40;i++){const x=R()*512,y=R()*512,r=10+R()*40,g2=gg.createRadialGradient(x,y,0,x,y,r);g2.addColorStop(0,'rgba(60,40,18,.12)');g2.addColorStop(1,'rgba(60,40,18,0)');gg.fillStyle=g2;gg.fillRect(x-r,y-r,r*2,r*2)}
+  const [kc,kg]=cvs(256,256);kg.fillStyle='#808080';kg.fillRect(0,0,256,256);kg.strokeStyle='#202020';kg.lineWidth=5;for(let i=-256;i<512;i+=32){kg.beginPath();kg.moveTo(i,0);kg.lineTo(i+256,256);kg.stroke();kg.beginPath();kg.moveTo(i,256);kg.lineTo(i+256,0);kg.stroke()}
+  const [sc,sg]=cvs(64,64);const gr=sg.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,230,1)');gr.addColorStop(.25,'rgba(255,200,90,.9)');gr.addColorStop(1,'rgba(255,80,20,0)');sg.fillStyle=gr;sg.fillRect(0,0,64,64);
+  RAY_TEX={gold:texOf(gc,true),knurl:texOf(kc,false,[3,3]),spark:texOf(sc,true)};return RAY_TEX}
+function buildRayGun(simple){const T=rayTextures(),G=new THREE.Group();
+  const gold=new THREE.MeshPhysicalMaterial({color:'#e2b864',map:T.gold,metalness:.72,roughness:.34,clearcoat:.5,clearcoatRoughness:.25,bumpMap:T.gold,bumpScale:.3});
+  const silver=new THREE.MeshStandardMaterial({color:'#e3e7ec',metalness:1,roughness:.16});
+  const red=new THREE.MeshPhysicalMaterial({color:'#e0102a',transparent:true,opacity:.82,roughness:.12,clearcoat:1,emissive:'#ff2010',emissiveIntensity:0,side:THREE.DoubleSide});
+  const lathe=(pts,seg,mat,rmod)=>{const v=pts.map(p=>new THREE.Vector2(p[0],p[1]));const g=new THREE.LatheGeometry(v,seg||64);if(rmod){const pa=g.attributes.position;for(let i=0;i<pa.count;i++){const x=pa.getX(i),y=pa.getY(i),z=pa.getZ(i),r=Math.hypot(x,z),k=rmod(r,y)/Math.max(r,1e-6);pa.setXYZ(i,x*k,y,z*k)}g.computeVertexNormals()}g.rotateZ(-Math.PI/2);return new THREE.Mesh(g,mat)};
+  // rear body and coil core (axis along +x, muzzle at +x)
+  G.add(lathe([[0,-1.62],[.09,-1.6],[.11,-1.54],[.2,-1.5],[.28,-1.38],[.33,-1.2],[.35,-1],[.35,-.75],[.34,-.72],[.33,0],[.3,.04],[0,.04]],72,gold));
+  for(let i=0;i<5;i++){const t=new THREE.Mesh(new THREE.TorusGeometry(.355,.075,20,72),gold);t.rotation.y=Math.PI/2;t.position.x=-.66+i*.15;G.add(t)}
+  const fin=new THREE.Mesh(new THREE.BoxGeometry(.34,.14,.05),gold);fin.position.set(-1.28,.32,0);fin.rotation.z=-.25;G.add(fin);
+  // lower frame with rivets
+  const fr=new THREE.Shape();fr.moveTo(-1.1,-.18);fr.lineTo(.06,-.18);fr.lineTo(.1,-.44);fr.lineTo(-.02,-.5);fr.lineTo(-.86,-.5);fr.lineTo(-1.1,-.4);fr.closePath();
+  const fg=new THREE.ExtrudeGeometry(fr,{depth:.4,bevelEnabled:true,bevelThickness:.03,bevelSize:.03,bevelSegments:3});fg.translate(0,0,-.2);G.add(new THREE.Mesh(fg,gold));
+  for(let i=0;i<7;i++)for(const s of[1,-1]){const r=new THREE.Mesh(new THREE.SphereGeometry(.035,16,8,0,Math.PI*2,0,Math.PI/2),gold);r.rotation.x=s*Math.PI/2;r.position.set(-.8+i*.13,-.38,s*.23);G.add(r)}
+  // grip with knurling
+  const gp=new THREE.Shape();gp.moveTo(-1.08,-.45);gp.lineTo(-.6,-.45);gp.bezierCurveTo(-.62,-.7,-.62,-.85,-.56,-1.0);gp.bezierCurveTo(-.5,-1.2,-.62,-1.32,-.78,-1.3);gp.lineTo(-1.0,-1.25);gp.bezierCurveTo(-1.12,-1.2,-1.16,-1.0,-1.14,-.8);gp.closePath();
+  const gg=new THREE.ExtrudeGeometry(gp,{depth:.36,bevelEnabled:true,bevelThickness:.05,bevelSize:.04,bevelSegments:4,curveSegments:24});gg.translate(0,0,-.18);
+  const pa=gg.attributes.position,uv=gg.attributes.uv;for(let i=0;i<pa.count;i++)uv.setXY(i,pa.getX(i)*.55,pa.getY(i)*.55);
+  const gm=gold.clone();gm.bumpMap=T.knurl;gm.bumpScale=3;gm.map=null;G.add(new THREE.Mesh(gg,gm));
+  // trigger guard lip and silver trigger
+  const lip=new THREE.Mesh(new THREE.BoxGeometry(.16,.12,.36),gold);lip.position.set(.02,-.55,0);lip.rotation.z=.4;G.add(lip);
+  const tr=new THREE.Shape();tr.moveTo(0,0);tr.lineTo(.1,0);tr.bezierCurveTo(.08,-.2,.02,-.4,-.1,-.62);tr.lineTo(-.14,-.6);tr.bezierCurveTo(-.06,-.38,-.04,-.18,0,0);
+  const trig=new THREE.Mesh(new THREE.ExtrudeGeometry(tr,{depth:.07,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:2}),silver);trig.geometry.translate(0,0,-.035);const tp=new THREE.Group();tp.position.set(-.3,-.5,0);tp.add(trig);G.add(tp);
+  // red translucent barrel: neck, ribbed section, thin tip
+  G.add(lathe([[0,.02],[.3,.02],[.29,.1],[.27,.55],[.2,.6],[0,.6]],64,red));
+  const rib=[];for(let k=0;k<=76;k++){const y=.62+k*.005;rib.push([.22-(y-.62)*.05,y])}
+  G.add(lathe([[0,.58],[.21,.58],...rib,[.2,1.02],[.14,1.06],[.11,1.08],[.1,1.3],[0,1.3]],96,red,(r,y)=>y>.62&&y<1.0?r+.045*Math.abs(Math.sin((y-.62)*Math.PI*9/.38)):r));
+  const glow=new THREE.Mesh(new THREE.CylinderGeometry(.08,.12,1.2,16).rotateZ(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#ffcf70',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));glow.position.x=.62;G.add(glow);
+  // green faceted jewels on both sides
+  const jm=new THREE.MeshPhysicalMaterial({color:'#38e04a',emissive:'#20ff40',emissiveIntensity:.15,roughness:.05,metalness:.1,clearcoat:1,flatShading:true});
+  for(const s of[1,-1]){const j=new THREE.Mesh(new THREE.IcosahedronGeometry(.11,1),jm);j.scale.set(1,1,.45);j.position.set(.26,.02,s*.27);G.add(j);
+    const bz=new THREE.Mesh(new THREE.TorusGeometry(.115,.02,10,32),gold);bz.position.copy(j.position);G.add(bz)}
+  // silver nose cone with swept fins
+  G.add(lathe([[0,1.28],[.075,1.28],[.06,1.45],[.03,1.56],[.012,1.6],[0,1.6]],32,silver));
+  for(let i=0;i<4;i++){const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(.28,.0);s.lineTo(.04,.16);s.closePath();const f=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.012,bevelEnabled:false}),silver);const g=new THREE.Group();g.rotation.x=i*Math.PI/2+Math.PI/4;f.position.set(1.27,.05,-.006);g.add(f);G.add(g)}
+  // sparks inside the barrel + flash light
+  const N=simple?0:60,sp=new THREE.BufferGeometry(),pos=new Float32Array(N*3),vel=[];sp.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const spm=new THREE.PointsMaterial({map:T.spark,size:.2,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0});spm.depthTest=false;const pts=new THREE.Points(sp,spm);pts.renderOrder=20;G.add(pts);
+  const light=new THREE.PointLight('#ff6a2a',0,6,1.6);light.position.set(1.0,0,0);G.add(light);
+  let fire=0,ft=0;const reset=i=>{pos[i*3]=.05+Math.random()*.2;pos[i*3+1]=(Math.random()-.5)*.2;pos[i*3+2]=(Math.random()-.5)*.2;vel[i]=[.8+Math.random()*2.2,(Math.random()-.5)*.8,(Math.random()-.5)*.8]};for(let i=0;i<N;i++)reset(i);
+  G.userData.tick=dt=>{tp.rotation.z+=((fire>0?.38:0)-tp.rotation.z)*(1-Math.pow(.0005,dt));
+    if(fire>0){fire-=dt;ft+=dt;const fl=.55+.45*Math.sin(ft*90)*Math.sin(ft*37);red.emissiveIntensity=.9+fl*1.6;glow.material.opacity=.35+fl*.4;light.intensity=4+fl*10;light.color.setHSL(.04+Math.random()*.05,1,.55);spm.opacity=1;jm.emissiveIntensity=.6+fl*.8;
+      for(let i=0;i<N;i++){pos[i*3]+=vel[i][0]*dt;pos[i*3+1]+=vel[i][1]*dt;pos[i*3+2]+=vel[i][2]*dt;const r=Math.hypot(pos[i*3+1],pos[i*3+2]),lim=pos[i*3]<.6?.24:.17;if(r>lim){pos[i*3+1]*=-.6;pos[i*3+2]*=-.6}if(pos[i*3]>1.05||Math.random()<.02)reset(i)}sp.attributes.position.needsUpdate=true}
+    else{red.emissiveIntensity*=.85;glow.material.opacity*=.8;light.intensity*=.8;spm.opacity*=.8;jm.emissiveIntensity=.15+(jm.emissiveIntensity-.15)*.85}};
+  G.userData.act=()=>{fire=1.8;ft=0;rayBuzz()};
+  G.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return G}
+function rayBuzz(){if(!AC||muted)return;const sr=AC.sampleRate,len=sr*1.9|0,b=AC.createBuffer(1,len,sr),d=b.getChannelData(0);let ph=0;
+  for(let i=0;i<len;i++){const t=i/sr,env=Math.min(1,t*12)*Math.min(1,(1.9-t)*3),rate=55-14*t;ph+=rate/sr;const click=Math.exp(-(ph%1)*40);const crack=Math.random()<.0025?1:0;
+    d[i]=env*((Math.random()*2-1)*(.18+click*.5)+crack*(Math.random()*2-1)*1.4)}
+  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),f2=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='bandpass';f.frequency.setValueAtTime(1600,AC.currentTime);f.frequency.linearRampToValueAtTime(2600,AC.currentTime+.4);f.frequency.linearRampToValueAtTime(1300,AC.currentTime+1.9);f.Q.value=1.2;
+  f2.type='highshelf';f2.frequency.value=4000;f2.gain.value=6;g.gain.value=.5;s.connect(f);f.connect(f2);f2.connect(g);g.connect(sfxG);s.start()}
+
 let casSnd=null;
 function casClick(on){if(casSnd){try{casSnd.stop()}catch(e){}casSnd=null}if(!on||!AC||muted)return;const sr=AC.sampleRate,len=sr*5,b=AC.createBuffer(1,len,sr),d=b.getChannelData(0);
   for(let i=0;i<len;i++){const t=i/sr,ph=(t*26)%1;d[i]=(Math.random()*2-1)*(Math.exp(-ph*60)*.6+.04)}const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=2400;f.Q.value=.8;g.gain.value=.35;s.connect(f);f.connect(g);g.connect(sfxG);s.start();casSnd=s}
@@ -2495,7 +2554,12 @@ const VITRINE=[{id:'troumbiya',name:'TROUMBIYA',ar:'الطرومبية',build:bu
    btn:{en:'Rewind it with the pen',fr:'Rembobiner au stylo',ar:'رجّع الكاسيط بالستيلو'},
    desc:{en:'Every kid had one in his pocket. When the tape got tangled, or to save the walkman batteries, you pushed a hexagon pen into the reel and rewound it by hand. It fit the teeth perfectly, like it was made for it.',
     fr:'Chaque enfant en avait une dans la poche. Quand la bande s\'emmêlait, ou pour économiser les piles du walkman, on glissait un stylo hexagonal dans la bobine et on rembobinait à la main. Il s\'emboîtait parfaitement, comme s\'il était fait pour ça.',
-    ar:'كل واحد كانت عندو كاسيط فجيبو. ملي كيتلوى الشريط، ولا باش توفر البيلات ديال الووكمان، كتدخل الستيلو فالبكرة وترجعها بيدك. كان كيدخل مزيان فالسنان بحال إلا تصاوب ليها.'}}];
+    ar:'كل واحد كانت عندو كاسيط فجيبو. ملي كيتلوى الشريط، ولا باش توفر البيلات ديال الووكمان، كتدخل الستيلو فالبكرة وترجعها بيدك. كان كيدخل مزيان فالسنان بحال إلا تصاوب ليها.'}},
+  {id:'raygun',name:'SPARK RAY GUN',ar:'فردي الشرارة',build:()=>buildRayGun(),center:-.42,ox:.25,size:2.75,base:[.1,-.42,0],
+   btn:{en:'Pull the trigger',fr:'Appuie sur la gâchette',ar:'ضغط على الزناد'},
+   desc:{en:'The space pistol every kid begged for, often brought back by family from the Hajj or found at the souk. Gold, red and green: pull the trigger and it buzzes and throws sparks inside the barrel. Whole houses got woken up by it, and plenty of us got told off for the noise.',
+    fr:'Le pistolet de l\'espace que tous les enfants réclamaient, souvent ramené du Hajj par la famille ou trouvé au souk. Doré, rouge et vert : on appuie sur la gâchette et il grésille en lançant des étincelles dans le canon. Toute la maison se réveillait, et on se faisait gronder pour le bruit.',
+    ar:'الفردي ديال الفضاء اللي كان كل دري كيطلبو، وبزاف المرات كيجيبوه الحجاج معاهم ولا كيتشرى من السوق. دهبي وحمر وخضر: كتضغط على الزناد كيزنزن وكيطلق الشرارة وسط الجعبة. كانت الدار كاملة كتفيق بيه، وبزاف منا تسلخ على الصداع ديالو.'}}];
 let inspOpen=false,INS=null,insIdx=0;
 function insInit(){if(INS)return INS;const cv=$('#inspCv');const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.05;r.outputColorSpace=THREE.SRGBColorSpace;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
   const sc=new THREE.Scene(),cm=new THREE.PerspectiveCamera(32,1,.05,50);cm.position.set(0,.15,3.2);
@@ -2517,7 +2581,7 @@ function insInit(){if(INS)return INS;const cv=$('#inspCv');const r=new THREE.Web
   cv.addEventListener('dblclick',()=>insReset());return INS}
 function insBase(){const b=VITRINE[insIdx].base;return b?new THREE.Quaternion().setFromEuler(new THREE.Euler(b[0],b[1],b[2])):INS.base.clone()}
 function insReset(){INS.target=insBase();INS.distT=VITRINE[insIdx].size*2.1;INS.vel.x=INS.vel.y=0;INS.idle=0}
-function insShow(i){insIdx=(i+VITRINE.length)%VITRINE.length;const it=VITRINE[insIdx];if(INS.item){INS.tilt.remove(INS.item)}const m=it.build();m.position.y=-it.center;INS.item=m;INS.tilt.add(m);INS.tilt.rotation.set(0,0,0);INS.wound=true;insBtn();INS.pivot.quaternion.copy(insBase());casClick(false);if(INS.spin>0){INS.spin=0;if(insHum){try{insHum.stop()}catch(e){}insHum=null}}INS.dist=INS.distT=it.size*2.1;INS.spin=0;
+function insShow(i){insIdx=(i+VITRINE.length)%VITRINE.length;const it=VITRINE[insIdx];if(INS.item){INS.tilt.remove(INS.item)}const m=it.build();m.position.y=-it.center;m.position.x=it.ox||0;INS.item=m;INS.tilt.add(m);INS.tilt.rotation.set(0,0,0);INS.wound=true;insBtn();INS.pivot.quaternion.copy(insBase());casClick(false);if(INS.spin>0){INS.spin=0;if(insHum){try{insHum.stop()}catch(e){}insHum=null}}INS.dist=INS.distT=it.size*2.1;INS.spin=0;
   $('#inName').textContent=it.name;$('#inAr').textContent=it.ar;$('#inDesc').textContent=it.desc[lang]||it.desc.en;$('#inN').textContent=(insIdx+1)+'/'+VITRINE.length;
   $('#inPrev').hidden=$('#inNext').hidden=VITRINE.length<2}
 let insRaf=0,insLast=0,insHum=null;
