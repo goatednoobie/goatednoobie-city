@@ -44,7 +44,7 @@ server.on('upgrade', (req, sock, head) => {
     const c = { id, ws, ip, name: 'Guest', st: null, dirty: false, named: false, tokens: 30, last: Date.now() };
     clients.set(id, c); perIp.set(ip, (perIp.get(ip) || 0) + 1);
     // hello: your id, everyone's names and last positions
-    send(ws, { t: 'w', ts: Date.now(), you: id, c: clients.size, all: [...clients.values()].filter(o => o !== c && o.named).map(o => [o.id, o.name, ...(o.st || [0, 0, 0, 0, 0, Date.now(), -1])]) });
+    send(ws, { t: 'w', ts: Date.now(), you: id, c: clients.size, all: [...clients.values()].filter(o => o !== c && o.named).map(o => [o.id, o.name, ...(o.st || [0, 0, 0, 0, 0, Date.now(), '']), o.look]) });
     ws.on('message', raw => {
       c.last = Date.now();
       if (--c.tokens < 0) return;               // more than ~20 messages a second: ignore
@@ -52,11 +52,12 @@ server.on('upgrade', (req, sock, head) => {
       if (!m || typeof m !== 'object') return;
       if (m.t === 'n') {
         c.name = clean(m.n); c.named = true;
-        broadcast({ t: 'n', id, n: c.name }, c);
+        if (m.l && typeof m.l === 'object') { const L = {}; for (const k of ['skin', 'hat', 'top', 'bottom', 'shoes', 'pet', 'car']) if (typeof m.l[k] === 'string' && /^[a-z0-9_]{1,24}$/.test(m.l[k])) L[k] = m.l[k]; c.look = L; }
+        broadcast({ t: 'n', id, n: c.name, l: c.look || {} }, c);
       } else if (m.t === 'p') {
         const x = num(m.x, 5000), y = num(m.y, 500), z = num(m.z, 5000), r = num(typeof m.r === 'number' ? Math.atan2(Math.sin(m.r), Math.cos(m.r)) : 0, 4);
         if (x === null || z === null) return;
-        const v = Number.isInteger(m.v) && m.v >= -1 && m.v < 64 ? m.v : -1;
+        const v = typeof m.v === 'string' && /^[a-z]{0,12}$/.test(m.v) ? m.v : '';
         c.st = [x, y || 0, z, r || 0, m.h ? 1 : 0, Date.now(), v]; c.dirty = true;
       }
     });
