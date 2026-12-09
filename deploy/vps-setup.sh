@@ -20,7 +20,7 @@ systemctl daemon-reload; systemctl start gn-status
 log "setup started"
 
 apt-get update -y >/dev/null 2>&1 && log "apt update ok" || log "apt update FAILED"
-for p in nginx php-fpm php-sqlite3 php-curl php-mbstring php-xml git nodejs npm certbot python3-certbot-nginx; do
+for p in nginx php-fpm php-sqlite3 php-curl php-mbstring php-xml git nodejs certbot python3-certbot-nginx; do
   if apt-get install -y -q $p >/dev/null 2>&1; then log "installed $p"; else log "could not install $p"; fi
 done
 
@@ -33,12 +33,12 @@ chown root:www-data $BASE/gn-config.php && chmod 640 $BASE/gn-config.php
 
 log "live server"
 id gnlive >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin gnlive
-(cd $SITE/server && npm install --omit=dev --no-audit --no-fund >/dev/null 2>&1) && log "npm ok" || log "npm FAILED"
 IP=$(hostname -I | awk '{print $1}')
 cat > /etc/systemd/system/gn-live.service <<EOF
 [Unit]
 Description=GoatedNoobie City live visitors
 After=network.target
+StartLimitIntervalSec=0
 [Service]
 User=gnlive
 WorkingDirectory=$SITE/server
@@ -100,7 +100,7 @@ cd /var/www/gn/site || exit 0
 OLD=$(git rev-parse HEAD); git fetch -q origin main || exit 0; NEW=$(git rev-parse origin/main)
 [ "$OLD" = "$NEW" ] && exit 0
 git reset -q --hard origin/main
-if git diff --name-only "$OLD" "$NEW" | grep -q '^server/'; then (cd server && npm install --omit=dev --no-audit --no-fund -q) && systemctl restart gn-live; fi
+if git diff --name-only "$OLD" "$NEW" | grep -q '^server/'; then systemctl restart gn-live; fi
 echo "$(date -u) deployed $NEW"
 EOF
 cat > /usr/local/bin/gn-cert <<'EOF'

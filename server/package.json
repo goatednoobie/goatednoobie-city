@@ -4,6 +4,5 @@
   "private": true,
   "description": "GoatedNoobie City live visitors server",
   "main": "live.js",
-  "scripts": { "start": "node live.js" },
-  "dependencies": { "ws": "8.21.3" }
+  "scripts": { "start": "node live.js" }
 }

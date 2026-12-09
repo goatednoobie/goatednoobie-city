@@ -3,7 +3,7 @@
 // The server sends everyone one combined update 10 times a second, so traffic stays small.
 'use strict';
 const http = require('http');
-const { WebSocketServer } = require('ws');
+const { accept } = require('./ws-lite');
 
 const PORT = +process.env.PORT || 8787;
 const HOST = process.env.HOST || '127.0.0.1';
@@ -16,7 +16,6 @@ const server = http.createServer((req, res) => {
   if (req.url === '/live/health') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ ok: true, online: clients.size })); return; }
   res.writeHead(404); res.end();
 });
-const wss = new WebSocketServer({ noServer: true, maxPayload: 1024, perMessageDeflate: false });
 const clients = new Map();   // id -> client
 const perIp = new Map();
 let seq = 0;
@@ -30,7 +29,7 @@ server.on('upgrade', (req, sock, head) => {
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   const okOrigin = ORIGINS.includes(origin) || (process.env.ALLOW_IP_ORIGIN === '1' && /^http:\/\/\d+\.\d+\.\d+\.\d+$/.test(origin)) || (process.env.DEV === '1');
   if (!req.url.startsWith('/live') || !okOrigin || clients.size >= MAX_CLIENTS || (perIp.get(ip) || 0) >= MAX_PER_IP) { sock.write('HTTP/1.1 403 Forbidden\r\n\r\n'); sock.destroy(); return; }
-  wss.handleUpgrade(req, sock, head, ws => {
+  { const ws = accept(req, sock, 1024); if (!ws) return;
     const id = (++seq).toString(36) + Math.random().toString(36).slice(2, 6);
     const c = { id, ws, ip, name: 'Guest', st: null, dirty: false, named: false, tokens: 30, last: Date.now() };
     clients.set(id, c); perIp.set(ip, (perIp.get(ip) || 0) + 1);
@@ -54,8 +53,7 @@ server.on('upgrade', (req, sock, head) => {
       clients.delete(id); const n = (perIp.get(ip) || 1) - 1; if (n > 0) perIp.set(ip, n); else perIp.delete(ip);
       broadcast({ t: 'x', id });
     });
-    ws.on('error', () => {});
-  });
+  }
 });
 
 function broadcast(obj, except) { const s = JSON.stringify(obj); for (const c of clients.values()) if (c !== except && c.ws.readyState === 1 && c.ws.bufferedAmount < 256 * 1024) c.ws.send(s); }
