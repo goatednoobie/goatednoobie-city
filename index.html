@@ -2542,6 +2542,44 @@ function rayBuzz(){if(!AC||muted)return;const sr=AC.sampleRate,len=sr*1.9|0,b=AC
   const s=AC.createBufferSource(),f=AC.createBiquadFilter(),f2=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='bandpass';f.frequency.setValueAtTime(1600,AC.currentTime);f.frequency.linearRampToValueAtTime(2600,AC.currentTime+.4);f.frequency.linearRampToValueAtTime(1300,AC.currentTime+1.9);f.Q.value=1.2;
   f2.type='highshelf';f2.frequency.value=4000;f2.gain.value=6;g.gain.value=.5;s.connect(f);f.connect(f2);f2.connect(g);g.connect(sfxG);s.start()}
 
+// --- LE3B W KOUL: sugar candy whirligig on a string loop ---
+let LK_TEX=null;
+function lkTextures(){if(LK_TEX)return LK_TEX;const R=Math.random,[c,g]=cvs(256,256);g.fillStyle='#9a9a9a';g.fillRect(0,0,256,256);
+  for(let i=0;i<2600;i++){const v=R()<.5?40+R()*60:170+R()*80|0;g.fillStyle=`rgba(${v},${v},${v},${.25+R()*.4})`;g.beginPath();g.arc(R()*256,R()*256,.6+R()*2.4,0,7);g.fill()}
+  const [d,dg]=cvs(256,256);dg.fillStyle='#fff';dg.fillRect(0,0,256,256);for(let i=0;i<1800;i++){const v=200+R()*55|0;dg.fillStyle=`rgba(${v},${v},${v-10},${R()*.6})`;dg.fillRect(R()*256,R()*256,1+R()*2,1+R()*2)}
+  LK_TEX={bump:texOf(c,false,[2.5,2.5]),dust:texOf(d,true,[2.5,2.5])};return LK_TEX}
+const LK_COLS=['#a6d65f','#f6c62f','#f2802a','#e2382e','#f1ead6'];let lkCi=0;
+function buildLe3bKoul(){const T=lkTextures(),G=new THREE.Group(),col=LK_COLS[lkCi++%LK_COLS.length];
+  // outline: stepped body with serrated edges, two holes
+  const s=new THREE.Shape(),tooth=(x0,y0,x1,y1,n,a,nx,ny)=>{for(let i=1;i<=n*2;i++){const k=i/(n*2),o=i%2?a:0;s.lineTo(x0+(x1-x0)*k+nx*o,y0+(y1-y0)*k+ny*o)}};
+  s.moveTo(-.66,.5);tooth(-.66,.5,.66,.5,8,.055,0,1);s.lineTo(.66,.3);s.lineTo(.86,.3);tooth(.86,.3,.86,-.3,3,.05,1,0);s.lineTo(.66,-.3);s.lineTo(.66,-.5);
+  tooth(.66,-.5,-.66,-.5,8,.055,0,-1);s.lineTo(-.66,-.3);s.lineTo(-.86,-.3);tooth(-.86,-.3,-.86,.3,3,.05,-1,0);s.lineTo(-.66,.3);s.closePath();
+  for(const u of[-.24,.24]){const h=new THREE.Path();h.absarc(u,0,.1,0,Math.PI*2,true);s.holes.push(h)}
+  const eg=new THREE.ExtrudeGeometry(s,{depth:.14,bevelEnabled:true,bevelThickness:.035,bevelSize:.03,bevelSegments:4,curveSegments:24});eg.translate(0,0,-.07);eg.rotateY(Math.PI/2);
+  const mat=new THREE.MeshPhysicalMaterial({color:col,map:T.dust,bumpMap:T.bump,bumpScale:2.2,roughness:.92,sheen:.6,sheenColor:new THREE.Color('#ffffff'),sheenRoughness:.8});
+  const candy=new THREE.Group();candy.add(new THREE.Mesh(eg,mat));G.add(candy);
+  const blur=new THREE.Mesh(new THREE.CircleGeometry(.9,48).rotateY(Math.PI/2),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));G.add(blur);
+  // string loop: two strands each side, twisting with the candy
+  const sm=new THREE.MeshStandardMaterial({color:'#efe6d2',roughness:.95}),L=1.75,HR=.24,strands=[];
+  for(let i=0;i<4;i++){const m=new THREE.Mesh(new THREE.BufferGeometry(),sm);m.castShadow=true;G.add(m);strands.push(m)}
+  const ends=[];for(const sd of[1,-1]){const e=new THREE.Mesh(new THREE.TorusGeometry(.09,.014,8,24),sm);e.rotation.y=Math.PI/2;G.add(e);ends.push(e)}
+  const mid=new THREE.Mesh(new THREE.CylinderGeometry(.013,.013,.36,6).rotateZ(Math.PI/2),sm);G.add(mid);
+  let th=0,w=0,pull=0,phase=0,tm=0,hum=null,humG=null;
+  const build=()=>{let n=0;for(const sd of[1,-1]){const ex=sd*(.1+L+pull*.18);for(const a0 of[-Math.PI/2,Math.PI/2]){const pts=[];for(let i=0;i<=48;i++){const t=i/48,tw=th*(1-t),r=HR*Math.pow(1-t,.8)/(1+Math.min(1,t*10)*Math.abs(th)*.07)+.012,a=a0+tw;
+        pts.push(new THREE.Vector3(sd*.1+(ex-sd*.1)*t,Math.cos(a)*r,Math.sin(a)*r))}const m=strands[n++];m.geometry.dispose();m.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),60,.013,6,false)}
+      ends[sd>0?0:1].position.set(ex+sd*.08,0,0)}
+    mid.rotation.x=th;mid.position.set(0,0,0);mid.visible=false};
+  build();
+  G.userData.tick=dt=>{const st=Math.min(dt,.02),steps=Math.ceil(dt/st);for(let k=0;k<steps;k++){const h=dt/steps;
+      if(phase===1){th+=h*22;if(th>=26){phase=2;tm=7;w=0}}
+      else{const unw=th*w<0;const K=phase===2&&unw?42:2.2;w+=(-K*th-.35*w)*h;th+=w*h;if(phase===2){tm-=h;if(tm<=0)phase=3}if(phase===3&&Math.abs(th)<.3&&Math.abs(w)<1.5){w*=.9;th*=.9}}
+      pull+=(((phase===2&&th*w<0)?1:0)-pull)*Math.min(1,h*14)}
+    candy.rotation.x=th;const sp=Math.abs(phase===1?22:w);blur.material.opacity=Math.min(.55,Math.max(0,(sp-18)/70));build();
+    if(hum){hum.frequency.value=30+sp*2.6;humG.gain.value=Math.min(.09,sp/900);if(phase===3&&sp<1){try{hum.stop()}catch(e){}hum=null}}};
+  G.userData.act=()=>{if(phase===2){tm=Math.max(tm,5);return}phase=1;w=0;if(AC&&!muted&&!hum){hum=AC.createOscillator();hum.type='sawtooth';const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=900;humG=AC.createGain();humG.gain.value=0;hum.connect(f);f.connect(humG);humG.connect(sfxG);hum.start()}};
+  G.userData.stop=()=>{if(hum){try{hum.stop()}catch(e){}hum=null}};
+  G.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return G}
+
 let casSnd=null;
 function casClick(on){if(casSnd){try{casSnd.stop()}catch(e){}casSnd=null}if(!on||!AC||muted)return;const sr=AC.sampleRate,len=sr*5,b=AC.createBuffer(1,len,sr),d=b.getChannelData(0);
   for(let i=0;i<len;i++){const t=i/sr,ph=(t*26)%1;d[i]=(Math.random()*2-1)*(Math.exp(-ph*60)*.6+.04)}const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=2400;f.Q.value=.8;g.gain.value=.35;s.connect(f);f.connect(g);g.connect(sfxG);s.start();casSnd=s}
@@ -2559,7 +2597,12 @@ const VITRINE=[{id:'troumbiya',name:'TROUMBIYA',ar:'الطرومبية',build:bu
    btn:{en:'Pull the trigger',fr:'Appuie sur la gâchette',ar:'ضغط على الزناد'},
    desc:{en:'The space pistol every kid begged for, often brought back by family from the Hajj or found at the souk. Gold, red and green: pull the trigger and it buzzes and throws sparks inside the barrel. Whole houses got woken up by it, and plenty of us got told off for the noise.',
     fr:'Le pistolet de l\'espace que tous les enfants réclamaient, souvent ramené du Hajj par la famille ou trouvé au souk. Doré, rouge et vert : on appuie sur la gâchette et il grésille en lançant des étincelles dans le canon. Toute la maison se réveillait, et on se faisait gronder pour le bruit.',
-    ar:'الفردي ديال الفضاء اللي كان كل دري كيطلبو، وبزاف المرات كيجيبوه الحجاج معاهم ولا كيتشرى من السوق. دهبي وحمر وخضر: كتضغط على الزناد كيزنزن وكيطلق الشرارة وسط الجعبة. كانت الدار كاملة كتفيق بيه، وبزاف منا تسلخ على الصداع ديالو.'}}];
+    ar:'الفردي ديال الفضاء اللي كان كل دري كيطلبو، وبزاف المرات كيجيبوه الحجاج معاهم ولا كيتشرى من السوق. دهبي وحمر وخضر: كتضغط على الزناد كيزنزن وكيطلق الشرارة وسط الجعبة. كانت الدار كاملة كتفيق بيه، وبزاف منا تسلخ على الصداع ديالو.'}},
+  {id:'le3bkoul',name:'LE3B W KOUL',ar:'لعب وكول',build:()=>buildLe3bKoul(),center:0,ox:.2,size:2.8,base:[.18,-.78,0],
+   btn:{en:'Pull the string',fr:'Tire la ficelle',ar:'جرّ الخيط'},
+   desc:{en:'Candy and toy in one, which is exactly what the name means: play, then eat. A sugar piece with zigzag edges threaded on a loop of string. You twirl it to wind the string, then pull with both hands and it spins back and forth, buzzing like a tiny motor. When the game was over, you ate it.',
+    fr:'Bonbon et jouet à la fois, comme son nom l\'indique : on joue, puis on mange. Un morceau de sucre aux bords dentelés enfilé sur une boucle de ficelle. On le fait tourner pour enrouler la ficelle, puis on tire des deux mains et il tourne dans un sens puis dans l\'autre en vrombissant comme un petit moteur. Quand le jeu était fini, on le mangeait.',
+    ar:'حلوة ولعبة فوقت واحد، بحال ما كيقول السمية: لعب ومن بعد كول. طرف ديال السكر بحواشي مسننين داخل فيه خيط. كتدورو باش يتلوى الخيط، ومن بعد كتجر بجوج يديك وكيبدا يدور ويرجع ويزنزن بحال موطور صغير. وملي كيسالي اللعب، كتاكلو.'}}];
 let inspOpen=false,INS=null,insIdx=0;
 function insInit(){if(INS)return INS;const cv=$('#inspCv');const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.05;r.outputColorSpace=THREE.SRGBColorSpace;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
   const sc=new THREE.Scene(),cm=new THREE.PerspectiveCamera(32,1,.05,50);cm.position.set(0,.15,3.2);
@@ -2581,7 +2624,7 @@ function insInit(){if(INS)return INS;const cv=$('#inspCv');const r=new THREE.Web
   cv.addEventListener('dblclick',()=>insReset());return INS}
 function insBase(){const b=VITRINE[insIdx].base;return b?new THREE.Quaternion().setFromEuler(new THREE.Euler(b[0],b[1],b[2])):INS.base.clone()}
 function insReset(){INS.target=insBase();INS.distT=VITRINE[insIdx].size*2.1;INS.vel.x=INS.vel.y=0;INS.idle=0}
-function insShow(i){insIdx=(i+VITRINE.length)%VITRINE.length;const it=VITRINE[insIdx];if(INS.item){INS.tilt.remove(INS.item)}const m=it.build();m.position.y=-it.center;m.position.x=it.ox||0;INS.item=m;INS.tilt.add(m);INS.tilt.rotation.set(0,0,0);INS.wound=true;insBtn();INS.pivot.quaternion.copy(insBase());casClick(false);if(INS.spin>0){INS.spin=0;if(insHum){try{insHum.stop()}catch(e){}insHum=null}}INS.dist=INS.distT=it.size*2.1;INS.spin=0;
+function insShow(i){insIdx=(i+VITRINE.length)%VITRINE.length;const it=VITRINE[insIdx];if(INS.item){INS.item.userData.stop&&INS.item.userData.stop();INS.tilt.remove(INS.item)}const m=it.build();m.position.y=-it.center;m.position.x=it.ox||0;INS.item=m;INS.tilt.add(m);INS.tilt.rotation.set(0,0,0);INS.wound=true;insBtn();INS.pivot.quaternion.copy(insBase());casClick(false);if(INS.spin>0){INS.spin=0;if(insHum){try{insHum.stop()}catch(e){}insHum=null}}INS.dist=INS.distT=it.size*2.1;INS.spin=0;
   $('#inName').textContent=it.name;$('#inAr').textContent=it.ar;$('#inDesc').textContent=it.desc[lang]||it.desc.en;$('#inN').textContent=(insIdx+1)+'/'+VITRINE.length;
   $('#inPrev').hidden=$('#inNext').hidden=VITRINE.length<2}
 let insRaf=0,insLast=0,insHum=null;
@@ -2602,7 +2645,7 @@ function insSpin(){if(!INS)return;if(INS.item.userData.act){INS.item.userData.ac
     const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=600;o.connect(f);f.connect(g);g.connect(sfxG);const t0=AC.currentTime;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.05,t0+.2);g.gain.linearRampToValueAtTime(.04,t0+4.2);g.gain.linearRampToValueAtTime(0,t0+5.4);
     o.frequency.linearRampToValueAtTime(90,t0+5.4);o.start(t0);l.start(t0);o.stop(t0+5.5);l.stop(t0+5.5);insHum=o}}
 function openInspect(i){closePanel();insInit();inspOpen=true;document.body.classList.add('ovclear');for(const k in keys)keys[k]=false;$('#insp').hidden=false;$('#inHint').textContent=t('vHint');insShow(i||0);sfx('open');insLast=0;if(!insRaf)insRaf=requestAnimationFrame(insLoop)}
-function closeInspect(){inspOpen=false;casClick(false);document.body.classList.remove('ovclear');$('#insp').hidden=true}
+function closeInspect(){inspOpen=false;casClick(false);INS&&INS.item&&INS.item.userData.stop&&INS.item.userData.stop();document.body.classList.remove('ovclear');$('#insp').hidden=true}
 // the glass display case inside the hanout
 function vitrineCase(I,x,z){const G=I.g,L=[];bx(L,1.5,1,1.5,x,.5,z,'#5a3a26');bx(L,1.7,.12,1.7,x,1.06,z,'#7a4a2a');bx(L,1.7,.12,1.7,x,3.05,z,'#7a4a2a');iMesh(G,L);I.col(x,z,1.7,1.7,3.2);
   const gl=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.9,1.5),new THREE.MeshLambertMaterial({color:'#cfefff',transparent:true,opacity:.16,depthWrite:false}));gl.position.set(x,2.07,z);G.add(gl);
