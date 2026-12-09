@@ -2424,10 +2424,78 @@ function buildTroumbiya(simple){const T=trbTextures(),G=new THREE.Group();
   const fm=new THREE.Mesh(mergeGeometries(fibers),frm);fm.userData.cord=1;G.add(fm);
   G.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return G}
 function R2(){return Math.random()}
+// --- CASSETTE & STYLO: tape rewound by hand with a hexagonal ballpoint pen ---
+let CAS_TEX=null;
+function casTextures(){if(CAS_TEX)return CAS_TEX;const R=Math.random;
+  const lab=(side)=>{const [c,g]=cvs(1024,434);const W=1024,H=434;g.fillStyle='#f1e8d2';g.fillRect(0,0,W,H);
+    for(let i=0;i<1600;i++){g.fillStyle=`rgba(120,100,70,${R()*.12})`;g.fillRect(R()*W,R()*H,2,2)}
+    g.fillStyle='#e2572b';g.fillRect(0,0,W,46);g.fillStyle='#f2b33d';g.fillRect(0,46,W,14);g.fillStyle='#2f6fb3';g.fillRect(0,H-40,W,40);
+    g.fillStyle='#fff';g.font='900 34px Arial,sans-serif';g.fillText('C90',W-110,36);g.fillStyle='#1d2a44';g.font='900 64px Arial,sans-serif';g.fillText(side,26,135);g.strokeStyle='#1d2a44';g.lineWidth=4;g.strokeRect(14,78,74,74);
+    g.strokeStyle='rgba(60,80,140,.45)';g.lineWidth=2;for(let y=110;y<H-50;y+=44){g.beginPath();g.moveTo(110,y);g.lineTo(W-20,y);g.stroke()}
+    g.fillStyle='#1b2f8a';g.font='italic 700 58px "Segoe Print","Comic Sans MS","Bradley Hand",cursive';g.save();g.translate(130,100);g.rotate(-.025);g.fillText(side==='A'?'Mix Sayf 99 ♪':'Chaabi Party',0,0);g.restore();
+    g.font='italic 600 34px "Segoe Print","Comic Sans MS",cursive';g.fillStyle='#24308f';g.fillText(side==='A'?'3ers · mariage dyal khali':'face B · mat9issch!',150,H-64);
+    // cut the window and the two hub holes
+    g.globalCompositeOperation='destination-out';const X=x=>(x+.92)/1.84*W,Y=y=>(.51-y)/.78*H;
+    g.beginPath();g.ellipse(X(-.42),Y(.1),.13/1.84*W,.13/.78*H,0,0,7);g.fill();g.beginPath();g.ellipse(X(.42),Y(.1),.13/1.84*W,.13/.78*H,0,0,7);g.fill();
+    g.beginPath();g.roundRect(X(-.25),Y(.23),.5/1.84*W,.27/.78*H,14);g.fill();return texOf(c,true)};
+  const [pc,pg]=cvs(256,256);pg.fillStyle='#777';pg.fillRect(0,0,256,256);for(let i=0;i<4000;i++){const v=100+R()*70|0;pg.fillStyle=`rgb(${v},${v},${v})`;pg.fillRect(R()*256,R()*256,1,1)}
+  const [tc,tg]=cvs(512,8);for(let x=0;x<512;x++){const v=R();tg.fillStyle=`rgb(${52+v*20|0},${32+v*12|0},${20+v*8|0})`;tg.fillRect(x,0,1,8)}
+  CAS_TEX={A:lab('A'),B:lab('B'),grain:texOf(pc),tape:texOf(tc,true)};return CAS_TEX}
+function buildCassette(simple){const T=casTextures(),G=new THREE.Group(),D=.24,W=2,H=1.27;
+  const rr=(w,h,r,x=0,y=0)=>{const s=new THREE.Shape();s.moveTo(x-w/2+r,y-h/2);s.lineTo(x+w/2-r,y-h/2);s.quadraticCurveTo(x+w/2,y-h/2,x+w/2,y-h/2+r);s.lineTo(x+w/2,y+h/2-r);s.quadraticCurveTo(x+w/2,y+h/2,x+w/2-r,y+h/2);s.lineTo(x-w/2+r,y+h/2);s.quadraticCurveTo(x-w/2,y+h/2,x-w/2,y+h/2-r);s.lineTo(x-w/2,y-h/2+r);s.quadraticCurveTo(x-w/2,y-h/2,x-w/2+r,y-h/2);return s};
+  const sh=rr(W,H,.07),hole=(x,y,r)=>{const p=new THREE.Path();p.absarc(x,y,r,0,Math.PI*2,true);return p};
+  sh.holes.push(hole(-.42,.1,.11),hole(.42,.1,.11));const win=rr(.5,.27,.05,0,.095);sh.holes.push(new THREE.Path(win.getPoints(12).reverse()));
+  const plast=new THREE.MeshPhysicalMaterial({color:'#17171b',roughness:.38,roughnessMap:T.grain,clearcoat:.35,clearcoatRoughness:.4,bumpMap:T.grain,bumpScale:.4});
+  const eg=new THREE.ExtrudeGeometry(sh,{depth:D-.03,bevelEnabled:true,bevelThickness:.015,bevelSize:.012,bevelSegments:3,curveSegments:40});eg.translate(0,0,-(D-.03)/2);const shell=new THREE.Mesh(eg,plast);G.add(shell);
+  // seam line between the two shell halves
+  const seam=new THREE.Mesh(new THREE.BoxGeometry(W+.03,H+.03,.006),new THREE.MeshBasicMaterial({color:'#050506'}));G.add(seam);
+  // lower trapezoid with the head openings
+  const tz=new THREE.Shape();tz.moveTo(-.74,-.635);tz.lineTo(.74,-.635);tz.lineTo(.56,-.36);tz.lineTo(-.56,-.36);tz.closePath();
+  for(const s of[1,-1]){const tg=new THREE.ExtrudeGeometry(tz,{depth:.02,bevelEnabled:true,bevelThickness:.006,bevelSize:.006,bevelSegments:2});tg.translate(0,0,D/2-.006);const m=new THREE.Mesh(tg,plast);if(s<0)m.rotation.y=Math.PI;G.add(m)}
+  const holeM=new THREE.MeshStandardMaterial({color:'#020203',roughness:.9});for(const x of[-.5,-.2,.2,.5]){const h=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.012,20),holeM);h.rotation.x=Math.PI/2;h.position.set(x,-.5,D/2+.02);G.add(h)}
+  const scr=new THREE.MeshStandardMaterial({color:'#c9ccd2',metalness:1,roughness:.3});for(const p of[[-.9,.55],[.9,.55],[-.9,-.55],[.9,-.55],[0,-.43]])for(const s of[1,-1]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.028,.028,.01,20),scr);c.rotation.x=Math.PI/2;c.position.set(p[0],p[1],s*(D/2+.004));G.add(c);
+    const x1=new THREE.Mesh(new THREE.BoxGeometry(.04,.007,.006),new THREE.MeshBasicMaterial({color:'#333'}));x1.position.copy(c.position);x1.position.z+=s*.006;G.add(x1)}
+  // labels front and back
+  for(const s of[1,-1]){const l=new THREE.Mesh(new THREE.PlaneGeometry(1.84,.78),new THREE.MeshStandardMaterial({map:s>0?T.A:T.B,transparent:true,alphaTest:.5,roughness:.85}));l.position.set(0,.12,s*(D/2+.004));if(s<0)l.rotation.y=Math.PI;G.add(l)}
+  // smoked window panes
+  const pane=new THREE.MeshPhysicalMaterial({color:'#c8d0e0',transparent:true,opacity:.18,roughness:.05,clearcoat:1,depthWrite:false});for(const s of[1,-1]){const p=new THREE.Mesh(new THREE.ShapeGeometry(win),pane);p.position.z=s*(D/2-.025);G.add(p)}
+  // tape packs, hubs with teeth, the strip running along the bottom
+  const tapeM=new THREE.MeshStandardMaterial({color:'#6a4228',roughness:.28,metalness:.35}),hubM=new THREE.MeshStandardMaterial({color:'#f4f1ea',roughness:.5});
+  const pack=x=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.12,72).rotateX(Math.PI/2),tapeM);m.position.set(x,.1,0);G.add(m);return m};
+  const hub=x=>{const g=new THREE.Group();const ring=new THREE.Shape();ring.absarc(0,0,.088,0,Math.PI*2,false);ring.holes.push(hole(0,0,.062));const rg=new THREE.ExtrudeGeometry(ring,{depth:.2,bevelEnabled:false,curveSegments:32});rg.translate(0,0,-.1);g.add(new THREE.Mesh(rg,hubM));
+    for(let i=0;i<6;i++){const t=new THREE.Mesh(new THREE.BoxGeometry(.03,.024,.2),hubM),a=i/6*Math.PI*2;t.position.set(Math.cos(a)*.052,Math.sin(a)*.052,0);t.rotation.z=a;g.add(t)}g.position.set(x,.1,0);G.add(g);return g};
+  const pL=pack(-.42),pR=pack(.42),hL=hub(-.42),hR=hub(.42);
+  const strip=new THREE.Mesh(new THREE.BoxGeometry(1.3,.012,.11),tapeM);strip.position.set(0,-.6,0);G.add(strip);
+  // the pen: clear hexagonal barrel, ink tube, blue cap with clip, blue end plug
+  const pen=new THREE.Group();
+  const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1.55,6).rotateX(Math.PI/2),new THREE.MeshPhysicalMaterial({color:'#dfeefc',transparent:true,opacity:.3,roughness:.04,metalness:0,clearcoat:1,clearcoatRoughness:.03,specularIntensity:1,depthWrite:false}));barrel.rotation.z=Math.PI/6;pen.add(barrel);const be=new THREE.LineSegments(new THREE.EdgesGeometry(barrel.geometry),new THREE.LineBasicMaterial({color:'#ffffff',transparent:true,opacity:.35}));be.rotation.z=Math.PI/6;pen.add(be);
+  const tip=new THREE.Mesh(new THREE.ConeGeometry(.03,.12,20).rotateX(-Math.PI/2),new THREE.MeshPhysicalMaterial({color:'#f2f5f8',transparent:true,opacity:.6,roughness:.1}));tip.position.z=-.84;tip.visible=false;pen.add(tip);
+  const ink=new THREE.Mesh(new THREE.CylinderGeometry(.013,.013,1.5,12).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({color:'#dfe6ee',roughness:.3}));pen.add(ink);
+  const inkC=new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,.9,12).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({color:'#1d3fa8',roughness:.4}));inkC.position.z=.25;pen.add(inkC);
+  const blue=new THREE.MeshPhysicalMaterial({color:'#1f44c8',roughness:.32,clearcoat:.6});
+  const cap=new THREE.Mesh(new THREE.CylinderGeometry(.034,.042,.5,24).rotateX(Math.PI/2),blue);cap.position.z=1.0;pen.add(cap);
+  const capEnd=new THREE.Mesh(new THREE.SphereGeometry(.034,16,10),blue);capEnd.position.z=1.25;pen.add(capEnd);
+  const clip=new THREE.Mesh(new THREE.BoxGeometry(.022,.012,.38),blue);clip.position.set(0,.058,.98);pen.add(clip);const clipB=new THREE.Mesh(new THREE.BoxGeometry(.02,.03,.03),blue);clipB.position.set(0,.048,.8);pen.add(clipB);
+  const plug=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.06,20).rotateX(Math.PI/2),blue);plug.position.z=-.8;pen.add(plug);
+  pen.position.set(-.42,.1,.0);pen.traverse(o=>{if(o.isMesh)o.position.z+=.05});G.add(pen);
+  // rewind state: tape moves from the right reel to the left one (or back)
+  const rMin=.12,rMax=.36;let a=.12,dir=0,ang=0;const setR=()=>{const k=rMax*rMax-rMin*rMin,l=Math.sqrt(rMin*rMin+a*k),r=Math.sqrt(rMax*rMax-a*k);pL.scale.set(l,l,1);pR.scale.set(r,r,1);return[l,r]};setR();
+  G.userData.tick=dt=>{if(!dir)return;a=Math.min(1,Math.max(0,a+dir*dt*.22));const [l,r]=setR(),w=dir*13;ang+=w*dt;hL.rotation.z=ang;pen.rotation.z=ang;hR.rotation.z-=0;hR.rotation.z+=w*dt*l/r;if(a>=1||a<=0){dir=0;casClick(false)}};
+  G.userData.act=()=>{dir=dir?-dir:(a>.5?-1:1);casClick(true)};
+  G.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return G}
+let casSnd=null;
+function casClick(on){if(casSnd){try{casSnd.stop()}catch(e){}casSnd=null}if(!on||!AC||muted)return;const sr=AC.sampleRate,len=sr*5,b=AC.createBuffer(1,len,sr),d=b.getChannelData(0);
+  for(let i=0;i<len;i++){const t=i/sr,ph=(t*26)%1;d[i]=(Math.random()*2-1)*(Math.exp(-ph*60)*.6+.04)}const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=2400;f.Q.value=.8;g.gain.value=.35;s.connect(f);f.connect(g);g.connect(sfxG);s.start();casSnd=s}
+
 const VITRINE=[{id:'troumbiya',name:'TROUMBIYA',ar:'الطرومبية',build:buildTroumbiya,center:.7,size:1.5,
   desc:{en:'The wooden spinning top of every Moroccan derb. Wind the cord tight around the cone, throw it hard, and it hums on its iron tip. Whoever kept theirs spinning longest was king of the street.',
     fr:'La toupie en bois de tous les derbs marocains. On enroule la ficelle bien serrée, on lance fort, et elle chante sur sa pointe en fer. Celui qui la faisait tourner le plus longtemps était le roi de la rue.',
-    ar:'الطرومبية الخشبية لكل دروب المغرب. تلف الخيط بقوة، ترميها، فتدور وتغني على رأسها الحديدي. ومن دارت طرومبيته أطول كان ملك الدرب.'}}];
+    ar:'الطرومبية الخشبية لكل دروب المغرب. تلف الخيط بقوة، ترميها، فتدور وتغني على رأسها الحديدي. ومن دارت طرومبيته أطول كان ملك الدرب.'}},
+  {id:'cassette',name:'CASSETTE & STYLO',ar:'الكاسيط و الستيلو',build:()=>buildCassette(),center:0,size:2.05,base:[.28,-.62,0],
+   btn:{en:'Rewind it with the pen',fr:'Rembobiner au stylo',ar:'رجّع الكاسيط بالستيلو'},
+   desc:{en:'Every kid had one in his pocket. When the tape got tangled, or to save the walkman batteries, you pushed a hexagon pen into the reel and rewound it by hand. It fit the teeth perfectly, like it was made for it.',
+    fr:'Chaque enfant en avait une dans la poche. Quand la bande s\'emmêlait, ou pour économiser les piles du walkman, on glissait un stylo hexagonal dans la bobine et on rembobinait à la main. Il s\'emboîtait parfaitement, comme s\'il était fait pour ça.',
+    ar:'كل واحد كانت عندو كاسيط فجيبو. ملي كيتلوى الشريط، ولا باش توفر البيلات ديال الووكمان، كتدخل الستيلو فالبكرة وترجعها بيدك. كان كيدخل مزيان فالسنان بحال إلا تصاوب ليها.'}}];
 let inspOpen=false,INS=null,insIdx=0;
 function insInit(){if(INS)return INS;const cv=$('#inspCv');const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.05;r.outputColorSpace=THREE.SRGBColorSpace;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
   const sc=new THREE.Scene(),cm=new THREE.PerspectiveCamera(32,1,.05,50);cm.position.set(0,.15,3.2);
@@ -2447,33 +2515,35 @@ function insInit(){if(INS)return INS;const cv=$('#inspCv');const r=new THREE.Web
   const up=e=>{INS.ptrs.delete(e.pointerId);if(!INS.ptrs.size)INS.drag=false;INS.pinch=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('wheel',e=>{e.preventDefault();INS.distT=Math.min(5.5,Math.max(1.5,INS.distT*(1+Math.sign(e.deltaY)*.1)))},{passive:false});
   cv.addEventListener('dblclick',()=>insReset());return INS}
-function insReset(){INS.target=INS.base.clone();INS.distT=VITRINE[insIdx].size*2.1;INS.vel.x=INS.vel.y=0;INS.idle=0}
-function insShow(i){insIdx=(i+VITRINE.length)%VITRINE.length;const it=VITRINE[insIdx];if(INS.item){INS.tilt.remove(INS.item)}const m=it.build();m.position.y=-it.center;INS.item=m;INS.tilt.add(m);INS.tilt.rotation.set(0,0,0);INS.wound=true;insBtn();INS.pivot.quaternion.copy(INS.base);INS.dist=INS.distT=it.size*2.1;INS.spin=0;
+function insBase(){const b=VITRINE[insIdx].base;return b?new THREE.Quaternion().setFromEuler(new THREE.Euler(b[0],b[1],b[2])):INS.base.clone()}
+function insReset(){INS.target=insBase();INS.distT=VITRINE[insIdx].size*2.1;INS.vel.x=INS.vel.y=0;INS.idle=0}
+function insShow(i){insIdx=(i+VITRINE.length)%VITRINE.length;const it=VITRINE[insIdx];if(INS.item){INS.tilt.remove(INS.item)}const m=it.build();m.position.y=-it.center;INS.item=m;INS.tilt.add(m);INS.tilt.rotation.set(0,0,0);INS.wound=true;insBtn();INS.pivot.quaternion.copy(insBase());casClick(false);if(INS.spin>0){INS.spin=0;if(insHum){try{insHum.stop()}catch(e){}insHum=null}}INS.dist=INS.distT=it.size*2.1;INS.spin=0;
   $('#inName').textContent=it.name;$('#inAr').textContent=it.ar;$('#inDesc').textContent=it.desc[lang]||it.desc.en;$('#inN').textContent=(insIdx+1)+'/'+VITRINE.length;
   $('#inPrev').hidden=$('#inNext').hidden=VITRINE.length<2}
 let insRaf=0,insLast=0,insHum=null;
 function insLoop(now){if(!inspOpen){insRaf=0;return}const dt=Math.min(.05,(now-(insLast||now))/1000);insLast=now;const I=INS,cv=I.r.domElement,w=cv.clientWidth,h=cv.clientHeight;
   if(cv.width!==Math.round(w*I.r.getPixelRatio())||cv.height!==Math.round(h*I.r.getPixelRatio())){I.r.setSize(w,h,false);I.cm.aspect=w/h;I.cm.updateProjectionMatrix()}
   I.idle+=dt;if(I.target){I.pivot.quaternion.slerp(I.target,1-Math.pow(.001,dt));if(I.pivot.quaternion.angleTo(I.target)<.002)I.target=null}
+  if(I.item.userData.tick)I.item.userData.tick(dt);
   if(I.spin>0){I.spin-=dt;const k=Math.min(1,I.spin/2.2),sp=34*k;I.item.rotation.y+=sp*dt;const wob=.025+(1-k)*.2;I.tilt.rotation.x=Math.sin(now*.005)*wob;I.tilt.rotation.z=Math.cos(now*.005)*wob;
     if(I.spin<=0){I.tilt.rotation.x*=.5;I.tilt.rotation.z*=.5;if(insHum){try{insHum.stop()}catch(e){}insHum=null}}}
   else{I.tilt.rotation.x*=Math.pow(.05,dt);I.tilt.rotation.z*=Math.pow(.05,dt)}
   if(!I.drag&&!I.target){if(Math.abs(I.vel.x)+Math.abs(I.vel.y)>.0004){I.rot(I.vel.x,I.vel.y);I.vel.x*=Math.pow(.04,dt);I.vel.y*=Math.pow(.04,dt)}else if(I.idle>2.5&&I.spin<=0)I.rot(dt*.35,0)}
   I.dist+=(I.distT-I.dist)*(1-Math.pow(.002,dt));const asp=I.cm.aspect,fk=asp<1?Math.min(2.3,.95/asp):1,ly=asp<1?.42:-.05;I.cm.position.set(0,.12+ly+.17,I.dist*fk);I.cm.lookAt(0,ly,0);I.r.render(I.sc,I.cm);insRaf=requestAnimationFrame(insLoop)}
 function insCord(v){INS.item&&INS.item.traverse(o=>{if(o.userData.cord)o.visible=v})}
-function insBtn(){$('#inSpin').textContent=t(INS&&!INS.wound?'vWind':'vSpin')}
+function insBtn(){const it=VITRINE[insIdx];if(it.btn){$('#inSpin').textContent=it.btn[lang]||it.btn.en;return}$('#inSpin').textContent=t(INS&&!INS.wound?'vWind':'vSpin')}
 function insWind(){if(insHum){try{insHum.stop()}catch(e){}insHum=null}INS.wound=true;INS.spin=0;INS.item.rotation.y=0;insCord(true);insReset();insBtn()}
-function insSpin(){if(!INS)return;if(!INS.wound)return insWind();if(INS.spin>0)return;INS.wound=false;insBtn();INS.spin=7;insCord(false);INS.target=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI-.38,0,0));INS.vel.x=INS.vel.y=0;INS.idle=0;INS.distT=VITRINE[insIdx].size*2.3;
+function insSpin(){if(!INS)return;if(INS.item.userData.act){INS.item.userData.act();return}if(!INS.wound)return insWind();if(INS.spin>0)return;INS.wound=false;insBtn();INS.spin=7;insCord(false);INS.target=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI-.38,0,0));INS.vel.x=INS.vel.y=0;INS.idle=0;INS.distT=VITRINE[insIdx].size*2.3;
   if(AC&&!muted){const o=AC.createOscillator(),g=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain();o.type='sawtooth';o.frequency.value=150;l.frequency.value=22;lg.gain.value=40;l.connect(lg);lg.connect(o.frequency);
     const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=600;o.connect(f);f.connect(g);g.connect(sfxG);const t0=AC.currentTime;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.05,t0+.2);g.gain.linearRampToValueAtTime(.04,t0+4.2);g.gain.linearRampToValueAtTime(0,t0+5.4);
     o.frequency.linearRampToValueAtTime(90,t0+5.4);o.start(t0);l.start(t0);o.stop(t0+5.5);l.stop(t0+5.5);insHum=o}}
 function openInspect(i){closePanel();insInit();inspOpen=true;document.body.classList.add('ovclear');for(const k in keys)keys[k]=false;$('#insp').hidden=false;$('#inHint').textContent=t('vHint');insShow(i||0);sfx('open');insLast=0;if(!insRaf)insRaf=requestAnimationFrame(insLoop)}
-function closeInspect(){inspOpen=false;document.body.classList.remove('ovclear');$('#insp').hidden=true}
+function closeInspect(){inspOpen=false;casClick(false);document.body.classList.remove('ovclear');$('#insp').hidden=true}
 // the glass display case inside the hanout
 function vitrineCase(I,x,z){const G=I.g,L=[];bx(L,1.5,1,1.5,x,.5,z,'#5a3a26');bx(L,1.7,.12,1.7,x,1.06,z,'#7a4a2a');bx(L,1.7,.12,1.7,x,3.05,z,'#7a4a2a');iMesh(G,L);I.col(x,z,1.7,1.7,3.2);
   const gl=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.9,1.5),new THREE.MeshLambertMaterial({color:'#cfefff',transparent:true,opacity:.16,depthWrite:false}));gl.position.set(x,2.07,z);G.add(gl);
   const ed=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.5,1.9,1.5)),new THREE.LineBasicMaterial({color:'#e9d2a0'}));ed.position.copy(gl.position);G.add(ed);
-  const it=buildTroumbiya(true);it.scale.setScalar(.85);it.position.set(x,1.12,z);G.add(it);anim.push(()=>{if(INSIDE==='hanout')it.rotation.y=time*.6});
+  const it=buildTroumbiya(true);it.scale.setScalar(.85);it.position.set(x,1.12,z);G.add(it);anim.push(()=>{if(INSIDE==='hanout')it.rotation.y=time*.6});const ca=buildCassette(true);ca.scale.setScalar(.3);ca.position.set(x+.42,1.33,z+.42);ca.rotation.set(-.2,.7,0);G.add(ca);
   const pl=new THREE.PointLight('#fff0d8',6,4,1.6);pl.position.set(x,2.8,z+.3);G.add(pl);
   const s=sign('VITRINE','#7fdcff',2.4,.7,'3D',2);s.position.set(x,3.6,z);s.rotation.y=Math.PI/4;G.add(s)}
 
