@@ -176,6 +176,10 @@ try {
         // mods only: top up their own wallet for testing (no pass XP)
         if (!gp_is_mod($u)) { $db->rollBack(); gn_json(['error' => 'forbidden'], 403); }
         gp_add($uid, max(1, min(5000, (int)($b['amount'] ?? 0))), 'mod test coins', false);
+    } elseif ($a === 'drop') {
+        // mods only: remove an item from their own locker (testing)
+        if (!gp_is_mod($u)) { $db->rollBack(); gn_json(['error' => 'forbidden'], 403); }
+        $db->prepare('DELETE FROM gp_owned WHERE uid=? AND item=?')->execute([$uid, (string)($b['item'] ?? '')]);
     } else $msg = 'unknown';
     $db->commit();
 } catch (Throwable $e) {
