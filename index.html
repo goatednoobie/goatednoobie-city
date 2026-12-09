@@ -1407,7 +1407,7 @@ function buildTrack(){
   // leaderboard screen
   const sc=trackPt(a0+.09,-(TW/2+6));boardTex=canvasTex(512,360,drawBoard3D,true);
   const scr=new THREE.Mesh(new THREE.PlaneGeometry(6.4,4.5),unlit(new THREE.MeshBasicMaterial({map:boardTex,color:new THREE.Color(1.5,1.5,1.5),side:THREE.DoubleSide}),{key:'s'}));scr.position.set(sc[0],3.6,sc[1]);scr.rotation.y=Math.PI/4;scene.add(scr);
-  [-1,1].forEach(sg=>{const po=new THREE.Mesh(new THREE.BoxGeometry(.25,3.6,.25),tm('#2a2440'));po.position.set(sc[0]+sg*2.6*Math.cos(Math.PI/4),1.8,sc[1]-sg*2.6*Math.sin(Math.PI/4));po.castShadow=true;scene.add(po);addCircle(po.position.x,po.position.z,.3,3.6)});
+  [-1,1].forEach(sg=>{const po=new THREE.Mesh(new THREE.BoxGeometry(.25,1.42,.25),tm('#2a2440'));po.position.set(sc[0]+sg*2.6*Math.cos(Math.PI/4),.71,sc[1]-sg*2.6*Math.sin(Math.PI/4));po.castShadow=true;scene.add(po);addCircle(po.position.x,po.position.z,.3,3.6)});
   const zp=trackPt(a0-.05,-(TW/2+3.2));zone('race',zp[0],zp[1]);
   const gp=trackPt(a0-6/trackR(a0),0);return {x:gp[0],z:gp[1],h:trackTan(a0-6/trackR(a0))};
 }
