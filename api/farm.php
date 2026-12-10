@@ -91,20 +91,26 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') gn_json(fm_state($u));
 $b = gn_require_post();
 if (!$u) gn_json(['error' => 'signed_out'], 401);
 $uid = $u['id']; $a = (string)($b['a'] ?? ''); $msg = null; $res = null; $now = time();
-$plotId = (int)($b['plot'] ?? 0); $bedId = (int)($b['bed'] ?? -1); $crop = (string)($b['crop'] ?? '');
+// every number from the browser must be a real integer in range; anything else is refused up front
+function fm_in($v, int $min, int $max): ?int { if (is_string($v) && preg_match('/^-?\d{1,9}$/', $v)) $v = (int)$v; return (is_int($v) && $v >= $min && $v <= $max) ? $v : null; }
+$plotId = array_key_exists('plot', $b) ? fm_in($b['plot'], 1, FM_PLOTS) : 0;
+$bedId = array_key_exists('bed', $b) ? fm_in($b['bed'], 0, FM_BEDS - 1) : -1;
+$nIn = array_key_exists('n', $b) ? fm_in($b['n'], 0, 1000000) : 0;
+$crop = is_string($b['crop'] ?? null) ? $b['crop'] : '';
+if ($plotId === null || $bedId === null || $nIn === null) gn_json(['error' => 'bad_input'], 400);
+if (!gp_rate($uid, 'frq', 60)) gn_json(['error' => 'slow_down'], 429);
 try {
-    $db = fm_db(); $db->beginTransaction();
+    $db = fm_db(); gn_tx_begin(); gp_wallet_lock($uid);
     if ($a === 'claim' || $a === 'renew') {
-        if ($plotId < 1 || $plotId > FM_PLOTS) $msg = 'bad';
+        if ($plotId < 1) $msg = 'bad';
         else {
             $p = fm_plot($plotId); $mineActive = $p && $p['uid'] === $uid && $p['until'] > $now;
             if ($a === 'claim') {
                 $q = $db->prepare('SELECT COUNT(*) FROM fm_plots WHERE uid=? AND until>?'); $q->execute([$uid, $now]);
                 if ($p && $p['until'] > $now) $msg = $mineActive ? 'yours' : 'taken';
                 elseif ((int)$q->fetchColumn() > 0) $msg = 'onlyone';
-                elseif (gp_wallet($uid)['coins'] < FM_RENT) $msg = 'coins';
+                elseif (!gp_spend($uid, FM_RENT, 'farm plot ' . $plotId)) $msg = 'coins';
                 else {
-                    gp_add($uid, -FM_RENT, 'farm plot ' . $plotId);
                     $db->prepare('DELETE FROM fm_beds WHERE plot=?')->execute([$plotId]);
                     $db->prepare('DELETE FROM fm_plots WHERE id=?')->execute([$plotId]);
                     $db->prepare('INSERT INTO fm_plots (id, uid, until, since) VALUES (?,?,?,?)')->execute([$plotId, $uid, $now + FM_WEEK, $now]);
@@ -113,17 +119,17 @@ try {
             } else {
                 if (!$mineActive) $msg = 'notyours';
                 elseif ($p['until'] + FM_WEEK > $now + FM_MAX_AHEAD) $msg = 'ahead';
-                elseif (gp_wallet($uid)['coins'] < FM_RENT) $msg = 'coins';
-                else { gp_add($uid, -FM_RENT, 'farm plot ' . $plotId . ' renewed'); $db->prepare('UPDATE fm_plots SET until=until+? WHERE id=?')->execute([FM_WEEK, $plotId]); $res = 'renewed'; }
+                elseif (!gp_spend($uid, FM_RENT, 'farm plot ' . $plotId . ' renewed')) $msg = 'coins';
+                else { $db->prepare('UPDATE fm_plots SET until=until+? WHERE id=?')->execute([FM_WEEK, $plotId]); $res = 'renewed'; }
             }
         }
     } elseif ($a === 'seeds') {
-        $n = max(1, min(20, (int)($b['n'] ?? 1)));
-        if (!isset(FM_CROPS[$crop])) $msg = 'bad';
-        elseif (gp_wallet($uid)['coins'] < FM_CROPS[$crop]['seed'] * $n) $msg = 'coins';
-        else { gp_add($uid, -FM_CROPS[$crop]['seed'] * $n, 'seeds: ' . $n . ' ' . $crop); fm_inv_add($uid, 'seed:' . $crop, $n); $res = 'bought'; }
+        $n = $nIn >= 1 && $nIn <= 20 ? $nIn : 0;
+        if (!isset(FM_CROPS[$crop]) || !$n) $msg = 'bad';
+        elseif (!gp_spend($uid, FM_CROPS[$crop]['seed'] * $n, 'seeds: ' . $n . ' ' . $crop)) $msg = 'coins';
+        else { fm_inv_add($uid, 'seed:' . $crop, $n); $res = 'bought'; }
     } elseif ($a === 'plant' || $a === 'harvest' || $a === 'steal') {
-        $p = ($plotId >= 1 && $plotId <= FM_PLOTS) ? fm_plot($plotId) : null;
+        $p = $plotId >= 1 ? fm_plot($plotId) : null;
         if (!$p || $p['until'] <= $now || $bedId < 0 || $bedId >= FM_BEDS) $msg = 'bad';
         elseif ($a === 'plant') {
             if ($p['uid'] !== $uid) $msg = 'notyours';
@@ -146,9 +152,9 @@ try {
             elseif (gp_count_get($uid, 'fm_steal', gp_today()) >= FM_STEALS_PER_DAY) $msg = 'limit';
             elseif (gp_wallet($uid)['coins'] < FM_STEAL_FEE) $msg = 'coins';
             elseif (!gp_ignore_insert('fm_tries', ['uid', 'plot', 'bed', 'planted'], [$uid, $plotId, $bedId, $bd['planted']])) $msg = 'tried';
+            elseif (!gp_spend($uid, FM_STEAL_FEE, 'pinch attempt')) $msg = 'coins';
             else {
                 gp_count_add($uid, 'fm_steal', gp_today());
-                gp_add($uid, -FM_STEAL_FEE, 'pinch attempt');
                 if (random_int(1, 100) <= FM_STEAL_ODDS) {
                     $n = max(1, intdiv($bd['units'], 2));
                     $db->prepare('UPDATE fm_beds SET stolen=? WHERE plot=? AND bed=?')->execute([$n, $plotId, $bedId]);
@@ -159,7 +165,7 @@ try {
             }
         }
     } elseif ($a === 'sell') {
-        $n = (int)($b['n'] ?? 0);
+        $n = $nIn;
         if (!isset(FM_CROPS[$crop])) $msg = 'bad';
         else {
             $have = fm_inv_get($uid)['crop:' . $crop] ?? 0; if ($n <= 0 || $n > $have) $n = $have;
@@ -168,9 +174,9 @@ try {
             else { $got = fm_price($crop) * $n; gp_add($uid, $got, 'souk: ' . $n . ' ' . $crop, false); $res = ['sold' => $n, 'crop' => $crop, 'got' => $got]; }
         }
     } else $msg = 'unknown';
-    $db->commit();
+    gn_tx_commit();
 } catch (Throwable $e) {
-    if (isset($db) && $db->inTransaction()) $db->rollBack();
+    gn_tx_rollback();
     error_log('gn farm: ' . $e->getMessage()); gn_json(['error' => 'server'], 500);
 }
 if ($res && in_array($a, ['claim', 'renew', 'plant', 'harvest', 'steal'], true)) gn_notify_live(['farm']);

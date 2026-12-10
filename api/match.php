@@ -15,15 +15,7 @@ function mt_db(): PDO {
     $db->exec("CREATE TABLE IF NOT EXISTS mt_tickets (tk $txt PRIMARY KEY, uid INT NOT NULL, status $txt NOT NULL, payout INT NOT NULL DEFAULT 0, created INT NOT NULL, settled INT NOT NULL DEFAULT 0)");
     $ready = true; return $db;
 }
-function mt_live(string $path, ?array $body = null): ?array {
-    if (!function_exists('curl_init')) return null;
-    $ch = curl_init('http://127.0.0.1:8787' . $path);
-    $o = [CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT_MS => 400, CURLOPT_TIMEOUT_MS => 1200];
-    if ($body !== null) $o += [CURLOPT_POST => true, CURLOPT_POSTFIELDS => json_encode($body), CURLOPT_HTTPHEADER => ['Content-Type: application/json']];
-    curl_setopt_array($ch, $o); $r = curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    if ($r === false || $code !== 200) return null;
-    $j = json_decode((string)$r, true); return is_array($j) ? $j : null;
-}
+function mt_live(string $path, ?array $body = null): ?array { return gn_live($path, $body); }
 // look at this person's open tickets and pay out the ones that have ended
 function mt_settle(int $uid): array {
     $db = mt_db(); $now = time(); $got = [];
@@ -36,10 +28,10 @@ function mt_settle(int $uid): array {
         elseif ($st === 'refund' || ($st === 'unknown' && $now - (int)$t['created'] > 120)) $res = 'refund';
         if ($res === null) continue;
         $pay = $res === 'win' ? MT_WIN : ($res === 'loss' ? 0 : MT_FEE);
-        $db->beginTransaction();
+        gn_tx_begin(); gp_wallet_lock($uid);
         $u = $db->prepare("UPDATE mt_tickets SET status=?, payout=?, settled=? WHERE tk=? AND status='open'"); $u->execute([$res, $pay, $now, $t['tk']]);
         if ($u->rowCount() > 0 && $pay > 0) gp_add($uid, $pay, $res === 'win' ? '3v3 win' : ($res === 'draw' ? '3v3 draw (fee back)' : '3v3 fee back'), false);
-        $db->commit();
+        gn_tx_commit();
         if ($u->rowCount() > 0) $got[] = ['r' => $res, 'pay' => $pay];
     }
     return $got;
@@ -66,15 +58,15 @@ try {
         elseif (gp_wallet($uid)['coins'] < MT_FEE) $msg = 'coins';
         else {
             $tk = bin2hex(random_bytes(16));
-            $db->beginTransaction();
-            gp_add($uid, -MT_FEE, '3v3 match fee');
+            gn_tx_begin(); gp_wallet_lock($uid);
+            if (!gp_spend($uid, MT_FEE, '3v3 match fee')) { gn_tx_rollback(); gn_json(['error' => 'coins'], 409); }
             $db->prepare("INSERT INTO mt_tickets (tk, uid, status, created) VALUES (?,?,?,?)")->execute([$tk, $uid, 'open', time()]);
-            $db->commit();
+            gn_tx_commit();
             $r = mt_live('/_mjoin', ['tk' => $tk, 'uid' => $uid, 'name' => $u['name']]);
             if (!$r || empty($r['ok'])) {   // live server down: give the coins straight back
-                $db->beginTransaction();
+                gn_tx_begin(); gp_wallet_lock($uid);
                 $db->prepare("UPDATE mt_tickets SET status='refund', payout=?, settled=? WHERE tk=?")->execute([MT_FEE, time(), $tk]);
-                gp_add($uid, MT_FEE, '3v3 fee back', false); $db->commit(); $msg = 'offline';
+                gp_add($uid, MT_FEE, '3v3 fee back', false); gn_tx_commit(); $msg = 'offline';
             }
         }
     } elseif ($a === 'leave') {
@@ -82,12 +74,12 @@ try {
         foreach ($q->fetchAll(PDO::FETCH_COLUMN) as $tk) {
             $r = mt_live('/_mleave', ['tk' => $tk]);
             if ($r && !empty($r['ok'])) { $got = array_merge($got, mt_settle($uid)); $still = $db->prepare("SELECT status FROM mt_tickets WHERE tk=?"); $still->execute([$tk]);
-                if ($still->fetchColumn() === 'open') { $db->beginTransaction(); $u2 = $db->prepare("UPDATE mt_tickets SET status='refund', payout=?, settled=? WHERE tk=? AND status='open'"); $u2->execute([MT_FEE, time(), $tk]); if ($u2->rowCount()) gp_add($uid, MT_FEE, '3v3 fee back', false); $db->commit(); } }
+                if ($still->fetchColumn() === 'open') { gn_tx_begin(); gp_wallet_lock($uid); $u2 = $db->prepare("UPDATE mt_tickets SET status='refund', payout=?, settled=? WHERE tk=? AND status='open'"); $u2->execute([MT_FEE, time(), $tk]); if ($u2->rowCount()) gp_add($uid, MT_FEE, '3v3 fee back', false); gn_tx_commit(); } }
             else $msg = 'playing';
         }
     } else $msg = 'unknown';
 } catch (Throwable $e) {
-    if (isset($db) && $db->inTransaction()) $db->rollBack();
+    gn_tx_rollback();
     error_log('gn match: ' . $e->getMessage()); gn_json(['error' => 'server'], 500);
 }
 $out = mt_state($u, $got ?? []); if ($msg) $out['msg'] = $msg;

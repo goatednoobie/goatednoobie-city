@@ -5,6 +5,22 @@ declare(strict_types=1);
 
 const GN_GAMES = ['race' => 'asc', 'tetris' => 'desc', 'racing' => 'desc', 'dish' => 'desc', 'snack' => 'desc'];
 
+// Every API answers in JSON, even when something unexpected breaks (never a PHP error page).
+set_exception_handler(function (Throwable $e) {
+    error_log('gn api: ' . $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine());
+    if (!headers_sent()) { http_response_code(500); header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store'); }
+    echo '{"error":"server"}';
+});
+register_shutdown_function(function () {
+    $e = error_get_last();
+    if ($e && in_array($e['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) {
+        error_log('gn api fatal: ' . $e['message']);
+        if (!headers_sent()) { http_response_code(500); header('Content-Type: application/json; charset=utf-8'); }
+        echo '{"error":"server"}';
+    }
+});
+ini_set('display_errors', '0');
+
 function gn_config(): array {
     static $cfg = null;
     if ($cfg !== null) return $cfg;
@@ -27,6 +43,9 @@ function gn_session(): void {
     session_name('gnsid');
     session_set_cookie_params(['lifetime' => 60 * 60 * 24 * 90, 'path' => '/', 'secure' => $secure, 'httponly' => true, 'samesite' => 'Lax']);
     ini_set('session.gc_maxlifetime', (string)(60 * 60 * 24 * 90));
+    ini_set('session.use_strict_mode', '1');      // refuse session ids the server did not create
+    ini_set('session.use_only_cookies', '1');
+    ini_set('session.use_trans_sid', '0');
     session_start();
 }
 
@@ -74,6 +93,37 @@ function gn_db(): PDO {
 
 function gn_is_mysql(): bool { return (gn_config()['db'] ?? 'sqlite') === 'mysql'; }
 
+// One write transaction at a time for coin changes. SQLite: BEGIN IMMEDIATE takes the write lock
+// before anything is read, so two parallel requests can never both spend the same coins.
+// MySQL: a normal transaction, and gp_wallet_lock() reads the balance row with FOR UPDATE.
+function gn_tx_begin(): void { $db = gn_db(); if (gn_is_mysql()) $db->beginTransaction(); else $db->exec('BEGIN IMMEDIATE'); $GLOBALS['gn_tx'] = true; }
+function gn_tx_commit(): void { if (empty($GLOBALS['gn_tx'])) return; $db = gn_db(); if (gn_is_mysql()) $db->commit(); else $db->exec('COMMIT'); $GLOBALS['gn_tx'] = false; }
+function gn_tx_rollback(): void { if (empty($GLOBALS['gn_tx'])) return; $db = gn_db(); try { if (gn_is_mysql()) $db->rollBack(); else $db->exec('ROLLBACK'); } catch (Throwable $e) {} $GLOBALS['gn_tx'] = false; }
+
+// Ask the live server (same machine) what it saw. Returns null when it cannot be reached.
+function gn_live(string $path, ?array $body = null): ?array {
+    if (!function_exists('curl_init')) return null;
+    $ch = curl_init('http://127.0.0.1:8787' . $path);
+    $o = [CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT_MS => 400, CURLOPT_TIMEOUT_MS => 1200];
+    if ($body !== null) $o += [CURLOPT_POST => true, CURLOPT_POSTFIELDS => json_encode($body), CURLOPT_HTTPHEADER => ['Content-Type: application/json']];
+    curl_setopt_array($ch, $o); $r = curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    if ($r === false || $code !== 200) return null;
+    $j = json_decode((string)$r, true); return is_array($j) ? $j : null;
+}
+
+// Leaderboards only move when the server verified a result, and only ever to a better value.
+function gn_score_better(int $uid, string $game, int $value): bool {
+    if (!isset(GN_GAMES[$game]) || $value <= 0) return false;
+    $db = gn_db(); $asc = GN_GAMES[$game] === 'asc';
+    $q = $db->prepare('SELECT value FROM scores WHERE uid=? AND game=?'); $q->execute([$uid, $game]); $old = $q->fetchColumn();
+    if ($old !== false && ($asc ? $value >= (int)$old : $value <= (int)$old)) return false;
+    $up = gn_is_mysql() ? 'INSERT INTO scores (uid, game, value, at) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE value=VALUES(value), at=VALUES(at)'
+                        : 'INSERT INTO scores (uid, game, value, at) VALUES (?,?,?,?) ON CONFLICT(uid, game) DO UPDATE SET value=excluded.value, at=excluded.at';
+    $db->prepare($up)->execute([$uid, $game, $value, time()]);
+    gn_notify_live([$game]);
+    return true;
+}
+
 function gn_clean_name(string $n): string {
     $n = preg_replace('/[\x00-\x1f\x7f<>]/u', '', $n) ?? '';
     $n = trim($n);
@@ -115,9 +165,10 @@ function gn_int($v, int $min, int $max): int { $v = (int)$v; return ($v < $min |
 function gn_clean_progress($p): array {
     $p = is_array($p) ? $p : [];
     $ach = [];
-    foreach ((array)($p['ach'] ?? []) as $k => $v) { if (is_string($k) && preg_match('/^[a-z0-9_]{1,24}$/', $k) && $v) $ach[$k] = 1; if (count($ach) > 60) break; }
+    $known = gn_achievement_ids();
+    foreach ((array)($p['ach'] ?? []) as $k => $v) { if (is_string($k) && in_array($k, $known, true) && $v) $ach[$k] = 1; }
     $eggs = [];
-    foreach ((array)($p['eggs'] ?? []) as $e) { $e = (int)$e; if ($e >= 0 && $e < 20) $eggs[$e] = $e; }
+    foreach ((array)($p['eggs'] ?? []) as $e) { $e = (int)$e; if ($e >= 0 && $e < 5) $eggs[$e] = $e; }
     $brick = (array)($p['brick'] ?? []);
     $sn = is_array($p['snack'] ?? null) ? $p['snack'] : [];
     $ups = [];
@@ -130,6 +181,12 @@ function gn_clean_progress($p): array {
         'brick' => [gn_int($brick[0] ?? 0, 0, 9999999), gn_int($brick[1] ?? 0, 0, 9999999)],
         'snack' => ['day' => gn_int($sn['day'] ?? 1, 1, 100000) ?: 1, 'money' => gn_int($sn['money'] ?? 0, 0, 100000000), 'xp' => gn_int($sn['xp'] ?? 0, 0, 100000000), 'ups' => (object)$ups],
     ];
+}
+
+function gn_achievement_ids(): array {
+    static $ids = null;
+    if ($ids === null) { $c = json_decode((string)@file_get_contents(dirname(__DIR__) . '/gnpass.json'), true); $ids = is_array($c['achievements'] ?? null) ? $c['achievements'] : []; }
+    return $ids;
 }
 
 function gn_merge_progress(array $a, array $b): array {
@@ -154,15 +211,8 @@ function gn_save_progress(int $uid, array $p): void {
     $sql = gn_is_mysql() ? 'INSERT INTO progress (uid, data, updated) VALUES (?,?,?) ON DUPLICATE KEY UPDATE data=VALUES(data), updated=VALUES(updated)'
                          : 'INSERT INTO progress (uid, data, updated) VALUES (?,?,?) ON CONFLICT(uid) DO UPDATE SET data=excluded.data, updated=excluded.updated';
     $db->prepare($sql)->execute([$uid, $json, $now]);
-    $vals = ['race' => $p['lap'], 'tetris' => $p['brick'][0], 'racing' => $p['brick'][1], 'dish' => $p['dish'], 'snack' => ($p['snack']['day'] ?? 1) > 1 ? $p['snack']['day'] : 0];
-    $up = gn_is_mysql() ? 'INSERT INTO scores (uid, game, value, at) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE value=VALUES(value), at=VALUES(at)'
-                        : 'INSERT INTO scores (uid, game, value, at) VALUES (?,?,?,?) ON CONFLICT(uid, game) DO UPDATE SET value=excluded.value, at=excluded.at';
-    $old = [];
-    $q = $db->prepare('SELECT game, value FROM scores WHERE uid = ?'); $q->execute([$uid]);
-    foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) $old[$r['game']] = (int)$r['value'];
-    $st = $db->prepare($up); $changed = [];
-    foreach ($vals as $g => $v) { if ($v > 0) { $st->execute([$uid, $g, $v, $now]); if (($old[$g] ?? null) !== (int)$v) $changed[] = $g; } }
-    if ($changed) gn_notify_live($changed);
+    // Leaderboard scores are NOT taken from here any more: see gn_score_better(), called only
+    // with results the server verified (race laps, brick games, the dish game, snack days).
 }
 
 // Tell the live server (same machine) that some leaderboards changed, so every open page refreshes them.

@@ -31,6 +31,16 @@ function gp_wallet(int $uid): array {
     $q = $db->prepare('SELECT coins, xp, earned, spent, loadout FROM gp_wallet WHERE uid=?'); $q->execute([$uid]); $w = $q->fetch(PDO::FETCH_ASSOC);
     return ['coins' => (int)$w['coins'], 'xp' => (int)$w['xp'], 'earned' => (int)$w['earned'], 'spent' => (int)$w['spent'], 'loadout' => json_decode((string)$w['loadout'], true) ?: []];
 }
+// MySQL: lock this player's balance row for the rest of the transaction (SQLite is already locked by BEGIN IMMEDIATE)
+function gp_wallet_lock(int $uid): void { gp_wallet($uid); if (gn_is_mysql()) { $q = gp_db()->prepare('SELECT coins FROM gp_wallet WHERE uid=? FOR UPDATE'); $q->execute([$uid]); } }
+// take coins only if the player has them, in one statement: never goes below zero, even with parallel requests
+function gp_spend(int $uid, int $amount, string $reason): bool {
+    if ($amount <= 0) return true; $db = gp_db(); gp_wallet($uid);
+    $st = $db->prepare('UPDATE gp_wallet SET coins=coins-?, spent=spent+?, updated=? WHERE uid=? AND coins>=?'); $st->execute([$amount, $amount, time(), $uid, $amount]);
+    if ($st->rowCount() < 1) return false;
+    $db->prepare('INSERT INTO gp_ledger (uid, amount, reason, at) VALUES (?,?,?,?)')->execute([$uid, -$amount, substr($reason, 0, 120), time()]);
+    return true;
+}
 // add (or take, negative) coins; earning also gives pass XP
 function gp_add(int $uid, int $amount, string $reason, bool $xp = true): void {
     if ($amount === 0) return; $db = gp_db(); gp_wallet($uid);
@@ -96,3 +106,40 @@ function gp_state(array $u): array {
         'missions' => $miss, 'today' => gp_count_get($uid, 'earned', gp_today()), 'cap' => (int)$c['dailyCap'], 'ideas' => $q->fetchAll(PDO::FETCH_ASSOC), 'mod' => gp_is_mod($u)];
 }
 
+
+// ---------- what the server can check for itself ----------
+// Golden tagine spots and building doors, copied from the game's map (x, z).
+const GP_EGGS = [[-30, -15], [-27, -31], [52, -32], [30, 8], [-47.84, 43.82]];
+const GP_DOORS = ['race' => [34.08, -37.67], 'crusty' => [-2.9, 24.5], 'panda' => [24.5, -2.3], 'jamila' => [-3.4, -23.2], 'hanout' => [39.18, 41.72],
+    'yt' => [20, 32.4], 'tt' => [-26, 26.6], 'live' => [32.4, -21], 'insta' => [5.45, -5.45], 'rate' => [-5.45, 5.45], 'snack' => [8.83, -12.61]];
+// was this player (live connection tied to their account) within r metres of (x, z) in the last few seconds?
+function gp_was_near(int $uid, float $x, float $z, float $r, int $secs): bool {
+    $j = gn_live('/_anear?uid=' . $uid . '&x=' . $x . '&z=' . $z . '&r=' . $r . '&s=' . $secs);
+    return is_array($j) && !empty($j['near']);
+}
+function gp_seen(int $uid): array { return gn_live('/_aseen?uid=' . $uid) ?? ['live' => 0, 'veh' => [], 'sea' => 0, 'laps' => 0]; }
+// an achievement only pays when the server saw it happen; the rest stay trophies without coins
+function gp_ach_ok(int $uid, string $id): bool {
+    $once = function (string $k) use ($uid) { $q = gp_db()->prepare('SELECT 1 FROM gp_once WHERE uid=? AND k=?'); $q->execute([$uid, $k]); return (bool)$q->fetchColumn(); };
+    switch ($id) {
+        case 'lid': return !empty(gp_seen($uid)['live']);
+        case 'ride': foreach (gp_seen($uid)['veh'] ?? [] as $v) if ($v === 'bike' || str_starts_with((string)$v, 'kar')) return true; return false;
+        case 'drive': foreach (gp_seen($uid)['veh'] ?? [] as $v) if ($v !== 'bike' && !str_starts_with((string)$v, 'kar')) return true; return false;
+        case 'sea': return !empty(gp_seen($uid)['sea']);
+        case 'lap': return gp_count_get($uid, 'vlaps', 'all') > 0;
+        case 'eggs': for ($i = 0; $i < 5; $i++) if (!$once('egg:' . $i)) return false; return true;
+        case 'socials': foreach (['insta', 'yt', 'tt', 'live'] as $b) if (!$once('visit:' . $b)) return false; return true;
+        case 'critic': return $once('critic_ok');
+        default: return false;   // air, crash, boom, goat, night, chef: nothing the server can observe
+    }
+}
+// a brick game or snack day starts: remember when, on the server
+function gp_game_start(string $g): void { gn_session(); $_SESSION['gs'][$g] = microtime(true); }
+function gp_game_take(string $g): ?float { gn_session(); $t = $_SESSION['gs'][$g] ?? null; unset($_SESSION['gs'][$g]); return is_numeric($t) ? microtime(true) - (float)$t : null; }
+function gp_tell_look(int $uid): void { gn_live('/_alook', ['uid' => $uid, 'look' => gp_loadout($uid)]); }
+// per-minute rate limit for an account; old minute counters are cleared now and then
+function gp_rate(int $uid, string $k, int $limit): bool {
+    $p = gmdate('YmdHi'); $n = gp_count_add($uid, $k, $p);
+    if (random_int(1, 200) === 1) gp_db()->prepare("DELETE FROM gp_count WHERE k IN ('rq','prog','frq') AND period < ?")->execute([gmdate('YmdHi', time() - 600)]);
+    return $n <= $limit;
+}

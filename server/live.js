@@ -24,6 +24,7 @@ const server = http.createServer((req, res) => {
     return;
   }
   if (req.url.startsWith('/_m') || req.url.startsWith('/_v')) return matchLocal(req, res);
+  if (req.url.startsWith('/_a')) return accountLocal(req, res);
   if (req.url === '/live/health') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ ok: true, online: clients.size })); return; }
   res.writeHead(404); res.end();
 });
@@ -53,15 +54,19 @@ server.on('upgrade', (req, sock, head) => {
       let m; try { m = JSON.parse(raw); } catch { return; }
       if (!m || typeof m !== 'object') return;
       if (m.t === 'n') {
-        c.name = clean(m.n); c.named = true;
-        if (m.l && typeof m.l === 'object') { const L = {}; for (const k of ['skin', 'hat', 'top', 'bottom', 'shoes', 'pet', 'car']) if (typeof m.l[k] === 'string' && /^[a-z0-9_]{1,24}$/.test(m.l[k])) L[k] = m.l[k]; c.look = L; }
-        broadcast({ t: 'n', id, n: c.name, l: c.look || {} }, c);
+        // The client's name and look are ignored: signed-in players get theirs from their account
+        // (see accountBind), guests are "Guest xxxx" with the default look.
+        if (!c.voice) { c.name = 'Guest ' + id.slice(-4).toUpperCase(); c.look = {}; }
+        const first = !c.named; c.named = true;
+        if (first || !c.voice) broadcast({ t: 'n', id, n: c.name, l: c.look || {} }, c);
+        send(ws, { t: 'me', n: c.name, l: c.look || {} });
       } else if (m.t === 'p') {
         const x = num(m.x, 5000), y = num(m.y, 500), z = num(m.z, 5000), r = num(typeof m.r === 'number' ? Math.atan2(Math.sin(m.r), Math.cos(m.r)) : 0, 4);
         if (x === null || z === null) return;
         const v = typeof m.v === 'string' && /^[a-z]{0,12}$/.test(m.v) ? m.v : '';
         const now = Date.now(); if (c.st && now > c.st[5]) { const dt = Math.max(.05, (now - c.st[5]) / 1000); c.vx = Math.max(-14, Math.min(14, (x - c.st[0]) / dt)); c.vz = Math.max(-14, Math.min(14, (z - c.st[2]) / dt)); }
         c.st = [x, y || 0, z, r || 0, m.h ? 1 : 0, now, v]; c.dirty = true;
+        if (c.voice) observe(c, x, z, v, now);
       } else if (m.t === 'k') kick(c, m);
       else if (m.t === 'mq') queueJoin(c, m.tk);
       else if (m.t === 'vt') voiceBind(c, m.tk);
@@ -218,7 +223,7 @@ function matchLocal(req, res) {
     let b = {}; try { b = JSON.parse(body); } catch {}
     if (u.pathname === '/_vjoin') {
       if (!tkOk(b.tk) || !(+b.uid > 0)) return out({ ok: false });
-      vpending.set(b.tk, { uid: +b.uid, exp: Date.now() + 120000 }); return out({ ok: true });
+      vpending.set(b.tk, { uid: +b.uid, name: clean(b.name), look: cleanLook(b.look), exp: Date.now() + 120000 }); return out({ ok: true });
     }
     if (u.pathname === '/_mjoin') {
       if (!tkOk(b.tk) || !(+b.uid > 0)) return out({ ok: false });
@@ -255,7 +260,10 @@ const vpending = new Map();
 const EARSHOT = 45;
 function voiceBind(c, tk) {
   const P = tkOk(tk) && vpending.get(tk); if (!P || P.exp < Date.now()) return;
-  vpending.delete(tk); c.voice = P.uid; send(c.ws, { t: 'vok' });
+  vpending.delete(tk); c.voice = P.uid; c.name = P.name || c.name; c.look = P.look || {};
+  send(c.ws, { t: 'vok' }); send(c.ws, { t: 'me', n: c.name, l: c.look });
+  if (c.named) broadcast({ t: 'n', id: c.id, n: c.name, l: c.look }, c);
+  seen(P.uid).live = Date.now();
 }
 function voiceFrame(c, buf) {
   if (!c.voice || !c.st || buf.length < 2 || buf.length > 1400) return;
@@ -268,5 +276,74 @@ function voiceFrame(c, buf) {
   }
 }
 setInterval(() => { const now = Date.now(); for (const [k, P] of vpending) if (P.exp < now) vpending.delete(k); }, 30000);
+
+// ================= what the server saw a signed-in player do =================
+// The PHP API asks these questions before it pays coins or accepts a score, instead of
+// believing the browser: verified race laps, where the player has been, what they drove.
+const TRACK = require('./track.json'), COAST = require('./coast.json');
+const LAP_A0 = -Math.PI * .25, TW = 7, LAP_MIN_MS = 9000, MAX_SPEED = 44;
+const LOOK_SLOTS = ['skin', 'hat', 'top', 'bottom', 'shoes', 'pet', 'car'];
+function cleanLook(l) { const L = {}; if (l && typeof l === 'object') for (const k of LOOK_SLOTS) if (typeof l[k] === 'string' && /^[a-z0-9_]{1,24}$/.test(l[k])) L[k] = l[k]; return L; }
+function ring(arr, a) { a = Math.atan2(Math.sin(a), Math.cos(a)); const f = (a + Math.PI) / (Math.PI * 2) * 720, i = Math.min(719, Math.max(0, Math.floor(f))), k = f - i; return arr[i] * (1 - k) + arr[i + 1] * k; }
+function rectS(R, x, z) { const qx = Math.abs(x - R.x) - R.hx + R.r, qz = Math.abs(z - R.z) - R.hz + R.r; return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - R.r; }
+const LANDS = [{ x: -101, z: -2, hx: 26, hz: 40, r: 10 }, { x: 96, z: 14, hx: 29, hz: 36, r: 10 }];
+function inSea(x, z) { return Math.hypot(x, z) > ring(COAST, Math.atan2(z, x)) + 2 && LANDS.every(R => rectS(R, x, z) > 2); }
+const seenBy = new Map();   // uid -> { live, veh:Set, sea, trail:[[t,x,z]], laps:[{ms,at}] }
+function seen(uid) { let S = seenBy.get(uid); if (!S) { S = { live: 0, veh: new Set(), sea: 0, trail: [], laps: [] }; seenBy.set(uid, S); } return S; }
+function observe(c, x, z, v, now) {
+  const S = seen(c.voice); S.live = now;
+  if (v) S.veh.add(v);
+  if (!v && inSea(x, z)) S.sea = now;
+  const last = S.trail[S.trail.length - 1];
+  if (!last || now - last[0] > 400) { S.trail.push([now, x, z]); while (S.trail.length && now - S.trail[0][0] > 300000) S.trail.shift(); }
+  lapStep(c, S, x, z, v, now);
+}
+// the same lap rules as the game: four quarter sectors in order, on track, without stopping or teleporting
+function lapStep(c, S, x, z, v, now) {
+  const L = c.lap || (c.lap = { prev: null, on: false });
+  if (v !== 'race') { L.prev = null; L.on = false; return; }
+  const a = Math.atan2(z, x), td = Math.abs(Math.hypot(x, z) - ring(TRACK, a));
+  const rel = (((a - LAP_A0) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2), sec = Math.floor(rel / (Math.PI / 2));
+  if (L.prev !== null) {
+    const dt = (now - L.t) / 1000, d = Math.hypot(x - L.x, z - L.z);
+    if (dt > 1.5 || d > MAX_SPEED * Math.max(dt, .2) + 3) L.valid = false;   // a gap or a jump: this lap does not count
+    L.wd = (L.wd || 0) + d; L.wt = (L.wt || 0) + dt; if (L.wt >= .6) { if (L.wd / L.wt > MAX_SPEED) L.valid = false; L.wd = 0; L.wt = 0; }
+    if (td < TW) {
+      if (L.prev === 3 && sec === 0) {
+        const back = Math.PI * 2 - L.rel, f = back / Math.max(1e-6, back + rel), tc = L.t + (now - L.t) * f;
+        if (L.on && L.exp === 4 && L.valid) { const ms = Math.round(tc - L.t0); if (ms >= LAP_MIN_MS) { S.laps.push({ ms, at: Math.round(tc) }); if (S.laps.length > 30) S.laps.shift(); } }
+        L.on = true; L.t0 = tc; L.exp = 1; L.valid = true; L.off = 0;
+      } else if (L.prev === 0 && sec === 3) L.on = false;
+    }
+    if (L.on) {
+      if (sec === L.exp && L.exp < 4) L.exp++;
+      else if (sec !== L.exp - 1 && !(L.exp === 4 && sec === 3)) L.valid = false;
+      if (td > TW / 2 + 2.6) { L.off = (L.off || 0) + dt; if (L.off > 1.2) L.valid = false; }
+    }
+  }
+  L.prev = sec; L.rel = rel; L.t = now; L.x = x; L.z = z;
+}
+function accountLocal(req, res) {
+  const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress) && !req.headers['x-forwarded-for'];
+  const out = (o, code) => { res.writeHead(code || 200, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
+  if (!local) return out({ error: 'forbidden' }, 403);
+  const u = new URL(req.url, 'http://x'), uid = +u.searchParams.get('uid') || 0, S = seenBy.get(uid), now = Date.now();
+  if (u.pathname === '/_alook' && req.method === 'POST') {      // the player changed outfit: show it to everyone
+    let body = ''; req.on('data', d => { if (body.length < 2048) body += d; });
+    req.on('end', () => { let b = {}; try { b = JSON.parse(body); } catch {}
+      const look = cleanLook(b.look), id2 = +b.uid || 0;
+      for (const c of clients.values()) if (c.voice === id2) { c.look = look; broadcast({ t: 'n', id: c.id, n: c.name, l: look }); }
+      out({ ok: true }); });
+    return;
+  }
+  if (u.pathname === '/_alaps') { const since = +u.searchParams.get('since') || 0; return out({ laps: S ? S.laps.filter(l => l.at > since) : [] }); }
+  if (u.pathname === '/_anear') {
+    const x = +u.searchParams.get('x'), z = +u.searchParams.get('z'), r = Math.min(30, +u.searchParams.get('r') || 5), secs = Math.min(300, +u.searchParams.get('s') || 30);
+    const hit = !!S && S.trail.some(p => now - p[0] <= secs * 1000 && Math.hypot(p[1] - x, p[2] - z) <= r);
+    return out({ near: hit });
+  }
+  if (u.pathname === '/_aseen') return out(S ? { live: S.live, veh: [...S.veh], sea: S.sea, laps: S.laps.length } : { live: 0, veh: [], sea: 0, laps: 0 });
+  out({ error: 'unknown' }, 404);
+}
 
 server.listen(PORT, HOST, () => console.log(`gn-live on ${HOST}:${PORT}`));
