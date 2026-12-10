@@ -317,6 +317,39 @@ body.inside #mini{visibility:hidden}
 .small{font-size:13px;color:var(--mute);opacity:.85;margin:6px 0 0}
 .rank{font:400 64px/1 Lalezar,Cairo,sans-serif;color:var(--saffron);text-shadow:0 0 20px #f5b52e88;margin:8px 0}
 @media (max-width:600px){#racehud{top:118px;bottom:auto}.ibrand{top:74px}.tr .more{display:none}.tr.open .more{display:inline-flex}#bMenu{display:inline-flex!important;align-items:center}.brand{font-size:21px}#mini{width:92px;height:92px}.hb{padding:0 10px;font-size:12px}.card{padding:20px}.tr{max-width:62vw}}
+
+/* ---- HUD: one glowing capsule + a settings drawer ---- */
+@property --hudA{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes hudSpin{to{--hudA:360deg}}
+@keyframes hudPop{from{opacity:0;transform:translateY(-8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes coinShine{0%,70%{background-position:-120% 0}100%{background-position:220% 0}}
+.tr{position:absolute;top:12px;inset-inline-end:12px;display:flex;flex-direction:column;align-items:flex-end;gap:10px;max-width:none!important;flex-wrap:nowrap}
+.hudbar{display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;border:2px solid transparent;
+  background:linear-gradient(#170c2be6,#170c2be6) padding-box,conic-gradient(from var(--hudA),#ffc21a,#ff4f8b,#a259ff,#3fb0ff,#53fc18,#ffc21a) border-box;
+  box-shadow:0 10px 30px #0008,0 0 22px #ff4f8b30,inset 0 1px 0 #ffffff14;backdrop-filter:blur(12px);animation:hudSpin 9s linear infinite}
+.hudbar [hidden],.hudmenu [hidden]{display:none!important}
+.hudbar .hb{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;min-width:38px;padding:0 12px;border-radius:999px;background:transparent;border:0;color:#fff;font:800 13px/1 Cairo,system-ui,sans-serif;transition:background .15s,transform .15s}
+.hudbar .hb:hover{background:#ffffff16;transform:translateY(-1px)}
+.hudbar .hb:active{transform:scale(.95)}
+.hudbar .hb.ico{padding:0;width:38px;font-size:17px}
+.hudbar .hb.gpbtn{color:#2a1300;background:linear-gradient(110deg,#ffd23f 0%,#ffb21a 40%,#fff4c4 50%,#ffb21a 60%,#ff8a1a 100%);background-size:250% 100%;animation:coinShine 4s ease-in-out infinite;box-shadow:0 0 14px #ffb21a66;font-weight:900}
+.hudbar .hb.gpbtn i{font-style:normal;filter:drop-shadow(0 1px 0 #fff8)}
+.hudbar .hb.live{cursor:default;padding:0 10px;font-variant-numeric:tabular-nums}
+.hudbar .hb.live:hover{background:transparent;transform:none}
+.hudbar .hb.join{background:#ffc21a;color:#1a0f2e;margin-inline-start:2px}
+.hudbar .hb.join.me{background:#ffffff12;color:#fff;padding:0 12px 0 4px;max-width:170px}
+.hudbar .hb.join img{width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 2px #ffc21a}
+.burger{display:inline-flex;flex-direction:column;gap:4px;width:16px}.burger i{height:2px;border-radius:2px;background:#fff;transition:transform .25s,opacity .2s}
+.tr.open .burger i:nth-child(1){transform:translateY(6px) rotate(45deg)}.tr.open .burger i:nth-child(2){opacity:0}.tr.open .burger i:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+.hudmenu{display:none;grid-template-columns:1fr 1fr;gap:6px;width:280px;padding:10px;border-radius:22px;border:2px solid transparent;
+  background:linear-gradient(#170c2bf2,#170c2bf2) padding-box,conic-gradient(from var(--hudA),#ffc21a,#ff4f8b,#a259ff,#3fb0ff,#53fc18,#ffc21a) border-box;box-shadow:0 18px 40px #000a;backdrop-filter:blur(14px);animation:hudSpin 9s linear infinite}
+.tr.open .hudmenu{display:grid;animation:hudPop .18s ease-out,hudSpin 9s linear infinite}
+.hudmenu .tile{display:flex;align-items:center;gap:9px;height:48px;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px!important;border-radius:14px;border:0;background:#ffffff0c;color:#fff;font:700 13px/1.1 Cairo,system-ui,sans-serif;text-align:start;cursor:pointer;transition:background .15s,transform .15s}
+.hudmenu .tile:hover{background:#ffffff1c;transform:translateY(-1px)}
+.hudmenu .tile::before{font-size:18px;flex:none;width:22px;text-align:center}
+#bTime::before{content:'🕐'}#bAch::before{content:'🏆'}#bQual::before{content:'✨'}#bSound::before{content:'🔊'}#bLang::before{content:'🌐'}#bStuck::before{content:'🆘'}#bVR::before{content:'🥽'}#bHelp::before{content:'🎮'}
+#bMenu{display:inline-flex!important}
+@media (max-width:600px){.hudbar .hb{height:34px;min-width:34px;padding:0 9px;font-size:12px}.hudbar .hb.ico{width:34px}.hudbar .hb.join.me span{display:none}.hudbar .hb.join.me{padding:0 3px}.hudmenu{width:min(280px,86vw)}}
 </style>
 </head>
 <body>
@@ -332,8 +365,13 @@ body.inside #mini{visibility:hidden}
 <div id="hud" hidden>
   <div class="tl"><div class="tl-row"><span class="brand">GoatedNoobie</span><div id="music" class="mp3"><span class="mp3-ring"></span><div class="mp3-rim"><button id="mPrev"><svg viewBox="0 0 24 12"><path d="M12 1v10L4 6zM20 1v10l-8-5z"/></svg></button><button id="mNext"><svg viewBox="0 0 24 12"><path d="M4 1v10l8-5zM12 1v10l8-5z"/></svg></button><label class="mp3-vol"><span>VOL</span><input id="mVol" type="range" min="0" max="10" step="1"></label></div><div class="mp3-body"><span class="mp3-dots"><i></i><i></i><i></i></span><button id="mMute" class="mp3-play"></button><div class="mp3-scr"><i class="mp3-t">DIGITAL MP3 PLAYER</i><div class="mp3-lcd"><span class="mp3-eq"><b></b><b></b><b></b><b></b></span><div class="mp3-mq"><span id="mName"></span></div></div><i class="mp3-t">MP3/WMA/REC</i></div><div class="mp3-cap"><i>USB</i></div></div></div></div><span class="chip"><span data-i="tagines"></span> <b id="eggs">0/5</b></span><canvas id="mini" width="236" height="236" aria-label="Map"></canvas></div>
   <div class="tr">
-    <button class="hb gpbtn" id="bGP" title="GNPASS"><i>🪙</i><b id="gpCoins">GNPASS</b></button><button class="hb" id="bCar" hidden title="G">🏎️</button><span class="hb live" id="bLive" hidden title="Live visitors"><i></i><b id="liveN">1</b></span><button class="hb" id="bVoice" hidden title="Voice chat"><i>🎧</i></button><button class="hb join" id="bJoin"><img id="joinAv" alt="" referrerpolicy="no-referrer" hidden><span id="joinTx">Join</span></button><button class="hb" id="bMap" data-i="map"></button><button class="hb" id="bMenu" aria-expanded="false">Menu</button><button class="hb more" id="bTime"></button><button class="hb more" id="bAch" data-i="ach"></button><button class="hb more" id="bBoard" data-i="lbBtn"></button>
-    <button class="hb more" id="bQual"></button><button class="hb more" id="bStuck" data-i="stuck"></button><button class="hb more" id="bSound"></button><button class="hb more" id="bLang"></button><button class="hb more" id="bVR" hidden>VR</button><button class="hb more" id="bHelp" aria-label="Controls">?</button>
+    <div class="hudbar">
+      <button class="hb gpbtn" id="bGP" title="GNPASS"><i>🪙</i><b id="gpCoins">GNPASS</b></button><button class="hb" id="bCar" hidden title="G">🏎️</button><span class="hb live" id="bLive" hidden title="Live visitors"><i></i><b id="liveN">1</b></span><button class="hb ico" id="bVoice" hidden title="Voice chat"><i>🎧</i></button><button class="hb join" id="bJoin"><img id="joinAv" alt="" referrerpolicy="no-referrer" hidden><span id="joinTx">Join</span></button><button class="hb ico" id="bMenu" aria-expanded="false" aria-label="Settings"><span class="burger"><i></i><i></i><i></i></span></button>
+    </div>
+    <div class="hudmenu" id="hudMenu">
+      <button class="tile" id="bTime"></button><button class="tile" id="bAch" data-i="ach"></button><button class="tile" id="bQual"></button><button class="tile" id="bSound"></button><button class="tile" id="bLang"></button><button class="tile" id="bStuck" data-i="stuck"></button><button class="tile" id="bVR" hidden>VR</button><button class="tile" id="bHelp" aria-label="Controls">Controls</button>
+    </div>
+    <button id="bMap" data-i="map" hidden></button><button id="bBoard" data-i="lbBtn" hidden></button>
   </div>
   <div id="fbhud" hidden></div>
   <div id="racehud" hidden><div id="rhTime">0:00.00</div><div id="rhSub"></div><div id="rhMsg"></div></div>
@@ -1236,6 +1274,7 @@ function bindInput(){
     if(e.repeat)return;
     if(player.cart!=null&&(e.code==='KeyE'||e.code==='Space')){leaveCart();return}
     if(e.code==='KeyF'&&!fbChargeT){fbChargeT=performance.now()}
+    if(e.code==='KeyQ'&&!e.repeat&&fbNearBall()){fbKick(.3,true);return}
     if(e.code===VC.key&&!e.repeat){vcDown();return}
     if(e.code==='KeyE'){if(activeZone&&!player.vehicle)interact();else rideToggle()}
     if(e.code==='Space')doJump();
@@ -1260,7 +1299,7 @@ function bindInput(){
   $('#tJump').addEventListener('pointerdown',e=>{e.preventDefault();doJump()});
   $('#tBoost').addEventListener('pointerdown',e=>{e.preventDefault();boostBtn=true});['pointerup','pointercancel','pointerleave'].forEach(n=>$('#tBoost').addEventListener(n,()=>{boostBtn=false}));
   $('#tRide').addEventListener('click',rideToggle);$('#tKick').addEventListener('click',()=>fbKick(.65));$('#bVoice').addEventListener('click',()=>openPanel('voice'));{const tt=$('#tTalk');tt.addEventListener('pointerdown',e=>{e.preventDefault();vcDown()});['pointerup','pointercancel','pointerleave'].forEach(ev=>tt.addEventListener(ev,vcUp))}$('#tOpen').addEventListener('click',interact);
-  $('#bMap').addEventListener('click',()=>toggleMap(true));$('#bMenu').addEventListener('click',()=>{const tr=$('.tr');tr.classList.toggle('open');$('#bMenu').setAttribute('aria-expanded',tr.classList.contains('open'))});$('#mini').addEventListener('click',()=>toggleMap(true));$('#mapX').addEventListener('click',()=>toggleMap(false));
+  $('#bMap').addEventListener('click',()=>toggleMap(true));$('#bMenu').addEventListener('click',e=>{e.stopPropagation();const tr=$('.tr');tr.classList.toggle('open');$('#bMenu').setAttribute('aria-expanded',tr.classList.contains('open'));sfx('click')});addEventListener('pointerdown',e=>{const tr=$('.tr');if(tr.classList.contains('open')&&!tr.contains(e.target)){tr.classList.remove('open');$('#bMenu').setAttribute('aria-expanded','false')}});$('#mini').addEventListener('click',()=>toggleMap(true));$('#mapX').addEventListener('click',()=>toggleMap(false));
   $('#mapov').addEventListener('click',e=>{if(e.target.id==='mapov')toggleMap(false)});
   $('#bAch').addEventListener('click',()=>toggleAch(true));$('#bBoard').addEventListener('click',()=>openPanel('race'));$('#bJoin').addEventListener('click',()=>openPanel(ME?'profile':'join'));$('#achX').addEventListener('click',()=>toggleAch(false));$('#achov').addEventListener('click',e=>{if(e.target.id==='achov')toggleAch(false)});
   $('#bStuck').addEventListener('click',()=>{respawn(true);resetProps()});
@@ -3279,12 +3318,12 @@ const FBT={en:{foot:'GN Football',choose:'Pick your game',derbT:'Derb pitch · r
   proT:'3v3 match · 5 GNCOINS',proD:'Fenced arena, three against three. Everyone puts in 5 GNCOINS: the winning team gets 10 each, a draw gives everyone their 5 back.',proJoin:'Join the queue (5)',proLeave:'Leave the queue',
   queue:'In the queue: {n}/{need}',queued:'You are in the queue. The match starts when 6 players are ready.',playing:'A match is being played. You are next in line.',needLive:'Matches need the live connection. Try again in a moment.',
   red:'RED',blue:'BLUE',kickoff:'Kick-off in {n}',win:'{t} wins!',draw:'Draw!',goal:'GOAL!',youWin:'You won! +{n} GNCOINS',youLose:'You lost this one. Rematch?',youDraw:'Draw. Your 5 GNCOINS are back.',refund:'Your 5 GNCOINS are back.',
-  shoot:'F · Shoot (hold for power)',shootT:'Shoot',rideCart:'Ride the karroussa',getOff:'Get off',cartFull:'The karroussa is full',m_already:'You are already in the queue',m_coins:'Not enough GNCOINS',m_offline:'The match server is offline. Your coins are back.',m_playing:'Your match already started'},
+  shoot:'F · Shoot (hold for power) · Q · Pass',shootT:'Shoot',rideCart:'Ride the karroussa',noCars:'No cars or bikes on the pitch. Walk in!',getOff:'Get off',cartFull:'The karroussa is full',m_already:'You are already in the queue',m_coins:'Not enough GNCOINS',m_offline:'The match server is offline. Your coins are back.',m_playing:'Your match already started'},
  fr:{foot:'GN Football',choose:'Choisis ton match',derbT:'Terrain du derb · libre',derbD:'Gratuit. Entre et joue avec ceux qui sont là. Le ballon est partagé avec tout le monde.',derbGo:'Aller au terrain du derb',
   proT:'Match 3 contre 3 · 5 GNCOINS',proD:'Terrain grillagé, trois contre trois. Chacun met 5 GNCOINS : l’équipe gagnante reçoit 10 chacun, en cas de nul tout le monde récupère ses 5.',proJoin:'Rejoindre la file (5)',proLeave:'Quitter la file',
   queue:'Dans la file : {n}/{need}',queued:'Tu es dans la file. Le match commence quand 6 joueurs sont prêts.',playing:'Un match est en cours. Tu joues au prochain.',needLive:'Les matchs ont besoin de la connexion live. Réessaie dans un instant.',
   red:'ROUGE',blue:'BLEU',kickoff:'Coup d’envoi dans {n}',win:'{t} gagne !',draw:'Match nul !',goal:'BUT !',youWin:'Gagné ! +{n} GNCOINS',youLose:'Perdu cette fois. Revanche ?',youDraw:'Match nul. Tes 5 GNCOINS sont rendus.',refund:'Tes 5 GNCOINS sont rendus.',
-  shoot:'F · Tirer (maintiens pour la puissance)',shootT:'Tirer',rideCart:'Monter dans la karroussa',getOff:'Descendre',cartFull:'La karroussa est pleine',m_already:'Tu es déjà dans la file',m_coins:'Pas assez de GNCOINS',m_offline:'Le serveur de match est hors ligne. Tes coins sont rendus.',m_playing:'Ton match a déjà commencé'}};
+  shoot:'F · Tirer (maintiens pour la puissance) · Q · Passe',shootT:'Tirer',rideCart:'Monter dans la karroussa',noCars:'Pas de voitures ni de vélos sur le terrain. Entre à pied !',getOff:'Descendre',cartFull:'La karroussa est pleine',m_already:'Tu es déjà dans la file',m_coins:'Pas assez de GNCOINS',m_offline:'Le serveur de match est hors ligne. Tes coins sont rendus.',m_playing:'Ton match a déjà commencé'}};
 const fb=(k,o)=>{let s=(FBT[lang]&&FBT[lang][k]!==undefined)?FBT[lang][k]:(FBT.en[k]!==undefined?FBT.en[k]:k);if(o)for(const q in o)s=s.split('{'+q+'}').join(o[q]);return s};
 const PITCHES={derb:{cx:PITCH.x,cz:PITCH.z,hl:PITCH.w/2,hw:PITCH.l/2,goal:1.6},pro:{cx:PRO.x,cz:PRO.z,hl:PRO.w/2,hw:PRO.l/2,goal:1.8}};
 const TEAMC=['#ff3b3b','#2b8fd6'];
@@ -3333,27 +3372,42 @@ function buildArena(){const L=[],P=PITCHES.pro,X=P.cx,Z=P.cz,fx=P.hl+1.2,fz=P.hw
   const s=sign('GN ARENA · 3v3','#53fc18',4.6,1.2,'5 GNCOINS',1.5);s.position.set(X,3.4,Z-fz-.1);scene.add(s);
   zone('foot',80,4.6)}
 function buildBalls(){const tx=ballTex();for(const k in PITCHES){const P=PITCHES[k],m=new THREE.Mesh(new THREE.SphereGeometry(.35,18,12),toon(new THREE.MeshLambertMaterial({map:tx}),{key:'ball'}));m.castShadow=true;m.position.set(P.cx,.35,P.cz);scene.add(m);
-  FBALL[k]={m,s:null,loc:{x:P.cx,z:P.cz,y:0,vx:0,vz:0,vy:0,score:[0,0],resetAt:0},score:[0,0]}}}
+  const sh=new THREE.Mesh(new THREE.CircleGeometry(.38,16),new THREE.MeshBasicMaterial({color:'#000',transparent:true,opacity:.4,depthWrite:false}));sh.rotation.x=-Math.PI/2;scene.add(sh);
+  FBALL[k]={m,sh,s:null,loc:{x:P.cx,z:P.cz,y:0,vx:0,vz:0,vy:0,score:[0,0],resetAt:0},score:[0,0]}}}
 
 /* ---------- ball: server state, prediction, offline physics ---------- */
-function fbMsg(m){const B=FBALL[m.k];if(!B)return;const b=m.b;B.s={x:b[0],z:b[1],y:b[2],vx:b[3],vz:b[4],vy:b[5],ts:m.ts};if(m.s)fbScore(m.k,m.s)}
+function fbMsg(m){const B=FBALL[m.k];if(!B)return;const b=m.b,prev=B.s;const wasMine=B.mine;B.owner=m.o||'';B.mine=!!MP.id&&B.owner===MP.id;
+  if(B.mine&&!wasMine){const p=fbBallPos(m.k);Object.assign(B.loc,{x:b[0],z:b[1],y:b[2],vx:b[3],vz:b[4],vy:b[5],resetAt:0});if(p&&Math.hypot(p.x-b[0],p.z-b[1])<1.5){B.loc.x=p.x;B.loc.z=p.z}B.sendT=0}
+  if(!B.mine){B.s={x:b[0],z:b[1],y:b[2],vx:b[3],vz:b[4],vy:b[5],ts:m.ts};
+    if(prev&&Math.hypot(b[3],b[4])-Math.hypot(prev.vx,prev.vz)>6){const P=PITCHES[m.k];if(Math.hypot(player.pos.x-b[0],player.pos.z-b[1])<30)sfx('hit')}}
+  if(m.s)fbScore(m.k,m.s)}
 function fbScore(k,s){const B=FBALL[k];if(B.score[0]===s[0]&&B.score[1]===s[1])return;B.score=[s[0],s[1]];if(k==='derb'&&fbScoreSign)signTex(s[0]+' - '+s[1],'#ffc21a',2.2,.9,'',fbScoreSign.material.map)}
-function fbGoal(m){const P=PITCHES[m.k];if(!P)return;fbScore(m.k,m.s);const near=Math.hypot(player.pos.x-P.cx,player.pos.z-P.cz)<45;if(!near)return;sfx('fanfare');toast(fb('goal'),m.k==='pro'?(fb(m.team?'blue':'red')+' '+m.s[0]+' - '+m.s[1]):m.s[0]+' - '+m.s[1],2200);
+function fbGoal(m){const P=PITCHES[m.k];if(!P)return;fbScore(m.k,m.s);const F=FBALL[m.k];if(F){F.mine=false;F.owner=''}
+  if(m.k==='pro'&&amPlayer()>=0)setTimeout(()=>{const mine=amPlayer();if(mine<0||!MQS.m||MQS.m.st!=='play')return;const slot=MQS.m.p.filter(q=>q[1]===mine).findIndex(q=>q[0]===MP.id);player.pos.set(P.cx+(mine?5:-5),0,P.cz+(slot-1)*3);player.rot=mine?-Math.PI/2:Math.PI/2;player.vel.set(0,0,0)},2300);const near=Math.hypot(player.pos.x-P.cx,player.pos.z-P.cz)<45;if(!near)return;sfx('fanfare');toast(fb('goal'),m.k==='pro'?(fb(m.team?'blue':'red')+' '+m.s[0]+' - '+m.s[1]):m.s[0]+' - '+m.s[1],2200);
   const gx=P.cx+(m.team?-1:1)*P.hl;for(let i=0;i<40;i++)emit(gx,1,P.cz+(Math.random()-.5)*3,(Math.random()-.5)*5,3+Math.random()*4,(Math.random()-.5)*5,i%2?TEAMC[m.team]:'#fff',.12,1.4,9,1)}
-function localBallStep(k,dt){const P=PITCHES[k],B=FBALL[k].loc,now=performance.now();
+function localBallStep(k,dt,online){const P=PITCHES[k],B=FBALL[k].loc,now=performance.now();
   if(B.resetAt){if(now<B.resetAt)return;B.resetAt=0;B.x=P.cx;B.z=P.cz;B.y=.6;B.vx=B.vz=B.vy=0}
   if(inRect(player.pos.x,player.pos.z,P,1)&&!player.vehicle){const dx=B.x-player.pos.x,dz=B.z-player.pos.z,d=Math.hypot(dx,dz);
     if(d<.8&&d>1e-4&&B.y<1){const nx=dx/d,nz=dz/d,pv=player.vel.x*nx+player.vel.z*nz,bv=B.vx*nx+B.vz*nz,want=Math.max(1.5,pv*1.3+1);if(bv<want){B.vx+=nx*(want-bv);B.vz+=nz*(want-bv)}B.x=player.pos.x+nx*.8;B.z=player.pos.z+nz*.8}}
   B.vy-=20*dt;B.y+=B.vy*dt;if(B.y<=0){B.y=0;B.vy=B.vy<-2?-B.vy*.45:0}const f=B.y>.05?Math.exp(-.25*dt):Math.exp(-1.15*dt);B.vx*=f;B.vz*=f;B.x+=B.vx*dt;B.z+=B.vz*dt;
   const ex=B.x-P.cx,ez=B.z-P.cz;if(Math.abs(ez)>P.hw-.3){B.z=P.cz+Math.sign(ez)*(P.hw-.3);B.vz=-B.vz*.6}
-  if(Math.abs(ex)>P.hl-.3){if(Math.abs(ez)<P.goal-.2&&B.y<1.6){const team=ex>0?0:1;B.score[team]++;B.resetAt=now+2600;B.vx*=.15;B.vz*=.15;fbGoal({k,team,s:B.score})}else{B.x=P.cx+Math.sign(ex)*(P.hl-.3);B.vx=-B.vx*.6}}}
-function fbBallPos(k){const F=FBALL[k],P=PITCHES[k];if(!MP.on||!F.s)return F.loc;const s=F.s,t=Math.max(0,Math.min(1,(srvNow()-s.ts)/1000)),fr=(1-Math.exp(-1.15*t))/1.15;
+  if(Math.abs(ex)>P.hl-.3){if(Math.abs(ez)<P.goal-.2&&B.y<1.6){if(online){if(Math.abs(ex)>P.hl+.7){B.x=P.cx+Math.sign(ex)*(P.hl+.7);B.vx=0;B.vz*=.3}}else{const team=ex>0?0:1;B.score[team]++;B.resetAt=now+2600;B.vx*=.15;B.vz*=.15;fbGoal({k,team,s:B.score})}}else{B.x=P.cx+Math.sign(ex)*(P.hl-.3);B.vx=-B.vx*.6}}}
+function fbBallPos(k){const F=FBALL[k],P=PITCHES[k];if(!MP.on||F.mine||!F.s)return F.loc;const s=F.s,t=Math.max(0,Math.min(1,(srvNow()-s.ts)/1000)),fr=(1-Math.exp(-1.15*t))/1.15;
   let x=s.x+s.vx*fr,z=s.z+s.vz*fr;x=Math.max(P.cx-P.hl-1,Math.min(P.cx+P.hl+1,x));z=Math.max(P.cz-P.hw+.3,Math.min(P.cz+P.hw-.3,z));return{x,z,y:Math.max(0,s.y+s.vy*t-10*t*t)}}
-function fbKick(pw){const k=myPitch();if(!k||player.vehicle)return false;if(k==='pro'&&!(MQS.m&&MQS.m.st==='play'&&amPlayer()>=0))return false;
-  const b=fbBallPos(k);if(Math.hypot(b.x-player.pos.x,b.z-player.pos.z)>1.9)return false;const a=player.rot;
-  if(MP.on&&MP.ws&&MP.ws.readyState===1){MP.ws.send(JSON.stringify({t:'k',k,a:+a.toFixed(3),pw:+pw.toFixed(2)}));const sp=8+11*pw,F=FBALL[k];F.s={x:b.x,z:b.z,y:Math.max(b.y,.4),vx:Math.sin(a)*sp,vz:Math.cos(a)*sp,vy:1.5+5*pw*pw,ts:srvNow()}}
-  else{const B=FBALL[k].loc,sp=8+11*pw;B.vx=Math.sin(a)*sp;B.vz=Math.cos(a)*sp;B.vy=1.5+5*pw*pw;B.y=Math.max(B.y,.4)}
+function fbKick(pw,pass){const k=myPitch();if(!k||player.vehicle)return false;if(k==='pro'&&!(MQS.m&&MQS.m.st==='play'&&amPlayer()>=0))return false;
+  const b=fbBallPos(k);if(Math.hypot(b.x-player.pos.x,b.z-player.pos.z)>1.9)return false;let a=player.rot;
+  if(pass){const t=fbPassTarget(k,a);if(t)a=Math.atan2(t.x-b.x,t.z-b.z);pw=Math.min(.55,Math.max(.12,t?Math.hypot(t.x-b.x,t.z-b.z)/26:.3))}
+  const F0=FBALL[k],vy0=pass?.3:1.5+5*pw*pw;
+  if(MP.on&&F0.mine){const B=F0.loc,sp=8+11*pw;B.vx=Math.sin(a)*sp;B.vz=Math.cos(a)*sp;B.vy=vy0;B.y=Math.max(B.y,pass?.05:.4);F0.sendT=0}
+  else if(MP.on&&MP.ws&&MP.ws.readyState===1){MP.ws.send(JSON.stringify({t:'k',k,a:+a.toFixed(3),pw:+pw.toFixed(2)}));const sp=8+11*pw,F=FBALL[k];F.s={x:b.x,z:b.z,y:Math.max(b.y,.4),vx:Math.sin(a)*sp,vz:Math.cos(a)*sp,vy:vy0,ts:srvNow()}}
+  else{const B=FBALL[k].loc,sp=8+11*pw;B.vx=Math.sin(a)*sp;B.vz=Math.cos(a)*sp;B.vy=vy0;B.y=Math.max(B.y,.4)}
   sfx('hit');heroP.legR.rotation.x=-1.3;player.kickT=.25;return true}
+// pass: the nearest teammate (or anyone on the derb pitch) roughly in front of you
+function fbPassTarget(k,a){const m=MQS.m,mine=amPlayer();let best=null,bs=-1e9;
+  for(const p of MP.peers.values()){if(!p.g.visible||p.veh)continue;const o=p.g.position;if(!inRect(o.x,o.z,PITCHES[k],.5))continue;
+    if(k==='pro'){const q=m&&m.p.find(q=>q[0]===p.id);if(!q||q[1]!==mine)continue}
+    const dx=o.x-player.pos.x,dz=o.z-player.pos.z,d=Math.hypot(dx,dz);if(d<2||d>26)continue;const dot=(dx*Math.sin(a)+dz*Math.cos(a))/d;if(dot<.35)continue;const sc=dot*2-d/26;if(sc>bs){bs=sc;best=o}}
+  return best}
 function fbNearBall(){const k=myPitch();if(!k||player.vehicle)return false;if(k==='pro'&&!(MQS.m&&MQS.m.st==='play'&&amPlayer()>=0))return false;const b=fbBallPos(k);return Math.hypot(b.x-player.pos.x,b.z-player.pos.z)<2.2}
 
 /* ---------- 3v3 queue, HUD, panel ---------- */
@@ -3386,8 +3440,10 @@ function fbRing(id,team){let r=fbRings.get(id);if(!r){r=new THREE.Mesh(new THREE
 function footTick(dt){const m=MQS.m,live=m&&(m.st==='count'||m.st==='play');
   // balls
   for(const k in FBALL){const F=FBALL[k],P=PITCHES[k];const near=Math.hypot(player.pos.x-P.cx,player.pos.z-P.cz)<60;if(!near&&!F.s)continue;if(!MP.on)localBallStep(k,dt);
+    else if(F.mine){localBallStep(k,dt,true);F.sendT=(F.sendT||0)-dt;if(F.sendT<=0&&MP.ws&&MP.ws.readyState===1){F.sendT=.05;const B=F.loc;MP.ws.send(JSON.stringify({t:'bs',k,b:[B.x,B.z,B.y,B.vx,B.vz,B.vy].map(v=>+v.toFixed(2))}))}}
     const b=fbBallPos(k),M=F.m;const ox=M.position.x,oz=M.position.z;if(Math.hypot(b.x-ox,b.z-oz)>4)M.position.set(b.x,b.y+.35,b.z);else{const q=1-Math.exp(-18*dt);M.position.x+=(b.x-ox)*q;M.position.z+=(b.z-oz)*q;M.position.y+=(b.y+.35-M.position.y)*q}
-    const dx=M.position.x-ox,dz=M.position.z-oz,d=Math.hypot(dx,dz);if(d>1e-4){M.rotateOnWorldAxis(_v.set(dz/d,0,-dx/d),d/.35)}}
+    const dx=M.position.x-ox,dz=M.position.z-oz,d=Math.hypot(dx,dz);if(d>1e-4){M.rotateOnWorldAxis(_v.set(dz/d,0,-dx/d),d/.35)}
+    if(F.sh){const h=Math.max(0,M.position.y-.35);F.sh.position.set(M.position.x,.06,M.position.z);F.sh.scale.setScalar(Math.max(.4,1-h*.15));F.sh.material.opacity=Math.max(.12,.45-h*.06)}}
   // keep people out of the arena unless they are playing, and keep players in
   const P=PITCHES.pro,fx=P.hl+1.2,fz=P.hw+1.2,pp=player.pos,mine=amPlayer();
   if(!player.vehicle&&player.cart==null){const dx=pp.x-P.cx,dz=pp.z-P.cz;
@@ -3402,6 +3458,9 @@ function footTick(dt){const m=MQS.m,live=m&&(m.st==='count'||m.st==='play');
   if(player.kickT>0){player.kickT-=dt;heroP.legR.rotation.x=-1.3}
   if(frame%6===0)fbHud();
   if(fbChargeT&&performance.now()-fbChargeT>900)fbRelease()}
+function fbVehOut(v){if(!v)return;for(const k in PITCHES){const P=PITCHES[k],mx=P.hl+(k==='pro'?1.6:1.4)+v.P.r,mz=P.hw+(k==='pro'?1.6:1.4)+v.P.r,dx=v.pos.x-P.cx,dz=v.pos.z-P.cz;
+  if(Math.abs(dx)<mx&&Math.abs(dz)<mz){const ox=mx-Math.abs(dx),oz=mz-Math.abs(dz);if(ox<oz){v.pos.x=P.cx+Math.sign(dx||1)*mx;if(v.vel.x*Math.sign(dx||1)<0)v.vel.x*=-.3}else{v.pos.z=P.cz+Math.sign(dz||1)*mz;if(v.vel.z*Math.sign(dz||1)<0)v.vel.z*=-.3}
+    if(!v.fbWarn||time-v.fbWarn>3){v.fbWarn=time;if(v===player.vehicle){toast(fb('noCars'));sfx('bad')}}}}}
 function fbRelease(){if(!fbChargeT)return;const held=(performance.now()-fbChargeT)/1000;fbChargeT=0;fbKick(Math.min(1,.25+held*.9))}
 
 /* ---------- the karroussa: drives around the whole map, three seats for visitors ---------- */
@@ -3493,9 +3552,9 @@ function tick(){
   if(TG&&TG.lid.userData.float&&!reduce){const L=TG.lid;L.position.y=4.4+Math.sin(time*1.6)*.25;L.rotation.y=time*.4;L.rotation.z=Math.sin(time*1.1)*.05;L.rotation.x=Math.cos(time*.9)*.05}
   const paused=!!(panelOpen||gameOpen||mapOpen||achOpen||snackOpen||albumOpen||brickOpen||inspOpen||gpOpen);const inp=paused?{x:0,y:0,l:0}:inputVec();
   if(xrSession){vrUpdate(dt)}
-  else if(introDone){if(player.vehicle)updateVehicle(player.vehicle,dt,inp);else if(player.cart!=null)rideCart(dt);else{updateWalk(dt,inp);cartPush()}}
+  else if(introDone){if(player.vehicle){updateVehicle(player.vehicle,dt,inp);fbVehOut(player.vehicle)}else if(player.cart!=null)rideCart(dt);else{updateWalk(dt,inp);cartPush()}}
   else{hero.position.y=Math.max(hero.position.y,0)}
-  for(const v of vehicles)if(v!==player.vehicle)idleVehicle(v,dt);
+  for(const v of vehicles)if(v!==player.vehicle){idleVehicle(v,dt);if(v.pos.x>80)fbVehOut(v)}
   if(!player.vehicle){if(engG)engG.gain.setTargetAtTime(0,AC.currentTime,.1);if(sqG)sqG.gain.setTargetAtTime(0,AC.currentTime,.05);speedLines=lerp(speedLines,0,dt*4)}
   player.sv+=(-player.squash*120-player.sv*10)*dt;player.squash+=player.sv*dt;heroP.body.scale.set(1-player.squash*.25,1+player.squash*.4,1-player.squash*.25);
   if(mapOpen&&frame%20===0)drawMapTo($('#bigmap'),0,0,4.6,true);updateRace(dt);farmTick(dt);if(MP.on)vcTick();cartTick(dt);if(introDone)footTick(dt);if(introDone&&!xrSession)updatePushers(dt);stepProps(dt);updParticles(dt);updateWorldBits(dt);updateDay(dt);updateCamera(dt);tracks.update(dt);

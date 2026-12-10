@@ -43,14 +43,14 @@ server.on('upgrade', (req, sock, head) => {
   if (!req.url.startsWith('/live') || !okOrigin || clients.size >= MAX_CLIENTS || (perIp.get(ip) || 0) >= MAX_PER_IP) { sock.write('HTTP/1.1 403 Forbidden\r\n\r\n'); sock.destroy(); return; }
   { const ws = accept(req, sock, 2048); if (!ws) return;
     const id = (++seq).toString(36) + Math.random().toString(36).slice(2, 6);
-    const c = { id, ws, ip, name: 'Guest', st: null, dirty: false, named: false, tokens: 30, last: Date.now(), vtok: 40, listen: true };
+    const c = { id, ws, ip, name: 'Guest', st: null, dirty: false, named: false, tokens: 60, last: Date.now(), vtok: 40, listen: true };
     clients.set(id, c); perIp.set(ip, (perIp.get(ip) || 0) + 1);
     // hello: your id, everyone's names and last positions
     send(ws, { t: 'w', ts: Date.now(), you: id, c: clients.size, all: [...clients.values()].filter(o => o !== c && o.named).map(o => [o.id, o.name, ...(o.st || [0, 0, 0, 0, 0, Date.now(), '']), o.look]) });
     send(ws, queueState());
     ws.on('message', raw => {
       c.last = Date.now();
-      if (--c.tokens < 0) return;               // more than ~20 messages a second: ignore
+      if (--c.tokens < 0) return;               // more than ~40 messages a second: ignore
       let m; try { m = JSON.parse(raw); } catch { return; }
       if (!m || typeof m !== 'object') return;
       if (m.t === 'n') {
@@ -68,6 +68,7 @@ server.on('upgrade', (req, sock, head) => {
         c.st = [x, y || 0, z, r || 0, m.h ? 1 : 0, now, v]; c.dirty = true;
         if (c.voice) observe(c, x, z, v, now);
       } else if (m.t === 'k') kick(c, m);
+      else if (m.t === 'bs') ballState(c, m);
       else if (m.t === 'mq') queueJoin(c, m.tk);
       else if (m.t === 'vt') voiceBind(c, m.tk);
       else if (m.t === 'vl') c.listen = !!m.on;
@@ -86,7 +87,7 @@ function broadcast(obj, except) { const s = JSON.stringify(obj); for (const c of
 setInterval(() => {
   const now = Date.now(), moved = [];
   for (const c of clients.values()) {
-    c.tokens = Math.min(30, c.tokens + 2); c.vtok = Math.min(40, c.vtok + 3);
+    c.tokens = Math.min(60, c.tokens + 4); c.vtok = Math.min(40, c.vtok + 3);
     if (now - c.last > 60000) { c.ws.terminate(); continue; }   // silent for a minute: drop
     if (c.dirty && c.named) { moved.push([c.id, ...c.st]); c.dirty = false; }
   }
@@ -121,11 +122,39 @@ function kick(c, m) {
   const d = Math.hypot(B.x - c.st[0], B.z - c.st[2]); if (d > 1.9) return;
   const a = typeof m.a === 'number' && isFinite(m.a) ? m.a : c.st[3], pw = Math.max(0, Math.min(1, +m.pw || 0));
   const sp = 8 + 11 * pw; B.vx = Math.sin(a) * sp; B.vz = Math.cos(a) * sp; B.vy = 1.5 + 5 * pw * pw; B.y = Math.max(B.y, .4);
-  c.kickAt = now + 300; B.sendT = 0; B.touch = c.id;
+  c.kickAt = now + 300; B.sendT = 0; B.touch = c.id; B.owner = c.id; B.stAt = now;
+}
+// The player nearest the ball "drives" it: their browser moves the ball with no delay and sends
+// its state here; the server checks it (no teleporting, no speeding the ball up from a distance,
+// a speed limit) and passes it on. When someone else gets to the ball first, it becomes theirs.
+// With nobody near, the server moves the ball itself.
+function pickOwner(k) {
+  const B = balls[k]; if (B.resetAt) { B.owner = null; return; }
+  const ps = pitchPlayers(k); let best = null, bd = 1e9;
+  for (const c of ps) { const d = Math.hypot(B.x - c.st[0], B.z - c.st[2]); if (d < bd) { bd = d; best = c; } }
+  const cur = B.owner ? ps.find(c => c.id === B.owner) : null;
+  if (!cur) { const o = best && bd < 2.5 ? best.id : null; if (o !== B.owner) { B.owner = o; B.sendT = 0; } return; }
+  const cd = Math.hypot(B.x - cur.st[0], B.z - cur.st[2]);
+  if (best && best !== cur && bd < 1.3 && bd + .3 < cd) { B.owner = best.id; B.sendT = 0; }
+  else if (cd > 7 && !(best && bd < 2.5)) { B.owner = null; B.sendT = 0; }
+}
+function ballState(c, m) {
+  const k = m.k === 'pro' ? 'pro' : 'derb', B = balls[k], P = PITCHES[k];
+  if (B.owner !== c.id || B.resetAt || !c.st) return;
+  const b = m.b; if (!Array.isArray(b) || b.length < 6 || !b.every(v => typeof v === 'number' && isFinite(v))) return;
+  let [x, z, y, vx, vz, vy] = b; const now = Date.now(), dt = Math.min(1, Math.max(.03, (now - (B.stAt || now - 50)) / 1000));
+  let sp = Math.hypot(vx, vz); if (sp > 21) { vx *= 21 / sp; vz *= 21 / sp; sp = 21; }
+  const was = Math.hypot(B.vx, B.vz);
+  if (Math.hypot(x - B.x, z - B.z) > Math.max(was, sp) * dt + 2.5) return;                 // no teleporting the ball
+  if (sp > was + 3 && Math.hypot(x - c.st[0], z - c.st[2]) > 2.4) return;                  // only a foot near the ball speeds it up
+  B.x = Math.max(P.cx - P.hl - 1, Math.min(P.cx + P.hl + 1, x)); B.z = Math.max(P.cz - P.hw, Math.min(P.cz + P.hw, z));
+  B.y = Math.max(0, Math.min(8, y)); B.vx = vx; B.vz = vz; B.vy = Math.max(-20, Math.min(9, vy)); B.stAt = now; B.touch = c.id;
 }
 function stepBall(k, dt, now) {
   const P = PITCHES[k], B = balls[k];
   if (B.resetAt) { if (now < B.resetAt) { B.vx *= .9; B.vz *= .9; return; } B.resetAt = 0; ballCenter(B, P); B.sendT = 0; }
+  pickOwner(k);
+  if (B.owner) { goalCheck(k, P, B, now); return; }   // the owner's browser moves it
   for (const c of pitchPlayers(k)) {           // dribble: walking into the ball pushes it along
     const dx = B.x - c.st[0], dz = B.z - c.st[2], d = Math.hypot(dx, dz);
     if (d < .8 && d > 1e-4 && B.y < 1) {
@@ -138,16 +167,19 @@ function stepBall(k, dt, now) {
   const f = B.y > .05 ? Math.exp(-.25 * dt) : Math.exp(-1.15 * dt); B.vx *= f; B.vz *= f;
   if (Math.hypot(B.vx, B.vz) < .05) B.vx = B.vz = 0;
   B.x += B.vx * dt; B.z += B.vz * dt;
+  goalCheck(k, P, B, now);
+  if (k === 'derb' && (B.s[0] + B.s[1] > 0) && now - B.lastGoal > 300000) { B.s = [0, 0]; B.sendT = 0; }   // quiet for 5 minutes: new game
+}
+function goalCheck(k, P, B, now) {
   const ex = B.x - P.cx, ez = B.z - P.cz;
   if (Math.abs(ez) > P.hw - .3) { B.z = P.cz + Math.sign(ez) * (P.hw - .3); B.vz = -B.vz * .6; }
   if (Math.abs(ex) > P.hl - .3) {
     if (Math.abs(ez) < P.goal - .2 && B.y < 1.6) {   // goal! +x end is team 0's target
       const team = ex > 0 ? 0 : 1; B.s[team]++; B.lastGoal = now; B.resetAt = now + 2600; B.vx *= .15; B.vz *= .15;
-      broadcast({ t: 'g', k, team, s: B.s, by: B.touch || '', ts: now });
+      B.owner = null; broadcast({ t: 'g', k, team, s: B.s, by: B.touch || '', ts: now });
       if (k === 'pro' && match) match.s = B.s;
     } else { B.x = P.cx + Math.sign(ex) * (P.hl - .3); B.vx = -B.vx * .6; }
   }
-  if (k === 'derb' && (B.s[0] + B.s[1] > 0) && now - B.lastGoal > 300000) { B.s = [0, 0]; B.sendT = 0; }   // quiet for 5 minutes: new game
 }
 
 // ---------- 3v3 queue and matches ----------
@@ -243,10 +275,10 @@ setInterval(() => {
   const now = Date.now(), dt = Math.min(.1, (now - footLast) / 1000); footLast = now;
   for (const k in balls) {
     const B = balls[k]; stepBall(k, dt, now);
-    const moving = B.vx || B.vz || B.y > 0 || B.vy;
+    const moving = B.vx || B.vz || B.y > 0 || B.vy || B.owner;
     B.sendT -= dt;
     if ((moving && B.sendT <= 0) || (!moving && B.moving) || B.sendT < -1) {
-      B.sendT = .066; broadcast({ t: 'f', k, b: [B.x, B.z, B.y, B.vx, B.vz, B.vy].map(v => Math.round(v * 100) / 100), s: B.s, r: B.resetAt ? 1 : 0, ts: now });
+      B.sendT = .05; broadcast({ t: 'f', k, b: [B.x, B.z, B.y, B.vx, B.vz, B.vy].map(v => Math.round(v * 100) / 100), s: B.s, r: B.resetAt ? 1 : 0, o: B.owner || '', ts: B.owner ? (B.stAt || now) : now });
     }
     B.moving = !!moving;
   }
