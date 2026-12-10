@@ -55,4 +55,5 @@ try {
 }
 session_regenerate_id(true);
 $_SESSION['uid'] = $uid;
+gn_remember_set($uid);
 gn_finish(true, $popup);

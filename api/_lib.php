@@ -46,6 +46,11 @@ function gn_session(): void {
     ini_set('session.use_strict_mode', '1');      // refuse session ids the server did not create
     ini_set('session.use_only_cookies', '1');
     ini_set('session.use_trans_sid', '0');
+    // Keep sessions in our own folder. Ubuntu's PHP cleanup job deletes files in the default folder
+    // after 24 minutes (it ignores our 90-day setting), which signed everyone out.
+    $dir = gn_data_dir() . '/sessions';
+    if (!is_dir($dir)) @mkdir($dir, 0700, true);
+    if (is_dir($dir) && is_writable($dir)) { session_save_path($dir); ini_set('session.gc_probability', '1'); ini_set('session.gc_divisor', '1000'); }
     session_start();
 }
 
@@ -79,7 +84,7 @@ function gn_db(): PDO {
         $db->exec('CREATE TABLE IF NOT EXISTS progress (uid INT PRIMARY KEY, data MEDIUMTEXT NOT NULL, updated INT NOT NULL) CHARACTER SET utf8mb4');
         $db->exec('CREATE TABLE IF NOT EXISTS scores (uid INT NOT NULL, game VARCHAR(16) NOT NULL, value INT NOT NULL, at INT NOT NULL, PRIMARY KEY (uid, game), KEY gv (game, value))');
     } else {
-        $dir = $cfg['data_dir'] ?? (dirname(__DIR__, 2) . '/gn-data');
+        $dir = gn_data_dir();
         if (!is_dir($dir)) @mkdir($dir, 0700, true);
         $db = new PDO('sqlite:' . $dir . '/gn.sqlite', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
         $db->exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=4000;');
@@ -89,6 +94,42 @@ function gn_db(): PDO {
         $db->exec('CREATE INDEX IF NOT EXISTS gv ON scores (game, value)');
     }
     return $db;
+}
+
+function gn_data_dir(): string { $cfg = gn_config(); return $cfg['data_dir'] ?? (dirname(__DIR__, 2) . '/gn-data'); }
+
+// "Stay signed in": a long-lived random token in its own cookie. Only its hash is stored, so a
+// database leak can't be used to sign in. If the PHP session is ever lost, the token signs the
+// player back in and a fresh session id is issued.
+const GN_REMEMBER_DAYS = 90;
+function gn_remember_table(): void {
+    $txt = gn_is_mysql() ? 'VARCHAR(64)' : 'TEXT';
+    gn_db()->exec("CREATE TABLE IF NOT EXISTS remember (hash $txt PRIMARY KEY, uid INT NOT NULL, expires INT NOT NULL)");
+}
+function gn_remember_cookie(string $v, int $expires): void {
+    setcookie('gnrm', $v, ['expires' => $expires, 'path' => '/', 'secure' => str_starts_with(gn_base_url(), 'https://'), 'httponly' => true, 'samesite' => 'Lax']);
+}
+function gn_remember_set(int $uid): void {
+    gn_remember_table(); $tok = bin2hex(random_bytes(32)); $exp = time() + GN_REMEMBER_DAYS * 86400;
+    gn_db()->prepare('INSERT INTO remember (hash, uid, expires) VALUES (?,?,?)')->execute([hash('sha256', $tok), $uid, $exp]);
+    gn_db()->prepare('DELETE FROM remember WHERE expires < ?')->execute([time()]);
+    gn_remember_cookie($tok, $exp);
+}
+function gn_remember_clear(?int $uid = null): void {
+    $tok = (string)($_COOKIE['gnrm'] ?? '');
+    try { gn_remember_table(); if ($uid) gn_db()->prepare('DELETE FROM remember WHERE uid=?')->execute([$uid]); elseif ($tok !== '') gn_db()->prepare('DELETE FROM remember WHERE hash=?')->execute([hash('sha256', $tok)]); } catch (Throwable $e) {}
+    gn_remember_cookie('', time() - 3600);
+}
+function gn_remember_use(): int {
+    $tok = (string)($_COOKIE['gnrm'] ?? '');
+    if (!preg_match('/^[a-f0-9]{64}$/', $tok)) return 0;
+    gn_remember_table();
+    $q = gn_db()->prepare('SELECT uid, expires FROM remember WHERE hash=?'); $q->execute([hash('sha256', $tok)]); $r = $q->fetch(PDO::FETCH_ASSOC);
+    if (!$r || (int)$r['expires'] < time()) return 0;
+    // the token stays the same (the page sends several requests at once; swapping it could sign
+    // the player out in a race). It ends at logout, account deletion or after 90 days.
+    session_regenerate_id(true); $_SESSION['uid'] = (int)$r['uid'];
+    return (int)$r['uid'];
 }
 
 function gn_is_mysql(): bool { return (gn_config()['db'] ?? 'sqlite') === 'mysql'; }
@@ -151,11 +192,12 @@ function gn_upsert_user(string $provider, string $pid, string $name, string $ava
 function gn_user(): ?array {
     gn_session();
     $uid = (int)($_SESSION['uid'] ?? 0);
+    if (!$uid) $uid = gn_remember_use();
     if (!$uid) return null;
     $q = gn_db()->prepare('SELECT id, provider, name, avatar FROM users WHERE id=?');
     $q->execute([$uid]);
     $u = $q->fetch(PDO::FETCH_ASSOC);
-    if (!$u) { unset($_SESSION['uid']); return null; }
+    if (!$u) { unset($_SESSION['uid']); gn_remember_clear(); return null; }
     return ['id' => (int)$u['id'], 'provider' => $u['provider'], 'name' => $u['name'], 'avatar' => $u['avatar']];
 }
 
