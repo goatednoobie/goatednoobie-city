@@ -26,7 +26,7 @@ $laps = [];
 if ($a === 'event' && $t === 'lap') {
     for ($k = 0; $k < 6; $k++) {           // the live server may need a moment to see the finish line
         $j = gn_live('/_alaps?uid=' . $uid . '&since=' . ((time() - 900) * 1000));
-        $laps = array_values(array_filter($j['laps'] ?? [], fn($l) => is_array($l) && (int)($l['ms'] ?? 0) >= 9000));
+        $laps = array_values(array_filter($j['laps'] ?? [], fn($l) => is_array($l) && (int)($l['ms'] ?? 0) >= 6000));
         $q = gp_db()->prepare('SELECT k FROM gp_once WHERE uid=? AND k LIKE ?'); $q->execute([$uid, 'lap:%']); $paid = array_flip($q->fetchAll(PDO::FETCH_COLUMN));
         $laps = array_values(array_filter($laps, fn($l) => !isset($paid['lap:' . (int)$l['at']])));
         if ($laps || $j === null) break; usleep(300000);
