@@ -1,5 +1,5 @@
 // Minimal WebSocket server side (RFC 6455) using only Node's built-in modules.
-// Text messages only, no extensions. Enough for small JSON messages.
+// Text and binary messages, no extensions. Enough for small JSON messages and short voice frames.
 'use strict';
 const crypto = require('crypto');
 const { EventEmitter } = require('events');
@@ -15,6 +15,7 @@ class Conn extends EventEmitter {
   }
   get bufferedAmount() { return this.sock.writableLength; }
   send(str) { if (this.readyState !== 1) return; this.sock.write(frame(0x1, Buffer.from(str))); }
+  sendBinary(buf) { if (this.readyState !== 1) return; this.sock.write(frame(0x2, buf)); }
   close() { if (this.readyState !== 1) return; this.readyState = 2; try { this.sock.end(frame(0x8, Buffer.alloc(0))); } catch {} }
   terminate() { this.sock.destroy(); this._closed(); }
   _closed() { if (this.readyState === 3) return; this.readyState = 3; this.emit('close'); }
@@ -34,6 +35,7 @@ class Conn extends EventEmitter {
       this.buf = this.buf.subarray(off + 4 + len);
       if (!fin) return this.terminate();                // no fragmented messages
       if (op === 0x1) this.emit('message', data.toString('utf8'));
+      else if (op === 0x2) this.emit('binary', data);
       else if (op === 0x8) { this.close(); this.sock.destroy(); }
       else if (op === 0x9) { if (this.readyState === 1) this.sock.write(frame(0xA, data)); }
     }

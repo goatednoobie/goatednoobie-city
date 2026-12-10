@@ -23,7 +23,7 @@ const server = http.createServer((req, res) => {
       if (g.length) broadcast({ t: 'b', g }); res.writeHead(204); res.end(); });
     return;
   }
-  if (req.url.startsWith('/_m')) return matchLocal(req, res);
+  if (req.url.startsWith('/_m') || req.url.startsWith('/_v')) return matchLocal(req, res);
   if (req.url === '/live/health') { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ ok: true, online: clients.size })); return; }
   res.writeHead(404); res.end();
 });
@@ -40,9 +40,9 @@ server.on('upgrade', (req, sock, head) => {
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   const okOrigin = ORIGINS.includes(origin) || (process.env.ALLOW_IP_ORIGIN === '1' && /^http:\/\/\d+\.\d+\.\d+\.\d+$/.test(origin)) || (process.env.DEV === '1');
   if (!req.url.startsWith('/live') || !okOrigin || clients.size >= MAX_CLIENTS || (perIp.get(ip) || 0) >= MAX_PER_IP) { sock.write('HTTP/1.1 403 Forbidden\r\n\r\n'); sock.destroy(); return; }
-  { const ws = accept(req, sock, 1024); if (!ws) return;
+  { const ws = accept(req, sock, 2048); if (!ws) return;
     const id = (++seq).toString(36) + Math.random().toString(36).slice(2, 6);
-    const c = { id, ws, ip, name: 'Guest', st: null, dirty: false, named: false, tokens: 30, last: Date.now() };
+    const c = { id, ws, ip, name: 'Guest', st: null, dirty: false, named: false, tokens: 30, last: Date.now(), vtok: 40, listen: true };
     clients.set(id, c); perIp.set(ip, (perIp.get(ip) || 0) + 1);
     // hello: your id, everyone's names and last positions
     send(ws, { t: 'w', ts: Date.now(), you: id, c: clients.size, all: [...clients.values()].filter(o => o !== c && o.named).map(o => [o.id, o.name, ...(o.st || [0, 0, 0, 0, 0, Date.now(), '']), o.look]) });
@@ -64,7 +64,10 @@ server.on('upgrade', (req, sock, head) => {
         c.st = [x, y || 0, z, r || 0, m.h ? 1 : 0, now, v]; c.dirty = true;
       } else if (m.t === 'k') kick(c, m);
       else if (m.t === 'mq') queueJoin(c, m.tk);
+      else if (m.t === 'vt') voiceBind(c, m.tk);
+      else if (m.t === 'vl') c.listen = !!m.on;
     });
+    ws.on('binary', buf => voiceFrame(c, buf));
     ws.on('close', () => {
       clients.delete(id); queueGone(c); const n = (perIp.get(ip) || 1) - 1; if (n > 0) perIp.set(ip, n); else perIp.delete(ip);
       broadcast({ t: 'x', id });
@@ -78,7 +81,7 @@ function broadcast(obj, except) { const s = JSON.stringify(obj); for (const c of
 setInterval(() => {
   const now = Date.now(), moved = [];
   for (const c of clients.values()) {
-    c.tokens = Math.min(30, c.tokens + 2);
+    c.tokens = Math.min(30, c.tokens + 2); c.vtok = Math.min(40, c.vtok + 3);
     if (now - c.last > 60000) { c.ws.terminate(); continue; }   // silent for a minute: drop
     if (c.dirty && c.named) { moved.push([c.id, ...c.st]); c.dirty = false; }
   }
@@ -213,6 +216,10 @@ function matchLocal(req, res) {
   let body = ''; req.on('data', d => { if (body.length < 1024) body += d; });
   req.on('end', () => {
     let b = {}; try { b = JSON.parse(body); } catch {}
+    if (u.pathname === '/_vjoin') {
+      if (!tkOk(b.tk) || !(+b.uid > 0)) return out({ ok: false });
+      vpending.set(b.tk, { uid: +b.uid, exp: Date.now() + 120000 }); return out({ ok: true });
+    }
     if (u.pathname === '/_mjoin') {
       if (!tkOk(b.tk) || !(+b.uid > 0)) return out({ ok: false });
       pending.set(b.tk, { uid: +b.uid, name: clean(b.name), exp: Date.now() + 90000 }); return out({ ok: true });
@@ -240,5 +247,26 @@ setInterval(() => {
   }
   matchTick(now);
 }, 33);
+
+// ================= voice chat (push to talk) =================
+// Only signed-in visitors can talk: the PHP API gives them a one-time ticket. Frames are 16 kHz
+// mu-law audio; the server passes each frame to the people within earshot who have voice on.
+const vpending = new Map();
+const EARSHOT = 45;
+function voiceBind(c, tk) {
+  const P = tkOk(tk) && vpending.get(tk); if (!P || P.exp < Date.now()) return;
+  vpending.delete(tk); c.voice = P.uid; send(c.ws, { t: 'vok' });
+}
+function voiceFrame(c, buf) {
+  if (!c.voice || !c.st || buf.length < 2 || buf.length > 1400) return;
+  if (--c.vtok < 0) return;
+  const idb = Buffer.from(c.id, 'latin1'), out = Buffer.concat([Buffer.from([idb.length]), idb, buf]);
+  for (const o of clients.values()) {
+    if (o === c || !o.listen || !o.st || o.ws.readyState !== 1 || o.ws.bufferedAmount > 128 * 1024) continue;
+    if (Math.hypot(o.st[0] - c.st[0], o.st[2] - c.st[2]) > EARSHOT) continue;
+    o.ws.sendBinary(out);
+  }
+}
+setInterval(() => { const now = Date.now(); for (const [k, P] of vpending) if (P.exp < now) vpending.delete(k); }, 30000);
 
 server.listen(PORT, HOST, () => console.log(`gn-live on ${HOST}:${PORT}`));
