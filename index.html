@@ -1259,7 +1259,7 @@ function buildAvatar(look){look=look||{};const P={};
   const T=[];
   // ---- torso: big round belly, chest, shirt hem over the shorts, belt line hidden like the sheet
   T.push(S(.43,C.tee,1.02,1,.96,0,.8,.05,0,0,fab),S(.37,C.tee,1.08,.78,.86,0,1.0,-.01,0,0,fab));
-  T.push(Cy(.36,.38,.16,C.short,0,.47,0,24,0,0,fab));
+  T.push(S(.3,C.short,1.25,.55,1,0,.48,0,0,0,fab));
   T.push(To(.15,.03,C.tee,0,1.15,.02));   // crew-neck collar
   if(jel){T.push(Co(.22,.34,C.tee,0,1.4,-.36,14,-2.6),B(.05,.5,.02,C.stripe,0,.86,.44,-.15))}
   if(look.top==='top_maroc')T.push(geo(new THREE.CircleGeometry(.08,5),'#0b7a3b',1,1,1,.17,1.0,.36,-.25,.35));
@@ -1277,7 +1277,7 @@ function buildAvatar(look){look=look||{};const P={};
   [-1,1].forEach(s2=>{T.push(Cap(.06,.14,C.beard,s2*.34,1.37,.07,0,s2*.15,{bump:.03}),S(.075,C.beard,1.6,.6,.8,s2*.07,1.31,.355,16,10,{bump:.02}))});
   T.push(geo(new THREE.TorusGeometry(.065,.016,6,16,Math.PI),'#5a2a24',1,1,1,.02,1.26,.37,Math.PI,0,-.18),S(.05,'#8a3f36',1.2,.32,.4,.03,1.25,.36,12,8));
   // nose, squinting eyes with lids, thick brows
-  T.push(S(.075,C.skinD,1.1,.95,1.05,0,1.39,.385),S(.045,C.skinL,1,1,1,-.02,1.41,.43,10,8));
+  T.push(S(.068,C.skin,1.05,.92,1,0,1.385,.39),S(.04,C.skinD,1,.85,.9,-.05,1.37,.37),S(.04,C.skinD,1,.85,.9,.05,1.37,.37),Cap(.03,.06,C.skin,0,1.43,.37,-.35));
   [-1,1].forEach(s2=>{T.push(S(.052,'#f7f4ee',1.15,.62,.4,s2*.125,1.465,.335),S(.028,'#2a1a10',1,.95,.6,s2*.12,1.462,.352,12,8),S(.008,'#ffffff',1,1,1,s2*.108,1.474,.367,6,4));
     T.push(geo(new THREE.SphereGeometry(.058,16,8,0,Math.PI*2,0,Math.PI*.42),C.skin,1.15,.8,.5,s2*.125,1.452,.335));   // heavy top lid = cheeky squint
     T.push(Cap(.026,.1,C.beard,s2*.13,1.56,.335,0,Math.PI/2-s2*.18));
