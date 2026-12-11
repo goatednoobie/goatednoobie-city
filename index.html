@@ -3686,16 +3686,19 @@ function mpSetLook(p,l){if(!l||typeof l!=='object')return;const L={};for(const k
 function mpSetName(p,n){n=mpCleanName(n);if(p.name===n)return;p.name=n;const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.font='800 54px Cairo,system-ui,sans-serif';
   const w=Math.min(500,g.measureText(n).width+56);g.fillStyle='rgba(20,12,34,.72)';g.beginPath();g.roundRect((512-w)/2,22,w,84,42);g.fill();g.fillStyle='#ffffff';g.textAlign='center';g.textBaseline='middle';g.fillText(n,256,66);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;if(p.tag.material.map)p.tag.material.map.dispose();p.tag.material.map=t;p.tag.material.needsUpdate=true}
-const MP_DELAY=220;   // play other visitors this many ms in the past, so there are always two real positions to blend between
-function mpClock(ts){const d=Date.now()-ts;MP.off=MP.off==null||d<MP.off?d:MP.off+(d-MP.off)*.01}
+const MP_DELAY=220;let mpDelay=MP_DELAY;   // play other visitors this many ms in the past, so there are always two real positions to blend between
+function mpClock(ts){const now=Date.now(),d=now-ts;const Q=MP.dq||(MP.dq=[]);Q.push(now,d);while(Q.length>2&&now-Q[0]>8000)Q.splice(0,2);let m=1e15;for(let i=1;i<Q.length;i+=2)if(Q[i]<m)m=Q[i];
+  if(MP.off==null||m<MP.off-150)MP.off=m;else if(m<MP.off)MP.off+=(m-MP.off)*.5;else MP.off+=Math.min(15,(m-MP.off)*.25)}   // faster link: catch up at once; slower link: follow over a few seconds
+// how late updates arrive decides how far in the past others are played: stable network = snappy, jittery network = smooth
+function mpLate(t){if(MP.off==null)return;const late=Date.now()-MP.off-t;if(!isFinite(late)||late>2500||late<-500)return;MP.lateHi=Math.min(900,Math.max(late,(MP.lateHi||120)*.99))}   // ignores old positions sent on arrival
 function mpSetPeer(id,x,y,z,r,h,ts,hidden,vi){if(typeof id!=='string'||id===MP.id||!isFinite(x)||!isFinite(z))return null;let p=MP.peers.get(id);const t=ts||(Date.now()-(MP.off||0));
   if(!p){if(MP.peers.size>=120)return null;p=mpAvatar();p.id=id;p.buf=[];p.ph=0;MP.peers.set(id,p);p.g.position.set(x,y||0,z);p.g.rotation.y=r||0;mpSetName(p,'Guest')}
   if(hidden){p.hid=true;return p}p.hid=false;
   const last=p.buf[p.buf.length-1];if(last&&t<=last.t)return p;
   if(last&&last.v!==(typeof vi==='string'?vi:''))p.buf.length=0;   // got in or out of a vehicle: switch straight away
-  if(last&&Math.hypot(x-last.x,z-last.z)>10)p.buf.length=0;   // respawn / entered a building: jump straight there
+  if(last&&Math.hypot(x-last.x,z-last.z)>10){p.buf.length=0;p.snap=true}   // respawn / entered a building: jump straight there
   if(last&&t-last.t>300)p.buf.push({...last,t:t-100});   // standing still, then starts walking: start from where they stood
-  p.buf.push({t,x,y:y||0,z,r:r||0,h:h!==0,v:typeof vi==='string'?vi:''});if(p.buf.length>40)p.buf.shift();if(p.buf.length===1){p.g.position.set(x,y||0,z);p.g.rotation.y=r||0}return p}
+  if(ts)mpLate(t);p.buf.push({t,x,y:y||0,z,r:r||0,h:h!==0,v:typeof vi==='string'?vi:''});if(p.buf.length>40)p.buf.shift();if(p.buf.length===1){p.g.position.set(x,y||0,z);p.g.rotation.y=r||0}return p}
 function mpDrop(id){const p=MP.peers.get(id);if(!p)return;scene.remove(p.g);if(p.veh)scene.remove(p.veh);if(p.pet)scene.remove(p.pet.g);if(p.tag.material.map)p.tag.material.map.dispose();MP.peers.delete(id)}
 function mpHud(){const el=$('#bLive');if(!el)return;el.hidden=!MP.on;$('#bVoice').hidden=!MP.on;$('#liveN').textContent=MP.count}
 function mpTick(dt){const now=performance.now();
@@ -3703,17 +3706,24 @@ function mpTick(dt){const now=performance.now();
     const V=player.vehicle,vi=V?V.type:(player.cart!=null?'kar'+'abc'[player.cart]:(player.seat!=null&&SIT_SYNC?'sit':'')),src=V?V.pos:hero.position,ang=V?V.heading:hero.rotation.y;
     const x=+src.x.toFixed(2),z=+src.z.toFixed(2),y=+src.y.toFixed(2),r=+Math.atan2(Math.sin(ang),Math.cos(ang)).toFixed(2),h=(V||hero.visible)?1:0,moved=Math.hypot(x-MP.sent.x,z-MP.sent.z)>.03||Math.abs(r-MP.sent.r)>.04||h!==MP.sent.h||vi!==MP.sent.v||(INSIDE||'')!==MP.sent.b;
     if(MP.sendT<=0&&(moved||MP.beatT<=0)){MP.ws.send(JSON.stringify({t:'p',x,y,z,r,h,v:vi,b:INSIDE||''}));MP.sent={x,z,r,h,v:vi,b:INSIDE||''};MP.sendT=.1;MP.beatT=15}}
-  const rt=Date.now()-(MP.off||0)-MP_DELAY;
+  {const want=Math.max(150,Math.min(650,(MP.lateHi||120)+70));mpDelay+=(want-mpDelay)*Math.min(1,dt*(want>mpDelay?3:.4))}
+  const rt=Date.now()-(MP.off||0)-mpDelay,kS=1-Math.exp(-dt*16);
   for(const p of MP.peers.values()){const B=p.buf;if(!B||!B.length){p.g.visible=false;if(p.pet)p.pet.g.visible=false;continue}
     while(B.length>2&&B[1].t<=rt)B.shift();
     let x,y,z,r,v,vi;const A=B[0],C=B[1];vi=(C&&rt>=C.t?C:A).v;
     if(C&&rt>A.t){const k=Math.min(1,(rt-A.t)/Math.max(1,C.t-A.t));x=A.x+(C.x-A.x)*k;y=A.y+(C.y-A.y)*k;z=A.z+(C.z-A.z)*k;let dr=C.r-A.r;dr=Math.atan2(Math.sin(dr),Math.cos(dr));r=A.r+dr*k;v=k<.5?A.h:C.h}
-    else{const L=rt<=A.t?A:B[B.length-1];x=L.x;y=L.y;z=L.z;r=L.r;v=L.h}
+    else{const L=rt<=A.t?A:B[B.length-1];x=L.x;y=L.y;z=L.z;r=L.r;v=L.h;
+      // the next update is late: keep going the way they were moving for a moment instead of freezing, then stop gently
+      const P2=B.length>1?B[B.length-2]:null;if(rt>L.t&&P2&&L.t>P2.t&&!L.v&&L.t-P2.t<400){const ext=Math.min(rt-L.t,280)/1000,fade=1-Math.min(1,Math.max(0,(rt-L.t-280)/400)),k2=ext*1000/(L.t-P2.t);
+        if(Math.hypot(L.x-P2.x,L.z-P2.z)<4){x=L.x+(L.x-P2.x)*k2*fade;z=L.z+(L.z-P2.z)*k2*fade}}}
     let sit=false;if(vi==='sit'){sit=true;vi=''}else if(vi&&vi.startsWith('kar')&&CART.g){const S=cartSeat('abc'.indexOf(vi[3]));x=S.x;y=S.y;z=S.z;r=S.r;v=true;sit=true;vi=''}
     const VK=vi?(vi==='bike'?'bike':'car'):'';if((p.vehT||'')!==(vi||'')){if(p.veh){scene.remove(p.veh);p.veh=null}p.vehT=vi||'';if(vi){p.veh=vehTemplate(vi).clone(true);p.veh.userData.keep=true;scene.add(p.veh)}}
     if(p.veh){p.veh.position.set(x,y,z);p.veh.rotation.set(0,r,0,'YXZ');p.veh.visible=!p.hid&&introDone;p.vx2=x;p.vz2=z;p.vs=(p.vs||0);
       if(VK==='bike'){const fx=Math.sin(r),fz=Math.cos(r);x-=fx*.28;z-=fz*.28;y+=.42}else{v=true;y+=.6}}
     p.body.visible=!(p.veh&&VK!=='bike');p.px=x;p.pz=z;petTick(p.pet,x,z,r,dt);
+    // ease toward the target so a late update never snaps (a real teleport, more than 8 m, still jumps)
+    if(p.rx===undefined||p.snap||Math.hypot(x-p.rx,z-p.rz)>8||vi){p.rx=x;p.ry=y;p.rz=z;p.rr=r;p.snap=false}else{p.rx+=(x-p.rx)*kS;p.ry+=(y-p.ry)*kS;p.rz+=(z-p.rz)*kS;let d2=r-p.rr;d2=Math.atan2(Math.sin(d2),Math.cos(d2));p.rr+=d2*kS}
+    if(!vi){x=p.rx;y=p.ry;z=p.rz;r=p.rr}
     const ox=p.g.position.x,oz=p.g.position.z;p.g.position.set(x,y,z);p.g.rotation.y=r;p.g.visible=v&&!p.hid&&introDone;   // nobody else shows on the entrance screen
     if(p.pet){const show=p.g.visible;if(show&&!p.pet.g.visible){const pg=p.pet.g;pg.position.set(x-Math.sin(r)*1.1,heightAt(x,z),z-Math.cos(r)*1.1)}p.pet.g.visible=show}   // a pet only shows with its owner, and catches up instantly when they reappear
     const sp=Math.hypot(x-ox,z-oz)/Math.max(dt,1e-3);p.sp=(p.sp||0)+(Math.min(sp,12)-(p.sp||0))*Math.min(1,dt*10);p.ph+=dt*p.sp*1.9;const sw=Math.sin(p.ph)*.8*Math.min(1,p.sp/5);
@@ -4785,7 +4795,7 @@ addEventListener('keydown',e=>{const tg=e.target;if(tg&&(tg.tagName==='INPUT'||t
   if(EM.open&&e.code==='Escape'){emClose();return}
   const i=e.code===VC.key?-1:EM.keys.indexOf(e.code);if(i>=0&&introDone&&!panelOpen&&!gameOpen&&!mapOpen&&!brickOpen&&!snackOpen){emPlay(i);if(EM.open)emClose()}},true);
 // ---- updates: the live server tells open pages when a new build is uploaded; the page reloads itself when the player is free ----
-const BUILD='20261211214701';
+const BUILD='20261211231944';
 function gnBuildCheck(b){if(!b||b===BUILD||BUILD==='dev'||gnBuildCheck.pending)return;let tried='';try{tried=sessionStorage.getItem('gnReloadFor')||''}catch(e){}if(tried===b)return;gnBuildCheck.pending=b;
   const go=()=>{const busy=(typeof RACE!=='undefined'&&RACE.on)||panelOpen||mapOpen||xrSession||(SB.cur&&SB.cur.cine);if(busy)return setTimeout(go,2500);
     try{sessionStorage.setItem('gnReloadFor',b)}catch(e){}toast(lang==='ar'?'تحديث جديد…':lang==='fr'?'Nouvelle mise à jour…':'New update, reloading…');setTimeout(()=>location.reload(),1200)};
@@ -4931,6 +4941,7 @@ function sbCine(e,t){if(!e.cine)return;const C=SB.G.position,cl=x=>Math.min(1,Ma
 if(location.hash==='#debug'){window.__gnSubCam=(p,q)=>{SB.cam=p?[p,q]:null};lifeFx.push(()=>{if(SB.cam){cam.position.set(...SB.cam[0]);cam.lookAt(...SB.cam[1])}})}
 if(location.hash==='#debug')window.__gnNews=n=>newsShow(n);
 if(location.hash==='#debug')window.__gnEm={EM,play:i=>emPlay(i)};
+if(location.hash==='#debug')window.__gnNet=()=>({mpDelay,off:MP.off,lateHi:MP.lateHi,now:Date.now(),peers:[...MP.peers.values()].map(p=>({n:p.buf.length,last:p.buf.length?p.buf[p.buf.length-1]:null,first:p.buf[0]&&p.buf[0].t,rx:p.rx,rz:p.rz,snap:p.snap}))});
 if(location.hash==='#debug')window.__gnSubFx=(kind,name,count,months)=>sbQueue({kind:kind||'gift',name:name||'GoatedNoobie',count,months});
 function buildWorldLife(free){let sd=777;const r1=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646},rg=(a,b)=>a+r1()*(b-a),M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),V=new THREE.Vector3(),S=new THREE.Vector3(),C=new THREE.Color();
   // wildflowers on the grass: stem + petals in one small geometry, coloured per instance
