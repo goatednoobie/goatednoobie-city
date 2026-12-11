@@ -1184,7 +1184,7 @@ function makeHero(look){if(look)myLook=look;const old=hero,r=buildAvatar(myLook)
     r.P.horns.forEach((h,i)=>h.visible=!!(heroP.horns&&heroP.horns[i]&&heroP.horns[i].visible));scene.remove(old)}
   hero=r.hero;heroP=r.P;scene.add(hero)}
 // ---- pets that follow their owner (yours and other visitors') ----
-function buildPet(type){const G=new THREE.Group(),legs=[],add=(geo,col,x,y,z,par)=>{const m=new THREE.Mesh(geo,tm(col));m.position.set(x,y,z);m.castShadow=true;(par||G).add(m);return m};
+function buildPet(type){const B0=(w,h,d,col,x,y,z,rx)=>{const g=new THREE.BoxGeometry(w,h,d);if(rx)g.rotateX(rx);g.translate(x,y,z);return colorize(g,col)};const G=new THREE.Group(),legs=[],add=(geo,col,x,y,z,par)=>{const m=new THREE.Mesh(geo,tm(col));m.position.set(x,y,z);m.castShadow=true;(par||G).add(m);return m};
   const leg=(x,z,h,col)=>{const p=new THREE.Group();p.position.set(x,h,z);G.add(p);add(new THREE.CylinderGeometry(.04,.035,h,6),col,0,-h/2,0,p);legs.push(p)};
   if(type==='pet_goat'){add(new THREE.BoxGeometry(.34,.28,.56),'#f2efe6',0,.48,0);const h=add(new THREE.BoxGeometry(.22,.22,.28),'#f2efe6',0,.68,.34);add(new THREE.BoxGeometry(.08,.1,.04),'#1d1b24',0,.6,.5);
     [-1,1].forEach(s=>{const hn=add(new THREE.ConeGeometry(.035,.18,6),'#bfae8a',s*.07,.86,.3);hn.rotation.x=-.5;add(new THREE.BoxGeometry(.12,.05,.06),'#e4dccb',s*.15,.72,.3);add(new THREE.SphereGeometry(.025,6,4),'#111111',s*.08,.72,.48)});
@@ -1192,9 +1192,32 @@ function buildPet(type){const G=new THREE.Group(),legs=[],add=(geo,col,x,y,z,par
   else if(type==='pet_cat'){add(new THREE.BoxGeometry(.24,.2,.46),'#e8913a',0,.3,0);add(new THREE.SphereGeometry(.14,12,10),'#e8913a',0,.44,.26);
     [-1,1].forEach(s=>{add(new THREE.ConeGeometry(.05,.1,4),'#e8913a',s*.07,.58,.26);add(new THREE.SphereGeometry(.022,6,4),'#2e7d32',s*.055,.47,.38)});
     const tail=add(new THREE.CylinderGeometry(.025,.02,.36,6),'#e8913a',0,.45,-.3);tail.rotation.x=-.6;add(new THREE.BoxGeometry(.24,.04,.08),'#c46f22',0,.41,.04);[[-.08,.15],[.08,.15],[-.08,-.15],[.08,-.15]].forEach(p=>leg(p[0],p[1],.2,'#e8913a'))}
-  else if(type==='pet_camel'){add(new THREE.BoxGeometry(.4,.32,.72),'#c9a06a',0,.72,0);add(new THREE.SphereGeometry(.2,12,8),'#c9a06a',0,.92,-.02).scale.set(1,.9,1.3);
-    const n=add(new THREE.BoxGeometry(.12,.42,.14),'#c9a06a',0,.96,.4);n.rotation.x=.5;add(new THREE.BoxGeometry(.16,.15,.3),'#c9a06a',0,1.16,.58);add(new THREE.BoxGeometry(.3,.04,.4),'#c1272d',0,1.08,-.02);
-    [-1,1].forEach(s=>add(new THREE.SphereGeometry(.022,6,4),'#111111',s*.06,1.2,.68));[[-.13,.25],[.13,.25],[-.13,-.25],[.13,-.25]].forEach(p=>leg(p[0],p[1],.58,'#b88f5c'))}
+  else if(type==='pet_camel'){
+    // low-poly "papercraft" dromedary: faceted, slightly lumpy, every face a touch lighter or darker
+    const tan='#c79a5f',tanD='#a87d48',tanL='#d8b07a',M=vcMat(),hsh=(x,y,z)=>{const h=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return h-Math.floor(h)};
+    const lumpy=(g,amt)=>{const q=g.attributes.position;for(let k=0;k<q.count;k++){const x=q.getX(k),y=q.getY(k),z=q.getZ(k),n=1+(hsh(x,y,z)-.5)*amt;q.setXYZ(k,x*n,y*n,z*n)}return g};
+    const paper=(L)=>{const g=mergeGeometries(L.map(x=>x.index?x.toNonIndexed():x)),c=g.attributes.color;
+      for(let t=0;t<c.count;t+=3){const f=.9+hsh(t,1,2)*.18;for(let k=0;k<3;k++)c.setXYZ(t+k,c.getX(t+k)*f,c.getY(t+k)*f,c.getZ(t+k)*f)}g.computeVertexNormals();return g};
+    const ell=(rx,ry,rz,col,x,y,z,ws,hs,amt,rotX)=>{const g=lumpy(new THREE.SphereGeometry(1,ws||8,hs||6),amt||.12);g.scale(rx,ry,rz);if(rotX)g.rotateX(rotX);g.translate(x,y,z);return colorize(g,col)};
+    const limb=(r1,r2,a,b,col,seg)=>{const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],len=Math.hypot(dx,dy,dz),g=new THREE.CylinderGeometry(r2,r1,len,seg||6,1);g.translate(0,len/2,0);
+      g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(dx/len,dy/len,dz/len)));g.translate(a[0],a[1],a[2]);return colorize(g,col)};
+    const L=[];
+    L.push(ell(.27,.25,.5,tan,0,.98,-.02,9,7,.14),ell(.22,.2,.24,tan,0,.92,.32,8,6,.12),ell(.2,.18,.22,tanD,0,.92,-.38,8,6,.12));   // body, chest, rump
+    L.push(ell(.19,.27,.24,tanL,0,1.17,-.04,8,6,.16));const hp=lumpy(new THREE.ConeGeometry(.12,.18,6),.1);hp.translate(0,1.43,-.05);L.push(colorize(hp,tanL));   // the hump
+    L.push(limb(.12,.09,[0,.98,.36],[0,1.18,.62],tan,7),ell(.09,.09,.09,tan,0,1.18,.62,6,5),limb(.085,.07,[0,1.18,.62],[0,1.46,.72],tan,7));   // S-curved neck
+    // head: skull, long muzzle, droopy lips, nostrils, eyes with heavy brows, small ears
+    L.push(ell(.1,.1,.15,tan,0,1.52,.82,8,6,.1),ell(.075,.07,.12,tanL,0,1.47,.98,7,5,.08),B0(.13,.025,.05,'#5a3c22',0,1.415,1.03),ell(.055,.03,.06,tanD,0,1.42,1.02,6,4,.05));
+    [-1,1].forEach(s=>{L.push(ell(.018,.012,.012,'#2a1a10',s*.035,1.49,1.09,5,4,.02),ell(.026,.026,.018,'#111111',s*.085,1.56,.88,6,5,.02),ell(.04,.015,.03,tanD,s*.08,1.6,.88,5,4,.05));
+      const ear=lumpy(new THREE.ConeGeometry(.035,.09,5),.1);ear.rotateZ(s*-.5);ear.translate(s*.08,1.64,.76);L.push(colorize(ear,tanD))});
+    // saddle cloth (red with a green stripe) and a tail with a tuft
+    L.push(B0(.46,.02,.36,'#c1272d',0,1.215,-.16,.08),B0(.47,.022,.06,'#0b7a3b',0,1.225,-.16,.08));
+    L.push(limb(.025,.015,[0,1.0,-.56],[0,.7,-.62],tanD,5),ell(.04,.07,.035,'#5a3c22',0,.66,-.62,5,4,.1));
+    const body=new THREE.Mesh(paper(L),M);body.castShadow=true;G.add(body);
+    // legs: thigh, knobbly knee, thin shin, wide two-toed foot; pivots at the hip so the walk cycle swings them
+    [[-.14,.3],[.14,.3],[-.13,-.36],[.13,-.36]].forEach((pp,i)=>{const piv=new THREE.Group();piv.position.set(pp[0],.86,pp[1]);G.add(piv);const back=i>1,K=[];
+      K.push(limb(.075,.055,[0,0,0],[0,-.38,back?-.03:.02],back?tanD:tan,6),ell(.05,.05,.05,tan,0,-.38,back?-.03:.02,5,4,.1),limb(.04,.035,[0,-.38,back?-.03:.02],[0,-.76,0],tan,5),
+        ell(.06,.03,.08,tanD,0,-.8,.03,6,4,.1),B0(.02,.04,.05,'#3a2a1c',-.02,-.8,.1),B0(.02,.04,.05,'#3a2a1c',.02,-.8,.1));
+      const m=new THREE.Mesh(paper(K),M);m.castShadow=true;piv.add(m);legs.push(piv)})}
   else if(type==='pet_chicken'){add(new THREE.SphereGeometry(.18,12,10),'#f5f1e6',0,.32,0).scale.set(1,.95,1.25);add(new THREE.SphereGeometry(.1,10,8),'#f5f1e6',0,.5,.16);
     add(new THREE.BoxGeometry(.03,.09,.12),'#d92637',0,.62,.15);add(new THREE.ConeGeometry(.03,.08,6),'#f29d1e',0,.49,.28).rotation.x=Math.PI/2;add(new THREE.BoxGeometry(.03,.06,.04),'#d92637',0,.43,.24);
     [-1,1].forEach(s=>add(new THREE.SphereGeometry(.018,6,4),'#111111',s*.05,.53,.24));add(new THREE.BoxGeometry(.04,.16,.14),'#e8e2d2',0,.42,-.22).rotation.x=-.4;[[-.06,0],[.06,0]].forEach(p=>leg(p[0],p[1],.16,'#f29d1e'))}
@@ -3039,6 +3062,7 @@ function mpTick(dt){const now=performance.now();
     if(p.veh&&VK==='bike'){p.legL.rotation.x=p.legR.rotation.x=-1.2;p.armL.rotation.x=p.armR.rotation.x=-1.15}
     if(sit){p.legL.rotation.x=p.legR.rotation.x=-1.45;p.armL.rotation.x=p.armR.rotation.x=-.3}}}
 if(location.hash==='#debug')window.__gnLook=l=>makeHero(l);
+if(location.hash==='#debug')window.__gnPet=t=>petSet(myPetOwner,t);
 if(location.hash==='#debug')window.__gnVC={VC,down:()=>vcDown(),up:()=>vcUp(),peers:()=>[...MP.peers.values()].map(p=>p.name)};
 if(location.hash==='#debug')window.__gnFoot={MQS:()=>MQS,MQ,kick:p=>fbKick(p),ball:k=>fbBallPos(k),cart:()=>[cartZ.x,cartZ.z],board:()=>boardCart(),me:()=>[player.pos.x,player.pos.z,player.cart]};
 if(location.hash==='#debug')window.__gnFarm={fetch:()=>fmFetch(),st:()=>FM,zones:()=>zones.map(z=>[z.id,z.x,z.z])};
