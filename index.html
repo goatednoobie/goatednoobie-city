@@ -3848,12 +3848,41 @@ function tick(){
   player.sv+=(-player.squash*120-player.sv*10)*dt;player.squash+=player.sv*dt;heroP.body.scale.set(1-player.squash*.25,1+player.squash*.4,1-player.squash*.25);
   if(mapOpen&&frame%20===0)drawMapTo($('#bigmap'),0,0,4.6,true);updateRace(dt);farmTick(dt);if(MP.on)vcTick();cartTick(dt);if(introDone)footTick(dt);if(introDone&&!xrSession)updatePushers(dt);stepProps(dt);updParticles(dt);updateWorldBits(dt);updateDay(dt);updateCamera(dt);tracks.update(dt);
   if(frame%3===0)anim.forEach(f=>f());
+  if(!paused)for(const f of lifeFx)f();
   if(introDone&&frame%5===0&&!reduce){[[8,-8],[-8,8]].forEach(p=>emit(p[0]+(Math.random()-.5)*.6,1.3,p[1]+(Math.random()-.5)*.6,(Math.random()-.5)*.3,.9,(Math.random()-.5)*.3,'#f2ecf8',.18,2.4,-.15,.4,2.5))}
   // with a full-screen panel open the world is blurred behind it, so draw it at a third of the rate
   if(paused&&!xrSession&&frame%3)return;if(!paused)dynRes(rawDt);
   mapT+=dt;if(introDone&&mapT>.12){mapT=0;drawMapTo($('#mini'),camFx.focus.x,camFx.focus.z,2.4,false)}
   if(xrSession)R.render(scene,cam);else if(!inspOpen)composer.render(dt);
 }
+
+/* ---------- world life: birds, clouds, wildflowers, butterflies (all instanced, a handful of draw calls) ---------- */
+const lifeFx=[];
+function buildWorldLife(free){let sd=777;const r1=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646},rg=(a,b)=>a+r1()*(b-a),M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),V=new THREE.Vector3(),S=new THREE.Vector3(),C=new THREE.Color();
+  // wildflowers on the grass: stem + petals in one small geometry, coloured per instance
+  {const pet=new THREE.ConeGeometry(.16,.12,5);pet.rotateX(Math.PI);pet.translate(0,.34,0);const st=new THREE.CylinderGeometry(.018,.018,.3,3);st.translate(0,.15,0);
+    const g=mergeGeometries([colorize(pet.toNonIndexed(),'#ffffff'),colorize(st.toNonIndexed(),'#3f8a2a')]);
+    const pts=[];for(let i=0;i<7000&&pts.length<700;i++){const x=rg(-120,120),z=rg(-120,120);if(grassAt(x,z)>.55&&paveAt(x,z)<.05&&coastS(x,z)<-3&&free(x,z,.4))pts.push([x,z])}
+    const im=new THREE.InstancedMesh(g,toon(new THREE.MeshLambertMaterial({vertexColors:true}),{key:'vc'}),pts.length),cols=['#ff5a7a','#ffd23f','#ffffff','#b17bff','#ff8a2a','#5ec8ff'];
+    pts.forEach((p,i)=>{const s=rg(1.3,2.1);M4.compose(V.set(p[0],heightAt(p[0],p[1]),p[1]),Q.setFromEuler(E.set(0,rg(0,6.3),0)),S.set(s,s,s));im.setMatrixAt(i,M4);im.setColorAt(i,C.set(cols[Math.floor(r1()*cols.length)]))});
+    im.receiveShadow=true;scene.add(im);
+    // butterflies dancing over the flowers
+    const wg=new THREE.PlaneGeometry(.22,.16);wg.translate(.11,0,0);const bw=mergeGeometries([wg,wg.clone().rotateY(Math.PI)]),bm=new THREE.MeshBasicMaterial({side:THREE.DoubleSide,vertexColors:false}),NB=24;
+    const bi=new THREE.InstancedMesh(bw,bm,NB),bf=[];for(let i=0;i<NB;i++){const p=pts[Math.floor(r1()*pts.length)]||[0,0];bf.push({x:p[0],z:p[1],ph:rg(0,6.3),sp:rg(.5,1.1)});bi.setColorAt(i,C.set(['#ffd23f','#ff7ab8','#ffffff','#7fdcff'][i%4]))}
+    bi.frustumCulled=false;scene.add(bi);lifeFx.push(()=>{if(INSIDE)return;for(let i=0;i<NB;i++){const b=bf[i],t=time*b.sp+b.ph,x=b.x+Math.sin(t*.7)*1.6,z=b.z+Math.cos(t*.53)*1.6,fl=Math.abs(Math.sin(time*18+b.ph));
+      M4.compose(V.set(x,heightAt(x,z)+.7+Math.sin(t*2.3)*.25,z),Q.setFromEuler(E.set(0,-t*.7,0)),S.set(.35+fl*.65,1,1));bi.setMatrixAt(i,M4)}bi.instanceMatrix.needsUpdate=true;bi.visible=nightF<.6})}
+  // seagulls gliding over the city and the coast
+  {const w=new THREE.BufferGeometry();w.setAttribute('position',new THREE.Float32BufferAttribute([0,0,.25, -.9,.18,-.1, 0,0,-.15, 0,0,.25, 0,0,-.15, .9,.18,-.1, 0,.02,.4, -.07,0,-.2, .07,0,-.2],3));w.computeVertexNormals();
+    const NG=16,gi=new THREE.InstancedMesh(w,new THREE.MeshLambertMaterial({color:'#f4f1ea',side:THREE.DoubleSide,emissive:'#3a3440'}),NG),gs=[];
+    for(let i=0;i<NG;i++){const grp=i%4;gs.push({cx:[30,-40,60,-10][grp],cz:[-50,40,30,-10][grp],r:rg(14,30),h:rg(18,30),sp:rg(.12,.22)*(grp%2?1:-1),ph:rg(0,6.3),f:rg(5,8)})}
+    gi.frustumCulled=false;gi.castShadow=true;scene.add(gi);lifeFx.push(()=>{if(INSIDE)return;for(let i=0;i<NG;i++){const g=gs[i],a=time*g.sp+g.ph,x=g.cx+Math.cos(a)*g.r,z=g.cz+Math.sin(a)*g.r,flap=.55+Math.sin(time*g.f+g.ph)*.45;
+      M4.compose(V.set(x,g.h+Math.sin(a*3)*1.2,z),Q.setFromEuler(E.set(0,-a+(g.sp>0?0:Math.PI),Math.sin(a*2)*.25)),S.set(1.6,1.6*flap,1.6));gi.setMatrixAt(i,M4)}gi.instanceMatrix.needsUpdate=true})}
+  // soft low-poly clouds drifting high over the island
+  {const parts=[];for(let k=0;k<5;k++){const sp=new THREE.IcosahedronGeometry(1,1);sp.scale(rg(1.6,2.4),rg(.9,1.3),rg(1.3,1.8));sp.translate((k-2)*1.7,r1()*.5,rg(-.6,.6));parts.push(sp)}
+    const cg=mergeGeometries(parts);cg.computeVertexNormals();const NC=9,ci=new THREE.InstancedMesh(cg,new THREE.MeshLambertMaterial({color:'#ffffff',emissive:'#ffe8f2',emissiveIntensity:.35,flatShading:true,transparent:true,opacity:.92}),NC),cl=[];
+    for(let i=0;i<NC;i++)cl.push({x:rg(-170,170),z:rg(-170,170),y:rg(46,62),s:rg(2.2,3.8),sp:rg(.6,1.4)});ci.frustumCulled=false;scene.add(ci);
+    lifeFx.push(()=>{if(INSIDE)return;for(let i=0;i<NC;i++){const c=cl[i];let x=c.x+((time*c.sp)%340);if(x>170)x-=340;M4.compose(V.set(x,c.y,c.z),Q.identity(),S.set(c.s,c.s*.8,c.s));ci.setMatrixAt(i,M4)}ci.instanceMatrix.needsUpdate=true;
+      ci.material.color.setScalar(1-nightF*.65);ci.material.emissiveIntensity=.35-nightF*.25})}}
 
 /* ================= boot ================= */
 function boot(){
@@ -3874,7 +3903,7 @@ function boot(){
   for(let i=0;i<400&&bushes.length<70;i++){const x=rr(-110,110),z=rr(-110,110);if(paveAt(x,z)<.05&&grassAt(x,z)>.4&&free(x,z,1.2))bushes.push({x,y:.55,z,s:rr(.7,1.25),c:['#ffffff','#e8ffd8','#fff2c0'][Math.floor(rand()*3)]})}
   for(let s=19;s<RING-5;s+=6.5)for(const sg of[-1,1]){[[RW+1.4,s*sg],[-RW-1.4,s*sg],[s*sg,RW+1.4],[s*sg,-RW-1.4]].forEach(p=>{if(free(p[0],p[1],.9)&&Math.hypot(p[0]+5,p[1]-24.5)>6&&Math.hypot(p[0]-24.5,p[1]+5)>6.5&&Math.hypot(p[0]+5.5,p[1]+23.5)>7)oranges.push({x:p[0],z:p[1],s:rr(.85,1.1)})})}
   for(let i=0;i<300&&cacti.length<16;i++){const x=rr(-36,-6),z=rr(-36,-6),r=Math.hypot(x,z);if(r>18&&r<34&&free(x,z,1.5)&&paveAt(x,z)<.05)cacti.push({x,z,ry:rand()*6,s:rr(.7,1.2)})}
-  buildVegetation(palms,bushes,oranges,cacti);
+  buildVegetation(palms,bushes,oranges,cacti);buildWorldLife(free);
   // props
   {const top=st.so.top;let n=0;for(let lay=0;lay<3;lay++){const c=4-lay;for(let i=0;i<c;i++)for(let j=0;j<c;j++){if(n++>40)break;const ox=(i-(c-1)/2)*.37,oz=(j-(c-1)/2)*.37;addProp('orange',top.x+ox,top.y+.18+lay*.3,top.z+oz)}}}
   {const b=st.ss;const base=new THREE.Vector3(-8,0,-8).addScaledVector(new THREE.Vector3(b.fx,0,b.fz),3.2);let k=0;for(let i=-1;i<=1;i++){addProp('spice',base.x+i*.8+b.fz*.0,.35,base.z-i*.8*0+i*.0,k++);}
