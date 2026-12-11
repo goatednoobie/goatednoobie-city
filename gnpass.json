@@ -1,86 +1,810 @@
 {
-  "season": 1,
-  "seasonName": {"en": "Season 1 · Golden Medina", "fr": "Saison 1 · Médina dorée", "ar": "الموسم 1 · المدينة الذهبية"},
-  "xpPerTier": 150,
-  "dailyCap": 800,
-  "earn": {
-    "lap": {"coins": 5, "perDay": 30},
-    "pb": {"coins": 25, "perDay": 5},
-    "tetris": {"per": 300, "max": 25, "perDay": 15},
-    "racing": {"per": 50, "max": 25, "perDay": 15},
-    "dish": {"coins": 2, "perDay": 40},
-    "snack": {"coins": 10, "perDay": 6},
-    "egg": {"coins": 50},
-    "ach": {"coins": 30},
-    "visit": {"coins": 20}
+ "season": 1,
+ "seasonName": {
+  "en": "Season 1 · Golden Medina",
+  "fr": "Saison 1 · Médina dorée",
+  "ar": "الموسم 1 · المدينة الذهبية"
+ },
+ "xpPerTier": 150,
+ "dailyCap": 800,
+ "earn": {
+  "lap": {
+   "coins": 5,
+   "perDay": 30
   },
-  "achievements": ["lid", "ride", "drive", "air", "crash", "boom", "sea", "socials", "eggs", "goat", "critic", "night", "lap", "chef"],
-  "buildings": ["insta", "yt", "tt", "live", "crusty", "panda", "jamila", "hanout", "riad", "vitrine", "race", "rate", "snack", "album", "brick"],
-  "missions": {
-    "daily": [
-      {"id": "d_laps", "type": "lap", "need": 3, "reward": 40, "t": {"en": "Finish 3 laps on the GOATED GP", "fr": "Finis 3 tours du GOATED GP", "ar": "كمّل 3 دورات فـ GOATED GP"}},
-      {"id": "d_dish", "type": "dish", "need": 8, "reward": 40, "t": {"en": "Rate 8 dishes right", "fr": "Note juste 8 plats", "ar": "قيّم 8 أطباق صحاح"}},
-      {"id": "d_tetris", "type": "tetris", "need": 2, "reward": 40, "t": {"en": "Play 2 Tetris games on the Brick Game", "fr": "Joue 2 parties de Tetris", "ar": "لعب 2 ديال التتريس"}},
-      {"id": "d_racing", "type": "racing", "need": 2, "reward": 40, "t": {"en": "Play 2 Brick Game races", "fr": "Joue 2 courses sur la Brick Game", "ar": "لعب 2 ديال السباق فالبريك غيم"}},
-      {"id": "d_snack", "type": "snack", "need": 1, "reward": 40, "t": {"en": "Finish a day in the snack shop", "fr": "Termine une journée au snack", "ar": "كمّل نهار فالسناك"}},
-      {"id": "d_pb", "type": "pb", "need": 1, "reward": 60, "t": {"en": "Beat your best lap time", "fr": "Bats ton meilleur tour", "ar": "طيّح أحسن وقت ديالك"}}
-    ],
-    "weekly": [
-      {"id": "w_laps", "type": "lap", "need": 25, "reward": 150, "t": {"en": "Finish 25 laps this week", "fr": "Finis 25 tours cette semaine", "ar": "كمّل 25 دورة هاد السيمانة"}},
-      {"id": "w_dish", "type": "dish", "need": 60, "reward": 150, "t": {"en": "Rate 60 dishes right this week", "fr": "Note juste 60 plats cette semaine", "ar": "قيّم 60 طبق صحيح هاد السيمانة"}},
-      {"id": "w_brick", "type": "tetris", "need": 10, "reward": 150, "t": {"en": "Play 10 Tetris games this week", "fr": "Joue 10 parties de Tetris cette semaine", "ar": "لعب 10 ديال التتريس هاد السيمانة"}},
-      {"id": "w_snack", "type": "snack", "need": 5, "reward": 150, "t": {"en": "Finish 5 snack shop days this week", "fr": "Termine 5 journées au snack cette semaine", "ar": "كمّل 5 أيام فالسناك هاد السيمانة"}}
-    ]
+  "pb": {
+   "coins": 25,
+   "perDay": 5
   },
-  "slots": ["skin", "hat", "top", "bottom", "shoes", "pet", "car"],
-  "defaults": {"skin": "skin_base", "hat": "hat_cap", "top": "top_base", "bottom": "bottom_base", "shoes": "shoes_clog", "pet": "pet_none", "car": "car_none"},
-  "items": {
-    "skin_base":    {"slot": "skin", "price": 0, "n": {"en": "Classic", "fr": "Classique", "ar": "كلاسيك"}},
-    "skin_gold":    {"slot": "skin", "price": null, "rarity": "legend", "n": {"en": "Golden GOAT", "fr": "GOAT doré", "ar": "الماعز الذهبي"}},
-    "skin_chrome":  {"slot": "skin", "price": 1200, "rarity": "epic", "n": {"en": "Chrome", "fr": "Chrome", "ar": "كروم"}},
-    "skin_neon":    {"slot": "skin", "price": null, "rarity": "epic", "n": {"en": "Neon Night", "fr": "Néon de nuit", "ar": "نيون الليل"}},
-    "skin_shadow":  {"slot": "skin", "price": 900, "rarity": "rare", "n": {"en": "Shadow", "fr": "Ombre", "ar": "الظل"}},
-
-    "hat_cap":      {"slot": "hat", "price": 0, "n": {"en": "GN Cap", "fr": "Casquette GN", "ar": "كاسكيطة GN"}},
-    "hat_none":     {"slot": "hat", "price": 0, "n": {"en": "No hat", "fr": "Sans chapeau", "ar": "بلا طاقية"}},
-    "hat_fez":      {"slot": "hat", "price": null, "rarity": "rare", "n": {"en": "Red Tarbouche", "fr": "Tarbouche rouge", "ar": "الطربوش الأحمر"}},
-    "hat_bucket":   {"slot": "hat", "price": 300, "rarity": "common", "n": {"en": "Bucket Hat", "fr": "Bob", "ar": "البوب"}},
-    "hat_crown":    {"slot": "hat", "price": null, "rarity": "legend", "n": {"en": "Crown of the Derb", "fr": "Couronne du derb", "ar": "تاج الدرب"}},
-    "hat_chech":    {"slot": "hat", "price": 350, "rarity": "rare", "n": {"en": "Desert Chech", "fr": "Chèche du désert", "ar": "الشاش"}},
-
-    "top_base":     {"slot": "top", "price": 0, "n": {"en": "Striped Tee", "fr": "T-shirt rayé", "ar": "تيشورت مخطط"}},
-    "top_maroc":    {"slot": "top", "price": null, "rarity": "epic", "n": {"en": "Atlas Lions Jersey", "fr": "Maillot des Lions", "ar": "قميص الأسود"}},
-    "top_black":    {"slot": "top", "price": 400, "rarity": "common", "n": {"en": "Black GN Tee", "fr": "T-shirt noir GN", "ar": "تيشورت كحل GN"}},
-    "top_jellaba":  {"slot": "top", "price": null, "rarity": "rare", "n": {"en": "White Jellaba Top", "fr": "Haut jellaba blanc", "ar": "جلابة بيضاء"}},
-    "top_green":    {"slot": "top", "price": 400, "rarity": "common", "n": {"en": "Stream Green Tee", "fr": "T-shirt vert stream", "ar": "تيشورت خضر"}},
-
-    "bottom_base":  {"slot": "bottom", "price": 0, "n": {"en": "Striped Shorts", "fr": "Short rayé", "ar": "شورط مخطط"}},
-    "bottom_red":   {"slot": "bottom", "price": 250, "rarity": "common", "n": {"en": "Red Shorts", "fr": "Short rouge", "ar": "شورط حمر"}},
-    "bottom_denim": {"slot": "bottom", "price": null, "rarity": "common", "n": {"en": "Denim Shorts", "fr": "Short en jean", "ar": "شورط دجين"}},
-    "bottom_camo":  {"slot": "bottom", "price": null, "rarity": "rare", "n": {"en": "Camo Shorts", "fr": "Short camo", "ar": "شورط كامو"}},
-
-    "shoes_clog":   {"slot": "shoes", "price": 0, "n": {"en": "Camo Clogs", "fr": "Sabots camo", "ar": "صباط كامو"}},
-    "shoes_halouma":{"slot": "shoes", "price": null, "rarity": "legend", "n": {"en": "Halouma", "fr": "Halouma", "ar": "حلومة"}},
-    "shoes_babouche":{"slot": "shoes", "price": 300, "rarity": "rare", "n": {"en": "Yellow Babouche", "fr": "Babouche jaune", "ar": "البلغة الصفراء"}},
-    "shoes_white":  {"slot": "shoes", "price": null, "rarity": "common", "n": {"en": "White Sneakers", "fr": "Baskets blanches", "ar": "سبرديلة بيضاء"}},
-
-    "pet_none":     {"slot": "pet", "price": 0, "n": {"en": "No pet", "fr": "Pas d'animal", "ar": "بلا حيوان"}},
-    "pet_goat":     {"slot": "pet", "price": null, "rarity": "legend", "n": {"en": "Baby Goat", "fr": "Petit chevreau", "ar": "جدي صغير"}},
-    "pet_cat":      {"slot": "pet", "price": 800, "rarity": "rare", "n": {"en": "Medina Cat", "fr": "Chat de la médina", "ar": "مش المدينة"}},
-    "pet_camel":    {"slot": "pet", "price": null, "rarity": "epic", "n": {"en": "Mini Camel", "fr": "Mini dromadaire", "ar": "جمل صغير"}},
-    "pet_chicken":  {"slot": "pet", "price": 600, "rarity": "common", "n": {"en": "Beldi Chicken", "fr": "Poulet beldi", "ar": "دجاجة بلدية"}},
-
-    "car_none":     {"slot": "car", "price": 0, "n": {"en": "No super car", "fr": "Pas de super voiture", "ar": "بلا طوموبيل"}},
-    "car_atlas":    {"slot": "car", "price": null, "rarity": "legend", "n": {"en": "Atlas GT", "fr": "Atlas GT", "ar": "أطلس GT"}},
-    "car_sahara":   {"slot": "car", "price": 2000, "rarity": "epic", "n": {"en": "Sahara Buggy", "fr": "Buggy Sahara", "ar": "بوغي الصحرا"}},
-    "car_viper":    {"slot": "car", "price": null, "rarity": "epic", "n": {"en": "Neon Viper", "fr": "Neon Viper", "ar": "نيون فايبر"}}
+  "tetris": {
+   "per": 300,
+   "max": 25,
+   "perDay": 15
   },
-  "tiers": [
-    {"coins": 50}, {"item": "bottom_denim"}, {"coins": 75}, {"item": "shoes_white"}, {"coins": 100},
-    {"item": "hat_fez"}, {"coins": 100}, {"item": "top_jellaba"}, {"coins": 125}, {"item": "pet_camel"},
-    {"coins": 125}, {"item": "bottom_camo"}, {"coins": 150}, {"item": "skin_neon"}, {"coins": 150},
-    {"item": "top_maroc"}, {"coins": 175}, {"item": "car_viper"}, {"coins": 200}, {"item": "shoes_halouma"},
-    {"coins": 200}, {"item": "hat_crown"}, {"coins": 225}, {"item": "pet_goat"}, {"coins": 250},
-    {"coins": 300}, {"item": "skin_gold"}, {"coins": 350}, {"coins": 400}, {"item": "car_atlas"}
+  "racing": {
+   "per": 50,
+   "max": 25,
+   "perDay": 15
+  },
+  "dish": {
+   "coins": 2,
+   "perDay": 40
+  },
+  "snack": {
+   "coins": 10,
+   "perDay": 6
+  },
+  "egg": {
+   "coins": 50
+  },
+  "ach": {
+   "coins": 30
+  },
+  "visit": {
+   "coins": 20
+  }
+ },
+ "achievements": [
+  "lid",
+  "ride",
+  "drive",
+  "air",
+  "crash",
+  "boom",
+  "sea",
+  "socials",
+  "eggs",
+  "goat",
+  "critic",
+  "night",
+  "lap",
+  "chef"
+ ],
+ "buildings": [
+  "insta",
+  "yt",
+  "tt",
+  "live",
+  "crusty",
+  "panda",
+  "jamila",
+  "hanout",
+  "riad",
+  "vitrine",
+  "race",
+  "rate",
+  "snack",
+  "album",
+  "brick"
+ ],
+ "missions": {
+  "daily": [
+   {
+    "id": "d_laps",
+    "type": "lap",
+    "need": 3,
+    "reward": 40,
+    "t": {
+     "en": "Finish 3 laps on the GOATED GP",
+     "fr": "Finis 3 tours du GOATED GP",
+     "ar": "كمّل 3 دورات فـ GOATED GP"
+    }
+   },
+   {
+    "id": "d_dish",
+    "type": "dish",
+    "need": 8,
+    "reward": 40,
+    "t": {
+     "en": "Rate 8 dishes right",
+     "fr": "Note juste 8 plats",
+     "ar": "قيّم 8 أطباق صحاح"
+    }
+   },
+   {
+    "id": "d_tetris",
+    "type": "tetris",
+    "need": 2,
+    "reward": 40,
+    "t": {
+     "en": "Play 2 Tetris games on the Brick Game",
+     "fr": "Joue 2 parties de Tetris",
+     "ar": "لعب 2 ديال التتريس"
+    }
+   },
+   {
+    "id": "d_racing",
+    "type": "racing",
+    "need": 2,
+    "reward": 40,
+    "t": {
+     "en": "Play 2 Brick Game races",
+     "fr": "Joue 2 courses sur la Brick Game",
+     "ar": "لعب 2 ديال السباق فالبريك غيم"
+    }
+   },
+   {
+    "id": "d_snack",
+    "type": "snack",
+    "need": 1,
+    "reward": 40,
+    "t": {
+     "en": "Finish a day in the snack shop",
+     "fr": "Termine une journée au snack",
+     "ar": "كمّل نهار فالسناك"
+    }
+   },
+   {
+    "id": "d_pb",
+    "type": "pb",
+    "need": 1,
+    "reward": 60,
+    "t": {
+     "en": "Beat your best lap time",
+     "fr": "Bats ton meilleur tour",
+     "ar": "طيّح أحسن وقت ديالك"
+    }
+   }
+  ],
+  "weekly": [
+   {
+    "id": "w_laps",
+    "type": "lap",
+    "need": 25,
+    "reward": 150,
+    "t": {
+     "en": "Finish 25 laps this week",
+     "fr": "Finis 25 tours cette semaine",
+     "ar": "كمّل 25 دورة هاد السيمانة"
+    }
+   },
+   {
+    "id": "w_dish",
+    "type": "dish",
+    "need": 60,
+    "reward": 150,
+    "t": {
+     "en": "Rate 60 dishes right this week",
+     "fr": "Note juste 60 plats cette semaine",
+     "ar": "قيّم 60 طبق صحيح هاد السيمانة"
+    }
+   },
+   {
+    "id": "w_brick",
+    "type": "tetris",
+    "need": 10,
+    "reward": 150,
+    "t": {
+     "en": "Play 10 Tetris games this week",
+     "fr": "Joue 10 parties de Tetris cette semaine",
+     "ar": "لعب 10 ديال التتريس هاد السيمانة"
+    }
+   },
+   {
+    "id": "w_snack",
+    "type": "snack",
+    "need": 5,
+    "reward": 150,
+    "t": {
+     "en": "Finish 5 snack shop days this week",
+     "fr": "Termine 5 journées au snack cette semaine",
+     "ar": "كمّل 5 أيام فالسناك هاد السيمانة"
+    }
+   }
   ]
+ },
+ "slots": [
+  "skin",
+  "hat",
+  "top",
+  "bottom",
+  "shoes",
+  "pet",
+  "car"
+ ],
+ "defaults": {
+  "skin": "skin_base",
+  "hat": "hat_cap",
+  "top": "top_base",
+  "bottom": "bottom_base",
+  "shoes": "shoes_clog",
+  "pet": "pet_none",
+  "car": "car_none"
+ },
+ "items": {
+  "skin_base": {
+   "slot": "skin",
+   "price": 0,
+   "n": {
+    "en": "Classic",
+    "fr": "Classique",
+    "ar": "كلاسيك"
+   }
+  },
+  "skin_gold": {
+   "slot": "skin",
+   "price": null,
+   "rarity": "legend",
+   "n": {
+    "en": "Golden GOAT",
+    "fr": "GOAT doré",
+    "ar": "الماعز الذهبي"
+   }
+  },
+  "skin_chrome": {
+   "slot": "skin",
+   "price": 1200,
+   "rarity": "epic",
+   "n": {
+    "en": "Chrome",
+    "fr": "Chrome",
+    "ar": "كروم"
+   }
+  },
+  "skin_neon": {
+   "slot": "skin",
+   "price": null,
+   "rarity": "epic",
+   "n": {
+    "en": "Neon Night",
+    "fr": "Néon de nuit",
+    "ar": "نيون الليل"
+   }
+  },
+  "skin_shadow": {
+   "slot": "skin",
+   "price": 900,
+   "rarity": "rare",
+   "n": {
+    "en": "Shadow",
+    "fr": "Ombre",
+    "ar": "الظل"
+   }
+  },
+  "hat_cap": {
+   "slot": "hat",
+   "price": 0,
+   "n": {
+    "en": "GN Cap",
+    "fr": "Casquette GN",
+    "ar": "كاسكيطة GN"
+   }
+  },
+  "hat_none": {
+   "slot": "hat",
+   "price": 0,
+   "n": {
+    "en": "No hat",
+    "fr": "Sans chapeau",
+    "ar": "بلا طاقية"
+   }
+  },
+  "hat_fez": {
+   "slot": "hat",
+   "price": null,
+   "rarity": "rare",
+   "n": {
+    "en": "Red Tarbouche",
+    "fr": "Tarbouche rouge",
+    "ar": "الطربوش الأحمر"
+   }
+  },
+  "hat_bucket": {
+   "slot": "hat",
+   "price": 300,
+   "rarity": "common",
+   "n": {
+    "en": "Bucket Hat",
+    "fr": "Bob",
+    "ar": "البوب"
+   }
+  },
+  "hat_crown": {
+   "slot": "hat",
+   "price": null,
+   "rarity": "legend",
+   "n": {
+    "en": "Crown of the Derb",
+    "fr": "Couronne du derb",
+    "ar": "تاج الدرب"
+   }
+  },
+  "hat_chech": {
+   "slot": "hat",
+   "price": 350,
+   "rarity": "rare",
+   "n": {
+    "en": "Desert Chech",
+    "fr": "Chèche du désert",
+    "ar": "الشاش"
+   }
+  },
+  "hat_tagine": {
+   "slot": "hat",
+   "price": null,
+   "rarity": "legend",
+   "n": {
+    "en": "Tagine Lid Hat",
+    "fr": "Chapeau couvercle tajine",
+    "ar": "طاقية الطاجين"
+   }
+  },
+  "hat_turban": {
+   "slot": "hat",
+   "price": 800,
+   "rarity": "epic",
+   "n": {
+    "en": "Atlas Rezza",
+    "fr": "Rezza de l’Atlas",
+    "ar": "رزة الأطلس"
+   }
+  },
+  "hat_taguia": {
+   "slot": "hat",
+   "price": 300,
+   "rarity": "common",
+   "n": {
+    "en": "Embroidered Taguia",
+    "fr": "Taguia brodée",
+    "ar": "طاگية مطرزة"
+   }
+  },
+  "hat_straw": {
+   "slot": "hat",
+   "price": 450,
+   "rarity": "rare",
+   "n": {
+    "en": "Medina Straw Hat",
+    "fr": "Chapeau de paille médina",
+    "ar": "ترازة المدينة"
+   }
+  },
+  "hat_halo": {
+   "slot": "hat",
+   "price": 1500,
+   "rarity": "legend",
+   "n": {
+    "en": "Mint Halo",
+    "fr": "Auréole de menthe",
+    "ar": "هالة النعناع"
+   }
+  },
+  "top_base": {
+   "slot": "top",
+   "price": 0,
+   "n": {
+    "en": "Striped Tee",
+    "fr": "T-shirt rayé",
+    "ar": "تيشورت مخطط"
+   }
+  },
+  "top_maroc": {
+   "slot": "top",
+   "price": null,
+   "rarity": "epic",
+   "n": {
+    "en": "Atlas Lions Jersey",
+    "fr": "Maillot des Lions",
+    "ar": "قميص الأسود"
+   }
+  },
+  "top_black": {
+   "slot": "top",
+   "price": 400,
+   "rarity": "common",
+   "n": {
+    "en": "Black GN Tee",
+    "fr": "T-shirt noir GN",
+    "ar": "تيشورت كحل GN"
+   }
+  },
+  "top_jellaba": {
+   "slot": "top",
+   "price": null,
+   "rarity": "rare",
+   "n": {
+    "en": "White Jellaba Top",
+    "fr": "Haut jellaba blanc",
+    "ar": "جلابة بيضاء"
+   }
+  },
+  "top_green": {
+   "slot": "top",
+   "price": 400,
+   "rarity": "common",
+   "n": {
+    "en": "Stream Green Tee",
+    "fr": "T-shirt vert stream",
+    "ar": "تيشورت خضر"
+   }
+  },
+  "top_zellige": {
+   "slot": "top",
+   "price": 500,
+   "rarity": "rare",
+   "n": {
+    "en": "Zellige Tee",
+    "fr": "T-shirt Zellige",
+    "ar": "تيشورت الزليج"
+   }
+  },
+  "top_caftan": {
+   "slot": "top",
+   "price": null,
+   "rarity": "legend",
+   "n": {
+    "en": "Royal Caftan",
+    "fr": "Caftan royal",
+    "ar": "القفطان الملكي"
+   }
+  },
+  "top_varsity": {
+   "slot": "top",
+   "price": 900,
+   "rarity": "epic",
+   "n": {
+    "en": "Derb Varsity Jacket",
+    "fr": "Veste varsity du derb",
+    "ar": "جاكيط الدرب"
+   }
+  },
+  "top_sunset": {
+   "slot": "top",
+   "price": 450,
+   "rarity": "rare",
+   "n": {
+    "en": "Sahara Sunset Tee",
+    "fr": "T-shirt coucher du Sahara",
+    "ar": "تيشورت غروب الصحرا"
+   }
+  },
+  "top_neon": {
+   "slot": "top",
+   "price": 1100,
+   "rarity": "epic",
+   "n": {
+    "en": "Neon Circuit Hoodie",
+    "fr": "Sweat à capuche néon",
+    "ar": "هودي النيون"
+   }
+  },
+  "bottom_base": {
+   "slot": "bottom",
+   "price": 0,
+   "n": {
+    "en": "Striped Shorts",
+    "fr": "Short rayé",
+    "ar": "شورط مخطط"
+   }
+  },
+  "bottom_red": {
+   "slot": "bottom",
+   "price": 250,
+   "rarity": "common",
+   "n": {
+    "en": "Red Shorts",
+    "fr": "Short rouge",
+    "ar": "شورط حمر"
+   }
+  },
+  "bottom_denim": {
+   "slot": "bottom",
+   "price": null,
+   "rarity": "common",
+   "n": {
+    "en": "Denim Shorts",
+    "fr": "Short en jean",
+    "ar": "شورط دجين"
+   }
+  },
+  "bottom_camo": {
+   "slot": "bottom",
+   "price": null,
+   "rarity": "rare",
+   "n": {
+    "en": "Camo Shorts",
+    "fr": "Short camo",
+    "ar": "شورط كامو"
+   }
+  },
+  "bottom_sarouel": {
+   "slot": "bottom",
+   "price": 600,
+   "rarity": "rare",
+   "n": {
+    "en": "Royal Sarouel",
+    "fr": "Sarouel royal",
+    "ar": "السروال الملكي"
+   }
+  },
+  "bottom_cargo": {
+   "slot": "bottom",
+   "price": 350,
+   "rarity": "common",
+   "n": {
+    "en": "Cargo Shorts",
+    "fr": "Short cargo",
+    "ar": "شورط كارغو"
+   }
+  },
+  "bottom_gold": {
+   "slot": "bottom",
+   "price": 950,
+   "rarity": "epic",
+   "n": {
+    "en": "Gold Track Pants",
+    "fr": "Jogging doré",
+    "ar": "جوغينغ ذهبي"
+   }
+  },
+  "bottom_zellige": {
+   "slot": "bottom",
+   "price": 450,
+   "rarity": "rare",
+   "n": {
+    "en": "Zellige Shorts",
+    "fr": "Short Zellige",
+    "ar": "شورط الزليج"
+   }
+  },
+  "shoes_clog": {
+   "slot": "shoes",
+   "price": 0,
+   "n": {
+    "en": "Camo Clogs",
+    "fr": "Sabots camo",
+    "ar": "صباط كامو"
+   }
+  },
+  "shoes_halouma": {
+   "slot": "shoes",
+   "price": null,
+   "rarity": "legend",
+   "n": {
+    "en": "Halouma",
+    "fr": "Halouma",
+    "ar": "حلومة"
+   }
+  },
+  "shoes_babouche": {
+   "slot": "shoes",
+   "price": 300,
+   "rarity": "rare",
+   "n": {
+    "en": "Yellow Babouche",
+    "fr": "Babouche jaune",
+    "ar": "البلغة الصفراء"
+   }
+  },
+  "shoes_white": {
+   "slot": "shoes",
+   "price": null,
+   "rarity": "common",
+   "n": {
+    "en": "White Sneakers",
+    "fr": "Baskets blanches",
+    "ar": "سبرديلة بيضاء"
+   }
+  },
+  "shoes_neon": {
+   "slot": "shoes",
+   "price": 1000,
+   "rarity": "epic",
+   "n": {
+    "en": "Neon Runners",
+    "fr": "Baskets néon",
+    "ar": "سبادري النيون"
+   }
+  },
+  "shoes_belgha": {
+   "slot": "shoes",
+   "price": 1400,
+   "rarity": "legend",
+   "n": {
+    "en": "Golden Belgha",
+    "fr": "Belgha dorée",
+    "ar": "البلغة الذهبية"
+   }
+  },
+  "shoes_mint": {
+   "slot": "shoes",
+   "price": 500,
+   "rarity": "rare",
+   "n": {
+    "en": "Mint Tea Sneakers",
+    "fr": "Baskets thé à la menthe",
+    "ar": "سبادري أتاي"
+   }
+  },
+  "shoes_lava": {
+   "slot": "shoes",
+   "price": 550,
+   "rarity": "rare",
+   "n": {
+    "en": "Lava Clogs",
+    "fr": "Sabots lave",
+    "ar": "صندالة اللافا"
+   }
+  },
+  "pet_none": {
+   "slot": "pet",
+   "price": 0,
+   "n": {
+    "en": "No pet",
+    "fr": "Pas d'animal",
+    "ar": "بلا حيوان"
+   }
+  },
+  "pet_goat": {
+   "slot": "pet",
+   "price": null,
+   "rarity": "legend",
+   "n": {
+    "en": "Baby Goat",
+    "fr": "Petit chevreau",
+    "ar": "جدي صغير"
+   }
+  },
+  "pet_cat": {
+   "slot": "pet",
+   "price": 800,
+   "rarity": "rare",
+   "n": {
+    "en": "Medina Cat",
+    "fr": "Chat de la médina",
+    "ar": "مش المدينة"
+   }
+  },
+  "pet_camel": {
+   "slot": "pet",
+   "price": null,
+   "rarity": "epic",
+   "n": {
+    "en": "Mini Camel",
+    "fr": "Mini dromadaire",
+    "ar": "جمل صغير"
+   }
+  },
+  "pet_chicken": {
+   "slot": "pet",
+   "price": 600,
+   "rarity": "common",
+   "n": {
+    "en": "Beldi Chicken",
+    "fr": "Poulet beldi",
+    "ar": "دجاجة بلدية"
+   }
+  },
+  "car_none": {
+   "slot": "car",
+   "price": 0,
+   "n": {
+    "en": "No super car",
+    "fr": "Pas de super voiture",
+    "ar": "بلا طوموبيل"
+   }
+  },
+  "car_atlas": {
+   "slot": "car",
+   "price": null,
+   "rarity": "legend",
+   "n": {
+    "en": "Atlas GT",
+    "fr": "Atlas GT",
+    "ar": "أطلس GT"
+   }
+  },
+  "car_sahara": {
+   "slot": "car",
+   "price": 2000,
+   "rarity": "epic",
+   "n": {
+    "en": "Sahara Buggy",
+    "fr": "Buggy Sahara",
+    "ar": "بوغي الصحرا"
+   }
+  },
+  "car_viper": {
+   "slot": "car",
+   "price": null,
+   "rarity": "epic",
+   "n": {
+    "en": "Neon Viper",
+    "fr": "Neon Viper",
+    "ar": "نيون فايبر"
+   }
+  }
+ },
+ "tiers": [
+  {
+   "coins": 50
+  },
+  {
+   "item": "bottom_denim"
+  },
+  {
+   "coins": 75
+  },
+  {
+   "item": "shoes_white"
+  },
+  {
+   "coins": 100
+  },
+  {
+   "item": "hat_fez"
+  },
+  {
+   "coins": 100
+  },
+  {
+   "item": "top_jellaba"
+  },
+  {
+   "coins": 125
+  },
+  {
+   "item": "pet_camel"
+  },
+  {
+   "coins": 125
+  },
+  {
+   "item": "bottom_camo"
+  },
+  {
+   "coins": 150
+  },
+  {
+   "item": "skin_neon"
+  },
+  {
+   "coins": 150
+  },
+  {
+   "item": "top_maroc"
+  },
+  {
+   "coins": 175
+  },
+  {
+   "item": "car_viper"
+  },
+  {
+   "coins": 200
+  },
+  {
+   "item": "shoes_halouma"
+  },
+  {
+   "coins": 200
+  },
+  {
+   "item": "hat_crown"
+  },
+  {
+   "coins": 225
+  },
+  {
+   "item": "pet_goat"
+  },
+  {
+   "coins": 250
+  },
+  {
+   "item": "top_caftan"
+  },
+  {
+   "item": "skin_gold"
+  },
+  {
+   "coins": 350
+  },
+  {
+   "item": "hat_tagine"
+  },
+  {
+   "item": "car_atlas"
+  }
+ ]
 }
