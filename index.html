@@ -651,6 +651,10 @@ body.stickR #tbtns{inset-inline-end:auto;inset-inline-start:max(14px,env(safe-ar
 #bCamT::before{content:'🎥'}#bCamY::before{content:'↕️'}
 body.camlock #stage canvas{cursor:none}
 .fmconfirm{flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-radius:14px;background:#ffc21a1c;border:1.5px solid #ffc21a88}.fmconfirm p{flex-basis:100%;margin:0 0 2px;font-weight:800;color:#ffe9a0}
+#gnupd{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;z-index:70;display:flex;align-items:center;gap:14px;padding:10px 14px 10px 16px;border-radius:20px;background:linear-gradient(135deg,#1d2a5ef5,#120a2af5);border:2.5px solid #25b8ee;box-shadow:0 0 30px #25b8ee66,0 12px 30px #0009;color:#fff;font-family:Cairo,sans-serif;pointer-events:none;opacity:0;transform:translate(-50%,-140%);transition:opacity .4s,transform .5s cubic-bezier(.2,1.5,.4,1)}
+#gnupd.on{opacity:1;transform:translate(-50%,0)}#gnupd i{font-style:normal;font-size:30px;animation:upSpin 1.6s linear infinite}@keyframes upSpin{to{transform:rotate(360deg)}}
+#gnupd b{display:block;font:20px/1.1 Lalezar,Cairo,sans-serif;color:#9fe8ff}#gnupd small{display:block;font-weight:800;font-size:13px;color:#ffffffc8}
+#gnupd em{font-style:normal;min-width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#25b8ee;color:#0b1430;font:900 26px Cairo,sans-serif;animation:upTick 1s ease-out infinite}@keyframes upTick{0%{transform:scale(1.25)}100%{transform:scale(1)}}
 </style>
 </head>
 <body>
@@ -4864,9 +4868,12 @@ setTimeout(()=>{const m=$('#hudMenu');if(!m||isTouch)return;const mk=(id,fn)=>{c
 // ---- updates: the live server tells open pages when a new build is uploaded; the page reloads itself when the player is free ----
 const BUILD='20261211235206';
 function gnBuildCheck(b){if(!b||b===BUILD||BUILD==='dev'||gnBuildCheck.pending)return;let tried='';try{tried=sessionStorage.getItem('gnReloadFor')||''}catch(e){}if(tried===b)return;gnBuildCheck.pending=b;
-  const go=()=>{const busy=(typeof RACE!=='undefined'&&RACE.on)||panelOpen||mapOpen||xrSession||(SB.cur&&SB.cur.cine);if(busy)return setTimeout(go,2500);
-    try{sessionStorage.setItem('gnReloadFor',b)}catch(e){}toast(lang==='ar'?'تحديث جديد…':lang==='fr'?'Nouvelle mise à jour…':'New update, reloading…');setTimeout(()=>location.reload(),1200)};
-  setTimeout(go,1000+Math.random()*4000)}
+  const L={en:['New update','Hard refresh in','Refreshing…','Finish your race or game first, then it refreshes'],fr:['Nouvelle mise à jour','Rechargement dans','Rechargement…','Termine ta course ou ton jeu, puis ça recharge'],ar:['تحديث جديد','الريفريش من بعد','كيتعاود…','كمل السباق ولا اللعبة، و من بعد كيتعاود']}[lang]||['New update','Hard refresh in','Refreshing…','Finish your race or game first, then it refreshes'];
+  let el=$('#gnupd');if(!el){el=document.createElement('div');el.id='gnupd';document.body.appendChild(el)}
+  const busy=()=>(typeof RACE!=='undefined'&&RACE.on)||gameOpen||snackOpen||brickOpen||xrSession||(SB.cur&&SB.cur.cine)||(WH.spin&&!WH.spin.done);
+  let n=10;const show=()=>{el.innerHTML=`<i>🔄</i><span><b>${esc(L[0])}</b><small>${busy()?esc(L[3]):n>0?esc(L[1]):esc(L[2])}</small></span>${busy()?'':`<em>${n>0?n:'…'}</em>`}`;el.classList.add('on')};
+  const step=()=>{if(busy()){show();return setTimeout(step,1000)}show();if(n<=0){try{sessionStorage.setItem('gnReloadFor',b)}catch(e){}setTimeout(()=>location.reload(),300);return}if(AC&&n<=3)tone(660+(3-n)*110,.12,'triangle',.06);n--;setTimeout(step,1000)};
+  setTimeout(step,300)}
 // ================= Kick subs: a new sub, a resub or gifted subs set off a celebration at the spawn, seen by everyone in the city =================
 const SB={q:[],cur:null,G:null,lt:0,wait:0};
 const sbCv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.userData.c=c;return t};
@@ -5008,6 +5015,7 @@ function sbCine(e,t){if(!e.cine)return;const C=SB.G.position,cl=x=>Math.min(1,Ma
 if(location.hash==='#debug'){window.__gnSubCam=(p,q)=>{SB.cam=p?[p,q]:null};lifeFx.push(()=>{if(SB.cam){cam.position.set(...SB.cam[0]);cam.lookAt(...SB.cam[1])}})}
 if(location.hash==='#debug')window.__gnNews=n=>newsShow(n);
 if(location.hash==='#debug')window.__gnEm={EM,play:i=>emPlay(i)};
+if(location.hash==='#debug')window.__gnUpd=b=>gnBuildCheck(b);
 if(location.hash==='#debug')window.__gnVt=()=>{try{vtTick();return ['ok',vtTick.k]}catch(e){return ['err',String(e)]}};window.__gnVt2=()=>[...MP.peers.values()].map(p=>[typeof p.talkT,performance.now()-(p.talkT||0),p.g.visible,p.name]);
 if(location.hash==='#debug')window.__gnScreen=(x,y,z)=>{const v=new THREE.Vector3(x,y,z).project(cam),r=R.domElement.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]};
 if(location.hash==='#debug')window.__gnNet=()=>({mpDelay,off:MP.off,lateHi:MP.lateHi,now:Date.now(),peers:[...MP.peers.values()].map(p=>({n:p.buf.length,last:p.buf.length?p.buf[p.buf.length-1]:null,first:p.buf[0]&&p.buf[0].t,rx:p.rx,rz:p.rz,snap:p.snap}))});
