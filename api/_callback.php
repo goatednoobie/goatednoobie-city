@@ -36,7 +36,7 @@ try {
         if (!empty($o['bot'])) {   // connecting the chat bot account: keep its tokens, do not sign in as it
             require_once __DIR__ . '/_kickbot.php';
             require_once __DIR__ . '/_gp.php';
-            if (!gp_is_admin(gn_user())) gn_finish(false, false, 'not_allowed');
+            if (!kb_can_manage(gn_user())) gn_finish(false, false, 'not_allowed');
             $b = kb_read('kickbot.json');
             $b = array_merge($b, ['access' => $tok['access_token'], 'refresh' => $tok['refresh_token'] ?? '', 'exp' => time() + (int)($tok['expires_in'] ?? 3600),
                 'bot_user_id' => (int)$u['user_id'], 'bot_name' => (string)($u['name'] ?? ''), 'connected_at' => time()]);

@@ -77,7 +77,7 @@ function gp_earn(int $uid, int $coins, string $reason): int {
 // Roles: admins come from gn-config.php ('admins', default the streamer's Kick account) and can
 // name moderators in the game; 'mods' in the config are moderators too.
 // roles the broadcaster asked for, applied once (after that they can be changed in the Moderation panel)
-const GP_SEED_ROLES = [['kick', 'blarje', 'mod']];
+const GP_SEED_ROLES = [['kick', 'blarje', 'mod'], ['kick', 'goatednoobiebot', 'mod']];
 function gp_roles_table(): void {
     static $done = false; if ($done) return; $done = true;
     $db = gp_db(); $db->exec('CREATE TABLE IF NOT EXISTS roles (uid INT PRIMARY KEY, role ' . (gn_is_mysql() ? 'VARCHAR(16)' : 'TEXT') . ' NOT NULL, by_uid INT NOT NULL, at INT NOT NULL)');

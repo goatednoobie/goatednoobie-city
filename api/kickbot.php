@@ -5,9 +5,9 @@ require __DIR__ . '/_kickbot.php';
 gn_session();
 $u = gn_user();
 header('Cache-Control: no-store');
-if (!gp_is_admin($u)) {
+if (!kb_can_manage($u)) {
     http_response_code($u ? 403 : 401); header('Content-Type: text/html; charset=utf-8');
-    $who = $u ? 'You are signed in as <b>' . htmlspecialchars((string)($u['name'] ?? '?'), ENT_QUOTES) . '</b>, which is not the broadcaster or an admin.' : 'Sign in with your <b>goatednoobie</b> Kick account to set up the chat bot.';
+    $who = $u ? 'You are signed in as <b>' . htmlspecialchars((string)($u['name'] ?? '?'), ENT_QUOTES) . '</b>, which is not the broadcaster, an admin or the bot account.' : 'Sign in with your <b>goatednoobie</b> Kick account to set up the chat bot.';
     echo '<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GoatedNoobie Kick bot</title><body style="margin:0;background:#140a26;color:#fff;font:16px/1.5 system-ui;display:grid;place-items:center;min-height:100vh"><div style="max-width:460px;padding:24px;text-align:center">'
        . '<h1 style="margin:0 0 10px">🐐 Kick chat bot</h1><p>' . $who . '</p>'
        . ($u ? '<p><a href="#" onclick="fetch(\'/api/logout.php\',{method:\'POST\',headers:{\'X-GN\':\'1\',\'Content-Type\':\'application/json\'},body:\'{}\'}).then(function(){location.reload()});return false" style="color:#ffd23f">Sign out</a> first, then sign in with your goatednoobie account.</p>' : '')

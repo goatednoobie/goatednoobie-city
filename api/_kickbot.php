@@ -14,6 +14,9 @@ const KB_EVENTS = [['name' => 'chat.message.sent', 'version' => 1], ['name' => '
 function kb_file(string $n): string { $d = gn_data_dir(); if (!is_dir($d)) @mkdir($d, 0770, true); return $d . '/' . $n; }
 function kb_read(string $n): array { $f = kb_file($n); $j = is_file($f) ? json_decode((string)@file_get_contents($f), true) : null; return is_array($j) ? $j : []; }
 function kb_write(string $n, array $v): void { $f = kb_file($n); @file_put_contents($f, json_encode($v), LOCK_EX); @chmod($f, 0600); }
+// who may run the bot page: the broadcaster, admins, and the bot's own Kick account (gn-config 'kick_bot', default GoatednoobieBot)
+function kb_bot_login(): string { return strtolower((string)(gn_config()['kick_bot'] ?? 'goatednoobiebot')); }
+function kb_can_manage(?array $u): bool { return $u !== null && (gp_is_admin($u) || ($u['provider'] === 'kick' && strtolower((string)$u['name']) === kb_bot_login())); }
 function kb_channel_slug(): string { return preg_replace('/[^a-z0-9_-]/', '', strtolower((string)(gn_config()['kick_channel'] ?? 'goatednoobie'))); }
 
 function kb_tables(): void {
