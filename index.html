@@ -1342,21 +1342,73 @@ const SKIN_FX={
     return t=>{bands.forEach(b=>{b.spin.rotation.y=t*b.sp});sw.rotation.y=-t*.8;R.bandGM.map.offset.x=-t*.15;
       sparks.forEach((sp,k)=>{const f=Math.max(0,Math.sin(t*2.2+k*1.9));sp.scale.setScalar(sp.userData.b*(.25+f))});
       dust.forEach((m,k)=>{const p=(t*.28+k/12)%1,a=k*2.4+t*1.4,r=.8-p*.25;m.position.set(Math.cos(a)*r,p*2.3,Math.sin(a)*r);m.scale.setScalar(Math.sin(p*Math.PI)*1.2+.05);m.rotation.y=t*3})}},
-  // Sahara Storm: a sand tornado spinning up around the character with wind streaks
-  skin_chrome(root,R){const grains=[...Array(30)].map(()=>{const m=new THREE.Mesh(R.grain,R.sand);root.add(m);return m}),streaks=[0,1,2,3].map(k=>{const m=new THREE.Mesh(R.streak,R.sandS);m.rotation.x=Math.PI/2;root.add(m);return m});
-    return t=>{grains.forEach((m,k)=>{const p=(t*.35+k/30)%1,a=t*4+k*.9,r=.35+p*.75;m.position.set(Math.cos(a)*r,p*2.4,Math.sin(a)*r);m.rotation.set(t*5+k,t*3,0);m.scale.setScalar(.6+(k%3)*.35)});
-      streaks.forEach((m,k)=>{const y=.3+k*.55;m.position.y=y;m.scale.setScalar(.75+y*.35);m.rotation.z=t*(5+k)+k*1.6})}},
-  // Thunder Derb: lightning bolts crackling around the character, sparks and an electric ring
-  skin_neon(root,R){const ring=new THREE.Mesh(R.ring,R.voltRing);ring.rotation.x=Math.PI/2;ring.position.y=.03;root.add(ring);
-    const bolts=R.bolts.map(g=>{const m=new THREE.Mesh(g,R.volt);m.visible=false;root.add(m);return m}),sparks=[...Array(8)].map(()=>{const m=new THREE.Mesh(R.spark,R.voltCore);root.add(m);return m});let next=0;
-    return t=>{if(t>next){next=t+.08+Math.random()*.12;bolts.forEach(b=>{b.visible=Math.random()<.4;if(b.visible){const a=Math.random()*Math.PI*2,r=.55+Math.random()*.25;b.position.set(Math.cos(a)*r,.1+Math.random()*.4,Math.sin(a)*r);b.rotation.set((Math.random()-.5)*.6,Math.random()*6,(Math.random()-.5)*.6)}})}
-      ring.scale.setScalar(1+.06*Math.sin(t*20));sparks.forEach((m,k)=>{const a=t*3+k*.8,p=(t*.9+k/8)%1;m.position.set(Math.cos(a)*.8,.2+p*2,Math.sin(a)*.8);m.scale.setScalar(Math.random()<.85?1:0)})}},
-  // Blue Flame: a ring of blue fire licking up from the ground, with rising embers
-  skin_shadow(root,R){const d=new THREE.Mesh(R.disc,R.fDisc);d.position.y=.012;root.add(d);
-    const fl=[...Array(10)].map((_,k)=>{const g=new THREE.Group(),a=k/10*Math.PI*2;g.position.set(Math.cos(a)*.62,0,Math.sin(a)*.62);g.add(new THREE.Mesh(R.flame,R.fBlue),new THREE.Mesh(R.flameIn,R.fCyan));root.add(g);return g});
-    const emb=[...Array(10)].map(()=>{const m=new THREE.Mesh(R.dust,R.ember);root.add(m);return m});
-    return t=>{fl.forEach((g,k)=>{const f=.55+.35*Math.abs(Math.sin(t*7+k*1.7))+.15*Math.sin(t*13+k);g.scale.set(.8,f,.8);g.rotation.z=Math.sin(t*5+k)*.15;g.rotation.x=Math.cos(t*4+k)*.12});
-      emb.forEach((m,k)=>{const p=(t*.6+k/10)%1,a=k*2.1+Math.sin(t+k);m.position.set(Math.cos(a)*(.6-p*.2),.2+p*2.2,Math.sin(a)*(.6-p*.2));m.scale.setScalar((1-p)*1.4+.05)})}}};
+  // Sahara Storm: a real sand tornado (two spinning sand funnels), dust puffs rolling out at the base, grains spiralling up, a swirling sand ring on the ground
+  skin_chrome(root,R){const S=avSkin2(),tw=new THREE.Group();root.add(tw);const f1=new THREE.Mesh(S.funnel,S.funA),f2=new THREE.Mesh(S.funnel,S.funB);f2.scale.set(.86,1.04,.86);tw.add(f1,f2);
+    const gr=new THREE.Mesh(S.disc,S.sandRing);gr.position.y=.02;root.add(gr);
+    const puffs=[...Array(10)].map((_,k)=>{const p=new THREE.Sprite(S.puff);p.center.set(.5,.3);root.add(p);return p});
+    const grains=[...Array(36)].map(()=>{const m=new THREE.Mesh(R.grain,R.sand);root.add(m);return m}),glints=[...Array(8)].map(()=>{const m=new THREE.Sprite(S.glint);root.add(m);return m});
+    return t=>{f1.rotation.y=t*3.2;f2.rotation.y=-t*2.4;S.funA.map.offset.x=t*.35;S.funB.map.offset.x=-t*.25;tw.rotation.z=Math.sin(t*1.3)*.05;tw.rotation.x=Math.cos(t*1.1)*.05;tw.scale.y=1+.04*Math.sin(t*2.7);gr.rotation.y=t*2.2;
+      puffs.forEach((p,k)=>{const q=(t*.45+k/10)%1,a=k*2.4+t*.7,r=.5+q*.6;p.position.set(Math.cos(a)*r,q*.35,Math.sin(a)*r);p.scale.setScalar(Math.sin(q*Math.PI)*(.3+q*.3)+.01)});
+      grains.forEach((m,k)=>{const q=(t*.4+k/36)%1,y=q*2.5,a=t*5.5+k*1.7,r=S.funR(y)*(.9+(k%3)*.08);m.position.set(Math.cos(a)*r,y,Math.sin(a)*r);m.rotation.set(t*6+k,t*4,0);m.scale.setScalar((.45+(k%4)*.18)*Math.min(1,Math.sin(q*Math.PI)*3))});
+      glints.forEach((m,k)=>{const q=(t*.33+k/8)%1,y=q*2.4,a=t*4.6+k*.8,r=S.funR(y);m.position.set(Math.cos(a)*r,y,Math.sin(a)*r);m.scale.setScalar(.12*Math.max(0,Math.sin(t*9+k*2)))})}},
+  // Thunder Derb: lightning strikes from the sky with branches and glow, sparks bursting at the impact, arcs crawling around the body, two electric orbs, crackling rings on the ground
+  skin_neon(root,R){const S=avSkin2(),mk=g=>{const o=new THREE.Group();o.visible=false;o.add(new THREE.Mesh(g.glow,S.boltGlow),new THREE.Mesh(g.core,S.boltCore));root.add(o);return o};
+    const strikes=[0,1,2].map(()=>mk(S.strikes[0])),arcs=[0,1].map(()=>mk(S.arcs[0]));
+    const r1=new THREE.Mesh(S.disc,S.eRing),r2=new THREE.Mesh(S.disc,S.eRing),gl=new THREE.Mesh(S.disc,S.eGlow);r1.position.y=.02;r2.position.y=.025;r2.scale.setScalar(.72);gl.position.y=.015;gl.scale.setScalar(1.3);root.add(gl,r1,r2);
+    const hits=[0,1,2].map(()=>{const h=new THREE.Sprite(S.flash);h.scale.setScalar(0);root.add(h);return h});
+    const orbs=[0,1].map(()=>{const o=new THREE.Sprite(S.orb);o.scale.setScalar(.32);root.add(o);return o});
+    const sp=[...Array(24)].map(()=>{const m=new THREE.Sprite(S.spark);m.scale.setScalar(0);root.add(m);return{m,v:new THREE.Vector3(),life:0}});
+    let last=0,nextS=0,nextA=0,si=0,flash=0;
+    const fire=(o,list,pos)=>{const g=list[Math.random()*list.length|0];o.children[0].geometry=g.glow;o.children[1].geometry=g.core;o.position.copy(pos);o.rotation.y=Math.random()*6.28;o.visible=true;o.userData.until=last+.09+Math.random()*.08;o.userData.flick=Math.random()<.5};
+    return t=>{const dt=Math.min(.05,Math.max(0,t-last));last=t;
+      if(t>nextS){nextS=t+.35+Math.random()*.7;const a=Math.random()*6.28,r=.6+Math.random()*.35,o=strikes[si%3],h=hits[si%3];si++;fire(o,S.strikes,new THREE.Vector3(Math.cos(a)*r,0,Math.sin(a)*r));h.position.set(o.position.x,.08,o.position.z);h.userData.t=t;flash=1;
+        for(let n=0,c=0;n<sp.length&&c<8;n++)if(sp[n].life<=0){const p=sp[n];p.life=1;p.m.position.copy(h.position);p.v.set((Math.random()-.5)*3,1.5+Math.random()*2.5,(Math.random()-.5)*3);c++}}
+      if(t>nextA){nextA=t+.12+Math.random()*.25;const o=arcs[Math.random()*2|0],a=Math.random()*6.28;fire(o,S.arcs,new THREE.Vector3(Math.cos(a)*.42,.4+Math.random()*1.4,Math.sin(a)*.42));o.rotation.set(0,a,Math.PI/2+(Math.random()-.5)*.8)}
+      for(const o of strikes.concat(arcs))if(o.visible){if(t>o.userData.until)o.visible=false;else if(o.userData.flick)o.children[1].visible=Math.sin(t*90)>-.3}
+      hits.forEach(h=>{const q=(t-(h.userData.t||-9))/.35;h.scale.setScalar(q<1?(1-q)*.9:0)});
+      flash=Math.max(0,flash-dt*3);S.eGlow.opacity=.35+flash*.5;r1.rotation.y=t*1.6;r2.rotation.y=-t*2.3;r1.scale.setScalar(1+.04*Math.sin(t*23));
+      orbs.forEach((o,k)=>{const a=t*(3.2+k)+k*3.14;o.position.set(Math.cos(a)*.7,1+Math.sin(t*2+k)*.5,Math.sin(a)*.7);o.scale.setScalar(.26+.08*Math.sin(t*31+k))});
+      sp.forEach(p=>{if(p.life<=0){p.m.scale.setScalar(0);return}p.life-=dt*1.6;p.v.y-=9*dt;p.m.position.addScaledVector(p.v,dt);if(p.m.position.y<.02){p.m.position.y=.02;p.v.y*=-.35}p.m.scale.setScalar(Math.max(0,p.life)*.13)})}},
+  // Blue Flame: a crown of soft blue fire around the feet (glowing flame sprites with white-hot cores), flame wisps swirling up in a vortex, embers and a burning ground ring
+  skin_shadow(root,R){const S=avSkin2(),N=14,gd=new THREE.Mesh(S.disc,S.fGround);gd.position.y=.015;gd.scale.setScalar(1.15);root.add(gd);
+    const ring=[...Array(N)].map((_,k)=>{const a=k/N*Math.PI*2,o=new THREE.Sprite(S.flameO),c=new THREE.Sprite(S.flameC);o.center.set(.5,.02);c.center.set(.5,.02);o.position.set(Math.cos(a)*.62,0,Math.sin(a)*.62);c.position.copy(o.position);root.add(o,c);return{o,c,ph:k*1.37}});
+    const wisps=[...Array(16)].map(()=>{const w=new THREE.Sprite(S.flameO);root.add(w);return w}),emb=[...Array(16)].map(()=>{const e=new THREE.Sprite(S.ember);root.add(e);return e});
+    return t=>{gd.rotation.y=t*.6;S.fGround.opacity=.75+.2*Math.sin(t*5);
+      ring.forEach(f=>{const n=.5+.25*Math.sin(t*6.3+f.ph)+.15*Math.sin(t*11.7+f.ph*2)+.1*Math.sin(t*17+f.ph*3),h=.3+.38*n;f.o.scale.set(.3+.04*Math.sin(t*9+f.ph),h,1);f.c.scale.set(.13,h*.5,1)});
+      wisps.forEach((w,k)=>{const q=(t*.55+k/16)%1,a=k*2.4+t*2.2+q*2,r=.6*(1-q*.55);w.position.set(Math.cos(a)*r,.15+q*1.9,Math.sin(a)*r);const sc=(1-q)*(.34+.07*Math.sin(t*12+k));w.scale.set(sc*.55,sc,1)});
+      emb.forEach((e,k)=>{const q=(t*.35+k/16)%1,a=k*2.1+Math.sin(t*1.5+k)*.6;e.position.set(Math.cos(a)*(.65-q*.15)+Math.sin(t*3+k)*.06,.2+q*2.4,Math.sin(a)*(.65-q*.15));e.scale.setScalar((1-q)*.1*(.7+.3*Math.sin(t*20+k)))})}}};
+const skCv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
+const skRad=st=>skCv(128,128,(g,w)=>{const gr=g.createRadialGradient(64,64,0,64,64,64);st.forEach(([o,c])=>gr.addColorStop(o,c));g.fillStyle=gr;g.fillRect(0,0,w,w)});
+let SK2=null;function avSkin2(){if(SK2)return SK2;const AB=THREE.AdditiveBlending,NB=THREE.NormalBlending,mb=(map,o,b)=>new THREE.MeshBasicMaterial({map,transparent:true,opacity:o,blending:b,depthWrite:false,side:THREE.DoubleSide}),sm=(map,b,o)=>new THREE.SpriteMaterial({map,blending:b,transparent:true,opacity:o===undefined?1:o,depthWrite:false});
+  // --- sand ---
+  const funT=skCv(256,256,(g,w,h)=>{for(let k=0;k<90;k++){const y=10+Math.random()*(h-20),len=40+Math.random()*140,x=Math.random()*w;g.strokeStyle=`rgba(${225+Math.random()*30|0},${170+Math.random()*50|0},${100+Math.random()*50|0},${.15+Math.random()*.5})`;g.lineWidth=1+Math.random()*4;
+      for(const ox of[0,-w]){g.beginPath();g.moveTo(x+ox,y);g.quadraticCurveTo(x+ox+len/2,y-6,x+ox+len,y-12);g.stroke()}}
+    g.globalCompositeOperation='destination-in';const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.22,'rgba(0,0,0,0)');gr.addColorStop(.48,'rgba(0,0,0,.4)');gr.addColorStop(.64,'#000');gr.addColorStop(.92,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)});
+  funT.wrapS=THREE.RepeatWrapping;const funT2=funT.clone();funT2.needsUpdate=true;funT2.repeat.x=2;
+  const funR=y=>.36+Math.pow(Math.max(0,y)/2.5,1.5)*.8,fp=[];for(let k=0;k<=14;k++){const y=k/14*2.5;fp.push(new THREE.Vector2(funR(y),y))}
+  const ringT=(col,glow)=>skCv(256,256,(g,w)=>{const c=w/2;g.lineCap='round';for(let k=0;k<7;k++){g.strokeStyle=col(k);g.lineWidth=5-k*.5;if(glow){g.shadowColor=glow;g.shadowBlur=10}g.beginPath();g.arc(c,c,40+k*12,k*.9,k*.9+Math.PI*(.8+Math.random()*.6));g.stroke()}});
+  const eT=skCv(256,256,(g,w)=>{const c=w/2;g.shadowColor='#4fd8ff';g.shadowBlur=14;for(const [R0,lw,col] of[[110,4,'#bff4ff'],[84,2.5,'#6fd6ff']]){g.strokeStyle=col;g.lineWidth=lw;g.beginPath();for(let k=0;k<=90;k++){const a=k/90*Math.PI*2,r=R0+(k%90?(Math.random()-.5)*12:0);k?g.lineTo(c+Math.cos(a)*r,c+Math.sin(a)*r):g.moveTo(c+r,c)}g.stroke()}});
+  // --- lightning geometry (jagged, with a branch) ---
+  const bolt=(len,jit,n,rad)=>{const pts=[];for(let k=0;k<=n;k++){const f=k/n,e=k&&k<n?Math.sin(f*Math.PI)*jit:0;pts.push(new THREE.Vector3((Math.random()-.5)*2*e,len*(1-f),(Math.random()-.5)*2*e))}
+    const m=pts[n/2|0],b=[m.clone()];for(let k=1;k<=4;k++)b.push(m.clone().add(new THREE.Vector3((Math.random()-.2)*.18*k,-len*.07*k,(Math.random()-.5)*.15*k)));
+    const tube=(P,r)=>{const cp=new THREE.CurvePath();for(let k=0;k<P.length-1;k++)cp.add(new THREE.LineCurve3(P[k],P[k+1]));return new THREE.TubeGeometry(cp,(P.length-1)*3,r,5,false)};
+    return{core:mergeGeometries([tube(pts,rad),tube(b,rad*.6)]),glow:mergeGeometries([tube(pts,rad*4),tube(b,rad*2.6)])}};
+  // --- flames ---
+  const flame=(stops,blur)=>skCv(128,256,(g,w,h)=>{g.filter=`blur(${blur}px)`;const gr=g.createLinearGradient(0,h,0,0);stops.forEach(([o,c])=>gr.addColorStop(o,c));g.fillStyle=gr;g.beginPath();g.moveTo(w/2,8);
+    g.bezierCurveTo(w*.62,h*.35,w*.95,h*.6,w*.82,h*.84);g.quadraticCurveTo(w/2,h-6,w*.18,h*.84);g.bezierCurveTo(w*.05,h*.6,w*.38,h*.35,w/2,8);g.fill()});
+  SK2={funR,funnel:new THREE.LatheGeometry(fp,40),funA:mb(funT,.75,NB),funB:mb(funT2,.45,NB),disc:new THREE.CircleGeometry(.9,40).rotateX(-Math.PI/2),
+    sandRing:mb(ringT(k=>`rgba(240,${200-k*8},${130-k*8},${.8-k*.08})`),.9,NB),puff:sm(skRad([[0,'rgba(240,212,160,.6)'],[.5,'rgba(222,180,120,.28)'],[1,'rgba(222,180,120,0)']]),NB),
+    glint:sm(skRad([[0,'rgba(255,250,220,1)'],[.25,'rgba(255,220,140,.6)'],[1,'rgba(255,200,100,0)']]),AB),
+    strikes:[...Array(8)].map(()=>bolt(2.8,.32,9,.012)),arcs:[...Array(6)].map(()=>bolt(.75,.12,6,.008)),
+    boltCore:new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,blending:AB,depthWrite:false}),boltGlow:new THREE.MeshBasicMaterial({color:'#3fb8ff',transparent:true,opacity:.35,blending:AB,depthWrite:false}),
+    eRing:mb(eT,.95,AB),eGlow:mb(skRad([[0,'rgba(120,220,255,.8)'],[.55,'rgba(40,140,255,.35)'],[1,'rgba(40,140,255,0)']]),.4,AB),
+    flash:sm(skRad([[0,'rgba(255,255,255,1)'],[.2,'rgba(160,235,255,.9)'],[.6,'rgba(60,160,255,.3)'],[1,'rgba(60,160,255,0)']]),AB),
+    orb:sm(skRad([[0,'rgba(255,255,255,1)'],[.18,'rgba(170,240,255,1)'],[.45,'rgba(60,170,255,.45)'],[1,'rgba(60,170,255,0)']]),AB),spark:sm(skRad([[0,'rgba(255,255,255,1)'],[.3,'rgba(170,240,255,.9)'],[1,'rgba(80,180,255,0)']]),AB),
+    flameO:sm(flame([[0,'rgba(70,170,255,.75)'],[.3,'rgba(30,110,255,.7)'],[.7,'rgba(30,60,240,.4)'],[1,'rgba(40,40,255,0)']],5),AB),
+    flameC:sm(flame([[0,'rgba(220,250,255,.8)'],[.4,'rgba(150,235,255,.6)'],[1,'rgba(120,220,255,0)']],4),AB),
+    fGround:mb(skRad([[0,'rgba(90,170,255,.7)'],[.6,'rgba(30,90,255,.35)'],[1,'rgba(30,60,255,0)']]),.8,AB),ember:sm(skRad([[0,'rgba(255,255,255,1)'],[.3,'rgba(160,240,255,.9)'],[1,'rgba(60,140,255,0)']]),AB)};
+  return SK2}
+
 function avSkinFx(skin,body){const mk=SKIN_FX[skin];if(!mk)return;const root=new THREE.Group();root.userData.flap='skinfx';root.userData.fx=1;root.userData.tick=mk(root,avSkinShared());body.add(root);AV_FLAP.add(root)}
 let avChamp=null;function avChampFx(){if(avChamp)return avChamp;
   const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d');g.fillStyle='#0d3b06';g.fillRect(0,0,64,64);g.fillStyle='#53fc18';g.fillRect(3,3,58,58);g.fillStyle='#0d3b06';g.fillRect(8,8,48,48);
@@ -1878,7 +1930,7 @@ function updateDay(dt){if(timeMode==='auto'&&introDone)dayP=(dayP+dt/240)%1;let 
   const k=smooth(0,1,(dayP-a[0])/Math.max(1e-4,b[0]-a[0])),A=PRE[a[1]],B=PRE[b[1]];
   cur.l.lerpColors(A.l,B.l,k);cur.s.lerpColors(A.s,B.s,k);cur.fa.lerpColors(A.fa,B.fa,k);cur.fb.lerpColors(A.fb,B.fb,k);cur.li=lerp(A.li,B.li,k);cur.n=lerp(A.n,B.n,k);cur.f=lerp(A.f,B.f,k);nightF=lerp(A.night,B.night,k);
   KL.f+=((KL.live?1:0)-KL.f)*Math.min(1,dt*.6);
-  if(KL.f>.002){const pu=.93+.07*Math.sin(performance.now()*.0015);cur.fa.lerp(KG.a,.95*pu*KL.f);cur.fb.lerp(KG.b,.88*KL.f);cur.l.lerp(KG.l,.55*KL.f);cur.s.lerp(KG.s,.55*KL.f)}
+  if(KL.f>.002){const pu=.93+.07*Math.sin(performance.now()*.0015);cur.fa.lerp(KG.a,.24*pu*KL.f);cur.fb.lerp(KG.b,.22*KL.f);cur.l.lerp(KG.l,.14*KL.f);cur.s.lerp(KG.s,.14*KL.f)}
   U.uLightColor.value.copy(cur.l).multiplyScalar(cur.li);U.uShadowColor.value.copy(cur.s);U.uFogA.value.copy(cur.fa);U.uFogB.value.copy(cur.fb);
   const r=camRadius(),near=r*.85,amp=r*1.6;U.uFogNear.value=near+cur.n*amp*.5;U.uFogFar.value=near+cur.f*amp;
   for(const nm of nightMats)nm.m.color.copy(nm.base).multiplyScalar(lerp(nm.lo,nm.hi,nightF));
