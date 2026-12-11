@@ -25,6 +25,9 @@ function kb_tables(): void {
     $db->exec('CREATE TABLE IF NOT EXISTS kb_daily (uid INT PRIMARY KEY, last VARCHAR(10) NOT NULL, streak INT NOT NULL)');
     $db->exec('CREATE TABLE IF NOT EXISTS kb_cmds (name VARCHAR(24) PRIMARY KEY, reply VARCHAR(400) NOT NULL, by_name VARCHAR(64) NOT NULL, at INT NOT NULL)');
     $db->exec('CREATE TABLE IF NOT EXISTS kb_cool (k VARCHAR(80) PRIMARY KEY, at INT NOT NULL)');
+    // chat activity for the Wall of Fame: active minutes per chatter per ISO week (no coins)
+    $db->exec('CREATE TABLE IF NOT EXISTS kb_chatw (uid INT NOT NULL, week VARCHAR(10) NOT NULL, mins INT NOT NULL, last INT NOT NULL, lastmsg VARCHAR(32) NOT NULL, PRIMARY KEY (uid, week))');
+    $db->exec('CREATE TABLE IF NOT EXISTS kb_champs (week VARCHAR(10) PRIMARY KEY, uid INT NOT NULL, mins INT NOT NULL, at INT NOT NULL)');
 }
 
 // ---------- tokens ----------
@@ -144,12 +147,13 @@ function kb_fmt(int $n): string { return number_format($n, 0, '.', ','); }
 function kb_user_for(array $who): int {   // the chatter's GoatedNoobie City account (same as signing in with Kick)
     return gn_upsert_user('kick', (string)$who['user_id'], (string)($who['username'] ?? 'Kick player'), (string)($who['profile_picture'] ?? ''));
 }
-const KB_HELP = 'GoatedNoobie bot 🐐 commands: !daily (free GNCOINS every day) · !coins · !top · !city · !socials · !commands';
+const KB_HELP = 'GoatedNoobie bot 🐐 commands: !daily (free GNCOINS every day) · !coins · !top · !fame (top chatters this week) · !city · !socials · !commands';
 const KB_TIMERS = [
     '🕌 Walk around GoatedNoobie City with chat: goatednoobie.live — sign in with Kick and your coins from !daily are already there',
     '🪙 Type !daily every day for free GNCOINS. Come back day after day to grow your streak!',
     '🏁 Think you can beat the Goated GP lap record? Race now at goatednoobie.live',
     '📲 Follow GoatedNoobie everywhere: type !socials',
+    '👑 The most active chatter of the week gets the Chatter Champion skin (it can\'t be bought) and a spot on the Wall of Fame. Check !fame',
 ];
 
 function kb_handle_chat(array $e): void {
@@ -158,6 +162,7 @@ function kb_handle_chat(array $e): void {
     if (empty($who['user_id'])) return;
     $b = kb_read('kickbot.json');
     if (!empty($b['bot_user_id']) && (int)$who['user_id'] === (int)$b['bot_user_id'] && !kb_is_mod($who)) return;   // ignore the bot itself
+    try { kb_chat_activity($who, $text); kb_award_champion(); } catch (Throwable $t) { error_log('kickbot fame: ' . $t->getMessage()); }
     // timed promo line, only while chat is active
     $b['msgs'] = (int)($b['msgs'] ?? 0) + 1;
     if ($b['msgs'] >= KB_TIMER_MSGS && time() - (int)($b['timer_at'] ?? 0) > KB_TIMER_MIN * 60) {
@@ -181,6 +186,12 @@ function kb_handle_chat(array $e): void {
             $medal = ['🥇', '🥈', '🥉', '4.', '5.']; $l = [];
             foreach ($rows as $i => $r) $l[] = $medal[$i] . ' ' . $r['name'] . ' ' . kb_fmt((int)$r['coins']);
             kb_say('Richest in GoatedNoobie City: ' . implode(' · ', $l), $mid); return; }
+        case 'fame': case 'chatters': case 'wall': {
+            if (kb_cool('g:fame', 30)) return;
+            $rows = kb_week_top(gp_week());
+            if (!$rows) { kb_say('💬 Wall of Fame is empty this week. Chat while the stream is live to get on it — #1 on Sunday night wins the Chatter Champion skin 👑', $mid); return; }
+            $medal = ['🥇', '🥈', '🥉', '4.', '5.']; $l = []; foreach ($rows as $i => $r) $l[] = $medal[$i] . ' ' . $r['name'] . ' ' . (int)$r['mins'] . 'm';
+            kb_say('💬 Wall of Fame this week: ' . implode(' · ', $l) . ' — #1 wins the Chatter Champion skin 👑', $mid); return; }
         case 'city': case 'game': case 'play':
             if (kb_cool('g:city', 20)) return; kb_say('🕌 GoatedNoobie City: goatednoobie.live — sign in with Kick to keep your coins, outfits and laps', $mid); return;
         case 'socials': case 'links':
@@ -192,7 +203,7 @@ function kb_handle_chat(array $e): void {
         case 'addcmd': case 'editcmd': {
             if (!kb_is_mod($who)) return;
             $n = strtolower(preg_replace('/[^a-z0-9_]/i', '', ltrim((string)array_shift($parts), KB_PREFIX))); $reply = trim(implode(' ', $parts));
-            if ($n === '' || $reply === '' || strlen($n) > 24 || in_array($n, ['daily', 'claim', 'coins', 'balance', 'wallet', 'top', 'leaderboard', 'city', 'game', 'play', 'socials', 'links', 'commands', 'help', 'cmds', 'addcmd', 'editcmd', 'delcmd'], true)) { kb_say("$at usage: !addcmd name reply text", $mid); return; }
+            if ($n === '' || $reply === '' || strlen($n) > 24 || in_array($n, ['daily', 'claim', 'coins', 'balance', 'wallet', 'top', 'leaderboard', 'city', 'game', 'play', 'socials', 'links', 'commands', 'help', 'cmds', 'addcmd', 'editcmd', 'delcmd', 'fame', 'chatters', 'wall'], true)) { kb_say("$at usage: !addcmd name reply text", $mid); return; }
             $db = gp_db();
             if (!gp_ignore_insert('kb_cmds', ['name', 'reply', 'by_name', 'at'], [$n, mb_substr($reply, 0, 400), $name, time()])) $db->prepare('UPDATE kb_cmds SET reply=?, by_name=?, at=? WHERE name=?')->execute([mb_substr($reply, 0, 400), $name, time(), $n]);
             kb_say("✅ !$n saved", $mid); return; }
@@ -226,6 +237,45 @@ function kb_daily(array $who, string $at, string $mid): void {
         $next = $streak < KB_DAILY_MAX_STREAK ? ' Come back tomorrow for +' . ($coins + KB_DAILY_STEP) . '!' : ' Max streak bonus 👑';
         kb_say("$at +$coins GNCOINS 🪙 (streak $streak 🔥) · balance " . kb_fmt($w['coins']) . '.' . $next, $mid);
     } catch (Throwable $t) { gn_tx_rollback(); kb_say("$at something went wrong, try again in a minute", $mid); }
+}
+// ---------- Wall of Fame & Chatter Champion ----------
+const KB_CHAMP_ITEM = 'skin_champion', KB_CHAMP_MIN = 10;   // #1 of the week needs at least 10 active minutes
+function kb_is_live(): bool {   // official API, cached 60 s
+    $c = kb_read('kicklivebot.json'); if (($c['t'] ?? 0) > time() - 60) return !empty($c['live']);
+    [$s, $r] = kb_api('GET', '/channels?slug=' . rawurlencode(kb_channel_slug()), null, kb_app_token());
+    $live = $s === 200 ? (bool)($r['data'][0]['stream']['is_live'] ?? false) : !empty($c['live']);
+    kb_write('kicklivebot.json', ['live' => $live, 't' => time()]); return $live;
+}
+// one real message per minute counts as an active minute, only while live; commands, very short messages and repeats do not count
+function kb_chat_activity(array $who, string $text): void {
+    if ($text === '' || $text[0] === KB_PREFIX) return;
+    $clean = mb_strtolower(trim(preg_replace('/\s+/', ' ', $text)));
+    if (mb_strlen($clean) < 4 || !kb_is_live()) return;
+    $b = kb_read('kickbot.json'); if (!empty($b['bot_user_id']) && (int)$who['user_id'] === (int)$b['bot_user_id']) return;
+    $uid = kb_user_for($who); $db = gp_db(); $wk = gp_week(); $h = substr(md5($clean), 0, 16);
+    $q = $db->prepare('SELECT last, lastmsg FROM kb_chatw WHERE uid=? AND week=?'); $q->execute([$uid, $wk]); $r = $q->fetch(PDO::FETCH_ASSOC);
+    if (!$r) { gp_ignore_insert('kb_chatw', ['uid', 'week', 'mins', 'last', 'lastmsg'], [$uid, $wk, 0, 0, '']); $r = ['last' => 0, 'lastmsg' => '']; }
+    if (time() - (int)$r['last'] < 60 || $r['lastmsg'] === $h) return;
+    $db->prepare('UPDATE kb_chatw SET mins=mins+1, last=?, lastmsg=? WHERE uid=? AND week=?')->execute([time(), $h, $uid, $wk]);
+}
+function kb_week_top(string $wk, int $n = 5): array {
+    kb_tables(); $q = gp_db()->prepare('SELECT u.id, u.name, c.mins FROM kb_chatw c JOIN users u ON u.id=c.uid WHERE c.week=? ORDER BY c.mins DESC, c.last ASC LIMIT ' . (int)$n);
+    $q->execute([$wk]); return $q->fetchAll(PDO::FETCH_ASSOC);
+}
+// once a new week starts: last week's #1 becomes Chatter Champion and gets the skin that cannot be bought
+function kb_award_champion(): ?array {
+    kb_tables(); $prev = gmdate('o-\WW', time() - 7 * 86400); $db = gp_db();
+    if (gp_ignore_insert('gp_once', ['uid', 'k', 'at'], [0, 'champ:' . $prev, time()])) {
+        $top = kb_week_top($prev, 1);
+        if ($top && (int)$top[0]['mins'] >= KB_CHAMP_MIN) {
+            $uid = (int)$top[0]['id'];
+            gp_ignore_insert('kb_champs', ['week', 'uid', 'mins', 'at'], [$prev, $uid, (int)$top[0]['mins'], time()]);
+            gp_ignore_insert('gp_owned', ['uid', 'item', 'at'], [$uid, KB_CHAMP_ITEM, time()]);
+            try { kb_say('🏆 Chatter Champion of last week: @' . $top[0]['name'] . ' with ' . (int)$top[0]['mins'] . ' active minutes! The Champion skin is theirs and their name is on the Wall of Fame in GoatedNoobie City 👑'); } catch (Throwable $t) {}
+        }
+    }
+    $q = $db->query('SELECT k.week, k.mins, u.name FROM kb_champs k JOIN users u ON u.id=k.uid ORDER BY k.week DESC LIMIT 1'); $r = $q ? $q->fetch(PDO::FETCH_ASSOC) : null;
+    return $r ?: null;
 }
 function kb_handle_follow(array $e): void {
     $f = $e['follower'] ?? []; if (empty($f['username'])) return;

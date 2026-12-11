@@ -223,6 +223,17 @@
     "ar": "كلاسيك"
    }
   },
+  "skin_champion": {
+   "slot": "skin",
+   "price": null,
+   "rarity": "legend",
+   "award": "chat",
+   "n": {
+    "en": "Chatter Champion",
+    "fr": "Champion du chat",
+    "ar": "بطل الشات"
+   }
+  },
   "skin_gold": {
    "slot": "skin",
    "price": null,

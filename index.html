@@ -1110,10 +1110,16 @@ function buildLandmarks(){
   {const L=[],x=26,z=-21;bx(L,6.5,8,8,x,4,z,'#3b1f6b');bx(L,6.9,.35,8.4,x,8.1,z,'#2a1450');bx(L,.2,2.4,2.4,x+3.3,1.2,z,'#120822');[-2.4,2.2].forEach((o,i)=>cy(L,.08,.12,4+i*1.6,5,x-1,10+i*.8,z+o,'#9a9aaa'));
     const m=new THREE.Mesh(mergeGeometries(L),toon(new THREE.MeshLambertMaterial({vertexColors:true}),{key:'vc'}));m.castShadow=m.receiveShadow=true;scene.add(m);addBox(x,z,6.5,8,9);
     [[4,'#53fc18'],[-4,'#53fc18']].forEach(p=>{const s=new THREE.Mesh(new THREE.BoxGeometry(.2,8,.2),glow(p[1],2.6));s.position.set(x+3.26,4,z+p[0]);scene.add(s)});
-    const tx=screenTex((g,Wd,H)=>{g.fillStyle='#0d0820';g.fillRect(0,0,Wd,H);g.fillStyle=Math.sin(time*3)>0?'#53fc18':'#ffffff';g.font='92px Lalezar, Cairo, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('ON AIR',Wd/2,H*.42);
+    const tx=screenTex((g,Wd,H)=>{g.fillStyle=KL.live?'#0a2406':'#0d0820';g.fillRect(0,0,Wd,H);g.fillStyle=KL.live?(Math.sin(time*3)>0?'#53fc18':'#ffffff'):'#6d6680';g.font='92px Lalezar, Cairo, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(KL.live?'LIVE NOW':'OFFLINE',Wd/2,H*.42);
       g.fillStyle='#fff';g.font='800 30px Cairo, sans-serif';g.fillText('kick.com/goatednoobie',Wd/2,H*.8)});
     const sc=new THREE.Mesh(new THREE.PlaneGeometry(6,3),unlit(new THREE.MeshBasicMaterial({map:tx,color:new THREE.Color(1.5,1.5,1.5)}),{key:'s'}));sc.position.set(x+3.27,4.6,z);sc.rotation.y=Math.PI/2;scene.add(sc);
-    const live=sign('● LIVE','#ff3355',3.4,1.1,'',2);live.position.set(x+2,9.6,z);live.rotation.y=Math.PI/2;scene.add(live);anim.push(()=>{live.visible=Math.sin(time*5)>-.4});
+    const live=sign('● LIVE','#ff3355',3.4,1.1,'',2);live.position.set(x+2,9.6,z);live.rotation.y=Math.PI/2;scene.add(live);
+    // live-only effects: a green light beam from the roof, a spinning halo and brighter edge strips
+    const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.1,2.2,60,20,1,true),new THREE.MeshBasicMaterial({color:'#53fc18',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));beam.position.set(x,38,z);scene.add(beam);
+    const halo=new THREE.Mesh(new THREE.TorusGeometry(3.4,.12,8,48),glow('#53fc18',3));halo.position.set(x,11.5,z);halo.rotation.x=Math.PI/2;scene.add(halo);
+    const halo2=new THREE.Mesh(new THREE.TorusGeometry(2.4,.08,8,40),glow('#ffffff',2.5));halo2.position.set(x,12.6,z);halo2.rotation.x=Math.PI/2;scene.add(halo2);
+    anim.push(()=>{const f=KL.f;live.visible=KL.live&&Math.sin(time*5)>-.4;beam.visible=halo.visible=halo2.visible=f>.03;beam.material.opacity=.18*f*(.8+Math.sin(time*2)*.2);beam.scale.x=beam.scale.z=1+Math.sin(time*1.3)*.08;
+      halo.rotation.z=time*.8;halo2.rotation.z=-time*1.3;halo.position.y=11.5+Math.sin(time*1.6)*.3;halo.scale.setScalar(.6+.4*f);halo2.scale.setScalar(.6+.4*f)});
     {const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#0b0b0b';rrect(g,8,8,240,240,44);g.fill();g.fillStyle='#53fc18';
       [[1,1,4,9],[4,3.5,5.5,6.5],[5.5,2,7,4],[5.5,6,7,8],[7,1,9,2.5],[7,7.5,9,9]].forEach(r=>g.fillRect(28+r[0]*20,28+r[1]*20,(r[2]-r[0])*20,(r[3]-r[1])*20));
       const kt=new THREE.CanvasTexture(c);if(THREE.SRGBColorSpace)kt.colorSpace=THREE.SRGBColorSpace;kt.anisotropy=4;
@@ -1238,7 +1244,7 @@ const AV={
     shoes_neon:{kind:'runner',clog:'#141019',red:'#ff4fd8',blue:'#25f4ee',dot:'#ffffff'},shoes_belgha:{kind:'belgha',clog:'#e8b93a',red:'#c0392b',blue:'#0e6b50',dot:'#fff3c4'},
     shoes_mint:{kind:'runner',clog:'#a6ead0',red:'#d9dee3',blue:'#2c8a64',dot:'#ffffff'},shoes_lava:{clog:'#2a1a14',red:'#ff5a1f',blue:'#ffc21a',dot:'#1a0f0a',strap:'#3a2a20',camo:1}},
   back:{back_cape:{col:'#f0a020',col2:'#c0392b'},back_bat:{col:'#2a1446',col2:'#5a2d86'},back_angel:{col:'#fbf8f0',col2:'#f2d27a'},back_dragon:{col:'#b8321f',col2:'#ff9a2a'},back_jet:{col:'#5b6270',col2:'#ff8a1a'}},
-  skin:{skin_gold:['#ffd36b','#6b4a00'],skin_chrome:['#a9c8ef','#2c4f7a'],skin_neon:['#8ffcff','#00a8c8'],skin_shadow:['#5a5a7a','#120a24']}};
+  skin:{skin_champion:['#c8ffb0','#1f6b0c'],skin_gold:['#ffd36b','#6b4a00'],skin_chrome:['#a9c8ef','#2c4f7a'],skin_neon:['#8ffcff','#00a8c8'],skin_shadow:['#5a5a7a','#120a24']}};
 const avMatCache={};
 function avMat(skin){const f=AV.skin[skin];if(!f)return vcMat();if(!avMatCache[skin])avMatCache[skin]=toon(new THREE.MeshLambertMaterial({vertexColors:true,color:f[0],emissive:f[1]}),{key:'vc'});return avMatCache[skin]}
 function avHat(id,T,S,B,Cy,geo,X){X=X||{};
@@ -1261,7 +1267,7 @@ const avOutline=(()=>{let m=null;return()=>{if(m)return m;m=unlit(new THREE.Mesh
   m.onBeforeCompile=sh=>{ob(sh);sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*.011;')};m.customProgramCacheKey=()=>'gnAvOutline';return m}})();
 const AV_FLAP=new Set();let avBackM=null;const avBackMat=()=>avBackM||(avBackM=toon(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),{key:'vcds'}));
 function avFlapTick(){const t=performance.now()/1000;for(const g of AV_FLAP){if(!g.parent||!g.parent.parent){if(!g.parent)AV_FLAP.delete(g);continue}const k=g.userData.flap;
-  if(k==='wing'){g.children.forEach((w,i)=>{w.rotation.y=(i?-1:1)*(.35+Math.sin(t*2.4)*.22)})}else if(k==='cape'){g.rotation.x=.12+Math.sin(t*2.1)*.06}else if(k==='jet'){g.children.forEach(f=>{if(f.userData.fl)f.scale.y=.8+Math.random()*.5})}}}
+  if(k==='wing'){g.children.forEach((w,i)=>{w.rotation.y=(i?-1:1)*(.35+Math.sin(t*2.4)*.22)})}else if(k==='cape'){g.rotation.x=.12+Math.sin(t*2.1)*.06}else if(k==='champ'){g.position.y=2.32+Math.sin(t*2)*.06;g.rotation.y=t*1.2}else if(k==='jet'){g.children.forEach(f=>{if(f.userData.fl)f.scale.y=.8+Math.random()*.5})}}}
 function avHash(x,y,z){const h=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return h-Math.floor(h)}
 function buildAvatar(look){look=look||{};const P={};
   const hero=new THREE.Group(),body=new THREE.Group();hero.add(body);P.body=body;
@@ -1401,6 +1407,10 @@ function buildAvatar(look){look=look||{};const P={};
         L.push(Co(.035,.12,BK.col,side*.95*sz,.47*sz,0,10,0,-side*.3));if(look.back==='back_dragon')for(let k=0;k<4;k++)L.push(Co(.025,.08,BK.col2,side*(.2+k*.2)*sz,(.2+k*.05)*sz,0,8,0,-side*.2))}
       add(L,pv);return pv};wingL(-1);wingL(1)}
     AV_FLAP.add(bg)}
+  if(look.skin==='skin_champion'){const aura=new THREE.Mesh(new THREE.TorusGeometry(.55,.035,8,40),glow('#53fc18',2.6));aura.rotation.x=Math.PI/2;aura.position.y=.03;body.add(aura);
+    const cg=new THREE.Group();cg.position.set(0,2.32,0);body.add(cg);const bub=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12).scale(1.3,1,.6),glow('#ffd23f',2.2));cg.add(bub);
+    const tail=new THREE.Mesh(new THREE.ConeGeometry(.06,.12,8).rotateZ(.6),glow('#ffd23f',2.2));tail.position.set(-.13,-.13,0);cg.add(tail);
+    [-.08,0,.08].forEach(x=>{const d=new THREE.Mesh(new THREE.SphereGeometry(.025,8,6),glow('#1d1b24',1));d.position.set(x,0,.09);cg.add(d)});cg.userData.flap='champ';AV_FLAP.add(cg)}
   const horn=tm('#f2e4c4');P.horns=[];[-1,1].forEach(s2=>{const hn=new THREE.Mesh(new THREE.ConeGeometry(.08,.42,10),horn);hn.position.set(s2*.24,1.9,-.05);hn.rotation.set(-.5,0,-s2*.55);hn.visible=false;hn.castShadow=true;body.add(hn);P.horns.push(hn)});
   P.hornM=horn;return {hero,P}}
 let myLook={};
@@ -1751,10 +1761,18 @@ const PRE={day:{l:C('#fff0dc'),li:1.15,s:C('#8d72ff'),fa:C('#7fdcff'),fb:C('#c9a
  night:{l:C('#5262ff'),li:1.55,s:C('#2a0aa0'),fa:C('#10266f'),fb:C('#4a0a44'),n:-.6,f:1,night:1},
  dawn:{l:C('#ffb08a'),li:1.12,s:C('#c0407e'),fa:C('#ff8fd6'),fb:C('#ffab5e'),n:.3,f:1.25,night:.35}};
 const KEYS=[[0,'day'],[.15,'day'],[.25,'dusk'],[.35,'night'],[.6,'night'],[.8,'dawn'],[.9,'day'],[1,'day']];
+// ---- Kick live event: when the channel is live the sky turns Kick green and the stream tower lights up ----
+const KL={live:false,f:0,viewers:0,url:'https://kick.com/goatednoobie',polled:false},KG={a:new THREE.Color('#53fc18'),b:new THREE.Color('#145a08'),l:new THREE.Color('#d8ffc8'),s:new THREE.Color('#1d5a2a')};
+async function kickPoll(){try{const r=await fetch('api/kicklive.php',{cache:'no-store'});if(!r.ok)return;const j=await r.json();const was=KL.live;KL.live=!!j.live;KL.viewers=j.viewers|0;if(j.url)KL.url=j.url;
+  if(KL.live&&!was&&KL.polled)toast('🟢 GoatedNoobie is LIVE on Kick!');KL.polled=true;kickHud()}catch(e){}}
+function kickHud(){const el=document.getElementById('kickLive');if(!el)return;el.hidden=!KL.live;el.href=KL.url;const n=el.querySelector('b');if(n)n.textContent=KL.viewers?KL.viewers.toLocaleString():''}
+setInterval(kickPoll,60000);setTimeout(kickPoll,1500);
 let dayP=.06,nightF=0;const cur={l:new THREE.Color(),s:new THREE.Color(),fa:new THREE.Color(),fb:new THREE.Color(),li:1,n:0,f:1};
 function updateDay(dt){if(timeMode==='auto'&&introDone)dayP=(dayP+dt/240)%1;let a=KEYS[0],b=KEYS[1];for(let i=0;i<KEYS.length-1;i++)if(dayP>=KEYS[i][0]&&dayP<=KEYS[i+1][0]){a=KEYS[i];b=KEYS[i+1];break}
   const k=smooth(0,1,(dayP-a[0])/Math.max(1e-4,b[0]-a[0])),A=PRE[a[1]],B=PRE[b[1]];
   cur.l.lerpColors(A.l,B.l,k);cur.s.lerpColors(A.s,B.s,k);cur.fa.lerpColors(A.fa,B.fa,k);cur.fb.lerpColors(A.fb,B.fb,k);cur.li=lerp(A.li,B.li,k);cur.n=lerp(A.n,B.n,k);cur.f=lerp(A.f,B.f,k);nightF=lerp(A.night,B.night,k);
+  KL.f+=((KL.live?1:0)-KL.f)*Math.min(1,dt*.6);
+  if(KL.f>.002){cur.fa.lerp(KG.a,.7*KL.f);cur.fb.lerp(KG.b,.6*KL.f);cur.l.lerp(KG.l,.32*KL.f);cur.s.lerp(KG.s,.3*KL.f)}
   U.uLightColor.value.copy(cur.l).multiplyScalar(cur.li);U.uShadowColor.value.copy(cur.s);U.uFogA.value.copy(cur.fa);U.uFogB.value.copy(cur.fb);
   const r=camRadius(),near=r*.85,amp=r*1.6;U.uFogNear.value=near+cur.n*amp*.5;U.uFogFar.value=near+cur.f*amp;
   for(const nm of nightMats)nm.m.color.copy(nm.base).multiplyScalar(lerp(nm.lo,nm.hi,nightF));
@@ -3381,6 +3399,7 @@ function mpTick(dt){const now=performance.now();
     if(sit){p.legL.rotation.x=p.legR.rotation.x=-1.45;p.armL.rotation.x=p.armR.rotation.x=-.3}}}
 if(location.hash==='#debug')window.__gnLook=l=>makeHero(l);
 if(location.hash==='#debug')window.__gnPet=t=>petSet(myPetOwner,t);
+if(location.hash==='#debug')window.__gnKick=v=>{KL.live=!!v;KL.viewers=v?1234:0;kickHud()};
 if(location.hash==='#debug')window.__gnBikes=()=>vehicles.filter(v=>v.kind==='bike').map(v=>[v.pos.x,v.pos.z,v.heading]);
 if(location.hash==='#debug')window.__gnVC={VC,down:()=>vcDown(),up:()=>vcUp(),peers:()=>[...MP.peers.values()].map(p=>p.name)};
 if(location.hash==='#debug')window.__gnFoot={MQS:()=>MQS,MQ,kick:p=>fbKick(p),ball:k=>fbBallPos(k),cart:()=>[cartZ.x,cartZ.z],board:()=>boardCart(),me:()=>[player.pos.x,player.pos.z,player.cart]};
@@ -3391,7 +3410,7 @@ if(location.hash==='#debug')window.__gnMP={MP,init:()=>{SRV=true;mpInit()}};
 let CAT=null,GP=null,gpTab='pass',gpOpen=false,gpGuestHint=false,gpReview=null;const gpSent=new Set();
 const GPT={
   en:{pass:'Pass',missions:'Missions',shop:'Shop',locker:'Locker',bank:'GNBANK',ideas:'Ideas',review:'Review',join:'Join to collect GNCOINS',joinSub:'Guests can look around. Join with Kick, Google or Facebook to earn GNCOINS, unlock items and keep them.',
-    tier:'Tier',claim:'Claim',claimed:'Claimed',locked:'Locked',free:'Free',owned:'Owned',buy:'Buy',equip:'Wear',equipped:'Wearing',passOnly:'GNPASS tier',poor:'Not enough GNCOINS',
+    tier:'Tier',claim:'Claim',claimed:'Claimed',locked:'Locked',free:'Free',owned:'Owned',buy:'Buy',equip:'Wear',equipped:'Wearing',passOnly:'GNPASS tier',award:'👑 #1 chatter of the week',poor:'Not enough GNCOINS',
     balance:'Balance',earned:'Earned in total',spent:'Spent',today:'Earned today',history:'History',daily:'Daily missions',weekly:'Weekly missions',how:'How to earn GNCOINS',
     hLap:'Finish a lap',hPb:'Beat your best lap',hTetris:'Tetris game (by score)',hRacing:'Brick Game race (by score)',hDish:'Rate a dish right',hSnack:'Finish a snack shop day',hEgg:'Find a golden tagine',hAch:'Unlock a trophy',hVisit:'Visit a place for the first time',hIdea:'Idea approved by the mods',
     ideaT:'Share an idea for GoatedNoobie City. If the mods approve it, you get GNCOINS.',ideaPh:'Your idea (a new building, a game, an item…)',send:'Send',pending:'Waiting for the mods',approved:'Approved',declined:'Not this time',
@@ -3399,7 +3418,7 @@ const GPT={
     myCar:'My car',noCar:'Equip a super car in the Locker first',walkFirst:'Get out of the vehicle first',carHere:'Your super car is here',carHereSub:'Press E next to it to drive',
     slot_skin:'Skins',slot_hat:'Hats',slot_top:'Tops',slot_bottom:'Bottoms',slot_shoes:'Shoes',slot_back:'Back',slot_pet:'Pets',slot_car:'Super cars',got:'GNCOINS',capHit:'Daily limit reached, come back tomorrow',xp:'XP'},
   fr:{pass:'Pass',missions:'Missions',shop:'Boutique',locker:'Casier',bank:'GNBANK',ideas:'Idées',review:'Modération',join:'Rejoins pour gagner des GNCOINS',joinSub:'Les invités peuvent regarder. Rejoins avec Kick, Google ou Facebook pour gagner des GNCOINS, débloquer et garder les objets.',
-    tier:'Palier',claim:'Récupérer',claimed:'Récupéré',locked:'Verrouillé',free:'Gratuit',owned:'Possédé',buy:'Acheter',equip:'Porter',equipped:'Porté',passOnly:'Palier GNPASS',poor:'Pas assez de GNCOINS',
+    tier:'Palier',claim:'Récupérer',claimed:'Récupéré',locked:'Verrouillé',free:'Gratuit',owned:'Possédé',buy:'Acheter',equip:'Porter',equipped:'Porté',passOnly:'Palier GNPASS',award:'👑 N°1 du chat de la semaine',poor:'Pas assez de GNCOINS',
     balance:'Solde',earned:'Gagné au total',spent:'Dépensé',today:"Gagné aujourd'hui",history:'Historique',daily:'Missions du jour',weekly:'Missions de la semaine',how:'Comment gagner des GNCOINS',
     hLap:'Finir un tour',hPb:'Battre ton meilleur tour',hTetris:'Partie de Tetris (selon le score)',hRacing:'Course Brick Game (selon le score)',hDish:'Bien noter un plat',hSnack:'Finir une journée au snack',hEgg:'Trouver un tajine doré',hAch:'Débloquer un trophée',hVisit:'Visiter un lieu la 1re fois',hIdea:'Idée validée par les modos',
     ideaT:"Propose une idée pour GoatedNoobie City. Si les modos la valident, tu gagnes des GNCOINS.",ideaPh:'Ton idée (un bâtiment, un jeu, un objet…)',send:'Envoyer',pending:'En attente des modos',approved:'Validée',declined:'Pas cette fois',
@@ -3407,7 +3426,7 @@ const GPT={
     myCar:'Ma voiture',noCar:"Équipe d'abord une super voiture dans le casier",walkFirst:"Descends d'abord du véhicule",carHere:'Ta super voiture est là',carHereSub:'Appuie sur E à côté pour conduire',
     slot_skin:'Skins',slot_hat:'Chapeaux',slot_top:'Hauts',slot_bottom:'Bas',slot_shoes:'Chaussures',slot_back:'Dos',slot_pet:'Animaux',slot_car:'Super voitures',got:'GNCOINS',capHit:'Limite du jour atteinte, reviens demain',xp:'XP'},
   ar:{pass:'الباس',missions:'المهام',shop:'المتجر',locker:'الخزانة',bank:'GNBANK',ideas:'أفكار',review:'المراجعة',join:'دخل باش تجمع GNCOINS',joinSub:'الضيوف يقدرو يتفرجو. دخل بـ Kick ولا Google ولا Facebook باش تربح GNCOINS وتحل الحوايج وتحتافظ بيهم.',
-    tier:'المستوى',claim:'خود',claimed:'خديتيها',locked:'مسدود',free:'فابور',owned:'عندك',buy:'شري',equip:'لبس',equipped:'لابسو',passOnly:'مستوى GNPASS',poor:'ما عندكش GNCOINS كافيين',
+    tier:'المستوى',claim:'خود',claimed:'خديتيها',locked:'مسدود',free:'فابور',owned:'عندك',buy:'شري',equip:'لبس',equipped:'لابسو',passOnly:'مستوى GNPASS',award:'👑 الأول فالشات ديال السيمانة',poor:'ما عندكش GNCOINS كافيين',
     balance:'الرصيد',earned:'ربحتي فالمجموع',spent:'صرفتي',today:'ربحتي اليوم',history:'السجل',daily:'مهام اليوم',weekly:'مهام السيمانة',how:'كيفاش تربح GNCOINS',
     hLap:'كمّل دورة',hPb:'طيّح أحسن وقت ديالك',hTetris:'طرح ديال التتريس (على حساب السكور)',hRacing:'سباق البريك غيم (على حساب السكور)',hDish:'قيّم طبق صحيح',hSnack:'كمّل نهار فالسناك',hEgg:'لقا طاجين ذهبي',hAch:'حل كأس',hVisit:'زور بلاصة أول مرة',hIdea:'فكرة قبلوها المودز',
     ideaT:'عطينا فكرة لـ GoatedNoobie City. إلا قبلوها المودز كتربح GNCOINS.',ideaPh:'الفكرة ديالك (بني جديدة، لعبة، حاجة…)',send:'صيفط',pending:'كتسنى المودز',approved:'تقبلات',declined:'ماشي هاد المرة',
@@ -3415,7 +3434,7 @@ const GPT={
     myCar:'الطوموبيل ديالي',noCar:'لبس طوموبيل فالخزانة الأول',walkFirst:'نزل من الطوموبيل الأول',carHere:'الطوموبيل ديالك جات',carHereSub:'ضغط E حداها باش تسوق',
     slot_skin:'السكينات',slot_hat:'الطاقيات',slot_top:'الفوق',slot_bottom:'التحت',slot_shoes:'الصباط',slot_back:'الظهر',slot_pet:'الحيوانات',slot_car:'الطوموبيلات',got:'GNCOINS',capHit:'وصلتي الحد ديال اليوم، رجع غدا',xp:'XP'}};
 function gt(k){return (GPT[lang]||GPT.en)[k]||GPT.en[k]||k}
-const GP_ICON={skin:'🧍',hat:'🎩',top:'👕',bottom:'🩳',shoes:'👟',pet:'🐾',car:'🏎️',pet_goat:'🐐',pet_cat:'🐈',pet_camel:'🐪',pet_chicken:'🐔',hat_crown:'👑',hat_fez:'🟥',hat_bucket:'👒',hat_chech:'🧣',shoes_halouma:'🩴',shoes_babouche:'🥿',car_sahara:'🚙',skin_gold:'✨',top_zellige:'💠',top_caftan:'👘',top_varsity:'🧥',top_sunset:'🌅',top_neon:'🧑‍💻',bottom_sarouel:'👖',bottom_cargo:'🩳',bottom_gold:'👖',bottom_zellige:'🩳',shoes_neon:'👟',shoes_belgha:'🥿',shoes_mint:'🍃',shoes_lava:'🌋',hat_tagine:'🫕',hat_turban:'👳',hat_taguia:'🧢',hat_straw:'👒',hat_halo:'😇',top_guardian:'🦸',top_mech:'🤖',top_cyber:'🦾',top_djinn:'🧞',top_titan:'🌋',back_none:'🚫',back_cape:'🧣',back_bat:'🦇',back_angel:'🪽',back_dragon:'🐉',back_jet:'🚀',skin_neon:'💡',skin_chrome:'🪩',skin_shadow:'🌑'};
+const GP_ICON={skin:'🧍',hat:'🎩',top:'👕',bottom:'🩳',shoes:'👟',pet:'🐾',car:'🏎️',pet_goat:'🐐',pet_cat:'🐈',pet_camel:'🐪',pet_chicken:'🐔',hat_crown:'👑',hat_fez:'🟥',hat_bucket:'👒',hat_chech:'🧣',shoes_halouma:'🩴',shoes_babouche:'🥿',car_sahara:'🚙',skin_gold:'✨',top_zellige:'💠',top_caftan:'👘',top_varsity:'🧥',top_sunset:'🌅',top_neon:'🧑‍💻',bottom_sarouel:'👖',bottom_cargo:'🩳',bottom_gold:'👖',bottom_zellige:'🩳',shoes_neon:'👟',shoes_belgha:'🥿',shoes_mint:'🍃',shoes_lava:'🌋',hat_tagine:'🫕',hat_turban:'👳',hat_taguia:'🧢',hat_straw:'👒',hat_halo:'😇',top_guardian:'🦸',top_mech:'🤖',top_cyber:'🦾',top_djinn:'🧞',top_titan:'🌋',back_none:'🚫',back_cape:'🧣',back_bat:'🦇',back_angel:'🪽',back_dragon:'🐉',back_jet:'🚀',skin_neon:'💡',skin_champion:'👑',skin_chrome:'🪩',skin_shadow:'🌑'};
 const GP_RAR={common:'#9fb4c8',rare:'#4aa3ff',epic:'#b45cff',legend:'#ffc21a'};
 const gpIcon=id=>GP_ICON[id]||GP_ICON[(CAT&&CAT.items[id]&&CAT.items[id].slot)||'']||'🎁';
 const gpName=id=>{const it=CAT&&CAT.items[id];return it?(it.n[lang]||it.n.en):id};
@@ -3436,7 +3455,7 @@ function gpLedIcon(r,a){r=String(r||'');return a<0?'💸':/tier/.test(r)?'🎟�
 function gpTabs(){const tabs=['pass','missions','shop','locker','bank','ideas'];if(GP&&GP.mod)tabs.push('review');return '<span class="gpslide"></span>'+tabs.map(k=>`<button class="gpt${gpTab===k?' on':''}" data-gptab="${k}"><em>${GP_TI[k]}</em>${esc(gt(k))}</button>`).join('')}
 function gpSlide(){const n=$('#gpTabs'),on=n&&n.querySelector('.gpt.on'),sl=n&&n.querySelector('.gpslide');if(!on||!sl)return;sl.style.left=on.offsetLeft+'px';sl.style.width=on.offsetWidth+'px';on.scrollIntoView({block:'nearest',inline:'nearest'})}
 function gpItemCard(id,mode){const it=CAT.items[id],own=GP&&GP.owned.includes(id),on=GP&&GP.loadout&&GP.loadout[it.slot]===id,rar=GP_RAR[it.rarity]||'#9fb4c8';
-  let act='';if(mode==='shop'){if(own)act=`<span class="gpok">${esc(gt('owned'))}</span>`;else if(it.price===null){const ti=CAT.tiers.findIndex(t=>t.item===id);act=`<span class="gpdim">${esc(gt('passOnly'))} ${ti+1}</span>`}else act=`<button class="gpb" data-gpbuy="${id}" ${!GP||GP.coins<it.price?'disabled':''}>🪙 ${gpFmt(it.price)}</button>`}
+  let act='';if(mode==='shop'){if(own)act=`<span class="gpok">${esc(gt('owned'))}</span>`;else if(it.award){act=`<span class="gpdim">${esc(gt('award'))}</span>`}else if(it.price===null){const ti=CAT.tiers.findIndex(t=>t.item===id);act=`<span class="gpdim">${esc(gt('passOnly'))} ${ti+1}</span>`}else act=`<button class="gpb" data-gpbuy="${id}" ${!GP||GP.coins<it.price?'disabled':''}>🪙 ${gpFmt(it.price)}</button>`}
   else act=on?`<span class="gpok">${esc(gt('equipped'))}</span>`:`<button class="gpb" data-gpequip="${id}">${esc(gt('equip'))}</button>`;
   return `<div class="gpi" style="--r:${rar}"><div class="gpic">${gpIcon(id)}</div><b>${esc(gpName(id))}</b>${it.rarity?`<span class="gprar">${esc(it.rarity)}</span>`:`<small>${esc(gt('slot_'+it.slot))}</small>`}${act}</div>`}
 function gpRender(){const el=$('#gpBody');if(!el)return;if(!CAT){el.innerHTML='<p class="gpdim">…</p>';gpLoadCat().then(()=>gpOpen&&gpRender());return}
@@ -3522,9 +3541,10 @@ function lkRender(){if(!CAT)return;$('#lkTitle').textContent=lt('title');$('#lkT
   const ids=lkItems(LK.slot),eq=GP&&GP.loadout?GP.loadout[LK.slot]:myLook&&myLook[LK.slot];if(!LK.sel||CAT.items[LK.sel].slot!==LK.slot)LK.sel=eq&&ids.includes(eq)?eq:ids[0];
   $('#lkSlotI').textContent=LK_I[LK.slot];$('#lkSlotT').textContent=gt('slot_'+LK.slot);$('#lkCount').textContent=`${ids.filter(lkOwn).length} / ${ids.length}`;
   $('#lkGrid').innerHTML=ids.length?ids.map(id=>{const it=CAT.items[id],own=lkOwn(id),th=lkThumb(id),rar=GP_RAR[it.rarity]||'#9fb4c8';
-      return `<button class="lk-it${id===LK.sel?' sel':''}${own?'':' lock'}" style="--r:${rar}" data-lkit="${id}" title="${esc(gpName(id))}"><span data-lkth="${id}">${th?(th==='none'?'<span class="em">🚫</span>':`<img alt="" src="${th}">`):`<span class="em">${gpIcon(id)}</span>`}</span>${id===eq?'<span class="eq">✓</span>':''}${own?'':`<span class="lkk">🔒 ${it.price?gpFmt(it.price):'PASS'}</span>`}</button>`}).join(''):`<p class="gpdim" style="grid-column:1/-1">${esc(lt('none'))}</p>`;
+      return `<button class="lk-it${id===LK.sel?' sel':''}${own?'':' lock'}" style="--r:${rar}" data-lkit="${id}" title="${esc(gpName(id))}"><span data-lkth="${id}">${th?(th==='none'?'<span class="em">🚫</span>':`<img alt="" src="${th}">`):`<span class="em">${gpIcon(id)}</span>`}</span>${id===eq?'<span class="eq">✓</span>':''}${own?'':`<span class="lkk">🔒 ${it.award?'👑':it.price?gpFmt(it.price):'PASS'}</span>`}</button>`}).join(''):`<p class="gpdim" style="grid-column:1/-1">${esc(lt('none'))}</p>`;
   const id=LK.sel;if(!id){$('#lkCard').innerHTML='';return}const it=CAT.items[id],own=lkOwn(id),rar=GP_RAR[it.rarity]||'#9fb4c8',th=LK.thumbs[id];
   let btn;if(!GP)btn=`<button class="lk-btn alt" data-lkjoin="1">${esc(t('auJoin'))}</button>`;else if(own)btn=id===eq?`<button class="lk-btn ok">✓ ${esc(lt('equipped'))}</button>`:`<button class="lk-btn" data-lkeq="${id}">${esc(lt('equip'))}</button>`;
+  else if(it.award)btn=`<span class="lk-btn alt" style="cursor:default">${esc(gt('award'))}</span>`;
   else if(it.price===null){const ti=CAT.tiers.findIndex(x=>x.item===id);btn=`<button class="lk-btn alt" data-lkgo="pass">🎟️ ${esc(lt('getPass',{n:ti+1}))}</button>`}else btn=`<button class="lk-btn alt" data-lkgo="shop">🛒 ${gpFmt(it.price)}</button>`;
   $('#lkCard').style.setProperty('--r',rar);$('#lkCard').innerHTML=`<div class="th" style="--r:${rar}" data-lkth="${id}">${th?(th==='none'?'<span>🚫</span>':`<img alt="" src="${th}">`):gpIcon(id)}</div><div class="tx"><b>${esc(gpName(id))}</b><small>${esc(gt('slot_'+it.slot))}</small><br><span class="rar">${esc(it.rarity||'basic')}</span></div>${btn}`}
 function lkLoop(){if(!lkOpen)return;requestAnimationFrame(lkLoop);const R2=LK.r,t=performance.now()/1000;if(!LK.drag){LK.rot+=LK.vr;LK.vr*=.92;if(Math.abs(LK.vr)<.0005)LK.rot+=Math.sin(t*.5)*.0012}
@@ -4077,6 +4097,26 @@ function tick(){
 }
 
 /* ---------- world life: birds, clouds, wildflowers, butterflies (all instanced, a handful of draw calls) ---------- */
+/* ---------- Wall of Fame: top Kick chatters this week + last Chatter Champion ---------- */
+const FAME={week:[],champ:null};let fameTex=null;
+function drawFame(g,W,H){g.clearRect(0,0,W,H);const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#1d0f33');gr.addColorStop(1,'#0e2a0a');g.fillStyle=gr;rrect(g,6,6,W-12,H-12,28);g.fill();
+  g.lineWidth=8;g.strokeStyle='#53fc18';rrect(g,8,8,W-16,H-16,26);g.stroke();g.textAlign='center';g.textBaseline='middle';
+  g.fillStyle='#ffd23f';g.font='54px Lalezar, Cairo, sans-serif';g.fillText('💬 WALL OF FAME',W/2,58,W-40);g.fillStyle='#ffffffb0';g.font='700 24px Cairo, sans-serif';g.fillText('Top Kick chatters this week',W/2,104,W-40);
+  const rows=FAME.week.slice(0,5),med=['🥇','🥈','🥉','4','5'];
+  if(!rows.length){g.fillStyle='#d6cbe8';g.font='600 28px Cairo, sans-serif';g.fillText('Chat on kick.com/goatednoobie',W/2,230,W-40);g.fillText('while live to get on the wall!',W/2,272,W-40)}
+  rows.forEach((r,i)=>{const y=162+i*56;g.textAlign='left';g.font=i<3?'34px sans-serif':'800 28px Cairo, sans-serif';g.fillStyle='#ffd23f';g.fillText(med[i],38,y);
+    g.font='800 30px Cairo, sans-serif';g.fillStyle=i===0?'#53fc18':'#fff';g.fillText(String(r.n).slice(0,16),96,y,300);g.textAlign='right';g.fillStyle='#ffffffc0';g.fillText(r.m+' min',W-36,y)});
+  g.fillStyle='#53fc1822';rrect(g,26,H-112,W-52,86,20);g.fill();g.textAlign='center';g.fillStyle='#ffd23f';g.font='700 22px Cairo, sans-serif';g.fillText('👑 CHATTER CHAMPION',W/2,H-88,W-60);
+  g.fillStyle='#fff';g.font='800 32px Cairo, sans-serif';g.fillText(FAME.champ?FAME.champ.n:'— crowned every Monday —',W/2,H-50,W-60)}
+async function fameLoad(){try{const r=await fetch('api/chatfame.php');if(!r.ok)return;const j=await r.json();FAME.week=Array.isArray(j.week)?j.week:[];FAME.champ=j.champ||null;if(fameTex){drawFame(fameTex.userData.g,512,640);fameTex.needsUpdate=true}}catch(e){}}
+function buildFameWall(free){let at=null;for(let k=0;k<48&&!at;k++){const a=-Math.PI/2+k*.4,R0=13+(k%4)*1.6,x=Math.cos(a)*R0,z=Math.sin(a)*R0;if(free(x,z,2.6)&&paveAt(x,z)>.5)at=[x,z]}if(!at)return;
+  if(location.hash==='#debug')window.__gnFamePos=at;
+  const [x,z]=at,face=Math.atan2(-x,-z),g=new THREE.Group();g.position.set(x,heightAt(x,z),z);g.rotation.y=face;scene.add(g);
+  const L=[];bx(L,4.3,5.3,.35,0,3.15,-.05,'#2a1450');bx(L,4.6,.35,.6,0,5.95,-.05,'#53fc18');bx(L,4.6,.3,.6,0,.45,-.05,'#2a1450');[-2.05,2.05].forEach(o=>bx(L,.32,6,.5,o,3,-.05,'#1d0f33'));
+  const m=new THREE.Mesh(mergeGeometries(L),toon(new THREE.MeshLambertMaterial({vertexColors:true}),{key:'vc'}));m.castShadow=m.receiveShadow=true;g.add(m);
+  fameTex=canvasTex(512,640,drawFame,true);const sc=new THREE.Mesh(new THREE.PlaneGeometry(3.8,4.75),unlit(new THREE.MeshBasicMaterial({map:fameTex,color:new THREE.Color(1.45,1.45,1.45)}),{key:'s'}));sc.position.set(0,3.15,.14);g.add(sc);
+  const cr=new THREE.Mesh(new THREE.OctahedronGeometry(.32,0),glow('#ffd23f',2.4));cr.position.set(0,6.55,0);g.add(cr);anim.push(()=>{cr.rotation.y=time*1.5;cr.position.y=6.55+Math.sin(time*2)*.12});
+  addCircle(x,z,2.3,6);fameLoad();setInterval(fameLoad,5*60*1000)}
 const lifeFx=[];
 function buildWorldLife(free){let sd=777;const r1=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646},rg=(a,b)=>a+r1()*(b-a),M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),V=new THREE.Vector3(),S=new THREE.Vector3(),C=new THREE.Color();
   // wildflowers on the grass: stem + petals in one small geometry, coloured per instance
@@ -4123,7 +4163,7 @@ function boot(){
   for(let i=0;i<400&&bushes.length<70;i++){const x=rr(-110,110),z=rr(-110,110);if(paveAt(x,z)<.05&&grassAt(x,z)>.4&&free(x,z,1.2))bushes.push({x,y:.55,z,s:rr(.7,1.25),c:['#ffffff','#e8ffd8','#fff2c0'][Math.floor(rand()*3)]})}
   for(let s=19;s<RING-5;s+=6.5)for(const sg of[-1,1]){[[RW+1.4,s*sg],[-RW-1.4,s*sg],[s*sg,RW+1.4],[s*sg,-RW-1.4]].forEach(p=>{if(free(p[0],p[1],.9)&&Math.hypot(p[0]+5,p[1]-24.5)>6&&Math.hypot(p[0]-24.5,p[1]+5)>6.5&&Math.hypot(p[0]+5.5,p[1]+23.5)>7)oranges.push({x:p[0],z:p[1],s:rr(.85,1.1)})})}
   for(let i=0;i<300&&cacti.length<16;i++){const x=rr(-36,-6),z=rr(-36,-6),r=Math.hypot(x,z);if(r>18&&r<34&&free(x,z,1.5)&&paveAt(x,z)<.05)cacti.push({x,z,ry:rand()*6,s:rr(.7,1.2)})}
-  buildVegetation(palms,bushes,oranges,cacti);buildWorldLife(free);
+  buildFameWall(free);buildVegetation(palms,bushes,oranges,cacti);buildWorldLife(free);
   // props
   {const top=st.so.top;let n=0;for(let lay=0;lay<3;lay++){const c=4-lay;for(let i=0;i<c;i++)for(let j=0;j<c;j++){if(n++>40)break;const ox=(i-(c-1)/2)*.37,oz=(j-(c-1)/2)*.37;addProp('orange',top.x+ox,top.y+.18+lay*.3,top.z+oz)}}}
   {const b=st.ss;const base=new THREE.Vector3(-8,0,-8).addScaledVector(new THREE.Vector3(b.fx,0,b.fz),3.2);let k=0;for(let i=-1;i<=1;i++){addProp('spice',base.x+i*.8+b.fz*.0,.35,base.z-i*.8*0+i*.0,k++);}
