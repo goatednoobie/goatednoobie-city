@@ -54,6 +54,14 @@ function gp_today(): string { return gmdate('Y-m-d'); }
 const GP_WHEEL = [['id' => 'c50', 'w' => 26], ['id' => 'xp2', 'w' => 15], ['id' => 'c100', 'w' => 20], ['id' => 'outfit', 'w' => 10],
     ['id' => 'c250', 'w' => 9], ['id' => 'tier', 'w' => 12], ['id' => 'c500', 'w' => 5], ['id' => 'skin', 'w' => 3]];
 const GP_WHEEL_SKIN = 'skin_lucky', GP_XP2_SECS = 1800;
+// city-wide news (e.g. someone won the Jackpot skin): last few events in a small file, pages poll api/news.php
+function gp_news_file(): string { $d = gn_data_dir(); if (!is_dir($d)) @mkdir($d, 0770, true); return $d . '/news.json'; }
+function gp_news_put(array $n): string {
+    $f = gp_news_file(); $fh = fopen($f, 'c+'); if (!$fh) return ''; flock($fh, LOCK_EX);
+    $all = json_decode((string)stream_get_contents($fh), true); if (!is_array($all)) $all = [];
+    $n['id'] = bin2hex(random_bytes(6)); $n['at'] = time(); $all[] = $n; $all = array_slice(array_values(array_filter($all, fn($e) => ($e['at'] ?? 0) > time() - 3600)), -10);
+    ftruncate($fh, 0); rewind($fh); fwrite($fh, json_encode($all)); fflush($fh); flock($fh, LOCK_UN); fclose($fh); @chmod($f, 0640); return $n['id'];
+}
 function gp_wheel_tz(): DateTimeZone { return new DateTimeZone('Africa/Casablanca'); }
 function gp_wheel_day(): string { return (new DateTime('now', gp_wheel_tz()))->format('Y-m-d'); }
 function gp_wheel_next(): int { $d = new DateTime('tomorrow', gp_wheel_tz()); return $d->getTimestamp(); }
