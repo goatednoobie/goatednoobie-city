@@ -4862,7 +4862,7 @@ document.addEventListener('pointerlockchange',()=>{const on=typeof R!=='undefine
 setTimeout(()=>{const m=$('#hudMenu');if(!m||isTouch)return;const mk=(id,fn)=>{const b=document.createElement('button');b.className='tile';b.id=id;b.addEventListener('click',fn);m.appendChild(b)};
   mk('bCamT',()=>{CAMO.toggle=!CAMO.toggle;camoSave();sfx('click')});mk('bCamY',()=>{CAMO.inv=!CAMO.inv;camoSave();sfx('click')});camoLab();setInterval(camoLab,4000)},500);
 // ---- updates: the live server tells open pages when a new build is uploaded; the page reloads itself when the player is free ----
-const BUILD='20261211231944';
+const BUILD='20261211235206';
 function gnBuildCheck(b){if(!b||b===BUILD||BUILD==='dev'||gnBuildCheck.pending)return;let tried='';try{tried=sessionStorage.getItem('gnReloadFor')||''}catch(e){}if(tried===b)return;gnBuildCheck.pending=b;
   const go=()=>{const busy=(typeof RACE!=='undefined'&&RACE.on)||panelOpen||mapOpen||xrSession||(SB.cur&&SB.cur.cine);if(busy)return setTimeout(go,2500);
     try{sessionStorage.setItem('gnReloadFor',b)}catch(e){}toast(lang==='ar'?'تحديث جديد…':lang==='fr'?'Nouvelle mise à jour…':'New update, reloading…');setTimeout(()=>location.reload(),1200)};
