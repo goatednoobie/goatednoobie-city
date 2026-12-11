@@ -350,6 +350,28 @@ body.inside #mini{visibility:hidden}
 #bTime::before{content:'🕐'}#bAch::before{content:'🏆'}#bQual::before{content:'✨'}#bSound::before{content:'🔊'}#bLang::before{content:'🌐'}#bStuck::before{content:'🆘'}#bVR::before{content:'🥽'}#bHelp::before{content:'🎮'}
 #bMenu{display:inline-flex!important}
 @media (max-width:600px){.hudbar .hb{height:34px;min-width:34px;padding:0 9px;font-size:12px}.hudbar .hb.ico{width:34px}.hudbar .hb.join.me span{display:none}.hudbar .hb.join.me{padding:0 3px}.hudmenu{width:min(280px,86vw)}}
+
+/* ---- moderation panel ---- */
+.md-head{display:flex;align-items:center;gap:12px;margin:0 36px 14px 0}.md-head h2{margin:0}.md-head .kick{margin:0}
+.md-shield{font-size:34px;filter:drop-shadow(0 4px 10px #3fb0ff66)}
+.md-ideas{margin-inline-start:auto;height:38px;padding:0 14px;border-radius:999px;border:0;background:linear-gradient(135deg,#ffd23f,#ff8a1a);color:#2a1300;font:800 14px Cairo,system-ui;cursor:pointer;box-shadow:0 4px 14px #ffb21a55;transition:transform .15s}.md-ideas:hover{transform:translateY(-1px)}
+.md-search{display:flex;align-items:center;gap:8px;height:46px;padding:0 6px 0 14px;border-radius:16px;background:#ffffff0e;border:1px solid #ffffff1f;margin-bottom:12px;transition:border-color .15s}.md-search:focus-within{border-color:#3fb0ff}
+.md-search input{flex:1;min-width:0;height:100%;border:0;background:transparent;color:#fff;font:600 14px Cairo,system-ui;outline:none}
+.md-go{height:34px;padding:0 14px;border-radius:12px;border:0;background:#3fb0ff;color:#071a2b;font:800 13px Cairo,system-ui;cursor:pointer}
+.md-tabs{display:flex;gap:4px;padding:4px;border-radius:14px;background:#00000033;margin-bottom:10px}
+.md-tabs button{flex:1;height:34px;border-radius:10px;border:0;background:transparent;color:#cfc6e0;font:700 13px Cairo,system-ui;cursor:pointer;transition:background .15s,color .15s}
+.md-tabs button.on{background:#ffffff1a;color:#fff}.md-tabs i{font-style:normal;opacity:.6;margin-inline-start:4px}
+.md-list{display:flex;flex-direction:column;gap:6px;max-height:min(52vh,420px);overflow-y:auto;padding-right:2px}
+.md-row{border-radius:14px;background:#ffffff0a;border:1px solid #ffffff12;cursor:pointer;transition:background .15s,border-color .15s}
+.md-row:hover{background:#ffffff12}.md-row.open{background:#ffffff14;border-color:#3fb0ff66}
+.md-top{display:flex;align-items:center;gap:10px;padding:8px 12px}
+.md-av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--a) 30%,transparent);box-shadow:inset 0 0 0 2px var(--a);font:800 15px Cairo,system-ui;color:#fff}
+.md-nm{flex:1;min-width:0;display:flex;flex-direction:column}.md-nm b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.md-nm small{color:var(--mute);font-size:12px}
+.md-chev{color:#cfc6e0;font-size:20px;transition:transform .2s}.md-row.open .md-chev{transform:rotate(90deg)}
+.md-act{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px 56px;animation:hudPop .15s ease-out}
+.md-chip{height:32px;padding:0 12px;border-radius:999px;border:1px solid #ffffff2a;background:#ffffff10;color:#fff;font:700 12.5px Cairo,system-ui;cursor:pointer;transition:background .15s,transform .15s}
+.md-chip:hover{background:#ffffff22;transform:translateY(-1px)}.md-chip.on{background:#3fb0ff;color:#071a2b;border-color:#3fb0ff}.md-chip.warn{border-color:#ff6b6b88;color:#ffb3b3}
+.md-none,.md-empty{color:var(--mute);font-size:13px;padding:8px 4px}.md-sep{margin:8px 0 2px}
 </style>
 </head>
 <body>
@@ -3073,8 +3095,8 @@ function mpHud(){const el=$('#bLive');if(!el)return;el.hidden=!MP.on;$('#bVoice'
 function mpTick(dt){const now=performance.now();
   if(MP.on&&MP.ws&&MP.ws.readyState===1){MP.sendT-=dt;MP.beatT-=dt;
     const V=player.vehicle,vi=V?V.type:(player.cart!=null?'kar'+'abc'[player.cart]:''),src=V?V.pos:hero.position,ang=V?V.heading:hero.rotation.y;
-    const x=+src.x.toFixed(2),z=+src.z.toFixed(2),y=+src.y.toFixed(2),r=+Math.atan2(Math.sin(ang),Math.cos(ang)).toFixed(2),h=(V||hero.visible)?1:0,moved=Math.hypot(x-MP.sent.x,z-MP.sent.z)>.03||Math.abs(r-MP.sent.r)>.04||h!==MP.sent.h||vi!==MP.sent.v;
-    if(MP.sendT<=0&&(moved||MP.beatT<=0)){MP.ws.send(JSON.stringify({t:'p',x,y,z,r,h,v:vi}));MP.sent={x,z,r,h,v:vi};MP.sendT=.1;MP.beatT=15}}
+    const x=+src.x.toFixed(2),z=+src.z.toFixed(2),y=+src.y.toFixed(2),r=+Math.atan2(Math.sin(ang),Math.cos(ang)).toFixed(2),h=(V||hero.visible)?1:0,moved=Math.hypot(x-MP.sent.x,z-MP.sent.z)>.03||Math.abs(r-MP.sent.r)>.04||h!==MP.sent.h||vi!==MP.sent.v||(INSIDE||'')!==MP.sent.b;
+    if(MP.sendT<=0&&(moved||MP.beatT<=0)){MP.ws.send(JSON.stringify({t:'p',x,y,z,r,h,v:vi,b:INSIDE||''}));MP.sent={x,z,r,h,v:vi,b:INSIDE||''};MP.sendT=.1;MP.beatT=15}}
   const rt=Date.now()-(MP.off||0)-MP_DELAY;
   for(const p of MP.peers.values()){const B=p.buf;if(!B||!B.length){p.g.visible=false;continue}
     while(B.length>2&&B[1].t<=rt)B.shift();
@@ -3641,47 +3663,53 @@ card.addEventListener('click',e=>{if(panelOpen!=='voice')return;const b=e.target
 
 const roleName=(n,r)=>(r==='broadcaster'?'👑 ':r==='admin'?'★ ':r==='mod'?'🛡 ':'')+n;
 const RANK={'':0,mod:1,admin:2,broadcaster:3};
-const MDT={en:{find:'Find a player',findPh:'Name…',noFound:'No player with that name.',broadcaster:'Broadcaster',makeAdmin:'Make admin',removeRole:'Remove role',title:'Moderation',admin:'Admin',mod:'Moderator',ideas:'{n} ideas waiting',openIdeas:'Review ideas',online:'Online now',nobody:'Nobody else is online.',tp:'Teleport',mute:'Mute',m10:'10 min',m60:'1 h',m1d:'1 day',unmute:'Unmute',muted:'muted · {t}',
+const MDT={en:{tpIn:'Teleport (inside)',findAll:'Search players or accounts…',findOnline:'Search online players…',search:'Search',tPlayers:'Players',tMuted:'Muted',tTeam:'Team',accounts:'Other accounts',offline:'offline',player:'player',noActions:'Nothing you can do here.',doneMute:'Muted',doneUnmute:'Unmuted',doneRole:'Role updated',find:'Find a player',findPh:'Name…',noFound:'No player with that name.',broadcaster:'Broadcaster',makeAdmin:'Make admin',removeRole:'Remove role',title:'Moderation',admin:'Admin',mod:'Moderator',ideas:'{n} ideas waiting',openIdeas:'Review ideas',online:'Online now',nobody:'Nobody else is online.',tp:'Teleport',mute:'Mute',m10:'10 min',m60:'1 h',m1d:'1 day',unmute:'Unmute',muted:'muted · {t}',
   guest:'guest',makeMod:'Make mod',removeMod:'Remove mod',mods:'Moderators',noMods:'No moderators yet.',mutes:'Muted players',noMutes:'Nobody is muted.',inside:'They are inside a building.',far:'Teleported to {n}',noLive:'The live server is not reachable.',
   youMuted:'A moderator muted your voice chat ({t} left).',youUnmuted:'You can talk again.',not_allowed:'You can’t do that to this player.'},
- fr:{find:'Chercher un joueur',findPh:'Nom…',noFound:'Aucun joueur avec ce nom.',broadcaster:'Diffuseur',makeAdmin:'Nommer admin',removeRole:'Retirer le rôle',title:'Modération',admin:'Admin',mod:'Modérateur',ideas:'{n} idées en attente',openIdeas:'Voir les idées',online:'En ligne',nobody:'Personne d’autre n’est en ligne.',tp:'Téléporter',mute:'Couper',m10:'10 min',m60:'1 h',m1d:'1 jour',unmute:'Réactiver',muted:'coupé · {t}',
+ fr:{tpIn:'Téléporter (dedans)',findAll:'Chercher un joueur ou un compte…',findOnline:'Chercher un joueur en ligne…',search:'Chercher',tPlayers:'Joueurs',tMuted:'Coupés',tTeam:'Équipe',accounts:'Autres comptes',offline:'hors ligne',player:'joueur',noActions:'Aucune action possible.',doneMute:'Coupé',doneUnmute:'Réactivé',doneRole:'Rôle mis à jour',find:'Chercher un joueur',findPh:'Nom…',noFound:'Aucun joueur avec ce nom.',broadcaster:'Diffuseur',makeAdmin:'Nommer admin',removeRole:'Retirer le rôle',title:'Modération',admin:'Admin',mod:'Modérateur',ideas:'{n} idées en attente',openIdeas:'Voir les idées',online:'En ligne',nobody:'Personne d’autre n’est en ligne.',tp:'Téléporter',mute:'Couper',m10:'10 min',m60:'1 h',m1d:'1 jour',unmute:'Réactiver',muted:'coupé · {t}',
   guest:'invité',makeMod:'Nommer modo',removeMod:'Retirer modo',mods:'Modérateurs',noMods:'Pas encore de modérateurs.',mutes:'Joueurs coupés',noMutes:'Personne n’est coupé.',inside:'Il est dans un bâtiment.',far:'Téléporté vers {n}',noLive:'Le serveur live est injoignable.',
   youMuted:'Un modérateur a coupé ton chat vocal (encore {t}).',youUnmuted:'Tu peux reparler.',not_allowed:'Tu ne peux pas faire ça à ce joueur.'}};
 const md=(k,o)=>{let s=(MDT[lang]&&MDT[lang][k])||MDT.en[k]||k;if(o)for(const q in o)s=s.split('{'+q+'}').join(o[q]);return s};
 function fmtLeft(ms){const s=Math.max(0,Math.round((ms-Date.now())/1000));return s>=3600?Math.round(s/3600)+' h':Math.max(1,Math.round(s/60))+' min'}
 let MOD=null,modBusy=false;
 async function modLoad(){if(modBusy)return;modBusy=true;try{const r=await api('mod.php');if(r.ok&&r.j&&r.j.ok)MOD=r.j;else MOD={error:true}}catch(e){MOD={error:true}}modBusy=false;if(panelOpen==='mod')renderModPanel(true)}
-function modTp(id,name){const p=MP.peers.get(id);if(!p||p.hid){toast(md('inside'));return}const o=p.veh&&p.veh.visible?p.veh.position:p.g.position;if(player.cart!=null)leaveCart();if(player.vehicle)rideToggle();if(INSIDE){exitBuilding()}
+function modTp(id,name,bld){if(bld){if(INSIDE===bld){closePanel();return}if(player.cart!=null)leaveCart();if(player.vehicle)rideToggle();closePanel();const go=()=>{enterBuilding(bld);toast(md('far',{n:name}))};if(INSIDE){exitBuilding();setTimeout(go,900)}else go();return}
+  const p=MP.peers.get(id);if(!p||p.hid){toast(md('inside'));return}const o=p.veh&&p.veh.visible?p.veh.position:p.g.position;if(player.cart!=null)leaveCart();if(player.vehicle)rideToggle();if(INSIDE){exitBuilding()}
   player.pos.set(o.x+1.4,0,o.z+1.4);collide(player.pos,.35,0);player.vel.set(0,0,0);camFx.focus.copy(player.pos);closePanel();sfx('whoosh');toast(md('far',{n:name}))}
-// role buttons: the broadcaster gives admin or mod, an admin gives mod; either can take away a role below theirs
-function roleBtns(uid,cur,myR){let h='';if(myR==='broadcaster'&&cur!=='admin')h+=`<button class="ghost" data-md="mkadmin" data-u="${uid}">★ ${esc(md('makeAdmin'))}</button>`;
-  if(cur!=='mod')h+=`<button class="ghost" data-md="mkmod" data-u="${uid}">🛡️ ${esc(md('makeMod'))}</button>`;if(cur)h+=`<button class="ghost" data-md="unmod" data-u="${uid}">${esc(md('removeRole'))}</button>`;return h}
+const MODUI={tab:'players',open:'',q:'',res:null,t:0};
+function roleOpts(cur,myR){const o=[];if(myR==='broadcaster'&&cur!=='admin')o.push(['admin','★ '+md('makeAdmin')]);if(cur!=='mod')o.push(['mod','🛡️ '+md('makeMod')]);if(cur)o.push(['',md('removeRole')]);return o}
+function modRow(p,myR,myK){const key=p.id||('u'+p.uid),open=MODUI.open===key,tk=RANK[p.role]||0,muted=(p.muted||0)>Date.now(),canAct=p.uid&&tk<myK;
+  const ic=p.role==='broadcaster'?'👑':p.role==='admin'?'★':p.role==='mod'?'🛡️':'',col=p.role==='broadcaster'?'#ffc21a':p.role==='admin'?'#ff4f8b':p.role==='mod'?'#3fb0ff':p.uid?'#a259ff':'#5d5470';
+  const sub=[p.role?md(p.role):p.uid?(p.online===false?md('offline'):md('player')):md('guest'),p.b?'🏠 '+((ZC[p.b]&&ZC[p.b].plat)||p.b):'',muted?'🔇 '+fmtLeft(p.muted):''].filter(Boolean).join(' · ');
+  let a='';if(open){a='<div class="md-act">';
+    if(p.id&&p.online!==false)a+=`<button class="md-chip" data-md="tp" data-id="${esc(p.id)}" data-n="${esc(p.name)}" data-b="${esc(p.b||'')}">📍 ${esc(p.b?md('tpIn'):md('tp'))}</button>`;
+    if(canAct)a+=muted?`<button class="md-chip on" data-md="unmute" data-u="${p.uid}">🔊 ${esc(md('unmute'))}</button>`:`<button class="md-chip" data-md="mute" data-u="${p.uid}" data-m="10">🔇 10 min</button><button class="md-chip" data-md="mute" data-u="${p.uid}" data-m="60">🔇 1 h</button><button class="md-chip" data-md="mute" data-u="${p.uid}" data-m="1440">🔇 ${esc(md('m1d'))}</button>`;
+    if(canAct&&myK>=2)a+=roleOpts(p.role,myR).map(o=>`<button class="md-chip ${o[0]?'':'warn'}" data-md="role" data-r="${o[0]}" data-u="${p.uid}">${esc(o[1])}</button>`).join('');
+    if(a==='<div class="md-act">')a+=`<span class="md-none">${esc(md('noActions'))}</span>`;a+='</div>'}
+  return `<div class="md-row ${open?'open':''}" data-md="open" data-k="${esc(key)}"><div class="md-top"><span class="md-av" style="--a:${col}">${ic||esc((p.name||'?').replace(/^Guest /,'').slice(0,1).toUpperCase())}</span><span class="md-nm"><b>${esc(p.name)}</b><small>${esc(sub)}</small></span><span class="md-chev">›</span></div>${a}</div>`}
 function renderModPanel(fresh){if(!fresh)modLoad();card.style.setProperty('--c','#3fb0ff');const M=MOD,myR=(GP&&GP.role)||'',myK=RANK[myR]||0,adm=myK>=2;
-  let h=`<button class="x" id="pX" aria-label="${esc(t('close'))}">×</button><p class="kick">${esc(md((GP&&GP.role)||'mod'))}</p><h2>🛡️ ${esc(md('title'))}</h2>`;
-  if(!M){card.innerHTML=h+`<p>…</p>`;$('#pX').onclick=closePanel;return}
-  if(M.error){card.innerHTML=h+`<p>${esc(md('noLive'))}</p>`;$('#pX').onclick=closePanel;return}
-  h+=`<div class="fmrow" style="margin-bottom:10px"><span class="fme">💡</span><div class="fmt"><b>${esc(md('ideas',{n:M.ideas}))}</b></div><div class="fmb"><button class="pri" data-md="ideas">${esc(md('openIdeas'))}</button></div></div>`;
-  const mods=new Map(M.mods.map(x=>[x.uid,x]));
-  if(adm){h+=`<p class="kick">${esc(md('find'))}</p><div class="row" style="margin-bottom:8px"><input id="mdQ" placeholder="${esc(md('findPh'))}" value="${esc(MODQ.q)}" style="flex:1;min-height:40px;border-radius:12px;border:1px solid #ffffff2a;background:#ffffff10;color:#fff;padding:0 12px;font:600 14px Cairo,system-ui"></div>`;
-    if(MODQ.res)h+=`<div class="fmlist">${MODQ.res.length?MODQ.res.map(x=>`<div class="fmrow"><span class="fme">${x.role==='broadcaster'?'👑':x.role==='admin'?'★':x.role==='mod'?'🛡️':'🙂'}</span><div class="fmt"><b>${esc(x.name)}</b><small>${esc(x.provider)}${x.role?' · '+esc(md(x.role)):''}</small></div><div class="fmb">${(RANK[x.role]||0)<myK?roleBtns(x.uid,x.role,myR)+`<button class="ghost" data-md="mute" data-u="${x.uid}" data-m="60">🔇 ${esc(md('m60'))}</button>`:''}</div></div>`).join(''):`<p><small>${esc(md('noFound'))}</small></p>`}</div>`}
-  h+=`<p class="kick">${esc(md('online'))} · ${M.players.length}</p><div class="fmlist">`;
-  const others=M.players.filter(p=>p.id!==MP.id);
-  h+=others.length?others.map(p=>{const muted=p.muted>Date.now(),tk=RANK[p.role]||0,canMute=p.uid&&tk<myK;
-    return `<div class="fmrow"><span class="fme">${p.role==='broadcaster'?'👑':p.role==='admin'?'★':p.role==='mod'?'🛡️':p.uid?'🙂':'👤'}</span><div class="fmt"><b>${esc(p.name)}</b><small>${p.uid?'':esc(md('guest'))}${muted?esc(md('muted',{t:fmtLeft(p.muted)})):''}</small></div><div class="fmb">
-      <button class="ghost" data-md="tp" data-id="${esc(p.id)}" data-n="${esc(p.name)}">📍 ${esc(md('tp'))}</button>
-      ${canMute?(muted?`<button class="pri" data-md="unmute" data-u="${p.uid}">${esc(md('unmute'))}</button>`:`<button class="ghost" data-md="mute" data-u="${p.uid}" data-m="10">🔇 ${esc(md('m10'))}</button><button class="ghost" data-md="mute" data-u="${p.uid}" data-m="60">${esc(md('m60'))}</button><button class="ghost" data-md="mute" data-u="${p.uid}" data-m="1440">${esc(md('m1d'))}</button>`):''}
-      ${adm&&p.uid&&tk<myK?roleBtns(p.uid,p.role,myR):''}</div></div>`}).join(''):`<p>${esc(md('nobody'))}</p>`;
-  h+='</div>';
-  h+=`<p class="kick">${esc(md('mutes'))}</p><div class="fmlist">${M.mutes.length?M.mutes.map(x=>`<div class="fmrow"><span class="fme">🔇</span><div class="fmt"><b>${esc(x.name)}</b><small>${esc(fmtLeft(x.until*1000))}</small></div><div class="fmb"><button class="pri" data-md="unmute" data-u="${x.uid}">${esc(md('unmute'))}</button></div></div>`).join(''):`<p><small>${esc(md('noMutes'))}</small></p>`}</div>`;
-  if(adm)h+=`<p class="kick">${esc(md('mods'))}</p><div class="fmlist">${M.mods.length?M.mods.map(x=>`<div class="fmrow"><span class="fme">${x.role==='admin'?'★':'🛡️'}</span><div class="fmt"><b>${esc(x.name)}</b><small>${esc(md(x.role))}</small></div><div class="fmb">${(RANK[x.role]||0)<myK?roleBtns(x.uid,x.role,myR):''}</div></div>`).join(''):`<p><small>${esc(md('noMods'))}</small></p>`}</div>`;
-  card.innerHTML=h;$('#pX').onclick=closePanel;const qi=$('#mdQ');if(qi){qi.addEventListener('keydown',e=>e.stopPropagation());qi.addEventListener('input',()=>{MODQ.q=qi.value;clearTimeout(MODQ.t);MODQ.t=setTimeout(modFind,350)});if(MODQ.focus){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}}}
-const MODQ={q:'',res:null,t:0,focus:false};
-async function modFind(){const q=MODQ.q.trim();if(!q){MODQ.res=null;MODQ.focus=true;renderModPanel(true);return}try{const r=await api('mod.php?q='+encodeURIComponent(q));if(r.ok&&r.j&&r.j.found){MODQ.res=r.j.found;MODQ.focus=true;renderModPanel(true)}}catch(e){}}
+  let h=`<button class="x" id="pX" aria-label="${esc(t('close'))}">×</button><div class="md-head"><span class="md-shield">🛡️</span><div><p class="kick">${esc(md(myR||'mod'))}</p><h2>${esc(md('title'))}</h2></div>`;
+  if(M&&!M.error)h+=`<button class="md-ideas" data-md="ideas">💡 <b>${M.ideas}</b></button>`;h+='</div>';
+  if(!M||M.error){card.innerHTML=h+`<p>${esc(M?md('noLive'):'…')}</p>`;$('#pX').onclick=closePanel;return}
+  h+=`<div class="md-search"><span>🔍</span><input id="mdQ" placeholder="${esc(adm?md('findAll'):md('findOnline'))}" value="${esc(MODUI.q)}" autocomplete="off"><button class="md-go" data-md="search">${esc(md('search'))}</button></div>`;
+  const q=MODUI.q.trim().toLowerCase(),others=M.players.filter(p=>p.id!==MP.id&&(!q||p.name.toLowerCase().includes(q)));
+  const tabs=[['players',md('tPlayers'),M.players.filter(p=>p.id!==MP.id).length],['muted',md('tMuted'),M.mutes.length]];if(adm)tabs.push(['team',md('tTeam'),M.mods.length]);
+  h+=`<div class="md-tabs">${tabs.map(tb=>`<button class="${MODUI.tab===tb[0]?'on':''}" data-md="tab" data-t="${tb[0]}">${esc(tb[1])} <i>${tb[2]}</i></button>`).join('')}</div><div class="md-list">`;
+  if(MODUI.tab==='players'){h+=others.length?others.map(p=>modRow(p,myR,myK)).join(''):`<p class="md-empty">${esc(q?md('noFound'):md('nobody'))}</p>`;
+    if(adm&&q&&MODUI.res){const onl=new Set(M.players.map(p=>p.uid).filter(Boolean)),acc=MODUI.res.filter(x=>!onl.has(x.uid));if(acc.length)h+=`<p class="kick md-sep">${esc(md('accounts'))}</p>`+acc.map(x=>modRow({uid:x.uid,name:x.name,role:x.role,online:false},myR,myK)).join('')}}
+  else if(MODUI.tab==='muted')h+=M.mutes.length?M.mutes.map(x=>modRow({uid:x.uid,name:x.name,role:'',muted:x.until*1000,online:false},myR,myK)).join(''):`<p class="md-empty">${esc(md('noMutes'))}</p>`;
+  else h+=M.mods.length?M.mods.map(x=>modRow({uid:x.uid,name:x.name,role:x.role,online:false},myR,myK)).join(''):`<p class="md-empty">${esc(md('noMods'))}</p>`;
+  h+='</div>';card.innerHTML=h;$('#pX').onclick=closePanel;
+  const qi=$('#mdQ');qi.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')modFind()});qi.addEventListener('input',()=>{MODUI.q=qi.value;MODUI.tab='players';clearTimeout(MODUI.t);MODUI.t=setTimeout(modFind,300)});if(MODUI.focus){MODUI.focus=false;qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}}
+async function modFind(){const q=MODUI.q.trim();MODUI.focus=true;const myK=RANK[(GP&&GP.role)||'']||0;if(q.length<2||myK<2){MODUI.res=null;renderModPanel(true);return}
+  try{const r=await api('mod.php?q='+encodeURIComponent(q));MODUI.res=r.ok&&r.j&&r.j.found?r.j.found:[]}catch(e){MODUI.res=[]}renderModPanel(true)}
 card.addEventListener('click',async e=>{if(panelOpen!=='mod')return;const b=e.target.closest('[data-md]');if(!b||b.disabled)return;const a=b.dataset.md;
-  if(a==='ideas'){closePanel();gpOpenUI('review');return}if(a==='tp')return modTp(b.dataset.id,b.dataset.n);
-  b.disabled=true;const uid=+b.dataset.u,body=a==='mute'?{a:'mute',uid,minutes:+b.dataset.m}:a==='unmute'?{a:'unmute',uid}:a==='mkmod'?{a:'role',uid,role:'mod'}:a==='mkadmin'?{a:'role',uid,role:'admin'}:{a:'role',uid,role:''};
-  const r=await api('mod.php',body).catch(()=>null);if(r&&r.j){if(r.j.error)toast(md(r.j.error));else{MOD=r.j;sfx('click');if(MODQ.q)modFind()}}renderModPanel(true)});
-
+  if(a==='open'){if(e.target.closest('.md-act'))return;MODUI.open=MODUI.open===b.dataset.k?'':b.dataset.k;sfx('click');return renderModPanel(true)}
+  if(a==='tab'){MODUI.tab=b.dataset.t;MODUI.open='';return renderModPanel(true)}if(a==='search')return modFind();
+  if(a==='ideas'){closePanel();gpOpenUI('review');return}if(a==='tp')return modTp(b.dataset.id,b.dataset.n,b.dataset.b);
+  b.disabled=true;const uid=+b.dataset.u,body=a==='mute'?{a:'mute',uid,minutes:+b.dataset.m}:a==='unmute'?{a:'unmute',uid}:{a:'role',uid,role:b.dataset.r};
+  const r=await api('mod.php',body).catch(()=>null);if(r&&r.j){if(r.j.error)toast(md(r.j.error));else{MOD=r.j;sfx('collect');toast(md(a==='mute'?'doneMute':a==='unmute'?'doneUnmute':'doneRole'))}}
+  if(MODUI.q)modFind();else renderModPanel(true)});
 function tick(){
   const dt=Math.min(clock.getDelta(),.05);time+=dt;frame++;U.uTime.value=time;
   updTweens(dt);mpTick(dt);if(myPetOwner.pet){const V=player.vehicle;petTick(myPetOwner.pet,V?V.pos.x:player.pos.x,V?V.pos.z:player.pos.z,V?V.heading:player.rot,dt)}

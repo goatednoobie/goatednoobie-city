@@ -65,7 +65,7 @@ server.on('upgrade', (req, sock, head) => {
         if (x === null || z === null) return;
         const v = typeof m.v === 'string' && /^[a-z]{0,12}$/.test(m.v) ? m.v : '';
         const now = Date.now(); if (c.st && now > c.st[5]) { const dt = Math.max(.05, (now - c.st[5]) / 1000); c.vx = Math.max(-14, Math.min(14, (x - c.st[0]) / dt)); c.vz = Math.max(-14, Math.min(14, (z - c.st[2]) / dt)); }
-        c.st = [x, y || 0, z, r || 0, m.h ? 1 : 0, now, v]; c.dirty = true;
+        c.st = [x, y || 0, z, r || 0, m.h ? 1 : 0, now, v]; c.dirty = true; c.bld = typeof m.b === 'string' && /^[a-z]{0,12}$/.test(m.b) ? m.b : '';
         if (c.voice) observe(c, x, z, v, now);
       } else if (m.t === 'k') kick(c, m);
       else if (m.t === 'bs') ballState(c, m);
@@ -375,7 +375,7 @@ function accountLocal(req, res) {
     const hit = !!S && S.trail.some(p => now - p[0] <= secs * 1000 && Math.hypot(p[1] - x, p[2] - z) <= r);
     return out({ near: hit });
   }
-  if (u.pathname === '/_aplayers') return out({ players: [...clients.values()].filter(c => c.named).map(c => ({ id: c.id, uid: c.voice || 0, name: c.name, role: c.role || '', x: c.st ? c.st[0] : 0, z: c.st ? c.st[2] : 0, muted: c.vmute > now ? c.vmute : 0 })) });
+  if (u.pathname === '/_aplayers') return out({ players: [...clients.values()].filter(c => c.named).map(c => ({ id: c.id, uid: c.voice || 0, name: c.name, role: c.role || '', b: c.bld || '', x: c.st ? c.st[0] : 0, z: c.st ? c.st[2] : 0, muted: c.vmute > now ? c.vmute : 0 })) });
   if ((u.pathname === '/_amute' || u.pathname === '/_arole') && req.method === 'POST') {
     let body = ''; req.on('data', d => { if (body.length < 512) body += d; });
     req.on('end', () => { let b = {}; try { b = JSON.parse(body); } catch {}
