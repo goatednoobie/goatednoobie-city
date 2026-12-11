@@ -3376,7 +3376,7 @@ function lkInit(){if(LK.r)return;const cv=$('#lkCv'),r=new THREE.WebGLRenderer({
   cv.addEventListener('pointerup',()=>{LK.drag=null});cv.addEventListener('pointercancel',()=>{LK.drag=null});
   addEventListener('resize',()=>{if(lkOpen)lkSize()})}
 function lkSize(){const R2=LK.r,w=innerWidth,h=innerHeight;R2.r.setSize(w,h,false);R2.cm.aspect=w/h;R2.cm.updateProjectionMatrix();
-  const mob=w<820;R2.cm.position.set(0,1.1,mob?10.5:6.2);R2.cm.lookAt(0,1.0,0);
+  const mob=w<820;const car=LK.slot==='car';R2.cm.position.set(0,car?2.6:1.1,car?(mob?23:10.5):(mob?10.5:6.2));R2.cm.lookAt(0,car?.8:1.0,0);
   // shift the stage so the model sits left of the item panel on desktop, near the top on phones
   R2.cm.setViewOffset(w,h,mob?0:w*.1,mob?h*.09:0,w,h)}
 function lkLook(over){const L=Object.assign({},GP&&GP.loadout||myLook||{},LK.try||{},over||{});return L}
@@ -3384,17 +3384,20 @@ function lkLook(over){const L=Object.assign({},GP&&GP.loadout||myLook||{},LK.try
 const lkMatC=new Map();function lkPlain(o){o.traverse(m=>{if(!m.isMesh)return;const arr=Array.isArray(m.material)?m.material:[m.material];const out=arr.map(mt=>{if(!mt)return mt;let c=lkMatC.get(mt);if(!c){
     const glow=mt.isMeshBasicMaterial;c=glow?new THREE.MeshBasicMaterial({color:mt.color,map:mt.map||null,vertexColors:!!mt.vertexColors,transparent:mt.transparent,opacity:mt.opacity,side:mt.side})
       :new THREE.MeshLambertMaterial({color:mt.color||0xffffff,map:mt.map||null,vertexColors:!!mt.vertexColors,emissive:mt.emissive||0x000000,transparent:mt.transparent,opacity:mt.opacity,side:mt.side,flatShading:true});lkMatC.set(mt,c)}return c});m.material=Array.isArray(m.material)?out:out[0]})}
+function lkCar(id){const v=makeVehicle(id.slice(4),0,-600,0);removeVeh(v);const g=v.g;g.position.set(0,0,0);g.rotation.set(0,0,0);v.blink.forEach(b=>b.visible=false);lkPlain(g);return g}
 function lkDispose(o){o.traverse(m=>{if(m.isMesh&&m.geometry)m.geometry.dispose()})}
 function lkBuild(){const R2=LK.r,L=lkLook();if(R2.av){R2.stage.remove(R2.av);lkDispose(R2.av)}if(R2.pet){R2.stage.remove(R2.pet);lkDispose(R2.pet);R2.pet=null}
   const a=buildAvatar(L);lkPlain(a.hero);R2.av=a.hero;R2.avP=a.P;R2.av.traverse(m=>{if(m.isMesh)m.castShadow=false});R2.stage.add(R2.av);
   const bb=new THREE.Box3().setFromObject(R2.av),h=bb.max.y-bb.min.y||1.8;R2.av.scale.setScalar(2.1/h);R2.av.position.y=-bb.min.y*2.1/h;
-  if(L.pet&&L.pet!=='pet_none'){R2.pet=buildPet(L.pet);lkPlain(R2.pet);const pb=new THREE.Box3().setFromObject(R2.pet),ph=pb.max.y-pb.min.y||1,k=Math.min(1.5,.95/ph)*(L.pet==='pet_camel'?1.5:1);R2.pet.scale.setScalar(k);R2.pet.position.set(1.35,-pb.min.y*k,.2);R2.pet.rotation.y=-.5;R2.stage.add(R2.pet)}
-  R2.stage.position.x=R2.pet?-.6:0}
-function lkThumb(id){const it=CAT.items[id];if(it.slot==='car')return null;if(LK.thumbs[id])return LK.thumbs[id];if(!LK.queue.includes(id))LK.queue.push(id);return null}
+  const k0=2.1/h;
+  if(LK.slot==='car'&&L.car&&L.car!=='car_none'){R2.pet=lkCar(L.car);R2.pet.scale.setScalar(1);R2.pet.position.set(0,0,0);R2.pet.rotation.y=-.75;R2.stage.add(R2.pet)}
+  else if(L.pet&&L.pet!=='pet_none'){R2.pet=buildPet(L.pet);lkPlain(R2.pet);const pb=new THREE.Box3().setFromObject(R2.pet),ph=pb.max.y-pb.min.y||1,k=Math.min(1.5,.95/ph)*(L.pet==='pet_camel'?1.5:1);R2.pet.scale.setScalar(k);R2.pet.position.set(1.35,-pb.min.y*k,.2);R2.pet.rotation.y=-.5;R2.stage.add(R2.pet)}
+  R2.av.visible=LK.slot!=='car';R2.stage.position.x=LK.slot==='car'?0:R2.pet?-.6:0;if(lkOpen)lkSize()}
+function lkThumb(id){const it=CAT.items[id];if(LK.thumbs[id])return LK.thumbs[id];if(!LK.queue.includes(id))LK.queue.push(id);return null}
 function lkThumbStep(){const R2=LK.r;if(!R2||!LK.queue.length)return;const id=LK.queue.shift(),it=CAT.items[id];let o;
-  if(it.slot==='pet'){if(id==='pet_none'){LK.thumbs[id]='none';return lkThumbDone(id)}o=buildPet(id)}else o=buildAvatar(lkLook({[it.slot]:id})).hero;lkPlain(o);
-  R2.ts.add(o);const bb=new THREE.Box3().setFromObject(o),c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());o.rotation.y=it.slot==='pet'?-.6:-.25;
-  const head=it.slot==='hat',fy=head?bb.max.y-sz.y*.2:c.y,fh=head?sz.y*.5:Math.max(sz.y,sz.x*1.1)*1.12;R2.tc.position.set(c.x,fy+fh*.08,c.z+fh/(2*Math.tan(15*Math.PI/180)));R2.tc.lookAt(c.x,fy,c.z);
+  if(id==='pet_none'||id==='car_none'){LK.thumbs[id]='none';return lkThumbDone(id)}if(it.slot==='car')o=lkCar(id);else if(it.slot==='pet'){o=buildPet(id)}else o=buildAvatar(lkLook({[it.slot]:id})).hero;lkPlain(o);
+  R2.ts.add(o);const bb=new THREE.Box3().setFromObject(o),c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());o.rotation.y=it.slot==='pet'?-.6:it.slot==='car'?-.8:-.25;
+  const head=it.slot==='hat',fy=head?bb.max.y-sz.y*.2:c.y,fh=head?sz.y*.5:it.slot==='car'?Math.max(sz.x,sz.z)*1.05:Math.max(sz.y,sz.x*1.1)*1.12;R2.tc.position.set(c.x,fy+fh*.08,c.z+fh/(2*Math.tan(15*Math.PI/180)));R2.tc.lookAt(c.x,fy,c.z);
   R2.tr.render(R2.ts,R2.tc);LK.thumbs[id]=R2.tr.domElement.toDataURL('image/png');R2.ts.remove(o);lkDispose(o);lkThumbDone(id)}
 function lkThumbDone(id){document.querySelectorAll(`[data-lkth="${id}"]`).forEach(e=>{e.innerHTML=LK.thumbs[id]==='none'?'<span class="em">🚫</span>':`<img alt="" src="${LK.thumbs[id]}">`})}
 function lkItems(sl){return Object.keys(CAT.items).filter(id=>CAT.items[id].slot===sl).sort((a,b)=>{const oa=GP&&GP.owned.includes(a)||CAT.items[a].price===0,ob=GP&&GP.owned.includes(b)||CAT.items[b].price===0;return (ob?1:0)-(oa?1:0)})}
@@ -3415,8 +3418,8 @@ async function lkOpenUI(slot){if(!CAT)await gpLoadCat();lkInit();gpClose();close
 function lkClose(){lkOpen=false;$('#lk').hidden=true;LK.try=null}
 $('#lkX').onclick=lkClose;$('#lkBack').onclick=()=>{lkClose();gpOpenUI('shop')};
 $('#lk').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.lkslot){LK.slot=d.lkslot;LK.sel=null;sfx('click');lkRender();return}
-  if(d.lkit){LK.sel=d.lkit;const it=CAT.items[d.lkit];sfx('click');if(it.slot!=='car'){LK.try=Object.assign({},LK.try||{},{[it.slot]:d.lkit});lkBuild()}lkRender();return}
+  if(d.lkslot){LK.slot=d.lkslot;LK.sel=null;sfx('click');lkBuild();lkRender();return}
+  if(d.lkit){LK.sel=d.lkit;const it=CAT.items[d.lkit];sfx('click');LK.try=Object.assign({},LK.try||{},{[it.slot]:d.lkit});lkBuild();lkRender();return}
   if(d.lkeq){const it=CAT.items[d.lkeq];b.disabled=true;const r=await gpPost({a:'equip',loadout:Object.assign({},GP.loadout,{[it.slot]:d.lkeq})});if(r){sfx('collect');gpApplyLook();if(LK.try)delete LK.try[it.slot];const rc=b.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top,30,['#3fe060','#fff','#25f4ee'])}lkBuild();lkRender();return}
   if(d.lkgo){lkClose();gpOpenUI(d.lkgo);return}if(d.lkjoin){lkClose();openPanel('join')}});
 /* ================= GN FARM + DERB PITCH ================= */
