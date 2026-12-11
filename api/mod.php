@@ -1,0 +1,47 @@
+<?php
+// Moderator tools. Mods (and admins) see who is online, can mute someone's voice chat on the
+// server, and review ideas (in GNPASS). Admins also name or remove moderators.
+declare(strict_types=1);
+require_once __DIR__ . '/_gp.php';
+
+$u = gn_user();
+$role = gp_role($u);
+if ($role === '') gn_json(['error' => 'forbidden'], 403);
+function mod_state(string $role): array {
+    gp_mutes_table(); gp_roles_table(); $db = gp_db();
+    $live = gn_live('/_aplayers') ?? ['players' => []];
+    $mutes = []; foreach ($db->query('SELECT m.uid, m.until, u.name FROM voice_mutes m JOIN users u ON u.id=m.uid WHERE m.until > ' . time())->fetchAll(PDO::FETCH_ASSOC) as $r) $mutes[] = ['uid' => (int)$r['uid'], 'until' => (int)$r['until'], 'name' => $r['name']];
+    $mods = []; foreach ($db->query("SELECT r.uid, r.role, u.name, u.provider FROM roles r JOIN users u ON u.id=r.uid ORDER BY u.name")->fetchAll(PDO::FETCH_ASSOC) as $r) $mods[] = ['uid' => (int)$r['uid'], 'role' => $r['role'], 'name' => $r['name']];
+    $q = $db->query("SELECT COUNT(*) FROM gp_ideas WHERE status='pending'");
+    return ['ok' => true, 'role' => $role, 'players' => $live['players'] ?? [], 'mutes' => $mutes, 'mods' => $mods, 'ideas' => (int)$q->fetchColumn(), 'live' => $live !== null];
+}
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') gn_json(mod_state($role));
+$b = gn_require_post();
+$a = (string)($b['a'] ?? ''); $target = $b['uid'] ?? 0; $target = is_int($target) ? $target : 0; $msg = null;
+$q = gn_db()->prepare('SELECT id, provider, name FROM users WHERE id=?'); $q->execute([$target]); $t = $q->fetch(PDO::FETCH_ASSOC);
+if (!$t) gn_json(['error' => 'no_user'], 404);
+$tRole = gp_role(['id' => (int)$t['id'], 'provider' => $t['provider'], 'name' => $t['name']]);
+if ($a === 'mute' || $a === 'unmute') {
+    if ($tRole === 'admin' || ($tRole === 'mod' && $role !== 'admin')) gn_json(['error' => 'not_allowed'], 403);   // mods can't mute admins or other mods
+    gp_mutes_table(); $db = gp_db();
+    if ($a === 'mute') {
+        $min = $b['minutes'] ?? 10; $min = is_int($min) ? max(1, min(43200, $min)) : 10; $until = time() + $min * 60;
+        $sql = gn_is_mysql() ? 'INSERT INTO voice_mutes (uid, until, by_uid, at) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE until=VALUES(until), by_uid=VALUES(by_uid), at=VALUES(at)'
+                             : 'INSERT INTO voice_mutes (uid, until, by_uid, at) VALUES (?,?,?,?) ON CONFLICT(uid) DO UPDATE SET until=excluded.until, by_uid=excluded.by_uid, at=excluded.at';
+        $db->prepare($sql)->execute([$target, $until, $u['id'], time()]);
+    } else { $db->prepare('DELETE FROM voice_mutes WHERE uid=?')->execute([$target]); $until = 0; }
+    gn_live('/_amute', ['uid' => $target, 'until' => $until * 1000]);
+    error_log('gn mod: ' . $u['name'] . ' ' . $a . ' ' . $t['name']);
+} elseif ($a === 'role') {
+    if ($role !== 'admin') gn_json(['error' => 'forbidden'], 403);
+    $r = (string)($b['role'] ?? ''); gp_roles_table(); $db = gp_db();
+    if ($r === 'mod') {
+        $sql = gn_is_mysql() ? 'INSERT INTO roles (uid, role, by_uid, at) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE role=VALUES(role), by_uid=VALUES(by_uid), at=VALUES(at)'
+                             : 'INSERT INTO roles (uid, role, by_uid, at) VALUES (?,?,?,?) ON CONFLICT(uid) DO UPDATE SET role=excluded.role, by_uid=excluded.by_uid, at=excluded.at';
+        $db->prepare($sql)->execute([$target, 'mod', $u['id'], time()]);
+    } elseif ($r === '') $db->prepare('DELETE FROM roles WHERE uid=?')->execute([$target]);
+    else $msg = 'bad_role';
+    gn_live('/_arole', ['uid' => $target, 'role' => $r === 'mod' ? 'mod' : '']);
+} else $msg = 'unknown';
+$out = mod_state($role); if ($msg) $out['msg'] = $msg;
+gn_json($out);

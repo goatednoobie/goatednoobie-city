@@ -46,7 +46,7 @@ server.on('upgrade', (req, sock, head) => {
     const c = { id, ws, ip, name: 'Guest', st: null, dirty: false, named: false, tokens: 60, last: Date.now(), vtok: 40, listen: true };
     clients.set(id, c); perIp.set(ip, (perIp.get(ip) || 0) + 1);
     // hello: your id, everyone's names and last positions
-    send(ws, { t: 'w', ts: Date.now(), you: id, c: clients.size, all: [...clients.values()].filter(o => o !== c && o.named).map(o => [o.id, o.name, ...(o.st || [0, 0, 0, 0, 0, Date.now(), '']), o.look]) });
+    send(ws, { t: 'w', ts: Date.now(), you: id, c: clients.size, all: [...clients.values()].filter(o => o !== c && o.named).map(o => [o.id, o.name, ...(o.st || [0, 0, 0, 0, 0, Date.now(), '']), o.look, o.role || '']) });
     send(ws, queueState());
     ws.on('message', raw => {
       c.last = Date.now();
@@ -58,7 +58,7 @@ server.on('upgrade', (req, sock, head) => {
         // (see accountBind), guests are "Guest xxxx" with the default look.
         if (!c.voice) { c.name = 'Guest ' + id.slice(-4).toUpperCase(); c.look = {}; }
         const first = !c.named; c.named = true;
-        if (first || !c.voice) broadcast({ t: 'n', id, n: c.name, l: c.look || {} }, c);
+        if (first || !c.voice) broadcast({ t: 'n', id, n: c.name, l: c.look || {}, r: c.role || '' }, c);
         send(ws, { t: 'me', n: c.name, l: c.look || {} });
       } else if (m.t === 'p') {
         const x = num(m.x, 5000), y = num(m.y, 500), z = num(m.z, 5000), r = num(typeof m.r === 'number' ? Math.atan2(Math.sin(m.r), Math.cos(m.r)) : 0, 4);
@@ -255,7 +255,7 @@ function matchLocal(req, res) {
     let b = {}; try { b = JSON.parse(body); } catch {}
     if (u.pathname === '/_vjoin') {
       if (!tkOk(b.tk) || !(+b.uid > 0)) return out({ ok: false });
-      vpending.set(b.tk, { uid: +b.uid, name: clean(b.name), look: cleanLook(b.look), exp: Date.now() + 120000 }); return out({ ok: true });
+      vpending.set(b.tk, { uid: +b.uid, name: clean(b.name), look: cleanLook(b.look), mute: +b.mute || 0, role: ['admin', 'mod'].includes(b.role) ? b.role : '', exp: Date.now() + 120000 }); return out({ ok: true });
     }
     if (u.pathname === '/_mjoin') {
       if (!tkOk(b.tk) || !(+b.uid > 0)) return out({ ok: false });
@@ -292,13 +292,14 @@ const vpending = new Map();
 const EARSHOT = 45;
 function voiceBind(c, tk) {
   const P = tkOk(tk) && vpending.get(tk); if (!P || P.exp < Date.now()) return;
-  vpending.delete(tk); c.voice = P.uid; c.name = P.name || c.name; c.look = P.look || {};
-  send(c.ws, { t: 'vok' }); send(c.ws, { t: 'me', n: c.name, l: c.look });
-  if (c.named) broadcast({ t: 'n', id: c.id, n: c.name, l: c.look }, c);
+  vpending.delete(tk); c.voice = P.uid; c.name = P.name || c.name; c.look = P.look || {}; c.vmute = P.mute || 0; c.role = P.role || '';
+  send(c.ws, { t: 'vok' }); send(c.ws, { t: 'me', n: c.name, l: c.look, r: c.role }); if (c.vmute > Date.now()) send(c.ws, { t: 'muted', until: c.vmute });
+  if (c.named) broadcast({ t: 'n', id: c.id, n: c.name, l: c.look, r: c.role }, c);
   seen(P.uid).live = Date.now();
 }
 function voiceFrame(c, buf) {
   if (!c.voice || !c.st || buf.length < 2 || buf.length > 1400) return;
+  if (c.vmute && c.vmute > Date.now()) return;            // muted by a moderator
   if (--c.vtok < 0) return;
   const idb = Buffer.from(c.id, 'latin1'), out = Buffer.concat([Buffer.from([idb.length]), idb, buf]);
   for (const o of clients.values()) {
@@ -373,6 +374,17 @@ function accountLocal(req, res) {
     const x = +u.searchParams.get('x'), z = +u.searchParams.get('z'), r = Math.min(30, +u.searchParams.get('r') || 5), secs = Math.min(300, +u.searchParams.get('s') || 30);
     const hit = !!S && S.trail.some(p => now - p[0] <= secs * 1000 && Math.hypot(p[1] - x, p[2] - z) <= r);
     return out({ near: hit });
+  }
+  if (u.pathname === '/_aplayers') return out({ players: [...clients.values()].filter(c => c.named).map(c => ({ id: c.id, uid: c.voice || 0, name: c.name, role: c.role || '', x: c.st ? c.st[0] : 0, z: c.st ? c.st[2] : 0, muted: c.vmute > now ? c.vmute : 0 })) });
+  if ((u.pathname === '/_amute' || u.pathname === '/_arole') && req.method === 'POST') {
+    let body = ''; req.on('data', d => { if (body.length < 512) body += d; });
+    req.on('end', () => { let b = {}; try { b = JSON.parse(body); } catch {}
+      for (const c of clients.values()) if (c.voice && c.voice === +b.uid) {
+        if (u.pathname === '/_amute') { c.vmute = +b.until || 0; send(c.ws, { t: 'muted', until: c.vmute }); }
+        else { c.role = ['admin', 'mod'].includes(b.role) ? b.role : ''; broadcast({ t: 'n', id: c.id, n: c.name, l: c.look || {}, r: c.role }); send(c.ws, { t: 'me', n: c.name, l: c.look || {}, r: c.role }); }
+      }
+      out({ ok: true }); });
+    return;
   }
   if (u.pathname === '/_aseen') return out(S ? { live: S.live, veh: [...S.veh], sea: S.sea, laps: S.laps.length } : { live: 0, veh: [], sea: 0, laps: 0 });
   out({ error: 'unknown' }, 404);

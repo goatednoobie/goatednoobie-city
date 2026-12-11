@@ -8,5 +8,5 @@ require_once __DIR__ . '/_gp.php';
 $u = gn_user();
 if (!$u) gn_json(['ok' => true, 'guest' => true]);
 $tk = bin2hex(random_bytes(16));
-$r = gn_live('/_vjoin', ['tk' => $tk, 'uid' => $u['id'], 'name' => $u['name'], 'look' => gp_loadout($u['id'])]);
+$r = gn_live('/_vjoin', ['tk' => $tk, 'uid' => $u['id'], 'name' => $u['name'], 'look' => gp_loadout($u['id']), 'mute' => gp_muted_until($u['id']) * 1000, 'role' => gp_role($u)]);
 gn_json(($r && !empty($r['ok'])) ? ['ok' => true, 'tk' => $tk] : ['ok' => false, 'error' => 'offline']);

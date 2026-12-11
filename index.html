@@ -366,7 +366,7 @@ body.inside #mini{visibility:hidden}
   <div class="tl"><div class="tl-row"><span class="brand">GoatedNoobie</span><div id="music" class="mp3"><span class="mp3-ring"></span><div class="mp3-rim"><button id="mPrev"><svg viewBox="0 0 24 12"><path d="M12 1v10L4 6zM20 1v10l-8-5z"/></svg></button><button id="mNext"><svg viewBox="0 0 24 12"><path d="M4 1v10l8-5zM12 1v10l8-5z"/></svg></button><label class="mp3-vol"><span>VOL</span><input id="mVol" type="range" min="0" max="10" step="1"></label></div><div class="mp3-body"><span class="mp3-dots"><i></i><i></i><i></i></span><button id="mMute" class="mp3-play"></button><div class="mp3-scr"><i class="mp3-t">DIGITAL MP3 PLAYER</i><div class="mp3-lcd"><span class="mp3-eq"><b></b><b></b><b></b><b></b></span><div class="mp3-mq"><span id="mName"></span></div></div><i class="mp3-t">MP3/WMA/REC</i></div><div class="mp3-cap"><i>USB</i></div></div></div></div><span class="chip"><span data-i="tagines"></span> <b id="eggs">0/5</b></span><canvas id="mini" width="236" height="236" aria-label="Map"></canvas></div>
   <div class="tr">
     <div class="hudbar">
-      <button class="hb gpbtn" id="bGP" title="GNPASS"><i>🪙</i><b id="gpCoins">GNPASS</b></button><button class="hb" id="bCar" hidden title="G">🏎️</button><span class="hb live" id="bLive" hidden title="Live visitors"><i></i><b id="liveN">1</b></span><button class="hb ico" id="bVoice" hidden title="Voice chat"><i>🎧</i></button><button class="hb join" id="bJoin"><img id="joinAv" alt="" referrerpolicy="no-referrer" hidden><span id="joinTx">Join</span></button><button class="hb ico" id="bMenu" aria-expanded="false" aria-label="Settings"><span class="burger"><i></i><i></i><i></i></span></button>
+      <button class="hb gpbtn" id="bGP" title="GNPASS"><i>🪙</i><b id="gpCoins">GNPASS</b></button><button class="hb" id="bCar" hidden title="G">🏎️</button><span class="hb live" id="bLive" hidden title="Live visitors"><i></i><b id="liveN">1</b></span><button class="hb ico" id="bVoice" hidden title="Voice chat"><i>🎧</i></button><button class="hb ico" id="bMod" hidden title="Moderation"><i>🛡️</i></button><button class="hb join" id="bJoin"><img id="joinAv" alt="" referrerpolicy="no-referrer" hidden><span id="joinTx">Join</span></button><button class="hb ico" id="bMenu" aria-expanded="false" aria-label="Settings"><span class="burger"><i></i><i></i><i></i></span></button>
     </div>
     <div class="hudmenu" id="hudMenu">
       <button class="tile" id="bTime"></button><button class="tile" id="bAch" data-i="ach"></button><button class="tile" id="bQual"></button><button class="tile" id="bSound"></button><button class="tile" id="bLang"></button><button class="tile" id="bStuck" data-i="stuck"></button><button class="tile" id="bVR" hidden>VR</button><button class="tile" id="bHelp" aria-label="Controls">Controls</button>
@@ -1374,7 +1374,7 @@ function bindInput(){
   cv.addEventListener('wheel',e=>{e.preventDefault();camFx.zoom=Math.max(0,Math.min(1,camFx.zoom-e.deltaY*.0008))},{passive:false});
   $('#tJump').addEventListener('pointerdown',e=>{e.preventDefault();doJump()});
   $('#tBoost').addEventListener('pointerdown',e=>{e.preventDefault();boostBtn=true});['pointerup','pointercancel','pointerleave'].forEach(n=>$('#tBoost').addEventListener(n,()=>{boostBtn=false}));
-  $('#tRide').addEventListener('click',rideToggle);$('#tKick').addEventListener('click',()=>fbKick(.65));$('#bVoice').addEventListener('click',()=>openPanel('voice'));{const tt=$('#tTalk');tt.addEventListener('pointerdown',e=>{e.preventDefault();vcDown()});['pointerup','pointercancel','pointerleave'].forEach(ev=>tt.addEventListener(ev,vcUp))}$('#tOpen').addEventListener('click',interact);
+  $('#tRide').addEventListener('click',rideToggle);$('#tKick').addEventListener('click',()=>fbKick(.65));$('#bVoice').addEventListener('click',()=>openPanel('voice'));$('#bMod').addEventListener('click',()=>openPanel('mod'));{const tt=$('#tTalk');tt.addEventListener('pointerdown',e=>{e.preventDefault();vcDown()});['pointerup','pointercancel','pointerleave'].forEach(ev=>tt.addEventListener(ev,vcUp))}$('#tOpen').addEventListener('click',interact);
   $('#bMap').addEventListener('click',()=>toggleMap(true));$('#bMenu').addEventListener('click',e=>{e.stopPropagation();const tr=$('.tr');tr.classList.toggle('open');$('#bMenu').setAttribute('aria-expanded',tr.classList.contains('open'));sfx('click')});addEventListener('pointerdown',e=>{const tr=$('.tr');if(tr.classList.contains('open')&&!tr.contains(e.target)){tr.classList.remove('open');$('#bMenu').setAttribute('aria-expanded','false')}});$('#mini').addEventListener('click',()=>toggleMap(true));$('#mapX').addEventListener('click',()=>toggleMap(false));
   $('#mapov').addEventListener('click',e=>{if(e.target.id==='mapov')toggleMap(false)});
   $('#bAch').addEventListener('click',()=>toggleAch(true));$('#bBoard').addEventListener('click',()=>openPanel('race'));$('#bJoin').addEventListener('click',()=>openPanel(ME?'profile':'join'));$('#achX').addEventListener('click',()=>toggleAch(false));$('#achov').addEventListener('click',e=>{if(e.target.id==='achov')toggleAch(false)});
@@ -1437,7 +1437,7 @@ function updateVehicle(v,dt,inp){
   const tp=Math.max(-.12,Math.min(.12,-acc*.006)),tr=v.kind==='bike'?-yaw*vf*.03:Math.max(-.12,Math.min(.12,yaw*vf*.012));
   S.pv+=((tp-S.p)*90-S.pv*9)*dt;S.p+=S.pv*dt;S.rv+=((tr-S.r)*90-S.rv*9)*dt;S.r+=S.rv*dt;S.yv+=((0-S.y)*110-S.yv*8)*dt;S.y+=S.yv*dt;
   const ahead=heightAt(v.pos.x+fx*1.2,v.pos.z+fz*1.2),behind=heightAt(v.pos.x-fx*1.2,v.pos.z-fz*1.2),slope=v.grounded?Math.atan2(behind-ahead,2.4):Math.max(-.6,Math.min(.6,-v.vy*.03));
-  v.g.rotation.set(slope,v.heading,0,'YXZ');v.body.rotation.set(S.p,0,v.kind==='bike'?Math.max(-.7,Math.min(.7,S.r)):S.r);v.body.position.y=S.y;
+  const bl=v.kind==='bike'?Math.max(-.42,Math.min(.42,S.r)):0;v.lean=bl;v.g.rotation.set(slope,v.heading,bl,'YXZ');v.body.rotation.set(S.p,0,v.kind==='bike'?0:S.r);   // bikes lean as one piece, wheels includedv.body.position.y=S.y;
   for(const w of v.wheels){w.spin.rotation.x+=vf*dt/w.r;if(w.front)w.piv.rotation.y=v.steer*.45}
   if(v.antenna){const a=v.antenna;a.vx+=((acc*.004-a.rx)*60-a.vx*3)*dt+(-S.pv*.02);a.vz+=((yaw*vf*.01-a.rz)*60-a.vz*3)*dt;a.rx+=a.vx*dt;a.rz+=a.vz*dt;a.g.rotation.set(a.rx,0,a.rz)}
   if(v.blink.length){const on=Math.sin(time*9)>0;v.blink.forEach((b,i)=>{const left=b.position.x>0;b.visible=on&&((left&&steer>.3)||(!left&&steer<-.3))})}
@@ -1450,7 +1450,7 @@ function updateVehicle(v,dt,inp){
   if(engG){const car=v.kind==='car';engG.gain.setTargetAtTime(car?.05+Math.abs(thr)*.04+Math.abs(vf)/P.btop*.05:0,AC.currentTime,.1);if(car)engO.frequency.setTargetAtTime(40+Math.abs(vf)*3.4+(boost?18:0),AC.currentTime,.08)}
   speedLines=lerp(speedLines,boost&&vf>14?1:0,dt*4);
   // hero seat
-  if(v.kind==='bike'){hero.visible=true;hero.position.set(v.pos.x-fx*.28,v.pos.y+.42+S.y,v.pos.z-fz*.28);hero.rotation.set(slope*.5,v.heading,v.body.rotation.z,'YXZ');player.phase+=vf*dt*1.4;
+  if(v.kind==='bike'){hero.visible=true;const ls=-.42*Math.sin(v.lean||0);hero.position.set(v.pos.x-fx*.28+Math.cos(v.heading)*ls,v.pos.y+.42*Math.cos(v.lean||0)+S.y,v.pos.z-fz*.28-Math.sin(v.heading)*ls);hero.rotation.set(slope*.5,v.heading,v.lean||0,'YXZ');player.phase+=vf*dt*1.4;
     heroP.legL.rotation.x=-1.2+Math.sin(player.phase)*.45;heroP.legR.rotation.x=-1.2-Math.sin(player.phase)*.45;heroP.armL.rotation.x=heroP.armR.rotation.x=-1.15}else hero.visible=false;
   player.pos.copy(v.pos);
 }
@@ -1560,7 +1560,7 @@ const card=$('#card');
 function openPanel(id){if(id==='plot')fmSel=plotZ.n;gpVisit(id);panelOpen=id;if(player.vehicle)player.vehicle.vel.multiplyScalar(.2);for(const k in keys)keys[k]=false;renderPanel();$('#panel').hidden=false;sfx('open');
   if(!['rate','race','snack','album','brick'].includes(id)){visited.add(id);if(['insta','yt','tt','live'].every(k=>visited.has(k)))unlock('socials')}}
 function closePanel(){panelOpen=null;$('#panel').hidden=true}
-function renderPanel(){const id=panelOpen,c=ZC[id];if(id==='join')return renderJoin();if(id==='plot'||id==='seeds'||id==='souk')return renderFarmPanel(id);if(id==='foot')return renderFootPanel();if(id==='voice')return renderVoicePanel();if(id==='profile')return renderProfile();if(id==='race')return renderRacePanel();
+function renderPanel(){const id=panelOpen,c=ZC[id];if(id==='join')return renderJoin();if(id==='plot'||id==='seeds'||id==='souk')return renderFarmPanel(id);if(id==='foot')return renderFootPanel();if(id==='voice')return renderVoicePanel();if(id==='mod')return renderModPanel();if(id==='profile')return renderProfile();if(id==='race')return renderRacePanel();
   if(id==='brick'){card.style.setProperty('--c','#ffd21c');card.innerHTML=`<button class="x" id="pX" aria-label="${esc(t('close'))}">×</button><p class="kick">Nostalgia · ZMAN ZWIN</p><h2>${esc(t('bk_t'))}</h2><p>${esc(t('bk_d'))}</p><div class="row"><button class="pri" id="pPlay">${esc(t('bk_b'))}</button><button class="ghost" id="pC">${esc(t('close'))}</button></div>`;
     $('#pX').onclick=closePanel;$('#pC').onclick=closePanel;$('#pPlay').onclick=openBrick;return}
   if(id==='album'){card.style.setProperty('--c',c.color);card.innerHTML=`<button class="x" id="pX" aria-label="${esc(t('close'))}">×</button><p class="kick">${esc(c.plat)} · ZMAN ZWIN</p><h2>${esc(t('alb_t'))}</h2><p>${esc(t('alb_d'))}</p><div class="row"><button class="pri" id="pPlay">${esc(t('alb_b'))}</button><button class="ghost" id="pC">${esc(t('close'))}</button></div>`;
@@ -3035,9 +3035,10 @@ function mpCleanName(n){return String(n||'').replace(/[\u0000-\u001f<>]/g,'').tr
 function mpInit(){if(MP.ws||!SRV||!/^https?:$/.test(location.protocol))return;let ws;try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/live')}catch(e){return}MP.ws=ws;ws.binaryType='arraybuffer';
   ws.onmessage=e=>{if(typeof e.data!=='string'){vcIn(e.data);return}let m;try{m=JSON.parse(e.data)}catch(_){return}
     if(m.ts)mpClock(m.ts);
-    if(m.t==='w'){MP.id=m.you;MP.on=true;MP.tries=0;MP.count=m.c||1;ws.send(JSON.stringify({t:'n',n:mpName(),l:myLook}));if(MQ.tk)ws.send(JSON.stringify({t:'mq',tk:MQ.tk}));vcOnWelcome();MP.sent.x=1e9;(m.all||[]).forEach(a=>{const p=mpSetPeer(a[0],a[2],a[3],a[4],a[5],a[6],a[7]||m.ts||0,false,a[8]);if(p){mpSetName(p,a[1]);mpSetLook(p,a[9])}});mpHud()}
+    if(m.t==='w'){MP.id=m.you;MP.on=true;MP.tries=0;MP.count=m.c||1;ws.send(JSON.stringify({t:'n',n:mpName(),l:myLook}));if(MQ.tk)ws.send(JSON.stringify({t:'mq',tk:MQ.tk}));vcOnWelcome();MP.sent.x=1e9;(m.all||[]).forEach(a=>{const p=mpSetPeer(a[0],a[2],a[3],a[4],a[5],a[6],a[7]||m.ts||0,false,a[8]);if(p){p.role=a[10]||'';mpSetName(p,roleName(a[1],a[10]));mpSetLook(p,a[9])}});mpHud()}
     else if(m.t==='s'){MP.count=m.c||MP.count;(m.p||[]).forEach(a=>mpSetPeer(a[0],a[1],a[2],a[3],a[4],a[5],a[6]||m.ts||0,false,a[7]));mpHud()}
-    else if(m.t==='n'){const p=MP.peers.get(m.id)||mpSetPeer(m.id,0,0,0,0,0,0,true);if(p){mpSetName(p,m.n);mpSetLook(p,m.l)}}
+    else if(m.t==='n'){const p=MP.peers.get(m.id)||mpSetPeer(m.id,0,0,0,0,0,0,true);if(p){p.role=m.r||'';mpSetName(p,roleName(m.n,m.r));mpSetLook(p,m.l)}}
+    else if(m.t==='muted'){const was=VC.mutedUntil>Date.now();VC.mutedUntil=m.until>Date.now()?m.until:0;if(VC.mutedUntil){vcUp();toast(md('youMuted',{t:fmtLeft(VC.mutedUntil)}))}else if(was)toast(md('youUnmuted'))}
     else if(m.t==='x')mpDrop(m.id)
     else if(m.t==='f')fbMsg(m)
     else if(m.t==='g')fbGoal(m)
@@ -3139,7 +3140,7 @@ async function gpEvent(type,data){if(!CAT)await gpLoadCat();if(!SRV||!ME){if(!gp
   const r=await gpPost(Object.assign({a:'event',type},data||{}));if(r&&r.got>0)gpCoinFx(r.got);else if(r&&r.today>=r.cap&&!gpSent.has('cap')){gpSent.add('cap');toast(gt('capHit'))}}
 function gpVisit(id){if(!CAT||!CAT.buildings.includes(id)||gpSent.has('v:'+id))return;gpSent.add('v:'+id);gpEvent('visit',{id})}
 function gpCoinFx(n){const el=$('#gpCoins');toast('+'+gpFmt(n)+' '+gt('got'),'',1800);sfx('collect');if(el){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,26,['#ffc21a','#fff2a8','#f5b52e'])}}
-function gpHud(){const b=$('#bGP');if(!b)return;$('#gpCoins').textContent=GP?gpFmt(GP.coins):'GNPASS';const c=$('#bCar');if(c)c.hidden=!(GP&&GP.loadout&&GP.loadout.car&&GP.loadout.car!=='car_none')}
+function gpHud(){const bm=$('#bMod');if(bm)bm.hidden=!(GP&&GP.role);const b=$('#bGP');if(!b)return;$('#gpCoins').textContent=GP?gpFmt(GP.coins):'GNPASS';const c=$('#bCar');if(c)c.hidden=!(GP&&GP.loadout&&GP.loadout.car&&GP.loadout.car!=='car_none')}
 function gpOpenUI(tab){closePanel();if(tab)gpTab=tab;gpOpen=true;for(const k in keys)keys[k]=false;$('#gp').hidden=false;sfx('open');gpRefresh();gpRender()}
 function gpClose(){gpOpen=false;$('#gp').hidden=true}
 function gpTabs(){const tabs=['pass','missions','shop','locker','bank','ideas'];if(GP&&GP.mod)tabs.push('review');return tabs.map(k=>`<button class="gpt${gpTab===k?' on':''}" data-gptab="${k}">${esc(gt(k))}</button>`).join('')}
@@ -3602,7 +3603,7 @@ async function vcMicStart(){if(VC.state==='ready'||VC.state==='asking')return VC
     const sink=AC.createGain();sink.gain.value=0;VC.src.connect(VC.node);VC.node.connect(sink);sink.connect(AC.destination);
     VC.node.port.onmessage=e=>vcFrame(e.data);VC.state='ready';if(panelOpen==='voice')renderPanel();return true}catch(e){VC.state='unsupported';return false}}
 function vcFrame(f){const on=VC.talk||performance.now()<VC.tail;if(!on||!VC.ok||!MP.ws||MP.ws.readyState!==1)return;const out=new Uint8Array(f.length+1);out[0]=(VC.seq++)&255;let peak=0;for(let i=0;i<f.length;i++){out[i+1]=muEnc(f[i]*1.2);peak=Math.max(peak,Math.abs(f[i]))}VC.level=peak;if(MP.ws.bufferedAmount<64*1024)MP.ws.send(out)}
-async function vcDown(){if(!introDone)return;if(!ME){toast(vc('joinTalk'));return}if(!MP.on){toast(vc('noVoice'));return}VC.talk=true;vcUi();const ok=await vcMicStart();if(!ok){VC.talk=false;vcUi();return}if(!VC.ok)vcTicket()}
+async function vcDown(){if(!introDone)return;if(VC.mutedUntil>Date.now()){toast(md('youMuted',{t:fmtLeft(VC.mutedUntil)}));return}if(!ME){toast(vc('joinTalk'));return}if(!MP.on){toast(vc('noVoice'));return}VC.talk=true;vcUi();const ok=await vcMicStart();if(!ok){VC.talk=false;vcUi();return}if(!VC.ok)vcTicket()}
 function vcUp(){if(!VC.talk)return;VC.talk=false;VC.tail=performance.now()+180;vcUi()}
 function vcUi(){const b=$('#bVoice');if(b){b.classList.toggle('talk',VC.talk);b.classList.toggle('off',!VC.listen);b.querySelector('i').textContent=VC.talk?'🎙️':VC.listen?'🎧':'🔇'}const t=$('#tTalk');if(t){t.hidden=!(isTouch&&introDone&&ME&&MP.on);t.classList.toggle('talk',VC.talk)}}
 // incoming audio: [idLen][id][seq][mu-law…]
@@ -3637,6 +3638,41 @@ card.addEventListener('click',e=>{if(panelOpen!=='voice')return;const b=e.target
   if(a==='bind'){VC.binding=!VC.binding;sfx('click');renderPanel();return}
   if(a==='toggle'){VC.listen=!VC.listen;vcSave();vcSendListen();sfx('click')}else if(a==='join')return openPanel('join');else if(a==='mute'){VC.muted.add(b.dataset.n);vcSave()}else if(a==='unmute'){VC.muted.delete(b.dataset.n);vcSave()}
   vcUi();renderPanel()});
+
+const roleName=(n,r)=>(r==='admin'?'★ ':r==='mod'?'🛡 ':'')+n;
+const MDT={en:{title:'Moderation',admin:'Admin',mod:'Moderator',ideas:'{n} ideas waiting',openIdeas:'Review ideas',online:'Online now',nobody:'Nobody else is online.',tp:'Teleport',mute:'Mute',m10:'10 min',m60:'1 h',m1d:'1 day',unmute:'Unmute',muted:'muted · {t}',
+  guest:'guest',makeMod:'Make mod',removeMod:'Remove mod',mods:'Moderators',noMods:'No moderators yet.',mutes:'Muted players',noMutes:'Nobody is muted.',inside:'They are inside a building.',far:'Teleported to {n}',noLive:'The live server is not reachable.',
+  youMuted:'A moderator muted your voice chat ({t} left).',youUnmuted:'You can talk again.',not_allowed:'You can’t do that to this player.'},
+ fr:{title:'Modération',admin:'Admin',mod:'Modérateur',ideas:'{n} idées en attente',openIdeas:'Voir les idées',online:'En ligne',nobody:'Personne d’autre n’est en ligne.',tp:'Téléporter',mute:'Couper',m10:'10 min',m60:'1 h',m1d:'1 jour',unmute:'Réactiver',muted:'coupé · {t}',
+  guest:'invité',makeMod:'Nommer modo',removeMod:'Retirer modo',mods:'Modérateurs',noMods:'Pas encore de modérateurs.',mutes:'Joueurs coupés',noMutes:'Personne n’est coupé.',inside:'Il est dans un bâtiment.',far:'Téléporté vers {n}',noLive:'Le serveur live est injoignable.',
+  youMuted:'Un modérateur a coupé ton chat vocal (encore {t}).',youUnmuted:'Tu peux reparler.',not_allowed:'Tu ne peux pas faire ça à ce joueur.'}};
+const md=(k,o)=>{let s=(MDT[lang]&&MDT[lang][k])||MDT.en[k]||k;if(o)for(const q in o)s=s.split('{'+q+'}').join(o[q]);return s};
+function fmtLeft(ms){const s=Math.max(0,Math.round((ms-Date.now())/1000));return s>=3600?Math.round(s/3600)+' h':Math.max(1,Math.round(s/60))+' min'}
+let MOD=null,modBusy=false;
+async function modLoad(){if(modBusy)return;modBusy=true;try{const r=await api('mod.php');if(r.ok&&r.j&&r.j.ok)MOD=r.j;else MOD={error:true}}catch(e){MOD={error:true}}modBusy=false;if(panelOpen==='mod')renderModPanel(true)}
+function modTp(id,name){const p=MP.peers.get(id);if(!p||p.hid){toast(md('inside'));return}const o=p.veh&&p.veh.visible?p.veh.position:p.g.position;if(player.cart!=null)leaveCart();if(player.vehicle)rideToggle();if(INSIDE){exitBuilding()}
+  player.pos.set(o.x+1.4,0,o.z+1.4);collide(player.pos,.35,0);player.vel.set(0,0,0);camFx.focus.copy(player.pos);closePanel();sfx('whoosh');toast(md('far',{n:name}))}
+function renderModPanel(fresh){if(!fresh)modLoad();card.style.setProperty('--c','#3fb0ff');const M=MOD,adm=GP&&GP.role==='admin';
+  let h=`<button class="x" id="pX" aria-label="${esc(t('close'))}">×</button><p class="kick">${esc(GP&&GP.role==='admin'?md('admin'):md('mod'))}</p><h2>🛡️ ${esc(md('title'))}</h2>`;
+  if(!M){card.innerHTML=h+`<p>…</p>`;$('#pX').onclick=closePanel;return}
+  if(M.error){card.innerHTML=h+`<p>${esc(md('noLive'))}</p>`;$('#pX').onclick=closePanel;return}
+  h+=`<div class="fmrow" style="margin-bottom:10px"><span class="fme">💡</span><div class="fmt"><b>${esc(md('ideas',{n:M.ideas}))}</b></div><div class="fmb"><button class="pri" data-md="ideas">${esc(md('openIdeas'))}</button></div></div>`;
+  const mods=new Map(M.mods.map(x=>[x.uid,x]));
+  h+=`<p class="kick">${esc(md('online'))} · ${M.players.length}</p><div class="fmlist">`;
+  const others=M.players.filter(p=>p.id!==MP.id);
+  h+=others.length?others.map(p=>{const muted=p.muted>Date.now(),canMute=p.uid&&p.role!=='admin'&&(adm||p.role!=='mod');
+    return `<div class="fmrow"><span class="fme">${p.role==='admin'?'★':p.role==='mod'?'🛡️':p.uid?'🙂':'👤'}</span><div class="fmt"><b>${esc(p.name)}</b><small>${p.uid?'':esc(md('guest'))}${muted?esc(md('muted',{t:fmtLeft(p.muted)})):''}</small></div><div class="fmb">
+      <button class="ghost" data-md="tp" data-id="${esc(p.id)}" data-n="${esc(p.name)}">📍 ${esc(md('tp'))}</button>
+      ${canMute?(muted?`<button class="pri" data-md="unmute" data-u="${p.uid}">${esc(md('unmute'))}</button>`:`<button class="ghost" data-md="mute" data-u="${p.uid}" data-m="10">🔇 ${esc(md('m10'))}</button><button class="ghost" data-md="mute" data-u="${p.uid}" data-m="60">${esc(md('m60'))}</button><button class="ghost" data-md="mute" data-u="${p.uid}" data-m="1440">${esc(md('m1d'))}</button>`):''}
+      ${adm&&p.uid&&p.role!=='admin'?(p.role==='mod'?`<button class="ghost" data-md="unmod" data-u="${p.uid}">${esc(md('removeMod'))}</button>`:`<button class="ghost" data-md="mkmod" data-u="${p.uid}">🛡️ ${esc(md('makeMod'))}</button>`):''}</div></div>`}).join(''):`<p>${esc(md('nobody'))}</p>`;
+  h+='</div>';
+  h+=`<p class="kick">${esc(md('mutes'))}</p><div class="fmlist">${M.mutes.length?M.mutes.map(x=>`<div class="fmrow"><span class="fme">🔇</span><div class="fmt"><b>${esc(x.name)}</b><small>${esc(fmtLeft(x.until*1000))}</small></div><div class="fmb"><button class="pri" data-md="unmute" data-u="${x.uid}">${esc(md('unmute'))}</button></div></div>`).join(''):`<p><small>${esc(md('noMutes'))}</small></p>`}</div>`;
+  if(adm)h+=`<p class="kick">${esc(md('mods'))}</p><div class="fmlist">${M.mods.length?M.mods.map(x=>`<div class="fmrow"><span class="fme">🛡️</span><div class="fmt"><b>${esc(x.name)}</b></div><div class="fmb"><button class="ghost" data-md="unmod" data-u="${x.uid}">${esc(md('removeMod'))}</button></div></div>`).join(''):`<p><small>${esc(md('noMods'))}</small></p>`}</div>`;
+  card.innerHTML=h;$('#pX').onclick=closePanel}
+card.addEventListener('click',async e=>{if(panelOpen!=='mod')return;const b=e.target.closest('[data-md]');if(!b||b.disabled)return;const a=b.dataset.md;
+  if(a==='ideas'){closePanel();gpOpenUI('review');return}if(a==='tp')return modTp(b.dataset.id,b.dataset.n);
+  b.disabled=true;const uid=+b.dataset.u,body=a==='mute'?{a:'mute',uid,minutes:+b.dataset.m}:a==='unmute'?{a:'unmute',uid}:a==='mkmod'?{a:'role',uid,role:'mod'}:{a:'role',uid,role:''};
+  const r=await api('mod.php',body).catch(()=>null);if(r&&r.j){if(r.j.error)toast(md(r.j.error));else{MOD=r.j;sfx('click')}}renderModPanel(true)});
 
 function tick(){
   const dt=Math.min(clock.getDelta(),.05);time+=dt;frame++;U.uTime.value=time;

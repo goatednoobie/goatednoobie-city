@@ -74,11 +74,25 @@ function gp_earn(int $uid, int $coins, string $reason): int {
     if ($coins > 0) { gp_count_add($uid, 'earned', gp_today(), $coins); gp_add($uid, $coins, $reason); }
     return $coins;
 }
-function gp_is_mod(?array $u): bool {
-    if (!$u) return false; $mods = gn_config()['mods'] ?? ['kick:goatednoobie'];
-    foreach ($mods as $m) { $m = strtolower((string)$m); if ($m === (string)$u['id'] || $m === strtolower($u['provider'] . ':' . $u['name'])) return true; }
+// Roles: admins come from gn-config.php ('admins', default the streamer's Kick account) and can
+// name moderators in the game; 'mods' in the config are moderators too.
+function gp_roles_table(): void { gp_db()->exec('CREATE TABLE IF NOT EXISTS roles (uid INT PRIMARY KEY, role ' . (gn_is_mysql() ? 'VARCHAR(16)' : 'TEXT') . ' NOT NULL, by_uid INT NOT NULL, at INT NOT NULL)'); }
+function gp_cfg_has(string $key, array $def, array $u): bool {
+    foreach ((gn_config()[$key] ?? $def) as $m) { $m = strtolower((string)$m); if ($m === (string)$u['id'] || $m === strtolower($u['provider'] . ':' . $u['name'])) return true; }
     return false;
 }
+function gp_role(?array $u): string {
+    if (!$u) return '';
+    if (gp_cfg_has('admins', ['kick:goatednoobie'], $u)) return 'admin';
+    if (gp_cfg_has('mods', [], $u)) return 'mod';
+    gp_roles_table(); $q = gp_db()->prepare('SELECT role FROM roles WHERE uid=?'); $q->execute([$u['id']]); $r = $q->fetchColumn();
+    return in_array($r, ['admin', 'mod'], true) ? $r : '';
+}
+function gp_is_mod(?array $u): bool { return gp_role($u) !== ''; }
+function gp_is_admin(?array $u): bool { return gp_role($u) === 'admin'; }
+// server mutes for voice chat
+function gp_mutes_table(): void { gp_db()->exec('CREATE TABLE IF NOT EXISTS voice_mutes (uid INT PRIMARY KEY, until INT NOT NULL, by_uid INT NOT NULL, at INT NOT NULL)'); }
+function gp_muted_until(int $uid): int { gp_mutes_table(); $q = gp_db()->prepare('SELECT until FROM voice_mutes WHERE uid=?'); $q->execute([$uid]); $t = (int)$q->fetchColumn(); return $t > time() ? $t : 0; }
 function gp_owned(int $uid): array {
     $c = gp_cat(); $own = [];
     foreach ($c['items'] as $id => $it) if (($it['price'] ?? null) === 0) $own[] = $id;
@@ -103,7 +117,7 @@ function gp_state(array $u): array {
     $q = gp_db()->prepare('SELECT id, text, status, reward, note, at FROM gp_ideas WHERE uid=? ORDER BY id DESC LIMIT 20'); $q->execute([$uid]);
     return ['ok' => true, 'coins' => $w['coins'], 'xp' => $w['xp'], 'earned' => $w['earned'], 'spent' => $w['spent'], 'tier' => min(count($c['tiers']), intdiv($w['xp'], $per)),
         'claimed' => $claimed, 'owned' => gp_owned($uid), 'loadout' => gp_loadout($uid, $w), 'ledger' => array_map(fn($r) => ['a' => (int)$r['amount'], 'r' => $r['reason'], 't' => (int)$r['at']], $ledger),
-        'missions' => $miss, 'today' => gp_count_get($uid, 'earned', gp_today()), 'cap' => (int)$c['dailyCap'], 'ideas' => $q->fetchAll(PDO::FETCH_ASSOC), 'mod' => gp_is_mod($u)];
+        'missions' => $miss, 'today' => gp_count_get($uid, 'earned', gp_today()), 'cap' => (int)$c['dailyCap'], 'ideas' => $q->fetchAll(PDO::FETCH_ASSOC), 'mod' => gp_is_mod($u), 'role' => gp_role($u)];
 }
 
 
