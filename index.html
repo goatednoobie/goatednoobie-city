@@ -272,6 +272,33 @@ body:has(#gp:not([hidden])) #fx{display:none}
 .gprev{border:1px solid #ffffff12;border-radius:16px;padding:14px}.gprev>div{display:flex;gap:8px;align-items:center;margin-top:8px}.gprev input{background:#0006;color:#fff;border:1px solid #ffffff22;border-radius:10px;padding:7px 10px}
 @media (max-width:600px){.gphead h2{font-size:24px}.gptier{flex-basis:112px}.gpgrid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.gpt{padding:8px 10px}}
 @media (prefers-reduced-motion:reduce){.gpcard::before,.gplvl .gpbar em{animation:none}}
+/* GNPASS v3: game-menu layout like the Locker — sidebar tabs on the left, stats on top, content panel on the right */
+#gp{padding:18px;background:radial-gradient(900px 600px at 30% 40%,#5a2d9a55,transparent 70%),linear-gradient(180deg,#1c0e33f2,#0c0617f7);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.gpcard{width:min(1180px,100%);height:min(820px,100%);max-height:100%;display:grid;grid-template-columns:236px 1fr;grid-template-rows:auto auto 1fr;grid-template-areas:"head head" "side top" "side body";gap:14px;padding:16px;
+  background:none;border:0;box-shadow:none;border-radius:0;overflow:visible}
+.gpcard::before{display:none}
+.gphead{grid-area:head;padding:0 4px;display:flex;align-items:center;gap:14px}
+.gphead h2{font:30px Lalezar,Cairo,sans-serif;color:#fff;background:none;-webkit-text-fill-color:#fff;text-shadow:0 3px 0 #0006;margin:0}.gpk{color:#ffc21a;letter-spacing:4px}
+#gp .gphead .x{position:static;margin-left:auto;width:44px;height:44px;border-radius:14px;background:#ffffff14;border:1px solid #ffffff22}
+#gpTabs{grid-area:side;flex-direction:column;align-self:start;gap:8px;margin:0;padding:10px;border-radius:20px;background:#1d0f33e6;border:1px solid #ffffff1a;box-shadow:0 20px 50px #0008;overflow:visible}
+.gpslide{display:none}
+.gpt{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border-radius:14px;border:1px solid transparent;background:#ffffff0d;color:#ffffffd0;font:800 16px Cairo,sans-serif;text-align:left;transition:background .2s,transform .15s,color .2s}
+.gpt em{font-size:21px;width:28px;text-align:center}.gpt:hover{background:#ffffff1a;color:#fff;transform:translateX(3px)}
+.gpt.on{background:linear-gradient(135deg,#9b5cff,#6b34e0);color:#fff;border-color:#c9a7ff88;box-shadow:0 6px 20px #7a3cff66}
+#gpTop{grid-area:top;margin:0;padding:12px 16px;gap:16px;border-radius:20px;background:#1d0f33e6;border:1px solid #ffffff1a;flex-wrap:nowrap}
+.gpcoin{background:#0000004d;border:1px solid #ffc21a55;border-radius:14px;padding:6px 16px 6px 8px}
+.gpring::after{background:#1d0f33}
+#gpBody{grid-area:body;min-height:0;overflow:auto;padding:16px 18px 20px;border-radius:20px;background:#1d0f33e6;border:1px solid #ffffff1a;box-shadow:0 20px 50px #0008}
+#gpBody h4{margin:4px 0 12px;font:20px Lalezar,Cairo,sans-serif;letter-spacing:.5px;text-transform:none;color:#fff}#gpBody h4::after{background:linear-gradient(90deg,#ffffff22,transparent)}
+.gpi,.gptier{background:linear-gradient(180deg,#3a2466,#241443);border:2px solid color-mix(in srgb,var(--r) 55%,#ffffff22);border-radius:16px}
+.gpi::before{display:none}.gpi:hover,.gptier:hover{transform:translateY(-3px);box-shadow:0 10px 22px #0008}
+.gpi .gprar{display:inline-block;margin-top:2px;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--r) 22%,transparent)}
+.gpm{background:#ffffff0a;border:1px solid #ffffff12;border-radius:16px}.gphow div{background:#ffffff0a;border-radius:12px}
+.gpbank div{background:#ffffff0a;border:1px solid #ffffff12;border-radius:16px}.gpbank div:first-child{background:linear-gradient(140deg,#ffc21a2a,#ffffff08)}
+.gpled div{background:#ffffff08;border-radius:12px}
+@media (max-width:820px){#gp{padding:8px}.gpcard{grid-template-columns:1fr;grid-template-rows:auto auto auto 1fr;grid-template-areas:"head" "top" "side" "body";gap:10px;padding:8px}
+  #gpTabs{flex-direction:row;overflow-x:auto;padding:6px;scrollbar-width:none}.gpt{width:auto;flex:0 0 auto;padding:9px 12px;font-size:13px}.gpt em{font-size:17px;width:auto}.gpt:hover{transform:none}
+  #gpTop{flex-wrap:wrap;padding:10px}.gphead h2{font-size:22px}}
 .hb.gpbtn{background:linear-gradient(135deg,#ffc21a,#ff8a1a);color:#24132a;font-weight:900;display:inline-flex;align-items:center;gap:5px}.hb.gpbtn.pop,#gpCoins.pop{animation:gpp .5s}@keyframes gpp{40%{transform:scale(1.25)}}
 #insp{position:fixed;inset:0;z-index:38;background:radial-gradient(120% 90% at 50% 58%,#3d2a44 0,#1a1020 55%,#0c070f 100%);color:#fff;touch-action:none;-webkit-user-select:none;user-select:none}
 #inspCv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}#inspCv:active{cursor:grabbing}
