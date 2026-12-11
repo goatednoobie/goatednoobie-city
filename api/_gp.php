@@ -44,11 +44,49 @@ function gp_spend(int $uid, int $amount, string $reason): bool {
 // add (or take, negative) coins; earning also gives pass XP
 function gp_add(int $uid, int $amount, string $reason, bool $xp = true): void {
     if ($amount === 0) return; $db = gp_db(); gp_wallet($uid);
-    if ($amount > 0) $db->prepare('UPDATE gp_wallet SET coins=coins+?, earned=earned+?, xp=xp+?, updated=? WHERE uid=?')->execute([$amount, $amount, $xp ? $amount : 0, time(), $uid]);
+    if ($amount > 0) $db->prepare('UPDATE gp_wallet SET coins=coins+?, earned=earned+?, xp=xp+?, updated=? WHERE uid=?')->execute([$amount, $amount, $xp ? $amount * gp_xp_mult($uid) : 0, time(), $uid]);
     else $db->prepare('UPDATE gp_wallet SET coins=coins+?, spent=spent-?, updated=? WHERE uid=?')->execute([$amount, $amount, time(), $uid]);
     $db->prepare('INSERT INTO gp_ledger (uid, amount, reason, at) VALUES (?,?,?,?)')->execute([$uid, $amount, substr($reason, 0, 120), time()]);
 }
 function gp_today(): string { return gmdate('Y-m-d'); }
+// ---------- Lucky Wheel: one free spin a day per account (the day turns at midnight in Morocco) ----------
+// The order is the order of the slices on the wheel; w = weight (out of 100).
+const GP_WHEEL = [['id' => 'c50', 'w' => 26], ['id' => 'xp2', 'w' => 15], ['id' => 'c100', 'w' => 20], ['id' => 'outfit', 'w' => 10],
+    ['id' => 'c250', 'w' => 9], ['id' => 'tier', 'w' => 12], ['id' => 'c500', 'w' => 5], ['id' => 'skin', 'w' => 3]];
+const GP_WHEEL_SKIN = 'skin_lucky', GP_XP2_SECS = 1800;
+function gp_wheel_tz(): DateTimeZone { return new DateTimeZone('Africa/Casablanca'); }
+function gp_wheel_day(): string { return (new DateTime('now', gp_wheel_tz()))->format('Y-m-d'); }
+function gp_wheel_next(): int { $d = new DateTime('tomorrow', gp_wheel_tz()); return $d->getTimestamp(); }
+function gp_wheel_table(): void { static $done = false; if ($done) return; $done = true;
+    gp_db()->exec('CREATE TABLE IF NOT EXISTS gp_wheel (uid INT NOT NULL, day VARCHAR(10) NOT NULL, seg INT NOT NULL, prize VARCHAR(16) NOT NULL, item VARCHAR(40) NOT NULL, amount INT NOT NULL, at INT NOT NULL, PRIMARY KEY (uid, day))'); }
+// double XP: "until" timestamp kept in gp_count (k=xp2, period=boost)
+function gp_xp_until(int $uid): int { return gp_count_get($uid, 'xp2', 'boost'); }
+function gp_xp_mult(int $uid): int { static $m = []; if (!isset($m[$uid])) $m[$uid] = gp_xp_until($uid) > time() ? 2 : 1; return $m[$uid]; }
+function gp_wheel_state(int $uid): array {
+    gp_wheel_table(); $q = gp_db()->prepare('SELECT seg, prize, item, amount, at FROM gp_wheel WHERE uid=? AND day=?'); $q->execute([$uid, gp_wheel_day()]); $r = $q->fetch(PDO::FETCH_ASSOC);
+    return ['spun' => (bool)$r, 'last' => $r ? ['seg' => (int)$r['seg'], 'prize' => $r['prize'], 'item' => $r['item'], 'amount' => (int)$r['amount']] : null, 'next' => gp_wheel_next(), 'xp2' => max(0, gp_xp_until($uid))];
+}
+// called inside the GNPASS transaction; returns the result or null when today's spin is already used
+function gp_wheel_spin(int $uid): ?array {
+    gp_wheel_table(); $day = gp_wheel_day();
+    $q = gp_db()->prepare('SELECT 1 FROM gp_wheel WHERE uid=? AND day=?'); $q->execute([$uid, $day]); if ($q->fetchColumn()) return null;
+    $tot = array_sum(array_column(GP_WHEEL, 'w')); $r = random_int(1, $tot); $seg = 0;
+    foreach (GP_WHEEL as $i => $s) { $r -= $s['w']; if ($r <= 0) { $seg = $i; break; } }
+    $prize = GP_WHEEL[$seg]['id']; $item = ''; $amount = 0; $c = gp_cat(); $own = array_flip(gp_owned($uid));
+    if ($prize === 'skin' && isset($own[GP_WHEEL_SKIN])) { $prize = 'c500'; $seg = array_search('c500', array_column(GP_WHEEL, 'id'), true); }   // already has it: the jackpot instead
+    if ($prize === 'outfit') {
+        $pool = []; foreach ($c['items'] as $id => $it) if (in_array($it['slot'] ?? '', ['top', 'bottom', 'shoes', 'hat', 'back'], true) && empty($it['award']) && ($it['price'] ?? null) !== 0 && !isset($own[$id])) $pool[] = $id;
+        if ($pool) $item = $pool[random_int(0, count($pool) - 1)]; else { $prize = 'c250'; $seg = array_search('c250', array_column(GP_WHEEL, 'id'), true); }
+    }
+    if (!gp_ignore_insert('gp_wheel', ['uid', 'day', 'seg', 'prize', 'item', 'amount', 'at'], [$uid, $day, $seg, $prize, '', 0, time()])) return null;   // a parallel spin got there first
+    if ($prize[0] === 'c') { $amount = (int)substr($prize, 1); gp_add($uid, $amount, 'lucky wheel'); }
+    elseif ($prize === 'xp2') { $until = max(time(), gp_xp_until($uid)) + GP_XP2_SECS; gp_count_set($uid, 'xp2', 'boost', $until); $amount = $until; }
+    elseif ($prize === 'tier') { $amount = (int)$c['xpPerTier']; gp_db()->prepare('UPDATE gp_wallet SET xp=xp+?, updated=? WHERE uid=?')->execute([$amount, time(), $uid]); }
+    elseif ($prize === 'outfit') gp_ignore_insert('gp_owned', ['uid', 'item', 'at'], [$uid, $item, time()]);
+    elseif ($prize === 'skin') { $item = GP_WHEEL_SKIN; gp_ignore_insert('gp_owned', ['uid', 'item', 'at'], [$uid, $item, time()]); }
+    gp_db()->prepare('UPDATE gp_wheel SET seg=?, prize=?, item=?, amount=? WHERE uid=? AND day=?')->execute([$seg, $prize, $item, $amount, $uid, $day]);
+    return ['seg' => $seg, 'prize' => $prize, 'item' => $item, 'amount' => $amount];
+}
 function gp_week(): string { return gmdate('o-\WW'); }
 function gp_count_get(int $uid, string $k, string $p): int { $q = gp_db()->prepare('SELECT n FROM gp_count WHERE uid=? AND k=? AND period=?'); $q->execute([$uid, $k, $p]); return (int)$q->fetchColumn(); }
 function gp_count_add(int $uid, string $k, string $p, int $by = 1): int {
@@ -131,7 +169,7 @@ function gp_state(array $u): array {
     $q = gp_db()->prepare('SELECT id, text, status, reward, note, at FROM gp_ideas WHERE uid=? ORDER BY id DESC LIMIT 20'); $q->execute([$uid]);
     return ['ok' => true, 'coins' => $w['coins'], 'xp' => $w['xp'], 'earned' => $w['earned'], 'spent' => $w['spent'], 'tier' => min(count($c['tiers']), intdiv($w['xp'], $per)),
         'claimed' => $claimed, 'owned' => gp_owned($uid), 'loadout' => gp_loadout($uid, $w), 'ledger' => array_map(fn($r) => ['a' => (int)$r['amount'], 'r' => $r['reason'], 't' => (int)$r['at']], $ledger),
-        'missions' => $miss, 'today' => gp_count_get($uid, 'earned', gp_today()), 'cap' => (int)$c['dailyCap'], 'ideas' => $q->fetchAll(PDO::FETCH_ASSOC), 'mod' => gp_is_mod($u), 'role' => gp_role($u)];
+        'missions' => $miss, 'wheel' => gp_wheel_state($uid), 'today' => gp_count_get($uid, 'earned', gp_today()), 'cap' => (int)$c['dailyCap'], 'ideas' => $q->fetchAll(PDO::FETCH_ASSOC), 'mod' => gp_is_mod($u), 'role' => gp_role($u)];
 }
 
 

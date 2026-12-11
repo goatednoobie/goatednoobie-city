@@ -18,7 +18,7 @@ if ($method === 'GET') {
 }
 $b = gn_require_post();
 if (!$u) gn_json(['error' => 'signed_out'], 401);
-$uid = $u['id']; $c = gp_cat(); $a = (string)($b['a'] ?? ''); $got = 0; $msg = null; $t = (string)($b['type'] ?? '');
+$uid = $u['id']; $c = gp_cat(); $a = (string)($b['a'] ?? ''); $got = 0; $msg = null; $spin = null; $t = (string)($b['type'] ?? '');
 // Rate limit: at most 90 GNPASS writes a minute per account.
 if (!gp_rate($uid, 'rq', 90)) gn_json(['error' => 'slow_down'], 429);
 // Slow look-ups at the live server happen before the transaction, so the write lock is held briefly.
@@ -96,6 +96,8 @@ try {
         if ($n < 1 || $n > count($c['tiers']) || intdiv($w['xp'], (int)$c['xpPerTier']) < $n) $msg = 'locked';
         elseif (!gp_ignore_insert('gp_once', ['uid', 'k', 'at'], [$uid, 'tier:' . $n, time()])) $msg = 'claimed';
         else { $r = $c['tiers'][$n - 1]; if (!empty($r['coins'])) gp_add($uid, (int)$r['coins'], 'pass tier ' . $n, false); if (!empty($r['item'])) gp_ignore_insert('gp_owned', ['uid', 'item', 'at'], [$uid, $r['item'], time()]); }
+    } elseif ($a === 'spin') {
+        $spin = gp_wheel_spin($uid); if (!$spin) $msg = 'spun';
     } elseif ($a === 'buy') {
         $id = (string)($b['item'] ?? ''); $it = $c['items'][$id] ?? null;
         if (!$it || !is_int($it['price'] ?? null) || $it['price'] <= 0) $msg = 'not_for_sale';
@@ -136,5 +138,5 @@ try {
     error_log('gn gnpass: ' . $e->getMessage()); gn_json(['error' => 'server'], 500);
 }
 if ($a === 'equip' || $a === 'drop') gp_tell_look($uid);
-$out = gp_state($u); $out['got'] = $got; if ($msg) $out['msg'] = $msg;
+$out = gp_state($u); $out['got'] = $got; if ($msg) $out['msg'] = $msg; if (!empty($spin)) $out['spin'] = $spin;
 gn_json($out);

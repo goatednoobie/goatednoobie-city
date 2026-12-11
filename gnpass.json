@@ -234,6 +234,17 @@
     "ar": "بطل الشات"
    }
   },
+  "skin_lucky": {
+   "slot": "skin",
+   "price": null,
+   "rarity": "legend",
+   "award": "wheel",
+   "n": {
+    "en": "Jackpot",
+    "fr": "Jackpot",
+    "ar": "الجاكبوت"
+   }
+  },
   "skin_gold": {
    "slot": "skin",
    "price": null,
