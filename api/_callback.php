@@ -10,7 +10,7 @@ $popup = is_array($o) && !empty($o['popup']);
 
 function gn_finish(bool $ok, bool $popup, string $msg = ''): never {
     header('Cache-Control: no-store');
-    if (!$popup) { header('Location: /' . ($ok ? '?joined=1' : '?join_error=1'), true, 302); exit; }
+    if (!$popup) { $nx = (string)($GLOBALS['o']['next'] ?? ''); header('Location: ' . ($ok && $nx === '/api/kickbot.php' ? $nx : '/' . ($ok ? '?joined=1' : '?join_error=1')), true, 302); exit; }
     header('Content-Type: text/html; charset=utf-8');
     $payload = json_encode(['gnLogin' => $ok, 'err' => $msg]);
     echo '<!DOCTYPE html><meta charset="utf-8"><title>GoatedNoobie City</title><body style="background:#140a26;color:#fff;font:600 16px system-ui;display:grid;place-items:center;height:100vh;margin:0">'

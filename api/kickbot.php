@@ -5,7 +5,15 @@ require __DIR__ . '/_kickbot.php';
 gn_session();
 $u = gn_user();
 header('Cache-Control: no-store');
-if (!gp_is_admin($u)) { http_response_code(403); header('Content-Type: text/plain; charset=utf-8'); echo 'Sign in on goatednoobie.live with the broadcaster or an admin account first.'; exit; }
+if (!gp_is_admin($u)) {
+    http_response_code($u ? 403 : 401); header('Content-Type: text/html; charset=utf-8');
+    $who = $u ? 'You are signed in as <b>' . htmlspecialchars((string)($u['name'] ?? '?'), ENT_QUOTES) . '</b>, which is not the broadcaster or an admin.' : 'Sign in with your <b>goatednoobie</b> Kick account to set up the chat bot.';
+    echo '<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GoatedNoobie Kick bot</title><body style="margin:0;background:#140a26;color:#fff;font:16px/1.5 system-ui;display:grid;place-items:center;min-height:100vh"><div style="max-width:460px;padding:24px;text-align:center">'
+       . '<h1 style="margin:0 0 10px">🐐 Kick chat bot</h1><p>' . $who . '</p>'
+       . ($u ? '<p><a href="#" onclick="fetch(\'/api/logout.php\',{method:\'POST\',headers:{\'X-GN\':\'1\',\'Content-Type\':\'application/json\'},body:\'{}\'}).then(function(){location.reload()});return false" style="color:#ffd23f">Sign out</a> first, then sign in with your goatednoobie account.</p>' : '')
+       . '<a href="/api/login.php?p=kick&amp;next=kickbot" style="display:inline-block;margin-top:10px;background:#53fc18;color:#0b1a05;font-weight:800;padding:12px 20px;border-radius:12px;text-decoration:none">Sign in with Kick</a></div>';
+    exit;
+}
 $msg = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!hash_equals((string)($_SESSION['kbcsrf'] ?? ''), (string)($_POST['csrf'] ?? ''))) { http_response_code(400); exit('Bad request'); }
