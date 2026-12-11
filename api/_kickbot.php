@@ -315,6 +315,13 @@ function kb_events_check(): void {
     kb_update('kickbot.json', function ($o) { $o['events_v'] = KB_EVENTS_V; return $o; });
     kb_subscribe();
 }
+// one-time test celebrations sent from the repo: api/subtest.json {"id","at","kind","name","count"} plays once, at or after "at"
+function kb_subtest_check(): void {
+    $f = __DIR__ . '/subtest.json'; if (!is_file($f)) return;
+    $j = json_decode((string)@file_get_contents($f), true); if (!is_array($j) || empty($j['id']) || time() < (int)($j['at'] ?? 0) || time() > (int)($j['at'] ?? 0) + 900) return;
+    $go = false; kb_update('kickbot.json', function ($o) use ($j, &$go) { if (($o['subtest_id'] ?? '') === $j['id']) return $o; $o['subtest_id'] = $j['id']; $go = true; return $o; });
+    if ($go) kb_sub_push(['kind' => (string)($j['kind'] ?? 'gift'), 'name' => (string)($j['name'] ?? 'GoatedNoobie'), 'count' => (int)($j['count'] ?? 5), 'months' => (int)($j['months'] ?? 1)]);
+}
 function kb_fame_push(): void {
     $d = kb_fame_data(); kb_write('chatfame.json', $d + ['t' => time()]);
     if (!function_exists('curl_init')) return;
