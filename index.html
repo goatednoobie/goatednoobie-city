@@ -1307,18 +1307,41 @@ let avSkinRes=null;function avSkinShared(){if(avSkinRes)return avSkinRes;const a
   const st=new THREE.Shape();for(let k=0;k<16;k++){const a=k/16*Math.PI*2,r=k%2?.055:.11;k?st.lineTo(Math.cos(a)*r,Math.sin(a)*r):st.moveTo(r,0)}st.closePath();   // 8-point zellige star
   const bolt=(seed)=>{const pts=[];let x=0,z=0;for(let k=0;k<=7;k++){pts.push(new THREE.Vector3(x,k*.3,z));x+=(Math.sin(seed*13.1+k*7.7))*.14;z+=(Math.cos(seed*5.3+k*3.1))*.14}
     return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'catmullrom',0),24,.018,4,false)};
-  avSkinRes={star:new THREE.ExtrudeGeometry(st,{depth:.025,bevelEnabled:false}).translate(0,0,-.012),dust:new THREE.OctahedronGeometry(.035,0),aura:new THREE.CylinderGeometry(.62,.62,2.3,32,1,true).translate(0,1.15,0),
+  const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t};
+  const bandT=cv(512,64,(g,w,h)=>{g.clearRect(0,0,w,h);const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#fff3b0');gr.addColorStop(.5,'#ffb81c');gr.addColorStop(1,'#a85d00');
+    g.fillStyle='rgba(120,60,0,.55)';g.fillRect(0,8,w,h-16);g.strokeStyle=gr;g.lineWidth=7;g.beginPath();g.moveTo(0,6);g.lineTo(w,6);g.moveTo(0,h-6);g.lineTo(w,h-6);g.stroke();   // gold rims
+    g.lineWidth=3;g.strokeStyle='#ffd24a';g.beginPath();for(let x=-48;x<w+48;x+=24){g.moveTo(x,10);g.lineTo(x+44,h-10);g.moveTo(x+44,10);g.lineTo(x,h-10)}g.stroke();               // zellige lattice
+    g.fillStyle='#fff6c8';for(let x=12;x<w;x+=64){g.beginPath();g.moveTo(x,h/2-9);g.lineTo(x+9,h/2);g.lineTo(x,h/2+9);g.lineTo(x-9,h/2);g.fill()}});
+  bandT.wrapS=THREE.RepeatWrapping;bandT.repeat.set(5,1);
+  const glowT=cv(256,64,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(255,190,40,0)');gr.addColorStop(.5,'rgba(255,215,90,.9)');gr.addColorStop(1,'rgba(255,190,40,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);
+    for(let k=0;k<260;k++){g.fillStyle=`rgba(255,${230+Math.random()*25|0},${140+Math.random()*100|0},${Math.random()})`;g.fillRect(Math.random()*w,h*.2+Math.random()*h*.6,1.5,1.5)}});
+  glowT.wrapS=THREE.RepeatWrapping;
+  const sparkT=cv(128,128,(g,w)=>{const c=w/2,gr=g.createRadialGradient(c,c,0,c,c,c);gr.addColorStop(0,'rgba(255,250,220,1)');gr.addColorStop(.12,'rgba(255,215,90,.9)');gr.addColorStop(.4,'rgba(255,170,20,.15)');gr.addColorStop(1,'rgba(255,170,20,0)');
+    g.fillStyle=gr;g.fillRect(0,0,w,w);g.fillStyle='#fff6d0';g.beginPath();g.moveTo(c,2);g.quadraticCurveTo(c,c,w-2,c);g.quadraticCurveTo(c,c,c,w-2);g.quadraticCurveTo(c,c,2,c);g.quadraticCurveTo(c,c,c,2);g.fill()});   // 4-point sparkle
+  const swirlT=cv(256,256,(g,w)=>{const c=w/2;const gr=g.createRadialGradient(c,c,0,c,c,c);gr.addColorStop(0,'rgba(255,220,120,.55)');gr.addColorStop(.6,'rgba(255,170,30,.25)');gr.addColorStop(1,'rgba(255,170,30,0)');g.fillStyle=gr;g.fillRect(0,0,w,w);
+    g.strokeStyle='rgba(255,230,140,.95)';g.lineCap='round';for(let k=0;k<5;k++){g.lineWidth=4-k*.5;g.beginPath();g.arc(c,c,30+k*20,k*1.3,k*1.3+Math.PI*1.3);g.stroke()}
+    for(let k=0;k<220;k++){const a=Math.random()*6.28,r=Math.random()*c*.95;g.fillStyle=`rgba(255,240,170,${Math.random()})`;g.fillRect(c+Math.cos(a)*r,c+Math.sin(a)*r,1.6,1.6)}});
+  const st6=new THREE.Shape();for(let k=0;k<12;k++){const a=k/12*Math.PI*2+Math.PI/2,r=k%2?.055:.1;k?st6.lineTo(Math.cos(a)*r,Math.sin(a)*r):st6.moveTo(Math.cos(a)*r,Math.sin(a)*r)}st6.closePath();
+  const goldStar=new THREE.MeshStandardMaterial({color:'#ffc12e',emissive:'#ff9d00',emissiveIntensity:.9,metalness:.6,roughness:.3});
+  avSkinRes={band:new THREE.CylinderGeometry(.78,.78,.13,72,1,true),bandGlow:new THREE.CylinderGeometry(.8,.8,.3,72,1,true),star6:new THREE.ExtrudeGeometry(st6,{depth:.03,bevelEnabled:true,bevelThickness:.01,bevelSize:.008,bevelSegments:1}).translate(0,0,-.015),swirl:new THREE.CircleGeometry(.95,48).rotateX(-Math.PI/2),
+    bandM:new THREE.MeshBasicMaterial({map:bandT,transparent:true,side:THREE.DoubleSide,depthWrite:false}),bandGM:new THREE.MeshBasicMaterial({map:glowT,transparent:true,opacity:.75,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,depthWrite:false}),goldStar,
+    sparkM:new THREE.SpriteMaterial({map:sparkT,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}),swirlM:new THREE.MeshBasicMaterial({map:swirlT,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}),
+    star:new THREE.ExtrudeGeometry(st,{depth:.025,bevelEnabled:false}).translate(0,0,-.012),dust:new THREE.OctahedronGeometry(.035,0),aura:new THREE.CylinderGeometry(.62,.62,2.3,32,1,true).translate(0,1.15,0),
     grain:new THREE.TetrahedronGeometry(.045,0),streak:new THREE.TorusGeometry(.55,.012,4,40,Math.PI*.9),bolts:[0,1,2,3,4,5].map(bolt),spark:new THREE.SphereGeometry(.035,8,6),ring:new THREE.TorusGeometry(.7,.025,8,48),
     flame:new THREE.ConeGeometry(.11,.5,8,1,true).translate(0,.25,0),flameIn:new THREE.ConeGeometry(.06,.32,8,1,true).translate(0,.16,0),disc:new THREE.CircleGeometry(.75,40).rotateX(-Math.PI/2),
     gold:glow('#ffc21a',2.6),goldA:add('#ffd86b',.12),goldD:add('#fff2a8',.9),sand:new THREE.MeshLambertMaterial({color:'#e8c27a',emissive:'#6b4a1a',flatShading:true}),sandS:add('#f3d9a0',.45),
     volt:add('#9fe8ff',1),voltCore:add('#ffffff',1),voltRing:add('#4fc8ff',.6),fBlue:add('#2f7bff',.75),fCyan:add('#8ff4ff',.85),fDisc:add('#1f5cff',.22),ember:add('#bff8ff',.9)};return avSkinRes}
 const SKIN_FX={
   // Sultan's Treasure: two rings of golden zellige stars turning in opposite directions, rising gold dust, a soft golden aura
-  skin_gold(root,R){const aura=new THREE.Mesh(R.aura,R.goldA);root.add(aura);const rings=[[.75,.55,6],[.62,1.65,6]].map(([r,y,n],ri)=>{const g=new THREE.Group();g.position.y=y;g.rotation.x=ri?.25:-.2;root.add(g);
-      for(let k=0;k<n;k++){const m=new THREE.Mesh(R.star,R.gold),a=k/n*Math.PI*2;m.position.set(Math.cos(a)*r,0,Math.sin(a)*r);m.lookAt(0,0,0);g.add(m)}return g});
-    const dust=[...Array(10)].map(()=>{const m=new THREE.Mesh(R.dust,R.goldD);root.add(m);return m});
-    return t=>{rings[0].rotation.y=t*.9;rings[1].rotation.y=-t*1.2;rings.forEach((g,i)=>g.children.forEach((m,k)=>m.rotation.z=t*2+k));aura.material.opacity=.035+.025*Math.sin(t*2);
-      dust.forEach((m,k)=>{const p=(t*.3+k/10)%1,a=k*2.4+t*.5;m.position.set(Math.cos(a)*.5,p*2.3,Math.sin(a)*.5);m.scale.setScalar(Math.sin(p*Math.PI)*1.4+.05);m.rotation.y=t*3})}},
+  skin_gold(root,R){const bands=[[1.12,.2,1.1],[.42,.24,-.85]].map(([y,tilt,sp])=>{const tg=new THREE.Group();tg.position.y=y;tg.rotation.set(.12,0,tilt);root.add(tg);const spin=new THREE.Group();tg.add(spin);
+      spin.add(new THREE.Mesh(R.band,R.bandM),new THREE.Mesh(R.bandGlow,R.bandGM));
+      for(let k=0;k<8;k++){const m=new THREE.Mesh(R.star6,R.goldStar),a=k/8*Math.PI*2;m.position.set(Math.cos(a)*.81,0,Math.sin(a)*.81);m.lookAt(Math.cos(a)*2,0,Math.sin(a)*2);spin.add(m)}return{spin,sp}});
+    const sw=new THREE.Mesh(R.swirl,R.swirlM);sw.position.y=.015;root.add(sw);
+    const sparks=[...Array(10)].map((_,k)=>{const sp=new THREE.Sprite(R.sparkM);const a=k*2.399,r=.85+(k%3)*.22;sp.position.set(Math.cos(a)*r,.25+(k*.37)%2.2,Math.sin(a)*r);sp.userData.b=.16+(k%4)*.06;root.add(sp);return sp});
+    const dust=[...Array(12)].map(()=>{const m=new THREE.Mesh(R.dust,R.goldD);root.add(m);return m});
+    return t=>{bands.forEach(b=>{b.spin.rotation.y=t*b.sp});sw.rotation.y=-t*.8;R.bandGM.map.offset.x=-t*.15;
+      sparks.forEach((sp,k)=>{const f=Math.max(0,Math.sin(t*2.2+k*1.9));sp.scale.setScalar(sp.userData.b*(.25+f))});
+      dust.forEach((m,k)=>{const p=(t*.28+k/12)%1,a=k*2.4+t*1.4,r=.8-p*.25;m.position.set(Math.cos(a)*r,p*2.3,Math.sin(a)*r);m.scale.setScalar(Math.sin(p*Math.PI)*1.2+.05);m.rotation.y=t*3})}},
   // Sahara Storm: a sand tornado spinning up around the character with wind streaks
   skin_chrome(root,R){const grains=[...Array(30)].map(()=>{const m=new THREE.Mesh(R.grain,R.sand);root.add(m);return m}),streaks=[0,1,2,3].map(k=>{const m=new THREE.Mesh(R.streak,R.sandS);m.rotation.x=Math.PI/2;root.add(m);return m});
     return t=>{grains.forEach((m,k)=>{const p=(t*.35+k/30)%1,a=t*4+k*.9,r=.35+p*.75;m.position.set(Math.cos(a)*r,p*2.4,Math.sin(a)*r);m.rotation.set(t*5+k,t*3,0);m.scale.setScalar(.6+(k%3)*.35)});
@@ -1855,7 +1878,7 @@ function updateDay(dt){if(timeMode==='auto'&&introDone)dayP=(dayP+dt/240)%1;let 
   const k=smooth(0,1,(dayP-a[0])/Math.max(1e-4,b[0]-a[0])),A=PRE[a[1]],B=PRE[b[1]];
   cur.l.lerpColors(A.l,B.l,k);cur.s.lerpColors(A.s,B.s,k);cur.fa.lerpColors(A.fa,B.fa,k);cur.fb.lerpColors(A.fb,B.fb,k);cur.li=lerp(A.li,B.li,k);cur.n=lerp(A.n,B.n,k);cur.f=lerp(A.f,B.f,k);nightF=lerp(A.night,B.night,k);
   KL.f+=((KL.live?1:0)-KL.f)*Math.min(1,dt*.6);
-  if(KL.f>.002){cur.fa.lerp(KG.a,.7*KL.f);cur.fb.lerp(KG.b,.6*KL.f);cur.l.lerp(KG.l,.32*KL.f);cur.s.lerp(KG.s,.3*KL.f)}
+  if(KL.f>.002){const pu=.93+.07*Math.sin(performance.now()*.0015);cur.fa.lerp(KG.a,.95*pu*KL.f);cur.fb.lerp(KG.b,.88*KL.f);cur.l.lerp(KG.l,.55*KL.f);cur.s.lerp(KG.s,.55*KL.f)}
   U.uLightColor.value.copy(cur.l).multiplyScalar(cur.li);U.uShadowColor.value.copy(cur.s);U.uFogA.value.copy(cur.fa);U.uFogB.value.copy(cur.fb);
   const r=camRadius(),near=r*.85,amp=r*1.6;U.uFogNear.value=near+cur.n*amp*.5;U.uFogFar.value=near+cur.f*amp;
   for(const nm of nightMats)nm.m.color.copy(nm.base).multiplyScalar(lerp(nm.lo,nm.hi,nightF));
