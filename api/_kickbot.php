@@ -268,8 +268,11 @@ function kb_is_live(): bool {   // official API, cached 60 s
     kb_write('kicklivebot.json', ['live' => $live, 't' => time()]); return $live;
 }
 // one real message per minute counts as an active minute, only while live; commands, very short messages and repeats do not count
+// chat bots never count on the Wall of Fame (Kick's own KickBot, BotRix, our bot, …)
+const KB_BOTS = ['kickbot', 'botrix', 'goatednoobiebot', 'streamelements', 'nightbot', 'fossabot', 'moobot', 'wizebot', 'streamlabs', 'sery_bot', 'kicklet'];
+function kb_is_botname(string $n): bool { $n = strtolower(trim($n)); return $n === '' || in_array($n, KB_BOTS, true) || $n === kb_bot_login(); }
 function kb_chat_activity(array $who, string $text): void {
-    if ($text === '' || $text[0] === KB_PREFIX) return;
+    if ($text === '' || $text[0] === KB_PREFIX || kb_is_botname((string)($who['username'] ?? ''))) return;
     $clean = mb_strtolower(trim(preg_replace('/\s+/', ' ', $text)));
     if (mb_strlen($clean) < 4 || !kb_is_live()) return;
     $b = kb_tok_read(); if (!empty($b['bot_user_id']) && (int)$who['user_id'] === (int)$b['bot_user_id']) return;
@@ -331,8 +334,8 @@ function kb_fame_push(): void {
     @curl_exec($ch);
 }
 function kb_week_top(string $wk, int $n = 5): array {
-    kb_tables(); $q = gp_db()->prepare('SELECT u.id, u.name, c.mins FROM kb_chatw c JOIN users u ON u.id=c.uid WHERE c.week=? ORDER BY c.mins DESC, c.last ASC LIMIT ' . (int)$n);
-    $q->execute([$wk]); return $q->fetchAll(PDO::FETCH_ASSOC);
+    kb_tables(); $q = gp_db()->prepare('SELECT u.id, u.name, c.mins FROM kb_chatw c JOIN users u ON u.id=c.uid WHERE c.week=? ORDER BY c.mins DESC, c.last ASC LIMIT ' . ((int)$n + 12));
+    $q->execute([$wk]); return array_slice(array_values(array_filter($q->fetchAll(PDO::FETCH_ASSOC), fn($r) => !kb_is_botname((string)$r['name']))), 0, (int)$n);   // bots already counted are left out
 }
 // once a new week starts: last week's #1 becomes Chatter Champion and gets the skin that cannot be bought
 function kb_award_champion(): ?array {
