@@ -513,6 +513,7 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {FXAAShader} from 'three/addons/shaders/FXAAShader.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 /* ================= your links: swap these for the real ones ================= */
@@ -880,12 +881,13 @@ const TiltShader={uniforms:{tDiffuse:{value:null},uRes:{value:new THREE.Vector2(
  if(d>.01){vec4 a=vec4(0.);for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++){a+=texture2D(tDiffuse,vUv+vec2(float(i),float(j))*d*2.6/uRes);}c=mix(c,a/25.,clamp(d*1.5,0.,1.));}
  float v=smoothstep(1.25,.35,length((vUv-.5)*vec2(1.,.85)));c.rgb*=mix(.84,1.,v);gl_FragColor=c;}`};
 // dynamic resolution: drops the render scale when frames get slow and brings it back when they recover
-const DYN={s:1,ema:1/60,slow:0,fast:0};
+const DYN={s:1,ema:1/60,slow:0,fast:0};let fxaaPass=null;
+function fxaaSet(){if(!fxaaPass)return;const pr=R.getPixelRatio();fxaaPass.enabled=!quality||DYN.s<1;fxaaPass.material.uniforms.resolution.value.set(1/(innerWidth*pr),1/(innerHeight*pr))}
 function pixelRatio(){return Math.min(devicePixelRatio||1,quality?1.75:1.25)*DYN.s}
 function dynRes(raw){if(raw>.25)return;DYN.ema+=(raw-DYN.ema)*.05;const before=DYN.s;
-  if(DYN.ema>1/42){DYN.slow+=raw;DYN.fast=0;if(DYN.slow>1.5&&DYN.s>.55){DYN.s=Math.max(.55,DYN.s-.1);DYN.slow=0}}
+  if(DYN.ema>1/42){DYN.slow+=raw;DYN.fast=0;if(DYN.slow>1.5&&DYN.s>.55){DYN.s=Math.max(.8,DYN.s-.1);DYN.slow=0}}
   else if(DYN.ema<1/56){DYN.fast+=raw;DYN.slow=0;if(DYN.fast>5&&DYN.s<1){DYN.s=Math.min(1,DYN.s+.1);DYN.fast=0}}else{DYN.slow=DYN.fast=0}
-  if(DYN.s!==before){const pr=pixelRatio();R.setPixelRatio(pr);R.setSize(innerWidth,innerHeight);composer.setPixelRatio(pr);composer.setSize(innerWidth,innerHeight)}}
+  if(DYN.s!==before){const pr=pixelRatio();R.setPixelRatio(pr);R.setSize(innerWidth,innerHeight);composer.setPixelRatio(pr);composer.setSize(innerWidth,innerHeight);fxaaSet()}}
 function setupRenderer(){
   R=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
   R.setPixelRatio(pixelRatio());R.setSize(innerWidth,innerHeight);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.xr.enabled=true;
@@ -901,9 +903,10 @@ function setupRenderer(){
   composer=new EffectComposer(R,rt);composer.addPass(new RenderPass(scene,cam));
   bloomPass=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.38,.55,.95);composer.addPass(bloomPass);
   tiltPass=new ShaderPass(TiltShader);composer.addPass(tiltPass);composer.addPass(new OutputPass());
+  fxaaPass=new ShaderPass(FXAAShader);composer.addPass(fxaaPass);fxaaSet();   // smooths jagged edges when MSAA is off (phones, low quality)
   onResize();addEventListener('resize',onResize);
 }
-function onResize(){const w=innerWidth,h=innerHeight;cam.aspect=w/h;cam.updateProjectionMatrix();R.setPixelRatio(pixelRatio());R.setSize(w,h);composer.setPixelRatio(pixelRatio());composer.setSize(w,h);
+function onResize(){const w=innerWidth,h=innerHeight;cam.aspect=w/h;cam.updateProjectionMatrix();R.setPixelRatio(pixelRatio());R.setSize(w,h);composer.setPixelRatio(pixelRatio());composer.setSize(w,h);fxaaSet();
   const v=new THREE.Vector2();R.getDrawingBufferSize(v);U.uRes.value.copy(v);TiltShader.uniforms&&tiltPass.uniforms.uRes.value.copy(v);tiltPass.enabled=!!quality}
 
 /* ================= textures ================= */
