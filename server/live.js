@@ -255,7 +255,7 @@ function matchLocal(req, res) {
     let b = {}; try { b = JSON.parse(body); } catch {}
     if (u.pathname === '/_vjoin') {
       if (!tkOk(b.tk) || !(+b.uid > 0)) return out({ ok: false });
-      vpending.set(b.tk, { uid: +b.uid, name: clean(b.name), look: cleanLook(b.look), mute: +b.mute || 0, role: ['admin', 'mod'].includes(b.role) ? b.role : '', exp: Date.now() + 120000 }); return out({ ok: true });
+      vpending.set(b.tk, { uid: +b.uid, name: clean(b.name), look: cleanLook(b.look), mute: +b.mute || 0, role: ['broadcaster', 'admin', 'mod'].includes(b.role) ? b.role : '', exp: Date.now() + 120000 }); return out({ ok: true });
     }
     if (u.pathname === '/_mjoin') {
       if (!tkOk(b.tk) || !(+b.uid > 0)) return out({ ok: false });
@@ -381,7 +381,7 @@ function accountLocal(req, res) {
     req.on('end', () => { let b = {}; try { b = JSON.parse(body); } catch {}
       for (const c of clients.values()) if (c.voice && c.voice === +b.uid) {
         if (u.pathname === '/_amute') { c.vmute = +b.until || 0; send(c.ws, { t: 'muted', until: c.vmute }); }
-        else { c.role = ['admin', 'mod'].includes(b.role) ? b.role : ''; broadcast({ t: 'n', id: c.id, n: c.name, l: c.look || {}, r: c.role }); send(c.ws, { t: 'me', n: c.name, l: c.look || {}, r: c.role }); }
+        else { c.role = ['broadcaster', 'admin', 'mod'].includes(b.role) ? b.role : ''; broadcast({ t: 'n', id: c.id, n: c.name, l: c.look || {}, r: c.role }); send(c.ws, { t: 'me', n: c.name, l: c.look || {}, r: c.role }); }
       }
       out({ ok: true }); });
     return;

@@ -1,6 +1,7 @@
 <?php
-// Moderator tools. Mods (and admins) see who is online, can mute someone's voice chat on the
-// server, and review ideas (in GNPASS). Admins also name or remove moderators.
+// Moderator tools. Mods, admins and the broadcaster see who is online, can mute the voice chat of
+// anyone ranked below them, and review ideas (in GNPASS). The broadcaster names admins and mods;
+// admins name mods.
 declare(strict_types=1);
 require_once __DIR__ . '/_gp.php';
 
@@ -22,7 +23,7 @@ $q = gn_db()->prepare('SELECT id, provider, name FROM users WHERE id=?'); $q->ex
 if (!$t) gn_json(['error' => 'no_user'], 404);
 $tRole = gp_role(['id' => (int)$t['id'], 'provider' => $t['provider'], 'name' => $t['name']]);
 if ($a === 'mute' || $a === 'unmute') {
-    if ($tRole === 'admin' || ($tRole === 'mod' && $role !== 'admin')) gn_json(['error' => 'not_allowed'], 403);   // mods can't mute admins or other mods
+    if (gp_rank($tRole) >= gp_rank($role)) gn_json(['error' => 'not_allowed'], 403);   // only people below you
     gp_mutes_table(); $db = gp_db();
     if ($a === 'mute') {
         $min = $b['minutes'] ?? 10; $min = is_int($min) ? max(1, min(43200, $min)) : 10; $until = time() + $min * 60;
@@ -33,15 +34,19 @@ if ($a === 'mute' || $a === 'unmute') {
     gn_live('/_amute', ['uid' => $target, 'until' => $until * 1000]);
     error_log('gn mod: ' . $u['name'] . ' ' . $a . ' ' . $t['name']);
 } elseif ($a === 'role') {
-    if ($role !== 'admin') gn_json(['error' => 'forbidden'], 403);
-    $r = (string)($b['role'] ?? ''); gp_roles_table(); $db = gp_db();
-    if ($r === 'mod') {
-        $sql = gn_is_mysql() ? 'INSERT INTO roles (uid, role, by_uid, at) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE role=VALUES(role), by_uid=VALUES(by_uid), at=VALUES(at)'
-                             : 'INSERT INTO roles (uid, role, by_uid, at) VALUES (?,?,?,?) ON CONFLICT(uid) DO UPDATE SET role=excluded.role, by_uid=excluded.by_uid, at=excluded.at';
-        $db->prepare($sql)->execute([$target, 'mod', $u['id'], time()]);
-    } elseif ($r === '') $db->prepare('DELETE FROM roles WHERE uid=?')->execute([$target]);
-    else $msg = 'bad_role';
-    gn_live('/_arole', ['uid' => $target, 'role' => $r === 'mod' ? 'mod' : '']);
+    // broadcaster: can give or remove admin and mod. admin: can give or remove mod (not touch admins). mod: nothing.
+    $r = (string)($b['role'] ?? '');
+    if (!in_array($r, ['admin', 'mod', ''], true)) $msg = 'bad_role';
+    elseif ($tRole === 'broadcaster' || gp_rank($tRole) >= gp_rank($role) || gp_rank($r) >= gp_rank($role) || $role === 'mod') gn_json(['error' => 'not_allowed'], 403);
+    else {
+        gp_roles_table(); $db = gp_db();
+        if ($r === '') $db->prepare('DELETE FROM roles WHERE uid=?')->execute([$target]);
+        else { $sql = gn_is_mysql() ? 'INSERT INTO roles (uid, role, by_uid, at) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE role=VALUES(role), by_uid=VALUES(by_uid), at=VALUES(at)'
+                                    : 'INSERT INTO roles (uid, role, by_uid, at) VALUES (?,?,?,?) ON CONFLICT(uid) DO UPDATE SET role=excluded.role, by_uid=excluded.by_uid, at=excluded.at';
+            $db->prepare($sql)->execute([$target, $r, $u['id'], time()]); }
+        gn_live('/_arole', ['uid' => $target, 'role' => $r]);
+        error_log('gn mod: ' . $u['name'] . ' set role ' . ($r ?: 'none') . ' for ' . $t['name']);
+    }
 } else $msg = 'unknown';
 $out = mod_state($role); if ($msg) $out['msg'] = $msg;
 gn_json($out);

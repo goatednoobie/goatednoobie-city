@@ -122,12 +122,12 @@ try {
             if ($ok && $st->rowCount() > 0) gp_add((int)$row['uid'], $reward, 'idea approved');
         }
     } elseif ($a === 'grant') {
-        // mods only: top up their own wallet for testing (no pass XP)
-        if (!gp_is_mod($u)) { gn_tx_rollback(); gn_json(['error' => 'forbidden'], 403); }
+        // broadcaster only: top up their own wallet for testing (no pass XP)
+        if (gp_role($u) !== 'broadcaster') { gn_tx_rollback(); gn_json(['error' => 'forbidden'], 403); }
         gp_add($uid, max(1, min(5000, (int)($b['amount'] ?? 0))), 'mod test coins', false);
     } elseif ($a === 'drop') {
-        // mods only: remove an item from their own locker (testing)
-        if (!gp_is_mod($u)) { gn_tx_rollback(); gn_json(['error' => 'forbidden'], 403); }
+        // broadcaster only: remove an item from their own locker (testing)
+        if (gp_role($u) !== 'broadcaster') { gn_tx_rollback(); gn_json(['error' => 'forbidden'], 403); }
         $db->prepare('DELETE FROM gp_owned WHERE uid=? AND item=?')->execute([$uid, (string)($b['item'] ?? '')]);
     } else $msg = 'unknown';
     gn_tx_commit();

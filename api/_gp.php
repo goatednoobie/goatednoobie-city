@@ -81,15 +81,20 @@ function gp_cfg_has(string $key, array $def, array $u): bool {
     foreach ((gn_config()[$key] ?? $def) as $m) { $m = strtolower((string)$m); if ($m === (string)$u['id'] || $m === strtolower($u['provider'] . ':' . $u['name'])) return true; }
     return false;
 }
+// Roles, highest first: broadcaster (the streamer's Kick account, from gn-config 'broadcaster'),
+// admin, mod. The broadcaster names admins and mods; admins name mods; mods name nobody.
+const GP_RANK = ['' => 0, 'mod' => 1, 'admin' => 2, 'broadcaster' => 3];
 function gp_role(?array $u): string {
     if (!$u) return '';
-    if (gp_cfg_has('admins', ['kick:goatednoobie'], $u)) return 'admin';
+    if (gp_cfg_has('broadcaster', ['kick:goatednoobie'], $u)) return 'broadcaster';
+    if (gp_cfg_has('admins', [], $u)) return 'admin';
     if (gp_cfg_has('mods', [], $u)) return 'mod';
     gp_roles_table(); $q = gp_db()->prepare('SELECT role FROM roles WHERE uid=?'); $q->execute([$u['id']]); $r = $q->fetchColumn();
     return in_array($r, ['admin', 'mod'], true) ? $r : '';
 }
+function gp_rank(string $r): int { return GP_RANK[$r] ?? 0; }
 function gp_is_mod(?array $u): bool { return gp_role($u) !== ''; }
-function gp_is_admin(?array $u): bool { return gp_role($u) === 'admin'; }
+function gp_is_admin(?array $u): bool { return gp_rank(gp_role($u)) >= 2; }
 // server mutes for voice chat
 function gp_mutes_table(): void { gp_db()->exec('CREATE TABLE IF NOT EXISTS voice_mutes (uid INT PRIMARY KEY, until INT NOT NULL, by_uid INT NOT NULL, at INT NOT NULL)'); }
 function gp_muted_until(int $uid): int { gp_mutes_table(); $q = gp_db()->prepare('SELECT until FROM voice_mutes WHERE uid=?'); $q->execute([$uid]); $t = (int)$q->fetchColumn(); return $t > time() ? $t : 0; }
