@@ -757,6 +757,41 @@ function unlit(mat,o){o=o||{};mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms
 const matCache={};
 function tm(col){if(!matCache[col])matCache[col]=toon(new THREE.MeshLambertMaterial({color:col}),{key:'p'});return matCache[col]}
 function glow(col,m){return unlit(new THREE.MeshBasicMaterial({color:new THREE.Color(col).multiplyScalar(m||2.4)}),{key:'g'})}
+/* ---------- TikTok landmark model (supplied by the owner as a .glb) ---------- */
+const TT_S=15;   // model is a 1×1×1 cube, so this is its size in metres
+// colliders around the podium and tower, in model units (centre x, centre z, width, depth)
+const TT_COL=[[0,0,.62,.82],[0,0,.86,.5],[0,.02,.76,.7]];
+async function ttGLB(url){const buf=await (await fetch(url)).arrayBuffer(),dv=new DataView(buf);if(dv.getUint32(0,true)!==0x46546C67)throw new Error('not glb');
+  const jl=dv.getUint32(12,true),J=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,jl))),bin=20+jl+8;
+  const CT={5120:Int8Array,5121:Uint8Array,5122:Int16Array,5123:Uint16Array,5125:Uint32Array,5126:Float32Array},NC={SCALAR:1,VEC2:2,VEC3:3,VEC4:4},NM={5120:127,5121:255,5122:32767,5123:65535};
+  const acc=i=>{const a=J.accessors[i],v=J.bufferViews[a.bufferView],T=CT[a.componentType],n=NC[a.type],st=(v.byteStride||T.BYTES_PER_ELEMENT*n)/T.BYTES_PER_ELEMENT;
+    const src=new T(buf,bin+(v.byteOffset||0)+(a.byteOffset||0),(a.count-1)*st+n),out=new Float32Array(a.count*n),k=a.normalized?1/NM[a.componentType]:1;
+    for(let c=0;c<a.count;c++)for(let e=0;e<n;e++)out[c*n+e]=Math.max(-1,src[c*st+e]*k);return out};
+  const nd=J.nodes.find(n=>n.mesh!==undefined),sc=nd.scale||[1,1,1],tr=nd.translation||[0,0,0],P=J.meshes[nd.mesh].primitives[0],M=J.materials[P.material]||{},g=new THREE.BufferGeometry();
+  const p=acc(P.attributes.POSITION);for(let i=0;i<p.length;i+=3){p[i]=p[i]*sc[0]+tr[0];p[i+1]=p[i+1]*sc[1]+tr[1];p[i+2]=p[i+2]*sc[2]+tr[2]}g.setAttribute('position',new THREE.BufferAttribute(p,3));
+  if(P.attributes.NORMAL!==undefined)g.setAttribute('normal',new THREE.BufferAttribute(acc(P.attributes.NORMAL),3));else g.computeVertexNormals();
+  const pm=M.pbrMetallicRoughness||{},bc=pm.baseColorTexture,tt=bc&&bc.extensions&&bc.extensions.KHR_texture_transform;
+  if(P.attributes.TEXCOORD_0!==undefined){const uv=acc(P.attributes.TEXCOORD_0);if(tt){const k=tt.scale||[1,1],o=tt.offset||[0,0];for(let i=0;i<uv.length;i+=2){uv[i]=uv[i]*k[0]+o[0];uv[i+1]=uv[i+1]*k[1]+o[1]}}g.setAttribute('uv',new THREE.BufferAttribute(uv,2))}
+  if(P.indices!==undefined){const ia=J.accessors[P.indices],iv=J.bufferViews[ia.bufferView],IT=CT[ia.componentType];g.setIndex(new THREE.BufferAttribute(new IT(buf,bin+(iv.byteOffset||0)+(ia.byteOffset||0),ia.count).slice(),1))}
+  const img=async ti=>{if(ti===undefined)return null;const T=J.textures[ti],si=T.source!==undefined?T.source:T.extensions.EXT_texture_webp.source,im=J.images[si],v=J.bufferViews[im.bufferView];
+    return createImageBitmap(new Blob([new Uint8Array(buf,bin+(v.byteOffset||0),v.byteLength)],{type:im.mimeType}),{imageOrientation:'none'})};
+  return {g,base:await img(bc&&bc.index),normal:await img(M.normalTexture&&M.normalTexture.index)}}
+// neon mask: keeps only the strongly coloured bright pixels (the cyan and pink edges) so they glow at night
+function ttGlowMask(bmp){const W=1024,c=document.createElement('canvas');c.width=c.height=W;const g=c.getContext('2d');g.drawImage(bmp,0,0,W,W);const d=g.getImageData(0,0,W,W),p=d.data;
+  for(let i=0;i<p.length;i+=4){const r=p[i],gg=p[i+1],b=p[i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),sat=mx?(mx-mn)/mx:0,on=mx>120&&sat>.45?Math.min(1,(mx-120)/90):0;p[i]=r*on;p[i+1]=gg*on;p[i+2]=b*on}
+  g.putImageData(d,0,0);const t=new THREE.CanvasTexture(c);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;return t}
+function ttTex(bmp,srgb){const t=new THREE.Texture(bmp);t.flipY=false;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t}
+async function ttLoad(x,z,S){try{const m=await ttGLB('assets/tiktok.glb');
+    const mat=new THREE.MeshLambertMaterial({color:new THREE.Color(1.7,1.7,1.8),map:ttTex(m.base,true),normalMap:m.normal?ttTex(m.normal,false):null,emissive:new THREE.Color('#ffffff'),emissiveMap:ttGlowMask(m.base),emissiveIntensity:.5,side:THREE.DoubleSide});
+    const mesh=new THREE.Mesh(m.g,mat);mesh.scale.setScalar(S);m.g.computeBoundingBox();mesh.position.set(x,heightAt(x,z)-m.g.boundingBox.min.y*S-.05,z);mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh);
+    anim.push(()=>{mat.emissiveIntensity=.45+nightF*1.6});window.__gnTT=mesh}
+  catch(e){console.warn('TikTok model failed, using the tower',e);ttTowerFallback()}}
+function ttTowerFallback(){const L=[],x=-26,z=21;bx(L,6,13,6,x,6.5,z,'#24203a');for(let y=2;y<13;y+=2.2)bx(L,6.1,.15,6.1,x,y,z,'#2e2a48');bx(L,2.4,2.2,.2,x,1.1,z+3.05,'#0e0c18');
+    const m=new THREE.Mesh(mergeGeometries(L),toon(new THREE.MeshLambertMaterial({vertexColors:true}),{key:'vc'}));m.castShadow=m.receiveShadow=true;scene.add(m);addBox(x,z,6,6,13);
+    [[-3,3,'#25f4ee'],[3,3,'#fe2c55'],[-3,-3,'#fe2c55'],[3,-3,'#25f4ee']].forEach(p=>{const s=new THREE.Mesh(new THREE.BoxGeometry(.2,13,.2),glow(p[2],2.6));s.position.set(x+p[0],6.5,z+p[1]);scene.add(s)});
+    const s=sign('TikTok','#25f4ee',4.6,1.5,'Rooftop',1.8);s.position.set(x,11,z+3.12);scene.add(s);
+    const t1=new THREE.Mesh(new THREE.TorusGeometry(2,.14,8,40),glow('#25f4ee',3)),t2=new THREE.Mesh(new THREE.TorusGeometry(1.5,.12,8,40),glow('#fe2c55',3));t1.position.set(x,15.4,z);t2.position.set(x,15.4,z);scene.add(t1,t2);
+    anim.push(()=>{t1.rotation.x=time*.8;t1.rotation.y=time*.5;t2.rotation.y=-time*1.1;t2.rotation.z=time*.6});zone('tt',x,z+5.6)}
 const nightMats=[];function nightGlow(col,lo,hi,extra){const m=unlit(new THREE.MeshBasicMaterial(Object.assign({color:new THREE.Color(col)},extra||{})),{key:'n'});nightMats.push({m,base:new THREE.Color(col),lo,hi});return m}
 
 /* ================= geometry helpers ================= */
@@ -1005,13 +1040,10 @@ function buildLandmarks(){
     const bl=[];for(let i=-3.4;i<=3.4;i+=.57)bl.push({x:x+i,y:2.2,z:z+3.62},{x:x+i,y:5.8,z:z+3.62});for(let y=2.6;y<=5.5;y+=.57)bl.push({x:x-3.5,y,z:z+3.62},{x:x+3.5,y,z:z+3.62});
     instanced(new THREE.SphereGeometry(.09,6,4),glow('#ffd27a',3),bl,false);
     const s=sign('CINEMA','#ff4040',4.6,1.2,'YouTube',1.8);s.position.set(x,7.6,z+3.2);scene.add(s);zone('yt',x,z+6.4)}
-  // TikTok tower
-  {const L=[],x=-26,z=21;bx(L,6,13,6,x,6.5,z,'#24203a');for(let y=2;y<13;y+=2.2)bx(L,6.1,.15,6.1,x,y,z,'#2e2a48');bx(L,2.4,2.2,.2,x,1.1,z+3.05,'#0e0c18');
-    const m=new THREE.Mesh(mergeGeometries(L),toon(new THREE.MeshLambertMaterial({vertexColors:true}),{key:'vc'}));m.castShadow=m.receiveShadow=true;scene.add(m);addBox(x,z,6,6,13);
-    [[-3,3,'#25f4ee'],[3,3,'#fe2c55'],[-3,-3,'#fe2c55'],[3,-3,'#25f4ee']].forEach(p=>{const s=new THREE.Mesh(new THREE.BoxGeometry(.2,13,.2),glow(p[2],2.6));s.position.set(x+p[0],6.5,z+p[1]);scene.add(s)});
-    const s=sign('TikTok','#25f4ee',4.6,1.5,'Rooftop',1.8);s.position.set(x,11,z+3.12);scene.add(s);
-    const t1=new THREE.Mesh(new THREE.TorusGeometry(2,.14,8,40),glow('#25f4ee',3)),t2=new THREE.Mesh(new THREE.TorusGeometry(1.5,.12,8,40),glow('#fe2c55',3));t1.position.set(x,15.4,z);t2.position.set(x,15.4,z);scene.add(t1,t2);
-    anim.push(()=>{t1.rotation.x=time*.8;t1.rotation.y=time*.5;t2.rotation.y=-time*1.1;t2.rotation.z=time*.6});zone('tt',x,z+5.6)}
+  // TikTok landmark: the owner's own 3D model (assets/tiktok.glb), loaded after start; the old tower is the fallback
+  {const x=-26,z=21,S=TT_S;for(const [dx,dz,w,d] of TT_COL)addBox(x+dx*S,z+dz*S,w*S,d*S,S);
+    zone('tt',x,z+S*.5+2.6);
+    ttLoad(x,z,S)}
   // Stream tower
   {const L=[],x=26,z=-21;bx(L,6.5,8,8,x,4,z,'#3b1f6b');bx(L,6.9,.35,8.4,x,8.1,z,'#2a1450');bx(L,.2,2.4,2.4,x+3.3,1.2,z,'#120822');[-2.4,2.2].forEach((o,i)=>cy(L,.08,.12,4+i*1.6,5,x-1,10+i*.8,z+o,'#9a9aaa'));
     const m=new THREE.Mesh(mergeGeometries(L),toon(new THREE.MeshLambertMaterial({vertexColors:true}),{key:'vc'}));m.castShadow=m.receiveShadow=true;scene.add(m);addBox(x,z,6.5,8,9);
