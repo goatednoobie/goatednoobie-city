@@ -3664,10 +3664,10 @@ function mpTick(dt){const now=performance.now();
     else{const L=rt<=A.t?A:B[B.length-1];x=L.x;y=L.y;z=L.z;r=L.r;v=L.h}
     let sit=false;if(vi==='sit'){sit=true;vi=''}else if(vi&&vi.startsWith('kar')&&CART.g){const S=cartSeat('abc'.indexOf(vi[3]));x=S.x;y=S.y;z=S.z;r=S.r;v=true;sit=true;vi=''}
     const VK=vi?(vi==='bike'?'bike':'car'):'';if((p.vehT||'')!==(vi||'')){if(p.veh){scene.remove(p.veh);p.veh=null}p.vehT=vi||'';if(vi){p.veh=vehTemplate(vi).clone(true);p.veh.userData.keep=true;scene.add(p.veh)}}
-    if(p.veh){p.veh.position.set(x,y,z);p.veh.rotation.set(0,r,0,'YXZ');p.veh.visible=!p.hid;p.vx2=x;p.vz2=z;p.vs=(p.vs||0);
+    if(p.veh){p.veh.position.set(x,y,z);p.veh.rotation.set(0,r,0,'YXZ');p.veh.visible=!p.hid&&introDone;p.vx2=x;p.vz2=z;p.vs=(p.vs||0);
       if(VK==='bike'){const fx=Math.sin(r),fz=Math.cos(r);x-=fx*.28;z-=fz*.28;y+=.42}else{v=true;y+=.6}}
     p.body.visible=!(p.veh&&VK!=='bike');p.px=x;p.pz=z;petTick(p.pet,x,z,r,dt);
-    const ox=p.g.position.x,oz=p.g.position.z;p.g.position.set(x,y,z);p.g.rotation.y=r;p.g.visible=v&&!p.hid;
+    const ox=p.g.position.x,oz=p.g.position.z;p.g.position.set(x,y,z);p.g.rotation.y=r;p.g.visible=v&&!p.hid&&introDone;   // nobody else shows on the entrance screen
     if(p.pet){const show=p.g.visible;if(show&&!p.pet.g.visible){const pg=p.pet.g;pg.position.set(x-Math.sin(r)*1.1,heightAt(x,z),z-Math.cos(r)*1.1)}p.pet.g.visible=show}   // a pet only shows with its owner, and catches up instantly when they reappear
     const sp=Math.hypot(x-ox,z-oz)/Math.max(dt,1e-3);p.sp=(p.sp||0)+(Math.min(sp,12)-(p.sp||0))*Math.min(1,dt*10);p.ph+=dt*p.sp*1.9;const sw=Math.sin(p.ph)*.8*Math.min(1,p.sp/5);
     p.legL.rotation.x=sw;p.legR.rotation.x=-sw;p.armL.rotation.x=-sw*.8;p.armR.rotation.x=sw*.8;
