@@ -1280,7 +1280,7 @@ const AV={
     shoes_neon:{kind:'runner',clog:'#141019',red:'#ff4fd8',blue:'#25f4ee',dot:'#ffffff'},shoes_belgha:{kind:'belgha',clog:'#e8b93a',red:'#c0392b',blue:'#0e6b50',dot:'#fff3c4'},
     shoes_mint:{kind:'runner',clog:'#a6ead0',red:'#d9dee3',blue:'#2c8a64',dot:'#ffffff'},shoes_lava:{clog:'#2a1a14',red:'#ff5a1f',blue:'#ffc21a',dot:'#1a0f0a',strap:'#3a2a20',camo:1}},
   back:{back_cape:{col:'#f0a020',col2:'#c0392b'},back_bat:{col:'#2a1446',col2:'#5a2d86'},back_angel:{col:'#fbf8f0',col2:'#f2d27a'},back_dragon:{col:'#b8321f',col2:'#ff9a2a'},back_jet:{col:'#5b6270',col2:'#ff8a1a'}},
-  skin:{skin_champion:['#c8ffb0','#1f6b0c'],skin_gold:['#ffe08a','#7a5200'],skin_chrome:['#dfe9f5','#3a5a80'],skin_neon:['#b8f8ff','#0090c0'],skin_shadow:['#8a6fc4','#24104a']}};
+  skin:{skin_champion:['#c8ffb0','#1f6b0c']}};   // only the Chatter Champion recolours the character; the other skins are particle effects around your normal look
 const avMatCache={};
 function avMat(skin){const f=AV.skin[skin];if(!f)return vcMat();if(!avMatCache[skin])avMatCache[skin]=toon(new THREE.MeshLambertMaterial({vertexColors:true,color:f[0],emissive:f[1]}),{key:'vc'});return avMatCache[skin]}
 function avHat(id,T,S,B,Cy,geo,X){X=X||{};
