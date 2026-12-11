@@ -1258,9 +1258,12 @@ function buildAvatar(look){look=look||{};const P={};
   const jel=look.top==='top_jellaba',fab={speck:.07};
   const T=[];
   // ---- torso: big round belly, chest, shirt hem over the shorts, belt line hidden like the sheet
-  T.push(S(.43,C.tee,1.02,1,.96,0,.8,.05,0,0,fab),S(.37,C.tee,1.08,.78,.86,0,1.0,-.01,0,0,fab));
-  T.push(S(.3,C.short,1.25,.55,1,0,.48,0,0,0,fab));
-  T.push(To(.15,.03,C.tee,0,1.15,.02));   // crew-neck collar
+  // shirt and shorts as clean turned profiles: the tee ends in one straight hem over the shorts, belly pushed forward
+  const lathe=(pts,col,front,back,o)=>{const g=new THREE.LatheGeometry(pts.slice().reverse().map(p=>new THREE.Vector2(p[0],p[1])),28);const pa=g.attributes.position;for(let i=0;i<pa.count;i++){const z=pa.getZ(i);pa.setZ(i,z*(z>0?front:back))}g.computeVertexNormals();return fin(g,col,o)};
+  T.push(lathe([[.02,1.17],[.17,1.16],[.33,1.1],[.42,.98],[.46,.84],[.46,.7],[.43,.58],[.415,.5],[.4,.485]],C.tee,1.12,.92,fab),To(.408,.018,C.tee,0,.495,0));
+  T.push(lathe([[.385,.56],[.395,.5],[.405,.42],[.4,.36],[.3,.32],[.02,.31]],C.short,1.08,.95,fab));
+  
+  T.push(To(.15,.03,C.tee,0,1.16,.01));   // crew-neck collar
   if(jel){T.push(Co(.22,.34,C.tee,0,1.4,-.36,14,-2.6),B(.05,.5,.02,C.stripe,0,.86,.44,-.15))}
   if(look.top==='top_maroc')T.push(geo(new THREE.CircleGeometry(.08,5),'#0b7a3b',1,1,1,.17,1.0,.36,-.25,.35));
   if(look.top==='top_black')T.push(B(.2,.05,.02,C.stripe,.15,1.0,.35,-.25,.35));
