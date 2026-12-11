@@ -1302,30 +1302,38 @@ function avHat(id,T,S,B,Cy,geo,X){X=X||{};
 const avOutline=(()=>{let m=null;return()=>{if(m)return m;m=unlit(new THREE.MeshBasicMaterial({color:'#22141c',side:THREE.BackSide}));const ob=m.onBeforeCompile;
   m.onBeforeCompile=sh=>{ob(sh);sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*.011;')};m.customProgramCacheKey=()=>'gnAvOutline';return m}})();
 const AV_FLAP=new Set();
-// ---- skin particle effects (shared geometries and materials, a handful of small meshes per avatar) ----
-let avSkinRes=null;function avSkinShared(){if(avSkinRes)return avSkinRes;const add=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o===undefined?.85:o,blending:THREE.AdditiveBlending,depthWrite:false});
-  avSkinRes={coin:new THREE.CylinderGeometry(.09,.09,.022,14).rotateX(Math.PI/2),star:new THREE.OctahedronGeometry(.05,0),shard:new THREE.OctahedronGeometry(.08,0).scale(.6,1.4,.6),orb:new THREE.SphereGeometry(.06,10,8),puff:new THREE.IcosahedronGeometry(.16,1),
-    ring:new THREE.TorusGeometry(.7,.025,8,48),disc:new THREE.CircleGeometry(.72,40).rotateX(-Math.PI/2),band:new THREE.TorusGeometry(.5,.015,6,40).rotateX(Math.PI/2),
-    gold:glow('#ffc21a',2.4),goldS:add('#fff2a8'),chrome:new THREE.MeshStandardMaterial({color:'#e8eef6',metalness:1,roughness:.15,emissive:'#3a5a80',emissiveIntensity:.4}),cyan:add('#5ff4ff'),pink:add('#ff4fd8'),white:add('#ffffff',.7),
-    smoke:new THREE.MeshBasicMaterial({color:'#2a1446',transparent:true,opacity:.55,depthWrite:false}),ember:add('#b06cff'),gDisc:add('#ffc21a',.25),cDisc:add('#5ff4ff',.2),sDisc:new THREE.MeshBasicMaterial({color:'#12061f',transparent:true,opacity:.6,depthWrite:false})};return avSkinRes}
+// ---- skins = particle effects around the character (shared geometries and materials, a few small meshes per avatar) ----
+let avSkinRes=null;function avSkinShared(){if(avSkinRes)return avSkinRes;const add=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o===undefined?.85:o,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+  const st=new THREE.Shape();for(let k=0;k<16;k++){const a=k/16*Math.PI*2,r=k%2?.055:.11;k?st.lineTo(Math.cos(a)*r,Math.sin(a)*r):st.moveTo(r,0)}st.closePath();   // 8-point zellige star
+  const bolt=(seed)=>{const pts=[];let x=0,z=0;for(let k=0;k<=7;k++){pts.push(new THREE.Vector3(x,k*.3,z));x+=(Math.sin(seed*13.1+k*7.7))*.14;z+=(Math.cos(seed*5.3+k*3.1))*.14}
+    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'catmullrom',0),24,.018,4,false)};
+  avSkinRes={star:new THREE.ExtrudeGeometry(st,{depth:.025,bevelEnabled:false}).translate(0,0,-.012),dust:new THREE.OctahedronGeometry(.035,0),aura:new THREE.CylinderGeometry(.62,.62,2.3,32,1,true).translate(0,1.15,0),
+    grain:new THREE.TetrahedronGeometry(.045,0),streak:new THREE.TorusGeometry(.55,.012,4,40,Math.PI*.9),bolts:[0,1,2,3,4,5].map(bolt),spark:new THREE.SphereGeometry(.035,8,6),ring:new THREE.TorusGeometry(.7,.025,8,48),
+    flame:new THREE.ConeGeometry(.11,.5,8,1,true).translate(0,.25,0),flameIn:new THREE.ConeGeometry(.06,.32,8,1,true).translate(0,.16,0),disc:new THREE.CircleGeometry(.75,40).rotateX(-Math.PI/2),
+    gold:glow('#ffc21a',2.6),goldA:add('#ffd86b',.12),goldD:add('#fff2a8',.9),sand:new THREE.MeshLambertMaterial({color:'#e8c27a',emissive:'#6b4a1a',flatShading:true}),sandS:add('#f3d9a0',.45),
+    volt:add('#9fe8ff',1),voltCore:add('#ffffff',1),voltRing:add('#4fc8ff',.6),fBlue:add('#2f7bff',.75),fCyan:add('#8ff4ff',.85),fDisc:add('#1f5cff',.22),ember:add('#bff8ff',.9)};return avSkinRes}
 const SKIN_FX={
-  skin_gold(root,R){{const d=new THREE.Mesh(R.disc,R.gDisc);d.position.y=.015;root.add(d)}const ring=new THREE.Mesh(R.ring,R.gold);ring.rotation.x=Math.PI/2;ring.position.y=.03;root.add(ring);
-    const coins=[...Array(6)].map((_,k)=>{const m=new THREE.Mesh(R.coin,R.gold);root.add(m);return m}),stars=[...Array(8)].map(()=>{const m=new THREE.Mesh(R.star,R.goldS);root.add(m);return m});
-    return t=>{coins.forEach((m,k)=>{const a=t*1.1+k*Math.PI/3;m.position.set(Math.cos(a)*.85,1.1+Math.sin(t*2+k)*.35,Math.sin(a)*.85);m.rotation.y=t*4+k});
-      stars.forEach((m,k)=>{const p=(t*.35+k/8)%1,a=k*2.4;m.position.set(Math.cos(a)*.55,.1+p*2.2,Math.sin(a)*.55);m.scale.setScalar(Math.sin(p*Math.PI)*1.3+.05);m.rotation.y=t*3})}},
-  skin_chrome(root,R){{const d=new THREE.Mesh(R.disc,R.cDisc);d.position.y=.015;root.add(d)}const band=new THREE.Mesh(R.band,R.cyan);root.add(band);
-    const shards=[...Array(7)].map(()=>{const m=new THREE.Mesh(R.shard,R.chrome);root.add(m);return m}),glints=[...Array(6)].map(()=>{const m=new THREE.Mesh(R.star,R.white);root.add(m);return m});
-    return t=>{band.position.y=.1+((t*.5)%1)*2.1;band.scale.setScalar(.9+.25*Math.sin(t*2));shards.forEach((m,k)=>{const a=-t*.8+k*Math.PI*2/7,r=.8+.1*Math.sin(t+k);m.position.set(Math.cos(a)*r,.5+((k*.29+t*.15)%1)*1.7,Math.sin(a)*r);m.rotation.set(t+k,t*2,0)});
-      glints.forEach((m,k)=>{const p=(t*.8+k/6)%1;m.scale.setScalar(p<.2?Math.sin(p/.2*Math.PI)*1.6:0);const a=k*1.7;m.position.set(Math.cos(a)*.4,.4+k*.3,Math.sin(a)*.4+.2)})}},
-  skin_neon(root,R){const rings=[...Array(3)].map((_,k)=>{const m=new THREE.Mesh(R.ring,k%2?R.pink:R.cyan);m.rotation.x=Math.PI/2;root.add(m);return m});
-    const orbs=[...Array(10)].map((_,k)=>{const m=new THREE.Mesh(R.orb,k%2?R.pink:R.cyan);root.add(m);return m}),band=new THREE.Mesh(R.band,R.cyan);root.add(band);
-    return t=>{rings.forEach((m,k)=>{const p=(t*.6+k/3)%1;m.position.y=.03;m.scale.setScalar(.4+p*1.1);m.material.opacity=.85*(1-p)});
-      orbs.forEach((m,k)=>{const a=t*(k%2?1.3:-1)+k,r=.75+.2*Math.sin(t*1.5+k);m.position.set(Math.cos(a)*r,.3+((k*.17+t*.2)%1)*2,Math.sin(a)*r);m.scale.setScalar(.7+.5*Math.sin(t*4+k))});
-      band.position.y=2.2-((t*.7)%1)*2.1}},
-  skin_shadow(root,R){{const d=new THREE.Mesh(R.disc,R.sDisc);d.position.y=.015;root.add(d)}
-    const puffs=[...Array(9)].map(()=>{const m=new THREE.Mesh(R.puff,R.smoke);root.add(m);return m}),embers=[...Array(8)].map(()=>{const m=new THREE.Mesh(R.star,R.ember);root.add(m);return m});
-    return t=>{puffs.forEach((m,k)=>{const p=(t*.25+k/9)%1,a=k*2.1+t*.3;m.position.set(Math.cos(a)*(.45+p*.3),p*2,Math.sin(a)*(.45+p*.3));m.scale.setScalar(.6+p*1.4);m.rotation.y=t+k});
-      embers.forEach((m,k)=>{const p=(t*.5+k/8)%1,a=k*1.3+t;m.position.set(Math.cos(a)*.7,.2+p*2.3,Math.sin(a)*.7);m.scale.setScalar(Math.sin(p*Math.PI)*1.2+.05)})}}};
+  // Sultan's Treasure: two rings of golden zellige stars turning in opposite directions, rising gold dust, a soft golden aura
+  skin_gold(root,R){const aura=new THREE.Mesh(R.aura,R.goldA);root.add(aura);const rings=[[.75,.55,6],[.62,1.65,6]].map(([r,y,n],ri)=>{const g=new THREE.Group();g.position.y=y;g.rotation.x=ri?.25:-.2;root.add(g);
+      for(let k=0;k<n;k++){const m=new THREE.Mesh(R.star,R.gold),a=k/n*Math.PI*2;m.position.set(Math.cos(a)*r,0,Math.sin(a)*r);m.lookAt(0,0,0);g.add(m)}return g});
+    const dust=[...Array(10)].map(()=>{const m=new THREE.Mesh(R.dust,R.goldD);root.add(m);return m});
+    return t=>{rings[0].rotation.y=t*.9;rings[1].rotation.y=-t*1.2;rings.forEach((g,i)=>g.children.forEach((m,k)=>m.rotation.z=t*2+k));aura.material.opacity=.035+.025*Math.sin(t*2);
+      dust.forEach((m,k)=>{const p=(t*.3+k/10)%1,a=k*2.4+t*.5;m.position.set(Math.cos(a)*.5,p*2.3,Math.sin(a)*.5);m.scale.setScalar(Math.sin(p*Math.PI)*1.4+.05);m.rotation.y=t*3})}},
+  // Sahara Storm: a sand tornado spinning up around the character with wind streaks
+  skin_chrome(root,R){const grains=[...Array(30)].map(()=>{const m=new THREE.Mesh(R.grain,R.sand);root.add(m);return m}),streaks=[0,1,2,3].map(k=>{const m=new THREE.Mesh(R.streak,R.sandS);m.rotation.x=Math.PI/2;root.add(m);return m});
+    return t=>{grains.forEach((m,k)=>{const p=(t*.35+k/30)%1,a=t*4+k*.9,r=.35+p*.75;m.position.set(Math.cos(a)*r,p*2.4,Math.sin(a)*r);m.rotation.set(t*5+k,t*3,0);m.scale.setScalar(.6+(k%3)*.35)});
+      streaks.forEach((m,k)=>{const y=.3+k*.55;m.position.y=y;m.scale.setScalar(.75+y*.35);m.rotation.z=t*(5+k)+k*1.6})}},
+  // Thunder Derb: lightning bolts crackling around the character, sparks and an electric ring
+  skin_neon(root,R){const ring=new THREE.Mesh(R.ring,R.voltRing);ring.rotation.x=Math.PI/2;ring.position.y=.03;root.add(ring);
+    const bolts=R.bolts.map(g=>{const m=new THREE.Mesh(g,R.volt);m.visible=false;root.add(m);return m}),sparks=[...Array(8)].map(()=>{const m=new THREE.Mesh(R.spark,R.voltCore);root.add(m);return m});let next=0;
+    return t=>{if(t>next){next=t+.08+Math.random()*.12;bolts.forEach(b=>{b.visible=Math.random()<.4;if(b.visible){const a=Math.random()*Math.PI*2,r=.55+Math.random()*.25;b.position.set(Math.cos(a)*r,.1+Math.random()*.4,Math.sin(a)*r);b.rotation.set((Math.random()-.5)*.6,Math.random()*6,(Math.random()-.5)*.6)}})}
+      ring.scale.setScalar(1+.06*Math.sin(t*20));sparks.forEach((m,k)=>{const a=t*3+k*.8,p=(t*.9+k/8)%1;m.position.set(Math.cos(a)*.8,.2+p*2,Math.sin(a)*.8);m.scale.setScalar(Math.random()<.85?1:0)})}},
+  // Blue Flame: a ring of blue fire licking up from the ground, with rising embers
+  skin_shadow(root,R){const d=new THREE.Mesh(R.disc,R.fDisc);d.position.y=.012;root.add(d);
+    const fl=[...Array(10)].map((_,k)=>{const g=new THREE.Group(),a=k/10*Math.PI*2;g.position.set(Math.cos(a)*.62,0,Math.sin(a)*.62);g.add(new THREE.Mesh(R.flame,R.fBlue),new THREE.Mesh(R.flameIn,R.fCyan));root.add(g);return g});
+    const emb=[...Array(10)].map(()=>{const m=new THREE.Mesh(R.dust,R.ember);root.add(m);return m});
+    return t=>{fl.forEach((g,k)=>{const f=.55+.35*Math.abs(Math.sin(t*7+k*1.7))+.15*Math.sin(t*13+k);g.scale.set(.8,f,.8);g.rotation.z=Math.sin(t*5+k)*.15;g.rotation.x=Math.cos(t*4+k)*.12});
+      emb.forEach((m,k)=>{const p=(t*.6+k/10)%1,a=k*2.1+Math.sin(t+k);m.position.set(Math.cos(a)*(.6-p*.2),.2+p*2.2,Math.sin(a)*(.6-p*.2));m.scale.setScalar((1-p)*1.4+.05)})}}};
 function avSkinFx(skin,body){const mk=SKIN_FX[skin];if(!mk)return;const root=new THREE.Group();root.userData.flap='skinfx';root.userData.fx=1;root.userData.tick=mk(root,avSkinShared());body.add(root);AV_FLAP.add(root)}
 let avChamp=null;function avChampFx(){if(avChamp)return avChamp;
   const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d');g.fillStyle='#0d3b06';g.fillRect(0,0,64,64);g.fillStyle='#53fc18';g.fillRect(3,3,58,58);g.fillStyle='#0d3b06';g.fillRect(8,8,48,48);
@@ -3509,7 +3517,7 @@ const GPT={
     myCar:'الطوموبيل ديالي',noCar:'لبس طوموبيل فالخزانة الأول',walkFirst:'نزل من الطوموبيل الأول',carHere:'الطوموبيل ديالك جات',carHereSub:'ضغط E حداها باش تسوق',
     slot_skin:'السكينات',slot_hat:'الطاقيات',slot_top:'الفوق',slot_bottom:'التحت',slot_shoes:'الصباط',slot_back:'الظهر',slot_pet:'الحيوانات',slot_car:'الطوموبيلات',got:'GNCOINS',capHit:'وصلتي الحد ديال اليوم، رجع غدا',xp:'XP'}};
 function gt(k){return (GPT[lang]||GPT.en)[k]||GPT.en[k]||k}
-const GP_ICON={skin:'🧍',hat:'🎩',top:'👕',bottom:'🩳',shoes:'👟',pet:'🐾',car:'🏎️',pet_goat:'🐐',pet_cat:'🐈',pet_camel:'🐪',pet_chicken:'🐔',hat_crown:'👑',hat_fez:'🟥',hat_bucket:'👒',hat_chech:'🧣',shoes_halouma:'🩴',shoes_babouche:'🥿',car_sahara:'🚙',skin_gold:'✨',top_zellige:'💠',top_caftan:'👘',top_varsity:'🧥',top_sunset:'🌅',top_neon:'🧑‍💻',bottom_sarouel:'👖',bottom_cargo:'🩳',bottom_gold:'👖',bottom_zellige:'🩳',shoes_neon:'👟',shoes_belgha:'🥿',shoes_mint:'🍃',shoes_lava:'🌋',hat_tagine:'🫕',hat_turban:'👳',hat_taguia:'🧢',hat_straw:'👒',hat_halo:'😇',top_guardian:'🦸',top_mech:'🤖',top_cyber:'🦾',top_djinn:'🧞',top_titan:'🌋',back_none:'🚫',back_cape:'🧣',back_bat:'🦇',back_angel:'🪽',back_dragon:'🐉',back_jet:'🚀',skin_neon:'💡',skin_champion:'👑',skin_chrome:'🪩',skin_shadow:'🌑'};
+const GP_ICON={skin:'🧍',hat:'🎩',top:'👕',bottom:'🩳',shoes:'👟',pet:'🐾',car:'🏎️',pet_goat:'🐐',pet_cat:'🐈',pet_camel:'🐪',pet_chicken:'🐔',hat_crown:'👑',hat_fez:'🟥',hat_bucket:'👒',hat_chech:'🧣',shoes_halouma:'🩴',shoes_babouche:'🥿',car_sahara:'🚙',skin_gold:'🌟',top_zellige:'💠',top_caftan:'👘',top_varsity:'🧥',top_sunset:'🌅',top_neon:'🧑‍💻',bottom_sarouel:'👖',bottom_cargo:'🩳',bottom_gold:'👖',bottom_zellige:'🩳',shoes_neon:'👟',shoes_belgha:'🥿',shoes_mint:'🍃',shoes_lava:'🌋',hat_tagine:'🫕',hat_turban:'👳',hat_taguia:'🧢',hat_straw:'👒',hat_halo:'😇',top_guardian:'🦸',top_mech:'🤖',top_cyber:'🦾',top_djinn:'🧞',top_titan:'🌋',back_none:'🚫',back_cape:'🧣',back_bat:'🦇',back_angel:'🪽',back_dragon:'🐉',back_jet:'🚀',skin_neon:'⚡',skin_champion:'👑',skin_chrome:'🌪️',skin_shadow:'🌑'};
 const GP_RAR={common:'#9fb4c8',rare:'#4aa3ff',epic:'#b45cff',legend:'#ffc21a'};
 const gpIcon=id=>GP_ICON[id]||GP_ICON[(CAT&&CAT.items[id]&&CAT.items[id].slot)||'']||'🎁';
 const gpName=id=>{const it=CAT&&CAT.items[id];return it?(it.n[lang]||it.n.en):id};

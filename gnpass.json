@@ -239,9 +239,9 @@
    "price": null,
    "rarity": "legend",
    "n": {
-    "en": "Golden GOAT",
-    "fr": "GOAT doré",
-    "ar": "الماعز الذهبي"
+    "en": "Sultan's Treasure",
+    "fr": "Trésor du Sultan",
+    "ar": "كنز السلطان"
    }
   },
   "skin_chrome": {
@@ -249,9 +249,9 @@
    "price": 1200,
    "rarity": "epic",
    "n": {
-    "en": "Chrome",
-    "fr": "Chrome",
-    "ar": "كروم"
+    "en": "Sahara Storm",
+    "fr": "Tempête du Sahara",
+    "ar": "عاصفة الصحرا"
    }
   },
   "skin_neon": {
@@ -259,9 +259,9 @@
    "price": null,
    "rarity": "epic",
    "n": {
-    "en": "Neon Night",
-    "fr": "Néon de nuit",
-    "ar": "نيون الليل"
+    "en": "Thunder Derb",
+    "fr": "Tonnerre du Derb",
+    "ar": "رعد الدرب"
    }
   },
   "skin_shadow": {
@@ -269,9 +269,9 @@
    "price": 900,
    "rarity": "rare",
    "n": {
-    "en": "Shadow",
-    "fr": "Ombre",
-    "ar": "الظل"
+    "en": "Blue Flame",
+    "fr": "Flamme bleue",
+    "ar": "الشعلة الزرقا"
    }
   },
   "hat_cap": {
