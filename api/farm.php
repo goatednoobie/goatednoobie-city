@@ -16,13 +16,17 @@ const FM_STEAL_GRACE = 3600;  // owners get an hour after ripening before anyone
 const FM_STEALS_PER_DAY = 5;
 
 // seed price, hours to grow, units per row, base souk price per unit
+// Balanced so a harvest always pays more than its seed, even on the worst souk day (x0.8):
+// fast crops reward players who come back often, slow crops reward players who come once a day.
+// Profit per row per hour if harvested on time: mint ~6, cucumber ~5.3, tomato ~5, broccoli ~4.7, grapes ~4.2, kif ~3.7.
+// A plot (4 rows) earns back its 1000 weekly rent in about 2-3 days of normal play.
 const FM_CROPS = [
-    'mint'     => ['seed' => 30,  'h' => 18, 'units' => 5, 'price' => 10],
-    'cucumber' => ['seed' => 40,  'h' => 24, 'units' => 6, 'price' => 12],
-    'tomato'   => ['seed' => 60,  'h' => 30, 'units' => 6, 'price' => 17],
-    'broccoli' => ['seed' => 80,  'h' => 36, 'units' => 4, 'price' => 34],
-    'grapes'   => ['seed' => 150, 'h' => 48, 'units' => 8, 'price' => 33],
-    'kif'      => ['seed' => 250, 'h' => 48, 'units' => 5, 'price' => 90],
+    'mint'     => ['seed' => 15,  'h' => 4,  'units' => 6,  'price' => 6],
+    'cucumber' => ['seed' => 25,  'h' => 6,  'units' => 6,  'price' => 9],
+    'tomato'   => ['seed' => 35,  'h' => 8,  'units' => 8,  'price' => 9],
+    'broccoli' => ['seed' => 50,  'h' => 12, 'units' => 5,  'price' => 17],
+    'grapes'   => ['seed' => 70,  'h' => 16, 'units' => 10, 'price' => 13],
+    'kif'      => ['seed' => 100, 'h' => 24, 'units' => 6,  'price' => 30],
 ];
 
 function fm_db(): PDO {
@@ -34,11 +38,19 @@ function fm_db(): PDO {
     $db->exec("CREATE TABLE IF NOT EXISTS fm_inv (uid INT NOT NULL, item $txt NOT NULL, n INT NOT NULL, PRIMARY KEY (uid, item))");
     $db->exec("CREATE TABLE IF NOT EXISTS fm_tries (uid INT NOT NULL, plot INT NOT NULL, bed INT NOT NULL, planted INT NOT NULL, PRIMARY KEY (uid, plot, bed, planted))");
     $db->exec("CREATE TABLE IF NOT EXISTS fm_log (id $auto, uid INT NOT NULL, kind $txt NOT NULL, crop $txt NOT NULL, n INT NOT NULL, who $txt NOT NULL, at INT NOT NULL)");
+    // one-time fix when the economy was rebalanced: crops already growing ripen on the new (faster) schedule,
+    // and each row gives enough to pay back the old, more expensive seed with a profit
+    if (gp_ignore_insert('gp_once', ['uid', 'k', 'at'], [0, 'farm-rebalance-1', time()])) {
+        foreach (['mint' => 6, 'cucumber' => 6, 'tomato' => 8, 'broccoli' => 6, 'grapes' => 14, 'kif' => 10] as $crop => $minUnits) {
+            $h = FM_CROPS[$crop]['h'] * 3600;
+            $db->prepare('UPDATE fm_beds SET ready=CASE WHEN ready>planted+? THEN planted+? ELSE ready END, units=CASE WHEN units<? THEN ? ELSE units END WHERE crop=?')->execute([$h, $h, $minUnits, $minUnits, $crop]);
+        }
+    }
     if (!$my) $db->exec('CREATE INDEX IF NOT EXISTS fm_log_uid ON fm_log (uid, id)');
     $ready = true; return $db;
 }
-// today's souk price: every crop moves between 60% and 160% of its base, the same for everyone all day
-function fm_mult(string $crop, string $day): float { return 0.6 + (hexdec(substr(md5('gn-souk|' . $day . '|' . $crop), 0, 6)) % 101) / 100; }
+// today's souk price: every crop moves between 80% and 130% of its base, the same for everyone all day
+function fm_mult(string $crop, string $day): float { return 0.8 + (hexdec(substr(md5('gn-souk|' . $day . '|' . $crop), 0, 6)) % 51) / 100; }
 function fm_price(string $crop, ?string $day = null): int { return max(1, (int)round(FM_CROPS[$crop]['price'] * fm_mult($crop, $day ?? gp_today()))); }
 function fm_inv_get(int $uid): array {
     $q = fm_db()->prepare('SELECT item, n FROM fm_inv WHERE uid=? AND n>0'); $q->execute([$uid]); $o = [];
