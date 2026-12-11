@@ -22,5 +22,5 @@ $e = json_decode($body, true); if (!is_array($e)) exit;
 $b = kb_read('kickbot.json'); $b['last_event'] = ['type' => $type, 'at' => time()]; kb_write('kickbot.json', $b);
 try {
     if ($type === 'chat.message.sent') kb_handle_chat($e);
-    elseif ($type === 'channel.followed') kb_handle_follow($e);
+    // follows: no chat message (turned off)
 } catch (Throwable $t) { error_log('kickbot: ' . $t->getMessage()); }
