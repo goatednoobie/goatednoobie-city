@@ -262,7 +262,7 @@ function kb_chat_activity(array $who, string $text): void {
 // the board data: top 5 chatters this week (chat XP) + the latest Chatter Champion
 function kb_fame_data(): array {
     $champ = kb_award_champion();
-    return ['week' => array_map(fn($r) => ['n' => (string)$r['name'], 'x' => (int)$r['mins'] * KB_XP], kb_week_top(gp_week())),
+    return ['week' => array_map(fn($r) => ['n' => (string)$r['name'], 'x' => (int)$r['mins'] * KB_XP], kb_week_top(gp_week(), 7)),
             'champ' => $champ ? ['n' => (string)$champ['name'], 'w' => (string)$champ['week'], 'x' => (int)$champ['mins'] * KB_XP] : null];
 }
 // send the new ranking straight to everyone in the city (the boards update instantly)

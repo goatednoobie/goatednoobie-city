@@ -319,7 +319,7 @@ const LOOK_SLOTS = ['skin', 'hat', 'top', 'bottom', 'shoes', 'back', 'pet', 'car
 // Wall of Fame data pushed by the Kick bot: top chatters this week + last champion
 function cleanFame(f) {
   if (!f || typeof f !== 'object') return null; const s = v => String(v || '').slice(0, 24), n = v => Math.max(0, Math.min(1e7, +v || 0)) | 0;
-  return { week: (Array.isArray(f.week) ? f.week : []).slice(0, 5).map(r => ({ n: s(r && r.n), x: n(r && r.x) })), champ: f.champ && typeof f.champ === 'object' ? { n: s(f.champ.n), w: s(f.champ.w), x: n(f.champ.x) } : null };
+  return { week: (Array.isArray(f.week) ? f.week : []).slice(0, 7).map(r => ({ n: s(r && r.n), x: n(r && r.x) })), champ: f.champ && typeof f.champ === 'object' ? { n: s(f.champ.n), w: s(f.champ.w), x: n(f.champ.x) } : null };
 }
 function cleanLook(l) { const L = {}; if (l && typeof l === 'object') for (const k of LOOK_SLOTS) if (typeof l[k] === 'string' && /^[a-z0-9_]{1,24}$/.test(l[k])) L[k] = l[k]; return L; }
 function ring(arr, a) { a = Math.atan2(Math.sin(a), Math.cos(a)); const f = (a + Math.PI) / (Math.PI * 2) * 720, i = Math.min(719, Math.max(0, Math.floor(f))), k = f - i; return arr[i] * (1 - k) + arr[i + 1] * k; }

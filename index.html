@@ -4130,10 +4130,10 @@ function drawFame(g,W,H){g.clearRect(0,0,W,H);const gr=g.createLinearGradient(0,
   g.lineWidth=8;g.strokeStyle='#53fc18';rrect(g,8,8,W-16,H-16,26);g.stroke();g.textAlign='center';g.textBaseline='middle';
   g.fillStyle='#ffd23f';g.font='54px Lalezar, Cairo, sans-serif';g.fillText('💬 WALL OF FAME',W/2,58,W-40);g.fillStyle='#ffffffb0';g.font='700 24px Cairo, sans-serif';g.fillText('Top Kick chatters this week · live',W/2,104,W-40);
   const fl=Math.max(0,FAME.upT-performance.now()/1000)/2.2;
-  const rows=FAME.week.slice(0,5),med=['🥇','🥈','🥉','4','5'];
+  const rows=FAME.week.slice(0,7),med=['🥇','🥈','🥉','4','5','6','7'];
   if(!rows.length){g.fillStyle='#d6cbe8';g.font='600 28px Cairo, sans-serif';g.fillText('Chat on kick.com/goatednoobie',W/2,230,W-40);g.fillText('while live to get on the wall!',W/2,272,W-40)}
-  rows.forEach((r,i)=>{const y=162+i*56;if(fl>0&&FAME.up[r.n]){g.fillStyle=`rgba(83,252,24,${(.45*fl).toFixed(3)})`;rrect(g,24,y-25,W-48,50,14);g.fill()}g.textAlign='left';g.font=i<3?'34px sans-serif':'800 28px Cairo, sans-serif';g.fillStyle='#ffd23f';g.fillText(med[i],38,y);
-    g.font='800 30px Cairo, sans-serif';g.fillStyle=i===0?'#53fc18':'#fff';g.fillText(String(r.n).slice(0,16),96,y,300);g.textAlign='right';g.fillStyle=FAME.up[r.n]&&fl>0?'#53fc18':'#ffffffc0';g.fillText((r.x||0).toLocaleString()+' XP',W-36,y)});
+  rows.forEach((r,i)=>{const y=156+i*50;if(fl>0&&FAME.up[r.n]){g.fillStyle=`rgba(83,252,24,${(.45*fl).toFixed(3)})`;rrect(g,24,y-23,W-48,46,14);g.fill()}g.textAlign='left';g.font=i<3?'34px sans-serif':'800 28px Cairo, sans-serif';g.fillStyle='#ffd23f';g.fillText(med[i],38,y);
+    g.font='800 28px Cairo, sans-serif';g.fillStyle=i===0?'#53fc18':'#fff';g.fillText(String(r.n).slice(0,18),96,y,290);g.textAlign='right';g.fillStyle=FAME.up[r.n]&&fl>0?'#53fc18':'#ffffffc0';g.fillText((r.x||0).toLocaleString()+' XP',W-36,y)});
   g.fillStyle='#53fc1822';rrect(g,26,H-112,W-52,86,20);g.fill();g.textAlign='center';g.fillStyle='#ffd23f';g.font='700 22px Cairo, sans-serif';g.fillText('👑 CHATTER CHAMPION',W/2,H-88,W-60);
   g.fillStyle='#fff';g.font='800 32px Cairo, sans-serif';g.fillText(FAME.champ?FAME.champ.n+(FAME.champ.x?' · '+FAME.champ.x.toLocaleString()+' XP':''):'— crowned every Monday —',W/2,H-50,W-60)}
 // new ranking (pushed live by the server when someone chats, or fetched): rows whose XP went up flash green
