@@ -52,4 +52,4 @@ unset($out['t']);
 echo json_encode($out);
 // keep the chat bot's sign-in fresh even when nobody uses a command (at most once per 45 s, after the answer is sent)
 if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
-try { require_once __DIR__ . '/_kickbot.php'; kb_bot_token(false, 900); kb_events_check(); kb_subtest_check(); } catch (Throwable $t) { error_log('kickbot keepalive: ' . $t->getMessage()); }
+try { require_once __DIR__ . '/_kickbot.php'; kb_bot_token(false, 900); kb_events_check(); kb_subtest_check(); gp_fix_once(); } catch (Throwable $t) { error_log('kickbot keepalive: ' . $t->getMessage()); }

@@ -14,7 +14,7 @@ function mod_state(string $role): array {
     $mutes = []; foreach ($db->query('SELECT m.uid, m.until, u.name FROM voice_mutes m JOIN users u ON u.id=m.uid WHERE m.until > ' . time())->fetchAll(PDO::FETCH_ASSOC) as $r) $mutes[] = ['uid' => (int)$r['uid'], 'until' => (int)$r['until'], 'name' => $r['name']];
     $mods = []; foreach ($db->query("SELECT r.uid, r.role, u.name, u.provider FROM roles r JOIN users u ON u.id=r.uid ORDER BY u.name")->fetchAll(PDO::FETCH_ASSOC) as $r) $mods[] = ['uid' => (int)$r['uid'], 'role' => $r['role'], 'name' => $r['name']];
     $q = $db->query("SELECT COUNT(*) FROM gp_ideas WHERE status='pending'");
-    return ['ok' => true, 'role' => $role, 'players' => $live['players'] ?? [], 'mutes' => $mutes, 'mods' => $mods, 'ideas' => (int)$q->fetchColumn(), 'live' => $live !== null];
+    return ['ok' => true, 'role' => $role, 'reports' => gp_reports_open(), 'players' => $live['players'] ?? [], 'mutes' => $mutes, 'mods' => $mods, 'ideas' => (int)$q->fetchColumn(), 'live' => $live !== null];
 }
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
     // find any account by name (admins and the broadcaster), to give roles or mute people who are offline
@@ -39,10 +39,12 @@ if ($a === 'mute' || $a === 'unmute') {
         $min = $b['minutes'] ?? 10; $min = is_int($min) ? max(1, min(43200, $min)) : 10; $until = time() + $min * 60;
         $sql = gn_is_mysql() ? 'INSERT INTO voice_mutes (uid, until, by_uid, at) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE until=VALUES(until), by_uid=VALUES(by_uid), at=VALUES(at)'
                              : 'INSERT INTO voice_mutes (uid, until, by_uid, at) VALUES (?,?,?,?) ON CONFLICT(uid) DO UPDATE SET until=excluded.until, by_uid=excluded.by_uid, at=excluded.at';
-        $db->prepare($sql)->execute([$target, $until, $u['id'], time()]);
+        $db->prepare($sql)->execute([$target, $until, $u['id'], time()]); gp_reports_close($target);   // muting handles their open reports
     } else { $db->prepare('DELETE FROM voice_mutes WHERE uid=?')->execute([$target]); $until = 0; }
     gn_live('/_amute', ['uid' => $target, 'until' => $until * 1000]);
     error_log('gn mod: ' . $u['name'] . ' ' . $a . ' ' . $t['name']);
+} elseif ($a === 'rdone') {
+    gp_reports_close($target); error_log('gn mod: ' . $u['name'] . ' dismissed reports on ' . $t['name']);
 } elseif ($a === 'role') {
     // broadcaster: can give or remove admin and mod. admin: can give or remove mod (not touch admins). mod: nothing.
     $r = (string)($b['role'] ?? '');

@@ -636,6 +636,21 @@ body.stickR #tbtns{inset-inline-end:auto;inset-inline-start:max(14px,env(safe-ar
 .emc small{font-size:11px;color:#ffe9a0;min-height:14px;line-height:1.2}
 #tEmote{font-size:24px!important}
 @media (pointer:coarse) and (orientation:landscape) and (max-height:540px){.ems{width:72px;height:72px;margin:-36px 0 0 -36px}.ems i{font-size:28px}.ems b{font-size:10px}.emc b{font-size:20px}}
+/* voice safety */
+#vtalk{position:fixed;top:max(58px,calc(env(safe-area-inset-top) + 50px));left:50%;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:7px;padding:5px 14px;border-radius:99px;background:#0d1a0dcc;border:1.5px solid #53fc18aa;box-shadow:0 0 16px #53fc1844;color:#fff;font:800 13px Cairo,sans-serif;pointer-events:none;backdrop-filter:blur(4px);animation:vtIn .2s ease-out}
+#vtalk[hidden]{display:none}#vtalk i{font-style:normal;animation:vtPulse 1s ease-in-out infinite}#vtalk b{color:#b6ff9a;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#vtalk span{color:#ffffff70}
+@keyframes vtPulse{50%{transform:scale(1.2)}}@keyframes vtIn{from{opacity:0;transform:translate(-50%,-6px)}}
+#pcard{position:fixed;z-index:41;min-width:180px;padding:10px 12px;border-radius:16px;background:#1d0f33f2;border:1.5px solid #ffffff2a;box-shadow:0 10px 30px #0009;color:#fff;font-family:Cairo,sans-serif;animation:vtIn .15s ease-out}
+#pcard[hidden]{display:none}#pcard b{display:block;font-size:15px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pcard div{display:flex;gap:6px}
+#pcard button{flex:1;border:0;border-radius:11px;padding:8px 10px;font:800 13px Cairo,sans-serif;background:#ffffff1a;color:#fff;cursor:pointer;white-space:nowrap}#pcard button:hover{background:#ffffff30}#pcard button.warn{background:#ff5a5a33;color:#ffd0d0}
+.vrbtn{border:0;background:#ff5a5a22;color:#fff;border-radius:10px;width:34px;height:34px;flex:none;cursor:pointer;font-size:15px;margin-left:6px}.vrbtn:hover{background:#ff5a5a55}
+.vrcard{--c:#ff5a5a;text-align:center}.vrwhy{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.vrwhy button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:14px;border:1.5px solid #ffffff22;background:#ffffff10;color:#fff;font:800 13px Cairo,sans-serif;cursor:pointer}
+.vrwhy button:hover{border-color:#ff5a5a;background:#ff5a5a22}.vrwhy i{font-style:normal;font-size:26px}.vrno{border:0;background:none;color:#ffffffa0;font:700 13px Cairo,sans-serif;cursor:pointer;text-decoration:underline}
+#bMod.rep{position:relative}#bMod.rep::after{content:attr(data-rep);position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:#ff3b3b;color:#fff;font:900 10px/16px Cairo,sans-serif;box-shadow:0 0 8px #ff3b3b}
+.vrrow .md-act{display:flex;flex-wrap:wrap;gap:6px}
+#bCamT::before{content:'🎥'}#bCamY::before{content:'↕️'}
+body.camlock #stage canvas{cursor:none}
+.fmconfirm{flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-radius:14px;background:#ffc21a1c;border:1.5px solid #ffc21a88}.fmconfirm p{flex-basis:100%;margin:0 0 2px;font-weight:800;color:#ffe9a0}
 </style>
 </head>
 <body>
@@ -1978,13 +1993,14 @@ function bindInput(){
         if(!orbit){orbit={id:e.pointerId,x:e.clientX,y:e.clientY,touch:true};try{cv.setPointerCapture(e.pointerId)}catch(_){}}return}                    // anywhere else: turn the camera
       if(joy.on)return;joy={on:true,id:e.pointerId,ox:e.clientX,oy:e.clientY,x:0,y:0};const j=$('#joy');j.hidden=false;j.style.left=e.clientX+'px';j.style.top=e.clientY+'px';j.firstChild.style.transform='';try{cv.setPointerCapture(e.pointerId)}catch(_){};return}
     // middle button and the two side buttons (mouse 3, 4, 5) orbit the camera around you while held; a button used for push-to-talk keeps talking instead
+    if(e.pointerType==='mouse'&&(e.button===1||e.button===3||e.button===4)&&VC.key!=='Mouse'+(e.button+1)&&CAMO.toggle){e.preventDefault();if(document.pointerLockElement===cv)document.exitPointerLock();else{try{const pr=cv.requestPointerLock();if(pr&&pr.catch)pr.catch(()=>{})}catch(_){}}return}
     if(e.pointerType==='mouse'&&(e.button===1||e.button===3||e.button===4)&&VC.key!=='Mouse'+(e.button+1)){e.preventDefault();orbit={id:e.pointerId,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
     if(e.button!==0&&e.pointerType==='mouse')return;
     drag={id:e.pointerId,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
   cv.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()});   // no auto-scroll on middle click
   cv.addEventListener('pointermove',e=>{
     if(joy.on&&e.pointerId===joy.id){joyMove(e.clientX,e.clientY);return}
-    if(orbit&&orbit.id===e.pointerId){const dx=e.clientX-orbit.x,dy=e.clientY-orbit.y;orbit.x=e.clientX;orbit.y=e.clientY;camFx.theta-=dx*(orbit.touch?.008:.006);camFx.phi=Math.max(Math.PI*.1,Math.min(Math.PI*.45,camFx.phi+dy*.004));return}
+    if(orbit&&orbit.id===e.pointerId){const dx=e.clientX-orbit.x,dy=e.clientY-orbit.y;orbit.x=e.clientX;orbit.y=e.clientY;camFx.theta-=dx*(orbit.touch?.008:.006);camFx.phi=Math.max(Math.PI*.1,Math.min(Math.PI*.45,camFx.phi+dy*.004*(CAMO.inv?-1:1)));return}
     if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
     const k=camRadius()*.0016,th=camFx.theta;camFx.offset.x+=(-Math.cos(th)*dx-Math.sin(th)*dy*1.5)*k;camFx.offset.z+=(Math.sin(th)*dx-Math.cos(th)*dy*1.5)*k;camFx.tracking=false});
   const end=e=>{if(joy.on&&e.pointerId===joy.id){joy.on=false;joy.x=joy.y=0;const j=$('#joy');j.classList.remove('act');j.firstChild.style.transform='';if(!isTouch)j.hidden=true}if(drag&&drag.id===e.pointerId)drag=null;if(orbit&&orbit.id===e.pointerId)orbit=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
@@ -4116,8 +4132,15 @@ function renderFarmPanel(id){if(!FM){card.innerHTML=fmHead(ft('farm'),SRV?ft('lo
       if(!pl.mine&&FM.me)h+=`<p><small>${esc(ft('pinchD',{p:FM.stealOdds}))} ${esc(ft('stealsLeft',{n:FM.stealsLeft}))}</small></p>`}}
   if(FM.me&&FM.log&&FM.log.length&&(id==='plot'))h+=`<p class="kick" style="margin-top:8px">${esc(ft('log'))}</p><ul class="fmlog">${FM.log.slice(0,5).map(l=>`<li>${esc(ft(l.kind==='stolen'?'logStolen':'logCaught',{w:l.who,n:l.n,c:ft(l.crop).split(' (')[0].toLowerCase()}))}</li>`).join('')}</ul>`;
   card.innerHTML=h;$('#pX').onclick=closePanel;const pc=$('#pC');if(pc)pc.onclick=closePanel}
+let fmConfirmT=0;
 card.addEventListener('click',e=>{if(!['plot','seeds','souk'].includes(panelOpen))return;const b=e.target.closest('[data-fm]');if(!b||b.disabled)return;const a=b.dataset.fm;
-  if(a==='join')return openPanel('join');b.disabled=true;const o={a};if(panelOpen==='plot')o.plot=fmSel;if(b.dataset.b!==undefined)o.bed=+b.dataset.b;if(b.dataset.c)o.crop=b.dataset.c;if(b.dataset.n)o.n=+b.dataset.n;fmPost(o)});
+  if(a==='join')return openPanel('join');
+  // renewing costs coins: ask once more before paying
+  if(a==='cancel'){renderPanel();return}
+  if(a==='renew'&&!b.dataset.ok){const L={en:['Pay {n} GNCOINS for one more week?','Yes, renew','Cancel'],fr:['Payer {n} GNCOINS pour une semaine de plus ?','Oui, renouveler','Annuler'],ar:['تخلص {n} GNCOINS على سيمانة زايدة؟','آه، جدد','إلغاء']}[lang]||['Pay {n} GNCOINS for one more week?','Yes, renew','Cancel'];
+    const row=b.parentElement;row.classList.add('fmconfirm');row.innerHTML=`<p>⚠️ ${esc(L[0].replace('{n}',FM.rent))}</p><button class="pri" data-fm="renew" data-ok="1">✓ ${esc(L[1])}</button><button class="ghost" data-fm="cancel">${esc(L[2])}</button>`;sfx('click');
+    clearTimeout(fmConfirmT);fmConfirmT=setTimeout(()=>{if(panelOpen==='plot'&&row.isConnected&&row.classList.contains('fmconfirm'))renderPanel()},8000);return}
+  b.disabled=true;const o={a};if(panelOpen==='plot')o.plot=fmSel;if(b.dataset.b!==undefined)o.bed=+b.dataset.b;if(b.dataset.c)o.crop=b.dataset.c;if(b.dataset.n)o.n=+b.dataset.n;fmPost(o)});
 function fmFindPlot(x,z){if(x>-95||x<-124)return 0;for(let i=1;i<FM_PLOT.length;i++){const P=FM_PLOT[i];if(Math.abs(x-P.x)<2.6&&Math.abs(z-P.z)<2.6)return i}return 0}
 function fmPrompt(){const n=plotZ.n,pl=FM&&FM.plots&&FM.plots[n];return ft('plot')+' '+n+(pl?' · '+(pl.mine?ft('yours'):pl.owner):FM?' · '+ft('free'):'')}
 function farmTick(dt){const pp=player.vehicle?player.vehicle.pos:player.pos,near=pp.x<-64||Math.hypot(pp.x-PITCH.x,pp.z-PITCH.z)<20;
@@ -4601,10 +4624,11 @@ function renderVoicePanel(){card.style.setProperty('--c','#53fc18');const peers=
   <div class="fmrow" style="margin-bottom:10px"><span class="fme">⌨️</span><div class="fmt"><b>${esc(vc('keyT'))}</b><small>${esc(VC.binding?vc('press'):VC.keyLabel)}</small></div><div class="fmb"><button class="${VC.binding?'pri':'ghost'}" data-vc="bind"><kbd>${esc(VC.binding?'…':VC.keyLabel)}</kbd> ${esc(vc('change'))}</button></div></div>
   <div class="fmrow vcv" style="margin-bottom:10px"><span class="fme" data-vc="toggle" style="cursor:pointer">${VC.listen&&VC.master>0?'🔊':'🔇'}</span><div class="fmt"><b>${esc(vc('volAll'))}</b><input type="range" min="0" max="200" step="5" value="${VC.listen?VC.master:0}" data-vcv="*" style="--p:${(VC.listen?VC.master:0)/2}%"></div><output>${VC.listen&&VC.master>0?(VC.listen?VC.master:0)+'%':esc(vc('off0'))}</output></div>${!ME?`<div class="row" style="margin-bottom:10px"><button class="pri" data-vc="join">${esc(t('auJoin'))}</button></div>`:''}
   ${!MP.on?`<p>${esc(vc('noVoice'))}</p>`:ME?`<p><small>${esc(vc('mic'))}: ${esc(st)}</small></p>`:`<p><small>${esc(vc('joinTalk'))}</small></p>`}
-  <p class="kick" style="margin-top:6px">${esc(vc('people'))}</p><div class="fmlist">${names.length?names.map(n=>{const v=vcVol(n);return `<div class="fmrow vcv"><span class="fme" data-vc="${v?'mute':'unmute'}" data-n="${esc(n)}" style="cursor:pointer">${v?'🔊':'🔇'}</span><div class="fmt"><b>${esc(n)}</b><input type="range" min="0" max="200" step="5" value="${v}" data-vcv="${esc(n)}" style="--p:${v/2}%"></div><output>${v?v+'%':esc(vc('off0'))}</output></div>`}).join(''):`<p>${esc(vc('nobody'))}</p>`}</div>`;
+  <p class="kick" style="margin-top:6px">${esc(vc('people'))}</p><div class="fmlist">${names.length?names.map(n=>{const v=vcVol(n);return `<div class="fmrow vcv"><span class="fme" data-vc="${v?'mute':'unmute'}" data-n="${esc(n)}" style="cursor:pointer">${v?'🔊':'🔇'}</span><div class="fmt"><b>${esc(n)}</b><input type="range" min="0" max="200" step="5" value="${v}" data-vcv="${esc(n)}" style="--p:${v/2}%"></div><output>${v?v+'%':esc(vc('off0'))}</output><button class="vrbtn" data-vc="report" data-n="${esc(n)}" title="${esc(vrt('rep'))}">⚠️</button></div>`}).join(''):`<p>${esc(vc('nobody'))}</p>`}</div>`;
   $('#pX').onclick=closePanel}
 card.addEventListener('click',e=>{if(panelOpen!=='voice')return;const b=e.target.closest('[data-vc]');if(!b)return;const a=b.dataset.vc;
   if(a==='bind'){VC.binding=!VC.binding;sfx('click');renderPanel();return}
+  if(a==='report'){const n=b.dataset.n,pp=[...MP.peers.values()].find(q=>q.name===n);vrOpen(n,pp&&pp.id);return}
   if(a==='toggle'){VC.listen=!(VC.listen&&VC.master>0);if(VC.listen&&!VC.master)VC.master=100;vcSave();vcSendListen();sfx('click')}else if(a==='join')return openPanel('join');else if(a==='mute'){vcSetVol(b.dataset.n,0)}else if(a==='unmute'){vcSetVol(b.dataset.n,100)}
   vcUi();renderPanel()});
 
@@ -4645,9 +4669,11 @@ function renderModPanel(fresh){if(!fresh)modLoad();card.style.setProperty('--c',
   if(!M||M.error){card.innerHTML=h+`<p>${esc(M?md('noLive'):'…')}</p>`;$('#pX').onclick=closePanel;return}
   h+=`<div class="md-search"><span>🔍</span><input id="mdQ" placeholder="${esc(adm?md('findAll'):md('findOnline'))}" value="${esc(MODUI.q)}" autocomplete="off"><button class="md-go" data-md="search">${esc(md('search'))}</button></div>`;
   const q=MODUI.q.trim().toLowerCase(),others=M.players.filter(p=>p.id!==MP.id&&(!q||p.name.toLowerCase().includes(q)));
-  const tabs=[['players',md('tPlayers'),M.players.filter(p=>p.id!==MP.id).length],['muted',md('tMuted'),M.mutes.length]];if(adm)tabs.push(['team',md('tTeam'),M.mods.length]);
+  const reps=M.reports||[],tabs=[['reports','⚠️ '+vrt('tab'),reps.reduce((a,r)=>a+r.n,0)],['players',md('tPlayers'),M.players.filter(p=>p.id!==MP.id).length],['muted',md('tMuted'),M.mutes.length]];if(adm)tabs.push(['team',md('tTeam'),M.mods.length]);
   h+=`<div class="md-tabs">${tabs.map(tb=>`<button class="${MODUI.tab===tb[0]?'on':''}" data-md="tab" data-t="${tb[0]}">${esc(tb[1])} <i>${tb[2]}</i></button>`).join('')}</div><div class="md-list">`;
-  if(MODUI.tab==='players'){h+=others.length?others.map(p=>modRow(p,myR,myK)).join(''):`<p class="md-empty">${esc(q?md('noFound'):md('nobody'))}</p>`;
+  if(MODUI.tab==='reports'){const W={insult:'🤬',spam:'📢',other:'⚠️'};h+=reps.length?reps.map(r=>`<div class="md-row open vrrow"><div class="md-top"><span class="md-av" style="--a:#ff5a5a">${r.n}</span><span class="md-nm"><b>${esc(r.name)}</b><small>${Object.entries(r.why).map(([k,v])=>(W[k]||'⚠️')+' '+v).join('  ')} · ${esc(fmtAgo(r.last))} · ${esc(vrt('by'))} ${esc(r.by.join(', '))}</small></span></div>
+      <div class="md-act"><button class="md-chip" data-md="mute" data-u="${r.uid}" data-m="15">🔇 15 min</button><button class="md-chip" data-md="mute" data-u="${r.uid}" data-m="60">🔇 1 h</button><button class="md-chip" data-md="mute" data-u="${r.uid}" data-m="1440">🔇 ${esc(md('m1d'))}</button><button class="md-chip" data-md="rdone" data-u="${r.uid}">✓ ${esc(vrt('dismiss'))}</button></div></div>`).join(''):`<p class="md-empty">${esc(vrt('none'))}</p>`}
+  else if(MODUI.tab==='players'){h+=others.length?others.map(p=>modRow(p,myR,myK)).join(''):`<p class="md-empty">${esc(q?md('noFound'):md('nobody'))}</p>`;
     if(adm&&q&&MODUI.res){const onl=new Set(M.players.map(p=>p.uid).filter(Boolean)),acc=MODUI.res.filter(x=>!onl.has(x.uid));if(acc.length)h+=`<p class="kick md-sep">${esc(md('accounts'))}</p>`+acc.map(x=>modRow({uid:x.uid,name:x.name,role:x.role,online:false},myR,myK)).join('')}}
   else if(MODUI.tab==='muted')h+=M.mutes.length?M.mutes.map(x=>modRow({uid:x.uid,name:x.name,role:'',muted:x.until*1000,online:false},myR,myK)).join(''):`<p class="md-empty">${esc(md('noMutes'))}</p>`;
   else h+=M.mods.length?M.mods.map(x=>modRow({uid:x.uid,name:x.name,role:x.role,online:false},myR,myK)).join(''):`<p class="md-empty">${esc(md('noMods'))}</p>`;
@@ -4659,8 +4685,8 @@ card.addEventListener('click',async e=>{if(panelOpen!=='mod')return;const b=e.ta
   if(a==='open'){if(e.target.closest('.md-act'))return;MODUI.open=MODUI.open===b.dataset.k?'':b.dataset.k;sfx('click');return renderModPanel(true)}
   if(a==='tab'){MODUI.tab=b.dataset.t;MODUI.open='';return renderModPanel(true)}if(a==='search')return modFind();
   if(a==='ideas'){closePanel();gpOpenUI('review');return}if(a==='tp')return modTp(b.dataset.id,b.dataset.n,b.dataset.b);
-  b.disabled=true;const uid=+b.dataset.u,body=a==='mute'?{a:'mute',uid,minutes:+b.dataset.m}:a==='unmute'?{a:'unmute',uid}:{a:'role',uid,role:b.dataset.r};
-  const r=await api('mod.php',body).catch(()=>null);if(r&&r.j){if(r.j.error)toast(md(r.j.error));else{MOD=r.j;sfx('collect');toast(md(a==='mute'?'doneMute':a==='unmute'?'doneUnmute':'doneRole'))}}
+  b.disabled=true;const uid=+b.dataset.u,body=a==='mute'?{a:'mute',uid,minutes:+b.dataset.m}:a==='unmute'?{a:'unmute',uid}:a==='rdone'?{a:'rdone',uid}:{a:'role',uid,role:b.dataset.r};
+  const r=await api('mod.php',body).catch(()=>null);if(r&&r.j){if(r.j.error)toast(md(r.j.error));else{MOD=r.j;sfx('collect');toast(a==='rdone'?'✓':md(a==='mute'?'doneMute':a==='unmute'?'doneUnmute':'doneRole'));if(a==='mute'||a==='rdone')vrPoll()}}
   if(MODUI.q)modFind();else renderModPanel(true)});
 function tick(){
   const rawDt=clock.getDelta(),dt=Math.min(rawDt,.05);time+=dt;frame++;U.uTime.value=time;
@@ -4794,6 +4820,47 @@ addEventListener('keydown',e=>{const tg=e.target;if(tg&&(tg.tagName==='INPUT'||t
   if(e.repeat)return;if(e.code==='KeyX'&&introDone&&!panelOpen&&!gameOpen&&!mapOpen){e.preventDefault();EM.open?emClose():emOpen();return}
   if(EM.open&&e.code==='Escape'){emClose();return}
   const i=e.code===VC.key?-1:EM.keys.indexOf(e.code);if(i>=0&&introDone&&!panelOpen&&!gameOpen&&!mapOpen&&!brickOpen&&!snackOpen){emPlay(i);if(EM.open)emClose()}},true);
+// ================= voice safety: who is talking now, tap a player to mute or report, reports go to the mods =================
+const VRT={en:{talking:'Talking',rep:'Report',repT:'Report {n}',repD:'What did they do in the voice chat? The mods get the report.',insult:'Insults',spam:'Spam / noise',other:'Something else',cancel:'Cancel',sent:'Report sent to the mods. {n} is muted for you.',err:'Could not send the report',slow:'Too many reports, wait a minute',join:'Join to report',mute:'Mute',unmute:'Unmute',tab:'Reports',none:'No open reports.',dismiss:'Dismiss',newRep:'New voice report: {n}',by:'by',ago:'ago'},
+  fr:{talking:'Parle',rep:'Signaler',repT:'Signaler {n}',repD:'Qu’a-t-il fait dans le chat vocal ? Les modos reçoivent le signalement.',insult:'Insultes',spam:'Spam / bruit',other:'Autre chose',cancel:'Annuler',sent:'Signalement envoyé aux modos. {n} est coupé pour toi.',err:'Impossible d’envoyer le signalement',slow:'Trop de signalements, attends une minute',join:'Rejoins pour signaler',mute:'Couper',unmute:'Remettre',tab:'Signalements',none:'Aucun signalement ouvert.',dismiss:'Classer',newRep:'Nouveau signalement vocal : {n}',by:'par',ago:''},
+  ar:{talking:'كيهضر',rep:'ريبور',repT:'ريبور على {n}',repD:'شنو دار ف الشات الصوتي؟ الريبور كيوصل للمودز.',insult:'السب',spam:'سبام / صداع',other:'حاجة أخرى',cancel:'إلغاء',sent:'الريبور وصل للمودز. {n} تسكت عندك.',err:'ما قدرناش نصيفطو الريبور',slow:'بزاف ديال الريبورات، تسنى دقيقة',join:'دخل باش تدير ريبور',mute:'سكّت',unmute:'رجّع الصوت',tab:'الريبورات',none:'ما كاين حتى ريبور.',dismiss:'سالي',newRep:'ريبور صوتي جديد: {n}',by:'من',ago:''}};
+function fmtAgo(ts){const d=Math.max(0,Date.now()/1000-ts);return d<60?'<1 min':d<3600?Math.floor(d/60)+' min':Math.floor(d/3600)+' h'}
+const vrt=(k,o)=>{let t2=(VRT[lang]||VRT.en)[k]||VRT.en[k]||k;if(o)for(const q in o)t2=t2.replace('{'+q+'}',o[q]);return t2};
+function vrOpen(name,id){if(!ME&&!(GP&&GP.ok)){openPanel('join');toast(vrt('join'));return}let ov=$('#vrep');if(!ov){ov=document.createElement('div');ov.id='vrep';ov.className='ov';document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov)ov.hidden=true})}
+  ov.innerHTML=`<div class="card vrcard"><p class="kick">⚠️ ${esc(vrt('rep'))}</p><h2>${esc(vrt('repT',{n:name}))}</h2><p>${esc(vrt('repD'))}</p><div class="vrwhy">${[['insult','🤬'],['spam','📢'],['other','⚠️']].map(w=>`<button data-why="${w[0]}"><i>${w[1]}</i>${esc(vrt(w[0]))}</button>`).join('')}</div><button class="vrno">${esc(vrt('cancel'))}</button></div>`;
+  ov.hidden=false;ov.querySelector('.vrno').onclick=()=>{ov.hidden=true};
+  ov.querySelectorAll('[data-why]').forEach(b=>b.onclick=async()=>{ov.querySelectorAll('button').forEach(x=>x.disabled=true);const r=await api('report.php',{id:id||'',name,why:b.dataset.why}).catch(()=>null);ov.hidden=true;
+    if(r&&r.j&&r.j.ok){vcSetVol(name,0);sfx('collect');toast(vrt('sent',{n:name}),'',4000);if(panelOpen==='voice')renderPanel()}else toast(r&&r.j&&r.j.error==='slow_down'?vrt('slow'):vrt('err'))})}
+// tap / click on a player in the city: a small card with mute and report
+{let down=null;const rc=new THREE.Raycaster(),v2=new THREE.Vector2(),isCv=e=>typeof R!=='undefined'&&R&&e.target===R.domElement;
+  addEventListener('pointerdown',e=>{if(!isCv(e))return;down={x:e.clientX,y:e.clientY,t:performance.now(),joy:joy.on&&joy.id===e.pointerId}},true);
+  addEventListener('pointerup',e=>{if(!isCv(e))return;const cv=R.domElement,d=down;down=null;if(!d||d.joy||!introDone||panelOpen||Math.hypot(e.clientX-d.x,e.clientY-d.y)>7||performance.now()-d.t>400||!MP.peers||!MP.peers.size)return;
+    const r=cv.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(v2,cam);
+    const list=[...MP.peers.values()].filter(p=>p.g.visible&&p.name);if(!list.length)return;const hit=rc.intersectObjects(list.map(p=>p.g),true)[0];if(!hit)return;
+    let o=hit.object;const P=list.find(p=>{let q=o;while(q){if(q===p.g)return true;q=q.parent}return false});if(P)pcOpen(P,e.clientX,e.clientY)})}
+function pcOpen(p,x,y){let el=$('#pcard');if(!el){el=document.createElement('div');el.id='pcard';document.body.appendChild(el);addEventListener('pointerdown',e=>{if(!el.hidden&&!el.contains(e.target))el.hidden=true},true)}
+  const n=p.name,v=vcVol(n);el.innerHTML=`<b>${esc(n)}</b><div><button data-pc="vol">${v?'🔇 '+esc(vrt('mute')):'🔊 '+esc(vrt('unmute'))}</button><button data-pc="rep" class="warn">⚠️ ${esc(vrt('rep'))}</button></div>`;
+  el.style.left=Math.min(innerWidth-200,Math.max(10,x-90))+'px';el.style.top=Math.max(10,y-110)+'px';el.hidden=false;
+  el.querySelector('[data-pc=vol]').onclick=()=>{vcSetVol(n,v?0:100);sfx('click');el.hidden=true;toast((v?'🔇 ':'🔊 ')+n)};el.querySelector('[data-pc=rep]').onclick=()=>{el.hidden=true;vrOpen(n,p.id)};clearTimeout(el.tm);el.tm=setTimeout(()=>{el.hidden=true},7000)}
+// who is talking right now (top of the screen) + their name tag lights up
+function vtTick(){if(!MP.peers)return;const now=performance.now(),on=[];for(const p of MP.peers.values()){const t2=p.talkT&&now-p.talkT<450&&p.g.visible;if(t2)on.push(p.name||'?');
+    if(p.tag){if(!p.tagS)p.tagS=p.tag.scale.clone();if(t2!==!!p.tagOn){p.tagOn=t2;p.tag.material.color.set(t2?'#9dff7a':'#ffffff');p.tag.scale.copy(p.tagS).multiplyScalar(t2?1.18:1)}}}
+  const key=on.slice(0,3).join('|');if(key===vtTick.k)return;vtTick.k=key;let el=$('#vtalk');if(!el){el=document.createElement('div');el.id='vtalk';document.body.appendChild(el)}
+  el.hidden=!on.length;if(on.length)el.innerHTML=`<i>🎙️</i>${on.slice(0,3).map(n=>`<b>${esc(n)}</b>`).join('<span>·</span>')}${on.length>3?`<span>+${on.length-3}</span>`:''}`}
+setInterval(vtTick,150);
+// mods: badge with open reports + a toast when a new one comes in
+async function vrPoll(){if(!GP||!GP.role||document.hidden)return;try{const r=await api('report.php');if(!r.ok||!r.j)return;const n=r.j.n|0,bm=$('#bMod');if(bm){bm.dataset.rep=n||'';bm.classList.toggle('rep',n>0)}
+  if(n>(vrPoll.n|0)&&vrPoll.n!==undefined&&r.j.top){sfx('bell');toast('⚠️ '+vrt('newRep',{n:r.j.top.name}),'',5000)}vrPoll.n=n}catch(e){}}
+setInterval(vrPoll,30000);setTimeout(vrPoll,8000);
+// ---- camera options (menu): hold or toggle the mouse buttons that turn the camera, and invert Y ----
+const CAMO={toggle:false,inv:false};try{const o=JSON.parse(localStorage.getItem('gn-camo')||'{}');CAMO.toggle=!!o.toggle;CAMO.inv=!!o.inv}catch(e){}
+function camoSave(){try{localStorage.setItem('gn-camo',JSON.stringify(CAMO))}catch(e){}camoLab()}
+function camoLab(){const T={en:['Camera: hold','Camera: toggle','Invert Y: off','Invert Y: on'],fr:['Caméra : maintenir','Caméra : bascule','Inverser Y : non','Inverser Y : oui'],ar:['الكاميرا: شد','الكاميرا: ضغطة وحدة','قلب Y: لا','قلب Y: آه']}[lang]||['Camera: hold','Camera: toggle','Invert Y: off','Invert Y: on'];
+  const a=$('#bCamT'),b=$('#bCamY');if(a)a.textContent=T[CAMO.toggle?1:0];if(b)b.textContent=T[CAMO.inv?3:2]}
+addEventListener('mousemove',e=>{if(typeof R==='undefined'||!R||document.pointerLockElement!==R.domElement)return;camFx.theta-=e.movementX*.0045;camFx.phi=Math.max(Math.PI*.1,Math.min(Math.PI*.45,camFx.phi+e.movementY*.003*(CAMO.inv?-1:1)))});
+document.addEventListener('pointerlockchange',()=>{const on=typeof R!=='undefined'&&R&&document.pointerLockElement===R.domElement;document.body.classList.toggle('camlock',on);if(on)toast(lang==='ar'?'🎥 الكاميرا حرة · عاود برك ولا Esc':lang==='fr'?'🎥 Caméra libre · réappuie ou Échap':'🎥 Free camera · press again or Esc','',2200)});
+setTimeout(()=>{const m=$('#hudMenu');if(!m||isTouch)return;const mk=(id,fn)=>{const b=document.createElement('button');b.className='tile';b.id=id;b.addEventListener('click',fn);m.appendChild(b)};
+  mk('bCamT',()=>{CAMO.toggle=!CAMO.toggle;camoSave();sfx('click')});mk('bCamY',()=>{CAMO.inv=!CAMO.inv;camoSave();sfx('click')});camoLab();setInterval(camoLab,4000)},500);
 // ---- updates: the live server tells open pages when a new build is uploaded; the page reloads itself when the player is free ----
 const BUILD='20261211231944';
 function gnBuildCheck(b){if(!b||b===BUILD||BUILD==='dev'||gnBuildCheck.pending)return;let tried='';try{tried=sessionStorage.getItem('gnReloadFor')||''}catch(e){}if(tried===b)return;gnBuildCheck.pending=b;
@@ -4941,6 +5008,8 @@ function sbCine(e,t){if(!e.cine)return;const C=SB.G.position,cl=x=>Math.min(1,Ma
 if(location.hash==='#debug'){window.__gnSubCam=(p,q)=>{SB.cam=p?[p,q]:null};lifeFx.push(()=>{if(SB.cam){cam.position.set(...SB.cam[0]);cam.lookAt(...SB.cam[1])}})}
 if(location.hash==='#debug')window.__gnNews=n=>newsShow(n);
 if(location.hash==='#debug')window.__gnEm={EM,play:i=>emPlay(i)};
+if(location.hash==='#debug')window.__gnVt=()=>{try{vtTick();return ['ok',vtTick.k]}catch(e){return ['err',String(e)]}};window.__gnVt2=()=>[...MP.peers.values()].map(p=>[typeof p.talkT,performance.now()-(p.talkT||0),p.g.visible,p.name]);
+if(location.hash==='#debug')window.__gnScreen=(x,y,z)=>{const v=new THREE.Vector3(x,y,z).project(cam),r=R.domElement.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]};
 if(location.hash==='#debug')window.__gnNet=()=>({mpDelay,off:MP.off,lateHi:MP.lateHi,now:Date.now(),peers:[...MP.peers.values()].map(p=>({n:p.buf.length,last:p.buf.length?p.buf[p.buf.length-1]:null,first:p.buf[0]&&p.buf[0].t,rx:p.rx,rz:p.rz,snap:p.snap}))});
 if(location.hash==='#debug')window.__gnSubFx=(kind,name,count,months)=>sbQueue({kind:kind||'gift',name:name||'GoatedNoobie',count,months});
 function buildWorldLife(free){let sd=777;const r1=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646},rg=(a,b)=>a+r1()*(b-a),M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),V=new THREE.Vector3(),S=new THREE.Vector3(),C=new THREE.Color();

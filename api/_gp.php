@@ -212,6 +212,37 @@ function gp_game_start(string $g): void { gn_session(); $_SESSION['gs'][$g] = mi
 function gp_game_take(string $g): ?float { gn_session(); $t = $_SESSION['gs'][$g] ?? null; unset($_SESSION['gs'][$g]); return is_numeric($t) ? microtime(true) - (float)$t : null; }
 function gp_tell_look(int $uid): void { gn_live('/_alook', ['uid' => $uid, 'look' => gp_loadout($uid)]); }
 // per-minute rate limit for an account; old minute counters are cleared now and then
+// ---------- voice reports: a player reports someone from the voice chat; mods see them in the Moderation panel ----------
+const GP_REPORT_WHY = ['insult', 'spam', 'other'];
+function gp_reports_table(): void { static $d = false; if ($d) return; $d = true; $auto = gn_is_mysql() ? 'INT AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+    gp_db()->exec("CREATE TABLE IF NOT EXISTS voice_reports (id $auto, reporter INT NOT NULL, target INT NOT NULL, tname VARCHAR(64) NOT NULL, why VARCHAR(16) NOT NULL, x INT NOT NULL DEFAULT 0, z INT NOT NULL DEFAULT 0, at INT NOT NULL, done INT NOT NULL DEFAULT 0)"); }
+// open reports of the last 2 days, one entry per reported player (most recent first)
+function gp_reports_open(): array {
+    gp_reports_table(); $q = gp_db()->prepare('SELECT r.target, r.tname, r.why, r.at, u.name AS rname FROM voice_reports r LEFT JOIN users u ON u.id=r.reporter WHERE r.done=0 AND r.at>? ORDER BY r.at DESC LIMIT 300'); $q->execute([time() - 172800]);
+    $g = [];
+    foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) { $t = (int)$r['target'];
+        if (!isset($g[$t])) $g[$t] = ['uid' => $t, 'name' => (string)$r['tname'], 'n' => 0, 'why' => [], 'by' => [], 'last' => (int)$r['at']];
+        $g[$t]['n']++; $w = (string)$r['why']; $g[$t]['why'][$w] = ($g[$t]['why'][$w] ?? 0) + 1;
+        if ($r['rname'] && count($g[$t]['by']) < 4 && !in_array($r['rname'], $g[$t]['by'], true)) $g[$t]['by'][] = (string)$r['rname']; }
+    return array_values($g);
+}
+function gp_reports_close(int $uid): void { gp_reports_table(); gp_db()->prepare('UPDATE voice_reports SET done=1 WHERE target=? AND done=0')->execute([$uid]); }
+// one-time fix asked by the broadcaster (2026-12-11): refund Nossair999's last farm plot renewal (1000 GNCOINS) and take that week back
+function gp_fix_once(): void {
+    try {
+        if (!gp_ignore_insert('gp_once', ['uid', 'k', 'at'], [0, 'fix:refund-renew-nossair999', time()])) return;
+        $db = gp_db(); $q = $db->prepare('SELECT id FROM users WHERE LOWER(name)=?'); $q->execute(['nossair999']);
+        foreach ($q->fetchAll(PDO::FETCH_COLUMN) as $uid) { $uid = (int)$uid;
+            $l = $db->prepare("SELECT id, amount, reason FROM gp_ledger WHERE uid=? AND reason LIKE 'farm plot % renewed' ORDER BY id DESC LIMIT 1"); $l->execute([$uid]); $r = $l->fetch(PDO::FETCH_ASSOC);
+            if (!$r || (int)$r['amount'] >= 0) { error_log('gn fix: no renewal found for uid ' . $uid); continue; }
+            $amt = -(int)$r['amount']; $plot = (int)preg_replace('/\D+/', '', explode(' renewed', (string)$r['reason'])[0]);
+            $db->prepare('UPDATE gp_wallet SET coins=coins+?, spent=spent-?, updated=? WHERE uid=?')->execute([$amt, $amt, time(), $uid]);
+            $db->prepare('INSERT INTO gp_ledger (uid, amount, reason, at) VALUES (?,?,?,?)')->execute([$uid, $amt, 'refund: ' . $r['reason'], time()]);
+            if ($plot > 0) $db->prepare('UPDATE fm_plots SET until=until-? WHERE id=? AND uid=? AND until>?')->execute([604800, $plot, $uid, time() + 604800]);
+            error_log('gn fix: refunded ' . $amt . ' to uid ' . $uid . ' (plot ' . $plot . ')');
+        }
+    } catch (Throwable $t) { error_log('gn fix failed: ' . $t->getMessage()); }
+}
 function gp_rate(int $uid, string $k, int $limit): bool {
     $p = gmdate('YmdHi'); $n = gp_count_add($uid, $k, $p);
     if (random_int(1, 200) === 1) gp_db()->prepare("DELETE FROM gp_count WHERE k IN ('rq','prog','frq') AND period < ?")->execute([gmdate('YmdHi', time() - 600)]);
