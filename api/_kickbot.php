@@ -190,7 +190,7 @@ function kb_handle_chat(array $e): void {
             if (kb_cool('g:fame', 30)) return;
             $rows = kb_week_top(gp_week());
             if (!$rows) { kb_say('💬 Wall of Fame is empty this week. Chat while the stream is live to get on it — #1 on Sunday night wins the Chatter Champion skin 👑', $mid); return; }
-            $medal = ['🥇', '🥈', '🥉', '4.', '5.']; $l = []; foreach ($rows as $i => $r) $l[] = $medal[$i] . ' ' . $r['name'] . ' ' . (int)$r['mins'] . 'm';
+            $medal = ['🥇', '🥈', '🥉', '4.', '5.']; $l = []; foreach ($rows as $i => $r) $l[] = $medal[$i] . ' ' . $r['name'] . ' ' . kb_fmt((int)$r['mins'] * KB_XP) . ' XP';
             kb_say('💬 Wall of Fame this week: ' . implode(' · ', $l) . ' — #1 wins the Chatter Champion skin 👑', $mid); return; }
         case 'city': case 'game': case 'play':
             if (kb_cool('g:city', 20)) return; kb_say('🕌 GoatedNoobie City: goatednoobie.live — sign in with Kick to keep your coins, outfits and laps', $mid); return;
@@ -239,7 +239,7 @@ function kb_daily(array $who, string $at, string $mid): void {
     } catch (Throwable $t) { gn_tx_rollback(); kb_say("$at something went wrong, try again in a minute", $mid); }
 }
 // ---------- Wall of Fame & Chatter Champion ----------
-const KB_CHAMP_ITEM = 'skin_champion', KB_CHAMP_MIN = 10;   // #1 of the week needs at least 10 active minutes
+const KB_CHAMP_ITEM = 'skin_champion', KB_CHAMP_MIN = 10, KB_XP = 10;   // #1 of the week needs at least 10 active minutes; 1 active minute = 10 chat XP
 function kb_is_live(): bool {   // official API, cached 60 s
     $c = kb_read('kicklivebot.json'); if (($c['t'] ?? 0) > time() - 60) return !empty($c['live']);
     [$s, $r] = kb_api('GET', '/channels?slug=' . rawurlencode(kb_channel_slug()), null, kb_app_token());
@@ -257,6 +257,22 @@ function kb_chat_activity(array $who, string $text): void {
     if (!$r) { gp_ignore_insert('kb_chatw', ['uid', 'week', 'mins', 'last', 'lastmsg'], [$uid, $wk, 0, 0, '']); $r = ['last' => 0, 'lastmsg' => '']; }
     if (time() - (int)$r['last'] < 60 || $r['lastmsg'] === $h) return;
     $db->prepare('UPDATE kb_chatw SET mins=mins+1, last=?, lastmsg=? WHERE uid=? AND week=?')->execute([time(), $h, $uid, $wk]);
+    kb_fame_push();
+}
+// the board data: top 5 chatters this week (chat XP) + the latest Chatter Champion
+function kb_fame_data(): array {
+    $champ = kb_award_champion();
+    return ['week' => array_map(fn($r) => ['n' => (string)$r['name'], 'x' => (int)$r['mins'] * KB_XP], kb_week_top(gp_week())),
+            'champ' => $champ ? ['n' => (string)$champ['name'], 'w' => (string)$champ['week'], 'x' => (int)$champ['mins'] * KB_XP] : null];
+}
+// send the new ranking straight to everyone in the city (the boards update instantly)
+function kb_fame_push(): void {
+    $d = kb_fame_data(); kb_write('chatfame.json', $d + ['t' => time()]);
+    if (!function_exists('curl_init')) return;
+    $ch = curl_init('http://127.0.0.1:8787/_notify');
+    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => json_encode(['g' => ['fame'], 'fame' => $d]), CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+        CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT_MS => 200, CURLOPT_TIMEOUT_MS => 400]);
+    @curl_exec($ch);
 }
 function kb_week_top(string $wk, int $n = 5): array {
     kb_tables(); $q = gp_db()->prepare('SELECT u.id, u.name, c.mins FROM kb_chatw c JOIN users u ON u.id=c.uid WHERE c.week=? ORDER BY c.mins DESC, c.last ASC LIMIT ' . (int)$n);
@@ -271,7 +287,7 @@ function kb_award_champion(): ?array {
             $uid = (int)$top[0]['id'];
             gp_ignore_insert('kb_champs', ['week', 'uid', 'mins', 'at'], [$prev, $uid, (int)$top[0]['mins'], time()]);
             gp_ignore_insert('gp_owned', ['uid', 'item', 'at'], [$uid, KB_CHAMP_ITEM, time()]);
-            try { kb_say('🏆 Chatter Champion of last week: @' . $top[0]['name'] . ' with ' . (int)$top[0]['mins'] . ' active minutes! The Champion skin is theirs and their name is on the Wall of Fame in GoatedNoobie City 👑'); } catch (Throwable $t) {}
+            try { kb_say('🏆 Chatter Champion of last week: @' . $top[0]['name'] . ' with ' . kb_fmt((int)$top[0]['mins'] * KB_XP) . ' chat XP! The Champion skin is theirs and their name is on the Wall of Fame in GoatedNoobie City 👑'); } catch (Throwable $t) {}
         }
     }
     $q = $db->query('SELECT k.week, k.mins, u.name FROM kb_champs k JOIN users u ON u.id=k.uid ORDER BY k.week DESC LIMIT 1'); $r = $q ? $q->fetch(PDO::FETCH_ASSOC) : null;

@@ -3349,7 +3349,7 @@ function mpInit(){if(MP.ws||!SRV||!/^https?:$/.test(location.protocol))return;le
     else if(m.t==='g')fbGoal(m)
     else if(m.t==='mQ')mqMsg(m)
     else if(m.t==='vok'){VC.ok=true;vcUi()}
-    else if(m.t==='b')(m.g||[]).forEach(g=>{if(g==='farm')return fmFetchSoon();if(boardCache[g])boardCache[g].t=-1e9;if(g==='race'||(panelOpen==='race'&&lbTab===g))setTimeout(()=>loadBoard(g,true),Math.random()*1200)})};   // a leaderboard changed somewhere: refresh it
+    else if(m.t==='b')(m.g||[]).forEach(g=>{if(g==='farm')return fmFetchSoon();if(g==='fame')return m.fame?fameSet(m.fame):fameLoad();if(boardCache[g])boardCache[g].t=-1e9;if(g==='race'||(panelOpen==='race'&&lbTab===g))setTimeout(()=>loadBoard(g,true),Math.random()*1200)})};   // a leaderboard changed somewhere: refresh it
   ws.onclose=()=>{const was=MP.on;MP.on=false;MP.ws=null;for(const id of [...MP.peers.keys()])mpDrop(id);mpHud();if(++MP.tries<=(was?30:3)){clearTimeout(MP.timer);MP.timer=setTimeout(mpInit,Math.min(30000,1500*MP.tries))}};
   ws.onerror=()=>{}}
 function mpRetrack(){if(MP.on&&MP.ws&&MP.ws.readyState===1)MP.ws.send(JSON.stringify({t:'n',n:mpName(),l:myLook}))}
@@ -4098,24 +4098,29 @@ function tick(){
 
 /* ---------- world life: birds, clouds, wildflowers, butterflies (all instanced, a handful of draw calls) ---------- */
 /* ---------- Wall of Fame: top Kick chatters this week + last Chatter Champion ---------- */
-const FAME={week:[],champ:null};let fameTex=null;
+const FAME={week:[],champ:null,up:{},upT:0};let fameTex=null;
 function drawFame(g,W,H){g.clearRect(0,0,W,H);const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#1d0f33');gr.addColorStop(1,'#0e2a0a');g.fillStyle=gr;rrect(g,6,6,W-12,H-12,28);g.fill();
   g.lineWidth=8;g.strokeStyle='#53fc18';rrect(g,8,8,W-16,H-16,26);g.stroke();g.textAlign='center';g.textBaseline='middle';
-  g.fillStyle='#ffd23f';g.font='54px Lalezar, Cairo, sans-serif';g.fillText('💬 WALL OF FAME',W/2,58,W-40);g.fillStyle='#ffffffb0';g.font='700 24px Cairo, sans-serif';g.fillText('Top Kick chatters this week',W/2,104,W-40);
+  g.fillStyle='#ffd23f';g.font='54px Lalezar, Cairo, sans-serif';g.fillText('💬 WALL OF FAME',W/2,58,W-40);g.fillStyle='#ffffffb0';g.font='700 24px Cairo, sans-serif';g.fillText('Top Kick chatters this week · live',W/2,104,W-40);
+  const fl=Math.max(0,FAME.upT-performance.now()/1000)/2.2;
   const rows=FAME.week.slice(0,5),med=['🥇','🥈','🥉','4','5'];
   if(!rows.length){g.fillStyle='#d6cbe8';g.font='600 28px Cairo, sans-serif';g.fillText('Chat on kick.com/goatednoobie',W/2,230,W-40);g.fillText('while live to get on the wall!',W/2,272,W-40)}
-  rows.forEach((r,i)=>{const y=162+i*56;g.textAlign='left';g.font=i<3?'34px sans-serif':'800 28px Cairo, sans-serif';g.fillStyle='#ffd23f';g.fillText(med[i],38,y);
-    g.font='800 30px Cairo, sans-serif';g.fillStyle=i===0?'#53fc18':'#fff';g.fillText(String(r.n).slice(0,16),96,y,300);g.textAlign='right';g.fillStyle='#ffffffc0';g.fillText(r.m+' min',W-36,y)});
+  rows.forEach((r,i)=>{const y=162+i*56;if(fl>0&&FAME.up[r.n]){g.fillStyle=`rgba(83,252,24,${(.45*fl).toFixed(3)})`;rrect(g,24,y-25,W-48,50,14);g.fill()}g.textAlign='left';g.font=i<3?'34px sans-serif':'800 28px Cairo, sans-serif';g.fillStyle='#ffd23f';g.fillText(med[i],38,y);
+    g.font='800 30px Cairo, sans-serif';g.fillStyle=i===0?'#53fc18':'#fff';g.fillText(String(r.n).slice(0,16),96,y,300);g.textAlign='right';g.fillStyle=FAME.up[r.n]&&fl>0?'#53fc18':'#ffffffc0';g.fillText((r.x||0).toLocaleString()+' XP',W-36,y)});
   g.fillStyle='#53fc1822';rrect(g,26,H-112,W-52,86,20);g.fill();g.textAlign='center';g.fillStyle='#ffd23f';g.font='700 22px Cairo, sans-serif';g.fillText('👑 CHATTER CHAMPION',W/2,H-88,W-60);
-  g.fillStyle='#fff';g.font='800 32px Cairo, sans-serif';g.fillText(FAME.champ?FAME.champ.n:'— crowned every Monday —',W/2,H-50,W-60)}
-async function fameLoad(){try{const r=await fetch('api/chatfame.php');if(!r.ok)return;const j=await r.json();FAME.week=Array.isArray(j.week)?j.week:[];FAME.champ=j.champ||null;if(fameTex){drawFame(fameTex.userData.g,512,640);fameTex.needsUpdate=true}}catch(e){}}
+  g.fillStyle='#fff';g.font='800 32px Cairo, sans-serif';g.fillText(FAME.champ?FAME.champ.n+(FAME.champ.x?' · '+FAME.champ.x.toLocaleString()+' XP':''):'— crowned every Monday —',W/2,H-50,W-60)}
+// new ranking (pushed live by the server when someone chats, or fetched): rows whose XP went up flash green
+function fameSet(j){const old={};FAME.week.forEach(r=>old[r.n]=r.x||0);FAME.week=Array.isArray(j.week)?j.week:[];FAME.champ=j.champ||null;FAME.up={};let any=false;
+  FAME.week.forEach(r=>{if((r.x||0)>(old[r.n]||0)&&Object.keys(old).length){FAME.up[r.n]=1;any=true}});if(any)FAME.upT=performance.now()/1000+2.2;fameDraw()}
+function fameDraw(){if(fameTex){drawFame(fameTex.userData.g,512,640);fameTex.needsUpdate=true}}
+async function fameLoad(){try{const r=await fetch('api/chatfame.php',{cache:'no-store'});if(!r.ok)return;fameSet(await r.json())}catch(e){}}
 function buildFameWall(free){let at=null;for(let k=0;k<48&&!at;k++){const a=-Math.PI/2+k*.4,R0=13+(k%4)*1.6,x=Math.cos(a)*R0,z=Math.sin(a)*R0;if(free(x,z,2.6)&&paveAt(x,z)>.5)at=[x,z]}if(!at)return;
-  if(location.hash==='#debug')window.__gnFamePos=at;
+  if(location.hash==='#debug'){window.__gnFamePos=at;window.__gnFame=FAME}
   const [x,z]=at,face=Math.atan2(-x,-z),g=new THREE.Group();g.position.set(x,heightAt(x,z),z);g.rotation.y=face;scene.add(g);
   const L=[];bx(L,4.3,5.3,.35,0,3.15,-.05,'#2a1450');bx(L,4.6,.35,.6,0,5.95,-.05,'#53fc18');bx(L,4.6,.3,.6,0,.45,-.05,'#2a1450');[-2.05,2.05].forEach(o=>bx(L,.32,6,.5,o,3,-.05,'#1d0f33'));
   const m=new THREE.Mesh(mergeGeometries(L),toon(new THREE.MeshLambertMaterial({vertexColors:true}),{key:'vc'}));m.castShadow=m.receiveShadow=true;g.add(m);
   fameTex=canvasTex(512,640,drawFame,true);const sc=new THREE.Mesh(new THREE.PlaneGeometry(3.8,4.75),unlit(new THREE.MeshBasicMaterial({map:fameTex,color:new THREE.Color(1.45,1.45,1.45)}),{key:'s'}));sc.position.set(0,3.15,.14);g.add(sc);
-  const cr=new THREE.Mesh(new THREE.OctahedronGeometry(.32,0),glow('#ffd23f',2.4));cr.position.set(0,6.55,0);g.add(cr);anim.push(()=>{cr.rotation.y=time*1.5;cr.position.y=6.55+Math.sin(time*2)*.12});
+  const cr=new THREE.Mesh(new THREE.OctahedronGeometry(.32,0),glow('#ffd23f',2.4));cr.position.set(0,6.55,0);g.add(cr);anim.push(()=>{cr.rotation.y=time*1.5;cr.position.y=6.55+Math.sin(time*2)*.12;if(FAME.upT>performance.now()/1000-.1)fameDraw()});
   addCircle(x,z,2.3,6);fameLoad();setInterval(fameLoad,5*60*1000)}
 const lifeFx=[];
 function buildWorldLife(free){let sd=777;const r1=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646},rg=(a,b)=>a+r1()*(b-a),M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),V=new THREE.Vector3(),S=new THREE.Vector3(),C=new THREE.Color();

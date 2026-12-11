@@ -12,15 +12,15 @@ const MAX_PER_IP = +process.env.MAX_PER_IP || 6;
 const ORIGINS = (process.env.ORIGINS || 'https://goatednoobie.live,https://www.goatednoobie.live').split(',').map(s => s.trim()).filter(Boolean);
 const TICK_MS = 100;
 
-const GAMES = new Set(['race', 'tetris', 'racing', 'dish', 'snack', 'farm']);
+const GAMES = new Set(['race', 'tetris', 'racing', 'dish', 'snack', 'farm', 'fame']);
 const server = http.createServer((req, res) => {
   // leaderboard changed: only from the PHP API on this same machine (nginx never forwards this path)
   if (req.url === '/_notify' && req.method === 'POST') {
     const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress) && !req.headers['x-forwarded-for'];
     if (!local) { res.writeHead(403); res.end(); return; }
-    let body = ''; req.on('data', d => { if (body.length < 512) body += d; });
-    req.on('end', () => { let g = []; try { g = (JSON.parse(body).g || []).filter(x => GAMES.has(x)); } catch {}
-      if (g.length) broadcast({ t: 'b', g }); res.writeHead(204); res.end(); });
+    let body = ''; req.on('data', d => { if (body.length < 4096) body += d; });
+    req.on('end', () => { let g = [], fame = null; try { const j = JSON.parse(body); g = (j.g || []).filter(x => GAMES.has(x)); fame = cleanFame(j.fame); } catch {}
+      if (g.length) broadcast(fame && g.includes('fame') ? { t: 'b', g, fame } : { t: 'b', g }); res.writeHead(204); res.end(); });
     return;
   }
   if (req.url.startsWith('/_m') || req.url.startsWith('/_v')) return matchLocal(req, res);
@@ -316,6 +316,11 @@ setInterval(() => { const now = Date.now(); for (const [k, P] of vpending) if (P
 const TRACK = require('./track.json'), COAST = require('./coast.json');
 const LAP_A0 = -Math.PI * .25, TW = 7, LAP_MIN_MS = 6000, MAX_SPEED = 90;   // fastest real laps on the board are about 7 s
 const LOOK_SLOTS = ['skin', 'hat', 'top', 'bottom', 'shoes', 'back', 'pet', 'car'];
+// Wall of Fame data pushed by the Kick bot: top chatters this week + last champion
+function cleanFame(f) {
+  if (!f || typeof f !== 'object') return null; const s = v => String(v || '').slice(0, 24), n = v => Math.max(0, Math.min(1e7, +v || 0)) | 0;
+  return { week: (Array.isArray(f.week) ? f.week : []).slice(0, 5).map(r => ({ n: s(r && r.n), x: n(r && r.x) })), champ: f.champ && typeof f.champ === 'object' ? { n: s(f.champ.n), w: s(f.champ.w), x: n(f.champ.x) } : null };
+}
 function cleanLook(l) { const L = {}; if (l && typeof l === 'object') for (const k of LOOK_SLOTS) if (typeof l[k] === 'string' && /^[a-z0-9_]{1,24}$/.test(l[k])) L[k] = l[k]; return L; }
 function ring(arr, a) { a = Math.atan2(Math.sin(a), Math.cos(a)); const f = (a + Math.PI) / (Math.PI * 2) * 720, i = Math.min(719, Math.max(0, Math.floor(f))), k = f - i; return arr[i] * (1 - k) + arr[i + 1] * k; }
 function rectS(R, x, z) { const qx = Math.abs(x - R.x) - R.hx + R.r, qz = Math.abs(z - R.z) - R.hz + R.r; return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - R.r; }
