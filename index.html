@@ -3641,10 +3641,10 @@ card.addEventListener('click',e=>{if(panelOpen!=='voice')return;const b=e.target
 
 const roleName=(n,r)=>(r==='broadcaster'?'👑 ':r==='admin'?'★ ':r==='mod'?'🛡 ':'')+n;
 const RANK={'':0,mod:1,admin:2,broadcaster:3};
-const MDT={en:{broadcaster:'Broadcaster',makeAdmin:'Make admin',removeRole:'Remove role',title:'Moderation',admin:'Admin',mod:'Moderator',ideas:'{n} ideas waiting',openIdeas:'Review ideas',online:'Online now',nobody:'Nobody else is online.',tp:'Teleport',mute:'Mute',m10:'10 min',m60:'1 h',m1d:'1 day',unmute:'Unmute',muted:'muted · {t}',
+const MDT={en:{find:'Find a player',findPh:'Name…',noFound:'No player with that name.',broadcaster:'Broadcaster',makeAdmin:'Make admin',removeRole:'Remove role',title:'Moderation',admin:'Admin',mod:'Moderator',ideas:'{n} ideas waiting',openIdeas:'Review ideas',online:'Online now',nobody:'Nobody else is online.',tp:'Teleport',mute:'Mute',m10:'10 min',m60:'1 h',m1d:'1 day',unmute:'Unmute',muted:'muted · {t}',
   guest:'guest',makeMod:'Make mod',removeMod:'Remove mod',mods:'Moderators',noMods:'No moderators yet.',mutes:'Muted players',noMutes:'Nobody is muted.',inside:'They are inside a building.',far:'Teleported to {n}',noLive:'The live server is not reachable.',
   youMuted:'A moderator muted your voice chat ({t} left).',youUnmuted:'You can talk again.',not_allowed:'You can’t do that to this player.'},
- fr:{broadcaster:'Diffuseur',makeAdmin:'Nommer admin',removeRole:'Retirer le rôle',title:'Modération',admin:'Admin',mod:'Modérateur',ideas:'{n} idées en attente',openIdeas:'Voir les idées',online:'En ligne',nobody:'Personne d’autre n’est en ligne.',tp:'Téléporter',mute:'Couper',m10:'10 min',m60:'1 h',m1d:'1 jour',unmute:'Réactiver',muted:'coupé · {t}',
+ fr:{find:'Chercher un joueur',findPh:'Nom…',noFound:'Aucun joueur avec ce nom.',broadcaster:'Diffuseur',makeAdmin:'Nommer admin',removeRole:'Retirer le rôle',title:'Modération',admin:'Admin',mod:'Modérateur',ideas:'{n} idées en attente',openIdeas:'Voir les idées',online:'En ligne',nobody:'Personne d’autre n’est en ligne.',tp:'Téléporter',mute:'Couper',m10:'10 min',m60:'1 h',m1d:'1 jour',unmute:'Réactiver',muted:'coupé · {t}',
   guest:'invité',makeMod:'Nommer modo',removeMod:'Retirer modo',mods:'Modérateurs',noMods:'Pas encore de modérateurs.',mutes:'Joueurs coupés',noMutes:'Personne n’est coupé.',inside:'Il est dans un bâtiment.',far:'Téléporté vers {n}',noLive:'Le serveur live est injoignable.',
   youMuted:'Un modérateur a coupé ton chat vocal (encore {t}).',youUnmuted:'Tu peux reparler.',not_allowed:'Tu ne peux pas faire ça à ce joueur.'}};
 const md=(k,o)=>{let s=(MDT[lang]&&MDT[lang][k])||MDT.en[k]||k;if(o)for(const q in o)s=s.split('{'+q+'}').join(o[q]);return s};
@@ -3662,6 +3662,8 @@ function renderModPanel(fresh){if(!fresh)modLoad();card.style.setProperty('--c',
   if(M.error){card.innerHTML=h+`<p>${esc(md('noLive'))}</p>`;$('#pX').onclick=closePanel;return}
   h+=`<div class="fmrow" style="margin-bottom:10px"><span class="fme">💡</span><div class="fmt"><b>${esc(md('ideas',{n:M.ideas}))}</b></div><div class="fmb"><button class="pri" data-md="ideas">${esc(md('openIdeas'))}</button></div></div>`;
   const mods=new Map(M.mods.map(x=>[x.uid,x]));
+  if(adm){h+=`<p class="kick">${esc(md('find'))}</p><div class="row" style="margin-bottom:8px"><input id="mdQ" placeholder="${esc(md('findPh'))}" value="${esc(MODQ.q)}" style="flex:1;min-height:40px;border-radius:12px;border:1px solid #ffffff2a;background:#ffffff10;color:#fff;padding:0 12px;font:600 14px Cairo,system-ui"></div>`;
+    if(MODQ.res)h+=`<div class="fmlist">${MODQ.res.length?MODQ.res.map(x=>`<div class="fmrow"><span class="fme">${x.role==='broadcaster'?'👑':x.role==='admin'?'★':x.role==='mod'?'🛡️':'🙂'}</span><div class="fmt"><b>${esc(x.name)}</b><small>${esc(x.provider)}${x.role?' · '+esc(md(x.role)):''}</small></div><div class="fmb">${(RANK[x.role]||0)<myK?roleBtns(x.uid,x.role,myR)+`<button class="ghost" data-md="mute" data-u="${x.uid}" data-m="60">🔇 ${esc(md('m60'))}</button>`:''}</div></div>`).join(''):`<p><small>${esc(md('noFound'))}</small></p>`}</div>`}
   h+=`<p class="kick">${esc(md('online'))} · ${M.players.length}</p><div class="fmlist">`;
   const others=M.players.filter(p=>p.id!==MP.id);
   h+=others.length?others.map(p=>{const muted=p.muted>Date.now(),tk=RANK[p.role]||0,canMute=p.uid&&tk<myK;
@@ -3672,11 +3674,13 @@ function renderModPanel(fresh){if(!fresh)modLoad();card.style.setProperty('--c',
   h+='</div>';
   h+=`<p class="kick">${esc(md('mutes'))}</p><div class="fmlist">${M.mutes.length?M.mutes.map(x=>`<div class="fmrow"><span class="fme">🔇</span><div class="fmt"><b>${esc(x.name)}</b><small>${esc(fmtLeft(x.until*1000))}</small></div><div class="fmb"><button class="pri" data-md="unmute" data-u="${x.uid}">${esc(md('unmute'))}</button></div></div>`).join(''):`<p><small>${esc(md('noMutes'))}</small></p>`}</div>`;
   if(adm)h+=`<p class="kick">${esc(md('mods'))}</p><div class="fmlist">${M.mods.length?M.mods.map(x=>`<div class="fmrow"><span class="fme">${x.role==='admin'?'★':'🛡️'}</span><div class="fmt"><b>${esc(x.name)}</b><small>${esc(md(x.role))}</small></div><div class="fmb">${(RANK[x.role]||0)<myK?roleBtns(x.uid,x.role,myR):''}</div></div>`).join(''):`<p><small>${esc(md('noMods'))}</small></p>`}</div>`;
-  card.innerHTML=h;$('#pX').onclick=closePanel}
+  card.innerHTML=h;$('#pX').onclick=closePanel;const qi=$('#mdQ');if(qi){qi.addEventListener('keydown',e=>e.stopPropagation());qi.addEventListener('input',()=>{MODQ.q=qi.value;clearTimeout(MODQ.t);MODQ.t=setTimeout(modFind,350)});if(MODQ.focus){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}}}
+const MODQ={q:'',res:null,t:0,focus:false};
+async function modFind(){const q=MODQ.q.trim();if(!q){MODQ.res=null;MODQ.focus=true;renderModPanel(true);return}try{const r=await api('mod.php?q='+encodeURIComponent(q));if(r.ok&&r.j&&r.j.found){MODQ.res=r.j.found;MODQ.focus=true;renderModPanel(true)}}catch(e){}}
 card.addEventListener('click',async e=>{if(panelOpen!=='mod')return;const b=e.target.closest('[data-md]');if(!b||b.disabled)return;const a=b.dataset.md;
   if(a==='ideas'){closePanel();gpOpenUI('review');return}if(a==='tp')return modTp(b.dataset.id,b.dataset.n);
   b.disabled=true;const uid=+b.dataset.u,body=a==='mute'?{a:'mute',uid,minutes:+b.dataset.m}:a==='unmute'?{a:'unmute',uid}:a==='mkmod'?{a:'role',uid,role:'mod'}:a==='mkadmin'?{a:'role',uid,role:'admin'}:{a:'role',uid,role:''};
-  const r=await api('mod.php',body).catch(()=>null);if(r&&r.j){if(r.j.error)toast(md(r.j.error));else{MOD=r.j;sfx('click')}}renderModPanel(true)});
+  const r=await api('mod.php',body).catch(()=>null);if(r&&r.j){if(r.j.error)toast(md(r.j.error));else{MOD=r.j;sfx('click');if(MODQ.q)modFind()}}renderModPanel(true)});
 
 function tick(){
   const dt=Math.min(clock.getDelta(),.05);time+=dt;frame++;U.uTime.value=time;

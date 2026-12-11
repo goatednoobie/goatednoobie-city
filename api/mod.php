@@ -16,7 +16,17 @@ function mod_state(string $role): array {
     $q = $db->query("SELECT COUNT(*) FROM gp_ideas WHERE status='pending'");
     return ['ok' => true, 'role' => $role, 'players' => $live['players'] ?? [], 'mutes' => $mutes, 'mods' => $mods, 'ideas' => (int)$q->fetchColumn(), 'live' => $live !== null];
 }
-if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') gn_json(mod_state($role));
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+    // find any account by name (admins and the broadcaster), to give roles or mute people who are offline
+    $qn = trim((string)($_GET['q'] ?? ''));
+    if ($qn !== '') {
+        if (gp_rank($role) < 2) gn_json(['error' => 'forbidden'], 403);
+        $q = gn_db()->prepare('SELECT id, provider, name FROM users WHERE LOWER(name) LIKE ? ORDER BY LENGTH(name), id LIMIT 12'); $q->execute(['%' . strtolower(mb_substr($qn, 0, 30)) . '%']);
+        $rows = array_map(fn($r) => ['uid' => (int)$r['id'], 'name' => $r['name'], 'provider' => $r['provider'], 'role' => gp_role(['id' => (int)$r['id'], 'provider' => $r['provider'], 'name' => $r['name']])], $q->fetchAll(PDO::FETCH_ASSOC));
+        gn_json(['ok' => true, 'found' => $rows]);
+    }
+    gn_json(mod_state($role));
+}
 $b = gn_require_post();
 $a = (string)($b['a'] ?? ''); $target = $b['uid'] ?? 0; $target = is_int($target) ? $target : 0; $msg = null;
 $q = gn_db()->prepare('SELECT id, provider, name FROM users WHERE id=?'); $q->execute([$target]); $t = $q->fetch(PDO::FETCH_ASSOC);
