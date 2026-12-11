@@ -1610,6 +1610,7 @@ const player={pos:new THREE.Vector3(0,0,0),vel:new THREE.Vector3(),vy:0,rot:0,ve
 
 /* ================= input ================= */
 const keys={};let joy={on:false,id:null,ox:0,oy:0,x:0,y:0},boostBtn=false,typed='',goatMode=false;
+let orbit=null;
 const camFx={zoom:.45,zoomS:1,roll:0,rollV:0,shake:0,offset:new THREE.Vector3(),tracking:true,focus:new THREE.Vector3(0,0,0),phi:Math.PI*.27,theta:Math.PI*.25};
 function bindInput(){
   addEventListener('keydown',e=>{
@@ -1645,12 +1646,17 @@ function bindInput(){
   cv.addEventListener('pointerdown',e=>{
     if(!started){if(ready)startIntro();return}
     if(e.pointerType==='touch'){if(joy.on)return;joy={on:true,id:e.pointerId,ox:e.clientX,oy:e.clientY,x:0,y:0};const j=$('#joy');j.hidden=false;j.style.left=e.clientX+'px';j.style.top=e.clientY+'px';j.firstChild.style.transform='';try{cv.setPointerCapture(e.pointerId)}catch(_){};return}
+    // middle button and the two side buttons (mouse 3, 4, 5) orbit the camera around you while held; a button used for push-to-talk keeps talking instead
+    if(e.pointerType==='mouse'&&(e.button===1||e.button===3||e.button===4)&&VC.key!=='Mouse'+(e.button+1)){e.preventDefault();orbit={id:e.pointerId,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
+    if(e.button!==0&&e.pointerType==='mouse')return;
     drag={id:e.pointerId,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+  cv.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()});   // no auto-scroll on middle click
   cv.addEventListener('pointermove',e=>{
     if(joy.on&&e.pointerId===joy.id){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy),m=55;if(l>m){dx*=m/l;dy*=m/l}joy.x=dx/m;joy.y=-dy/m;$('#joy').firstChild.style.transform=`translate(${dx}px,${dy}px)`;return}
+    if(orbit&&orbit.id===e.pointerId){const dx=e.clientX-orbit.x,dy=e.clientY-orbit.y;orbit.x=e.clientX;orbit.y=e.clientY;camFx.theta-=dx*.006;camFx.phi=Math.max(Math.PI*.1,Math.min(Math.PI*.45,camFx.phi+dy*.004));return}
     if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
     const k=camRadius()*.0016,th=camFx.theta;camFx.offset.x+=(-Math.cos(th)*dx-Math.sin(th)*dy*1.5)*k;camFx.offset.z+=(Math.sin(th)*dx-Math.cos(th)*dy*1.5)*k;camFx.tracking=false});
-  const end=e=>{if(joy.on&&e.pointerId===joy.id){joy.on=false;joy.x=joy.y=0;$('#joy').hidden=true}if(drag&&drag.id===e.pointerId)drag=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  const end=e=>{if(joy.on&&e.pointerId===joy.id){joy.on=false;joy.x=joy.y=0;$('#joy').hidden=true}if(drag&&drag.id===e.pointerId)drag=null;if(orbit&&orbit.id===e.pointerId)orbit=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
   cv.addEventListener('wheel',e=>{e.preventDefault();camFx.zoom=Math.max(0,Math.min(1,camFx.zoom-e.deltaY*.0008))},{passive:false});
   $('#tJump').addEventListener('pointerdown',e=>{e.preventDefault();doJump()});
   $('#tBoost').addEventListener('pointerdown',e=>{e.preventDefault();boostBtn=true});['pointerup','pointercancel','pointerleave'].forEach(n=>$('#tBoost').addEventListener(n,()=>{boostBtn=false}));
