@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>GoatedNoobie City</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -494,8 +494,75 @@ body.inside #mini{visibility:hidden}
 .md-chip:hover{background:#ffffff22;transform:translateY(-1px)}.md-chip.on{background:#3fb0ff;color:#071a2b;border-color:#3fb0ff}.md-chip.warn{border-color:#ff6b6b88;color:#ffb3b3}
 .md-none,.md-empty{color:var(--mute);font-size:13px;padding:8px 4px}.md-sep{margin:8px 0 2px}
 </style>
+<style id="phoneland">
+/* ===== phones: play in landscape only ===== */
+#rotate{display:none;position:fixed;inset:0;z-index:200;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:30px;text-align:center;color:#fff;font-family:Cairo,sans-serif;
+  background:radial-gradient(600px 500px at 50% 40%,#5a2d9a,transparent 70%),linear-gradient(180deg,#1c0e33,#0c0617)}
+#rotate .ph{width:64px;height:112px;border:5px solid #fff;border-radius:14px;position:relative;animation:rotPh 2.4s cubic-bezier(.6,0,.3,1) infinite;box-shadow:0 0 30px #9b5cff88}
+#rotate .ph::after{content:'';position:absolute;bottom:6px;left:50%;width:14px;height:4px;margin-left:-7px;border-radius:4px;background:#fff}
+#rotate .ph::before{content:'GN';position:absolute;inset:0;display:grid;place-items:center;font:900 20px Cairo;color:#53fc18}
+@keyframes rotPh{0%,15%{transform:rotate(0)}45%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+#rotate b{font:30px Lalezar,Cairo,sans-serif;text-shadow:0 3px 0 #0006}#rotate p{margin:0;color:#ffffffb0;font-size:15px;max-width:300px}
+#rotate button{margin-top:4px;border:0;border-radius:99px;padding:12px 24px;font:800 15px Cairo;color:#1d0f33;background:linear-gradient(135deg,#ffd23f,#ff9a1a);box-shadow:0 6px 18px #ffb21a55}
+@media (pointer:coarse) and (orientation:portrait) and (max-width:600px){#rotate{display:flex}}
+
+/* ===== phones held sideways: compact layout (short screens) ===== */
+@media (pointer:coarse) and (orientation:landscape) and (max-height:540px){
+  /* HUD */
+  .tl{top:max(6px,env(safe-area-inset-top));inset-inline-start:max(8px,env(safe-area-inset-left));gap:5px}
+  .tl .brand{display:none}
+  .tl-row{flex-direction:row;align-items:center;gap:6px}
+  .mp3{transform:scale(.6);transform-origin:0 0;margin:0 -105px -30px 10px}
+  #mini{width:76px;height:76px;border-width:2px}
+  .tr{top:max(6px,env(safe-area-inset-top));inset-inline-end:max(8px,env(safe-area-inset-right));gap:6px}
+  .hb{height:32px;min-width:32px;padding:0 9px;font-size:12px}
+  .hudmenu{max-height:calc(100dvh - 60px);overflow:auto}
+  #hint{display:none}
+  #prompt{bottom:12px;padding:8px 16px;font-size:13px}
+  #tbtns{bottom:max(10px,env(safe-area-inset-bottom));inset-inline-end:max(12px,env(safe-area-inset-right));gap:8px}
+  #tbtns button{min-width:62px;min-height:50px;font-size:12px}
+  #joy{width:100px;height:100px;margin:-50px 0 0 -50px}
+  #fbhud{top:8px;font-size:20px;padding:4px 14px}
+  #toast{top:12%;padding:8px 16px;font-size:14px}
+  /* overlays */
+  .ov{padding:8px}
+  .card{max-height:calc(100dvh - 16px);overflow:auto;padding:14px 16px}
+  .card.mapcard{display:flex;flex-direction:column;align-items:center;width:auto}
+  .mapcard h2{margin:0;font-size:20px}
+  #bigmap{width:calc(100dvh - 80px);max-width:none;margin:4px auto}
+  /* GNPASS */
+  #gp{padding:6px max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left))}
+  .gpcard{height:100%;grid-template-columns:148px 1fr;grid-template-rows:auto auto 1fr;grid-template-areas:"head head" "side top" "side body";gap:6px;padding:0}
+  .gphead{gap:8px}.gphead h2{font-size:18px}.gpk{font-size:9px;letter-spacing:2px;margin:0}
+  #gp .gphead .x{width:34px;height:34px;border-radius:11px}
+  #gpTabs{flex-direction:column;align-self:stretch;overflow-y:auto;overflow-x:hidden;gap:4px;padding:6px;border-radius:14px;scrollbar-width:none}
+  .gpt{width:100%;flex:0 0 auto;padding:7px 9px;font-size:13px;gap:8px;border-radius:10px}.gpt em{font-size:16px;width:20px}.gpt:hover{transform:none}
+  #gpTop{flex-wrap:nowrap;padding:6px 10px;gap:10px;border-radius:14px}
+  #gpBody{padding:8px 10px 12px;border-radius:14px}#gpBody h4{font-size:16px;margin:2px 0 8px}
+  .gpnext{padding:8px 12px;gap:10px;margin-bottom:8px;border-radius:14px}
+  .gpgridT{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+  /* Locker */
+  .lk-top{top:max(6px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));gap:8px}
+  .lk-back{width:34px;height:34px;font-size:20px;border-radius:11px}.lk-brand small{font-size:9px}.lk-brand b{font-size:18px}.lk-coins{padding:3px 10px;font-size:14px}
+  #lk .x{width:34px;height:34px}
+  .lk-side{top:50px;bottom:8px;left:max(8px,env(safe-area-inset-left));right:auto;width:52px;flex-direction:column;overflow-y:auto;overflow-x:hidden;padding:5px;gap:4px;border-radius:14px;scrollbar-width:none}
+  .lk-side button{font-size:0;padding:8px 0;justify-content:center;flex:0 0 auto;gap:0;border-radius:10px}.lk-side button i{font-size:20px;width:auto}.lk-side button:hover{transform:none}
+  .lk-panel{left:auto;right:max(8px,env(safe-area-inset-right));top:50px;bottom:auto;width:min(380px,47vw);max-height:calc(100dvh - 140px);border-radius:14px}
+  .lk-panel header{padding:7px 12px;font-size:15px}.lk-panel header em{font-size:14px}
+  .lk-grid{grid-template-columns:repeat(5,1fr);gap:6px;padding:8px}
+  .lk-card{left:auto;right:max(8px,env(safe-area-inset-right));bottom:8px;width:min(380px,47vw);padding:7px 10px;gap:10px;border-radius:14px}
+  .lk-card .th{width:48px;height:56px;border-radius:10px;font-size:26px}.lk-card b{font-size:15px}.lk-card small{font-size:12px}.lk-card .rar{font-size:9px;margin-top:0}
+  .lk-btn{padding:7px 12px;font-size:13px;border-radius:11px}
+  .lk-tip,.lk-drag{display:none}
+  .lk-floor{left:calc(30% - 150px);width:300px;height:70px;bottom:6%}
+  /* sub celebration banner */
+  #subfx{top:6px;padding:6px 16px 6px 8px;gap:10px}#subfx i{font-size:16px;padding:4px 7px}#subfx strong{font-size:17px}#subfx b{font-size:13px}#subfx small{font-size:10px}
+  body.sbcine .sbbar{height:8vh}
+}
+</style>
 </head>
 <body>
+<div id="rotate"><div class="ph"></div><b data-rot="t">Turn your phone sideways</b><p data-rot="d">GoatedNoobie City plays in landscape.</p><button type="button" id="rotFs" data-rot="b">Play in fullscreen</button></div>
 <div id="stage"></div>
 <canvas id="fx"></canvas>
 
@@ -3679,9 +3746,9 @@ function lkInit(){if(LK.r)return;const cv=$('#lkCv'),r=new THREE.WebGLRenderer({
   cv.addEventListener('pointerup',()=>{LK.drag=null});cv.addEventListener('pointercancel',()=>{LK.drag=null});
   addEventListener('resize',()=>{if(lkOpen)lkSize()})}
 function lkSize(){const R2=LK.r,w=innerWidth,h=innerHeight;R2.r.setSize(w,h,false);R2.cm.aspect=w/h;R2.cm.updateProjectionMatrix();
-  const mob=w<820;const car=LK.slot==='car';R2.cm.position.set(0,car?2.6:1.1,car?(mob?23:10.5):(mob?10.5:6.2));R2.cm.lookAt(0,car?.8:1.0,0);
+  const land=isTouch&&w>h&&h<=540,mob=w<820&&!land;const car=LK.slot==='car';R2.cm.position.set(0,car?2.6:1.1,car?(mob?23:land?12:10.5):(mob?10.5:land?6.6:6.2));R2.cm.lookAt(0,car?.8:1.0,0);
   // shift the stage so the model sits left of the item panel on desktop, near the top on phones
-  R2.cm.setViewOffset(w,h,mob?0:w*.1,mob?h*.09:0,w,h)}
+  R2.cm.setViewOffset(w,h,mob?0:land?w*.2:w*.1,mob?h*.09:0,w,h)}
 function lkLook(over){const L=Object.assign({},GP&&GP.loadout||myLook||{},LK.try||{},over||{});return L}
 // the game's materials fade and dither based on the world camera; the preview uses plain lit copies instead
 const lkMatC=new Map();function lkPlain(o){o.traverse(m=>{if(!m.isMesh||m.userData.outline)return;const arr=Array.isArray(m.material)?m.material:[m.material];const out=arr.map(mt=>{if(!mt)return mt;let c=lkMatC.get(mt);if(!c){
@@ -4293,6 +4360,13 @@ function buildFameWall(free){let at=null;for(let k=0;k<48&&!at;k++){const a=-Mat
   const cr=new THREE.Mesh(new THREE.OctahedronGeometry(.32,0),glow('#ffd23f',2.4));cr.position.set(0,6.55,0);g.add(cr);anim.push(()=>{cr.rotation.y=time*1.5;cr.position.y=6.55+Math.sin(time*2)*.12;if(FAME.upT>performance.now()/1000-.1)fameDraw()});
   addCircle(x,z,2.3,6);fameLoad();setInterval(fameLoad,5*60*1000)}
 const lifeFx=[];
+// ---- phones: landscape only. On Android the first tap goes fullscreen and locks the screen sideways; iPhones show the "turn your phone" screen ----
+{const phone=isTouch&&Math.min(screen.width,screen.height)<=600,T={en:['Turn your phone sideways','GoatedNoobie City plays in landscape.','Play in fullscreen'],fr:['Tourne ton téléphone','GoatedNoobie City se joue à l’horizontale.','Jouer en plein écran'],ar:['دوّر هاتفك أفقياً','مدينة GoatedNoobie تُلعب بالوضع الأفقي.','العب بملء الشاشة']};
+  const txt=()=>{const L=T[lang]||T.en;document.querySelectorAll('[data-rot]').forEach(el=>{el.textContent=L[{t:0,d:1,b:2}[el.dataset.rot]]})};txt();
+  const canFs=!!document.documentElement.requestFullscreen;if(!canFs)$('#rotFs').hidden=true;
+  const goLand=()=>{if(!phone||!canFs||document.fullscreenElement)return;document.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})};
+  if(phone){addEventListener('pointerdown',goLand,{once:true});$('#rotFs').addEventListener('click',goLand);
+    addEventListener('orientationchange',()=>setTimeout(()=>dispatchEvent(new Event('resize')),350));setInterval(txt,4000)}}
 // ---- updates: the live server tells open pages when a new build is uploaded; the page reloads itself when the player is free ----
 const BUILD='20261211210148';
 function gnBuildCheck(b){if(!b||b===BUILD||BUILD==='dev'||gnBuildCheck.pending)return;let tried='';try{tried=sessionStorage.getItem('gnReloadFor')||''}catch(e){}if(tried===b)return;gnBuildCheck.pending=b;
