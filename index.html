@@ -191,6 +191,54 @@ body.ovclear #hud,body.ovclear #racehud,body.ovclear #prompt,body.ovclear #hint,
 .gpled div{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:8px 4px;border-bottom:1px solid #ffffff14}.gpled small{color:#ffffff70}.gpled b{color:#53fc18;font-weight:800}.gpled b.neg{color:#ff8a8a}
 #gpIdea{width:100%;min-height:90px;border-radius:12px;border:1px solid #ffffff33;background:#0006;color:#fff;padding:10px;font:500 14px Cairo,sans-serif;margin:6px 0 8px;box-sizing:border-box}
 .gprev{background:#ffffff0f;border-radius:14px;padding:12px;margin-bottom:8px}.gprev p{margin:0 0 4px}.gprev input{width:80px;border-radius:8px;border:0;padding:5px}
+/* GNPASS v2: glass card, sliding tabs, smooth tab transitions */
+#gp{background:radial-gradient(1200px 600px at 50% 0%,#2a1244e6,#08040ff2);backdrop-filter:blur(22px) saturate(.7);-webkit-backdrop-filter:blur(22px) saturate(.7)}
+body:has(#gp:not([hidden])) #fx{display:none}
+#gp:not([hidden]) .gpcard{animation:gpIn .35s cubic-bezier(.2,1.2,.3,1)}@keyframes gpIn{from{opacity:0;transform:translateY(18px) scale(.97)}}
+.gpcard{position:relative;background:linear-gradient(165deg,#2a1544f2,#140a22f5 60%);border:1px solid #ffffff1f;box-shadow:0 40px 120px #000b,inset 0 1px 0 #ffffff22;border-radius:26px}
+.gpcard::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--hudA,0deg),#ffc21a,#ff4fd8,#25f4ee,#53fc18,#ffc21a);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.55;pointer-events:none;animation:hudSpin 8s linear infinite}
+.gphead{padding:18px 22px 4px}.gphead h2{font-size:30px;background:linear-gradient(90deg,#fff,#ffe08a);-webkit-background-clip:text;background-clip:text;color:transparent}
+#gpTop{padding:6px 22px 14px;gap:14px}
+.gpcoin{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#ffc21a26,#ff8a1a14);border:1px solid #ffc21a55;border-radius:99px;padding:6px 16px 6px 8px;font:800 13px Cairo,sans-serif;color:#ffffffb0}
+.gpcoin i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc21a 45%,#c97a00);box-shadow:0 0 14px #ffc21a88;font-style:normal;font-size:15px}
+.gpcoin b{font-size:24px;color:#ffd23f;letter-spacing:.5px}
+.gplvl{flex:1;min-width:240px;display:flex;align-items:center;gap:12px}
+.gpring{--p:0;width:54px;height:54px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;background:conic-gradient(#ffc21a calc(var(--p)*1%),#ffffff1c 0);position:relative}
+.gpring::after{content:'';position:absolute;inset:5px;border-radius:50%;background:#1d0f30}.gpring span{position:relative;z-index:1;font:900 18px Cairo,sans-serif;color:#ffd23f}
+.gplvl .gpbar{flex:1;display:flex;flex-direction:column;gap:5px}.gplvl .gpbar small{display:flex;justify-content:space-between;color:#ffffffa0;font:700 12px Cairo,sans-serif}
+.gplvl .gpbar i{display:block;height:10px;border-radius:9px;background:#ffffff17;overflow:hidden}.gplvl .gpbar em{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#ffc21a,#ff7a1a,#ff4fd8);background-size:200% 100%;animation:gpShine 3s linear infinite;transition:width .6s ease}
+@keyframes gpShine{to{background-position:-200% 0}}
+#gpTabs{position:relative;gap:4px;margin:0 22px 12px;padding:4px;background:#0000004d;border:1px solid #ffffff12;border-radius:16px;scrollbar-width:none}#gpTabs::-webkit-scrollbar{display:none}
+.gpt{position:relative;z-index:1;background:none;border-radius:12px;padding:9px 14px;color:#ffffffa8;font:800 13px Cairo,sans-serif;transition:color .2s;display:inline-flex;gap:6px;align-items:center}
+.gpt:hover{color:#fff}.gpt.on{background:none;color:#1d0f30}.gpt em{font-style:normal;font-size:15px}
+.gpslide{position:absolute;z-index:0;top:4px;bottom:4px;border-radius:12px;background:linear-gradient(135deg,#ffd23f,#ff9a1a);box-shadow:0 4px 18px #ffb21a66;transition:left .3s cubic-bezier(.3,1.3,.4,1),width .3s cubic-bezier(.3,1.3,.4,1)}
+#gpBody{padding:4px 22px 22px;scrollbar-width:thin;scrollbar-color:#ffffff33 transparent}#gpBody.fade{animation:gpFade .28s ease}@keyframes gpFade{from{opacity:0;transform:translateY(8px)}}
+#gpBody h4{display:flex;align-items:center;gap:8px;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:#ffd23f}#gpBody h4::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#ffc21a55,transparent)}
+.gptrack{gap:12px;padding:10px 4px 16px;scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#ffc21a55 transparent;position:relative}
+.gptier{flex:0 0 132px;background:linear-gradient(180deg,#ffffff12,#ffffff05);border:1.5px solid color-mix(in srgb,var(--r) 70%,transparent);border-radius:18px;padding:24px 10px 12px;transition:transform .2s,box-shadow .2s}
+.gptier:hover{transform:translateY(-4px);box-shadow:0 10px 26px #0008,0 0 18px color-mix(in srgb,var(--r) 40%,transparent)}
+.gptier.got{opacity:.62}.gptier.got .gpic{filter:saturate(.6)}.gptier.cur{outline:2px dashed #ffd23f88;outline-offset:3px}
+.gpn{border-radius:17px 0 12px 0;padding:3px 10px;font-size:12px}
+.gpic{font-size:38px;filter:drop-shadow(0 6px 10px #0008)}
+.gpb{transition:transform .15s,filter .15s;background:linear-gradient(135deg,#ffd23f,#ff9a1a);box-shadow:0 4px 14px #ffb21a44}.gpb:hover:not(:disabled){transform:translateY(-1px) scale(1.04);filter:brightness(1.08)}.gpb:active:not(:disabled){transform:scale(.96)}
+.gpb.ghost{background:#ffffff1a;box-shadow:none}
+.gpgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.gpi{position:relative;overflow:hidden;background:linear-gradient(180deg,#ffffff12,#ffffff04);border:1.5px solid color-mix(in srgb,var(--r) 65%,transparent);border-radius:18px;padding:16px 12px 14px;transition:transform .2s,box-shadow .2s}
+.gpi::before{content:'';position:absolute;left:50%;top:-40px;width:140px;height:110px;transform:translateX(-50%);background:radial-gradient(closest-side,color-mix(in srgb,var(--r) 45%,transparent),transparent);pointer-events:none}
+.gpi:hover{transform:translateY(-4px);box-shadow:0 12px 28px #0009,0 0 20px color-mix(in srgb,var(--r) 35%,transparent)}.gpi>*{position:relative}
+.gpi .gprar{font:800 10px Cairo,sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--r)}
+.gpm{gap:14px;background:linear-gradient(90deg,#ffffff10,#ffffff05);border:1px solid #ffffff10;border-radius:16px;padding:12px 16px}.gpm.done{border-color:#53fc1844}.gpm .gpme{font-size:24px}
+.gpm i{height:8px}.gpm.done em{background:linear-gradient(90deg,#53fc18,#25f4ee)}
+.gphow{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.gphow div{border:1px solid #ffffff0d;border-radius:12px;padding:9px 12px;transition:background .2s}.gphow div:hover{background:#ffffff17}
+.gpbank div{position:relative;overflow:hidden;background:linear-gradient(160deg,#ffffff14,#ffffff05);border:1px solid #ffffff12;border-radius:18px;padding:14px 16px}.gpbank div:first-child{background:linear-gradient(140deg,#ffc21a33,#ff8a1a12);border-color:#ffc21a55}
+.gpbank b{font-size:24px;margin-top:4px}
+.gpled{display:flex;flex-direction:column;gap:6px}.gpled div{grid-template-columns:auto 1fr auto auto;background:#ffffff08;border:0;border-radius:12px;padding:9px 12px}.gpled div::before{content:attr(data-i);font-size:18px}
+.gpled b{font-size:14px;padding:2px 10px;border-radius:99px;background:#53fc1817}.gpled b.neg{background:#ff8a8a17}
+#gpIdea{border-radius:16px;border-color:#ffffff22;background:#0000005c;min-height:110px;transition:border-color .2s,box-shadow .2s}#gpIdea:focus{outline:none;border-color:#ffc21a88;box-shadow:0 0 0 4px #ffc21a22}
+#gp .pri{--c:#ffc21a;background:linear-gradient(135deg,#ffd23f,#ff9a1a);min-height:42px;border:0;cursor:pointer;font:800 14px Cairo,sans-serif;box-shadow:0 6px 18px #ffb21a44}
+.gprev{border:1px solid #ffffff12;border-radius:16px;padding:14px}.gprev>div{display:flex;gap:8px;align-items:center;margin-top:8px}.gprev input{background:#0006;color:#fff;border:1px solid #ffffff22;border-radius:10px;padding:7px 10px}
+@media (max-width:600px){.gphead h2{font-size:24px}.gptier{flex-basis:112px}.gpgrid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.gpt{padding:8px 10px}}
+@media (prefers-reduced-motion:reduce){.gpcard::before,.gplvl .gpbar em{animation:none}}
 .hb.gpbtn{background:linear-gradient(135deg,#ffc21a,#ff8a1a);color:#24132a;font-weight:900;display:inline-flex;align-items:center;gap:5px}.hb.gpbtn.pop,#gpCoins.pop{animation:gpp .5s}@keyframes gpp{40%{transform:scale(1.25)}}
 #insp{position:fixed;inset:0;z-index:38;background:radial-gradient(120% 90% at 50% 58%,#3d2a44 0,#1a1020 55%,#0c070f 100%);color:#fff;touch-action:none;-webkit-user-select:none;user-select:none}
 #inspCv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}#inspCv:active{cursor:grabbing}
@@ -794,7 +842,13 @@ const TiltShader={uniforms:{tDiffuse:{value:null},uRes:{value:new THREE.Vector2(
  void main(){vec4 c=texture2D(tDiffuse,vUv);float d=smoothstep(.2,.5,abs(vUv.y-.5))*uAmt;
  if(d>.01){vec4 a=vec4(0.);for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++){a+=texture2D(tDiffuse,vUv+vec2(float(i),float(j))*d*2.6/uRes);}c=mix(c,a/25.,clamp(d*1.5,0.,1.));}
  float v=smoothstep(1.25,.35,length((vUv-.5)*vec2(1.,.85)));c.rgb*=mix(.84,1.,v);gl_FragColor=c;}`};
-function pixelRatio(){return Math.min(devicePixelRatio||1,quality?1.75:1.25)}
+// dynamic resolution: drops the render scale when frames get slow and brings it back when they recover
+const DYN={s:1,ema:1/60,slow:0,fast:0};
+function pixelRatio(){return Math.min(devicePixelRatio||1,quality?1.75:1.25)*DYN.s}
+function dynRes(raw){if(raw>.25)return;DYN.ema+=(raw-DYN.ema)*.05;const before=DYN.s;
+  if(DYN.ema>1/42){DYN.slow+=raw;DYN.fast=0;if(DYN.slow>1.5&&DYN.s>.55){DYN.s=Math.max(.55,DYN.s-.1);DYN.slow=0}}
+  else if(DYN.ema<1/56){DYN.fast+=raw;DYN.slow=0;if(DYN.fast>5&&DYN.s<1){DYN.s=Math.min(1,DYN.s+.1);DYN.fast=0}}else{DYN.slow=DYN.fast=0}
+  if(DYN.s!==before){const pr=pixelRatio();R.setPixelRatio(pr);R.setSize(innerWidth,innerHeight);composer.setPixelRatio(pr);composer.setSize(innerWidth,innerHeight)}}
 function setupRenderer(){
   R=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
   R.setPixelRatio(pixelRatio());R.setSize(innerWidth,innerHeight);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.xr.enabled=true;
@@ -3224,32 +3278,38 @@ function gpCoinFx(n){const el=$('#gpCoins');toast('+'+gpFmt(n)+' '+gt('got'),'',
 function gpHud(){const bm=$('#bMod');if(bm)bm.hidden=!(GP&&GP.role);const b=$('#bGP');if(!b)return;$('#gpCoins').textContent=GP?gpFmt(GP.coins):'GNPASS';const c=$('#bCar');if(c)c.hidden=!(GP&&GP.loadout&&GP.loadout.car&&GP.loadout.car!=='car_none')}
 function gpOpenUI(tab){closePanel();if(tab)gpTab=tab;gpOpen=true;for(const k in keys)keys[k]=false;$('#gp').hidden=false;sfx('open');gpRefresh();gpRender()}
 function gpClose(){gpOpen=false;$('#gp').hidden=true}
-function gpTabs(){const tabs=['pass','missions','shop','locker','bank','ideas'];if(GP&&GP.mod)tabs.push('review');return tabs.map(k=>`<button class="gpt${gpTab===k?' on':''}" data-gptab="${k}">${esc(gt(k))}</button>`).join('')}
+const GP_TI={pass:'🎟️',missions:'🎯',shop:'🛒',locker:'🎒',bank:'🏦',ideas:'💡',review:'🛡️'};
+function gpLedIcon(r,a){r=String(r||'');return a<0?'💸':/tier/.test(r)?'🎟️':/visit/.test(r)?'📍':/tagine|egg/.test(r)?'🏺':/dish/.test(r)?'🍲':/3v3|match/.test(r)?'⚽':/lap|race/.test(r)?'🏁':/tetris|brick/.test(r)?'🧱':/snack/.test(r)?'🥙':/trophy|ach/.test(r)?'🏆':/farm|seed|souk|harvest/.test(r)?'🌱':/idea/.test(r)?'💡':'🪙'}
+function gpTabs(){const tabs=['pass','missions','shop','locker','bank','ideas'];if(GP&&GP.mod)tabs.push('review');return '<span class="gpslide"></span>'+tabs.map(k=>`<button class="gpt${gpTab===k?' on':''}" data-gptab="${k}"><em>${GP_TI[k]}</em>${esc(gt(k))}</button>`).join('')}
+function gpSlide(){const n=$('#gpTabs'),on=n&&n.querySelector('.gpt.on'),sl=n&&n.querySelector('.gpslide');if(!on||!sl)return;sl.style.left=on.offsetLeft+'px';sl.style.width=on.offsetWidth+'px';on.scrollIntoView({block:'nearest',inline:'nearest'})}
 function gpItemCard(id,mode){const it=CAT.items[id],own=GP&&GP.owned.includes(id),on=GP&&GP.loadout&&GP.loadout[it.slot]===id,rar=GP_RAR[it.rarity]||'#9fb4c8';
   let act='';if(mode==='shop'){if(own)act=`<span class="gpok">${esc(gt('owned'))}</span>`;else if(it.price===null){const ti=CAT.tiers.findIndex(t=>t.item===id);act=`<span class="gpdim">${esc(gt('passOnly'))} ${ti+1}</span>`}else act=`<button class="gpb" data-gpbuy="${id}" ${!GP||GP.coins<it.price?'disabled':''}>🪙 ${gpFmt(it.price)}</button>`}
   else act=on?`<span class="gpok">${esc(gt('equipped'))}</span>`:`<button class="gpb" data-gpequip="${id}">${esc(gt('equip'))}</button>`;
-  return `<div class="gpi" style="--r:${rar}"><div class="gpic">${gpIcon(id)}</div><b>${esc(gpName(id))}</b><small>${esc(gt('slot_'+it.slot))}${it.rarity?' · '+it.rarity:''}</small>${act}</div>`}
+  return `<div class="gpi" style="--r:${rar}"><div class="gpic">${gpIcon(id)}</div><b>${esc(gpName(id))}</b>${it.rarity?`<span class="gprar">${esc(it.rarity)}</span>`:`<small>${esc(gt('slot_'+it.slot))}</small>`}${act}</div>`}
 function gpRender(){const el=$('#gpBody');if(!el)return;if(!CAT){el.innerHTML='<p class="gpdim">…</p>';gpLoadCat().then(()=>gpOpen&&gpRender());return}
   $('#gpTabs').innerHTML=gpTabs();$('#gpSeason').textContent=CAT.seasonName[lang]||CAT.seasonName.en;
   const per=CAT.xpPerTier,xp=GP?GP.xp:0,tier=Math.min(CAT.tiers.length,Math.floor(xp/per));
-  $('#gpTop').innerHTML=GP?`<div class="gpbal">🪙 <b>${gpFmt(GP.coins)}</b> <small>GNCOINS</small></div><div class="gpxp"><span>${esc(gt('tier'))} ${tier}/${CAT.tiers.length}</span><i><em style="width:${tier>=CAT.tiers.length?100:(xp%per)/per*100}%"></em></i><small>${tier>=CAT.tiers.length?'MAX':(xp%per)+'/'+per+' '+esc(gt('xp'))}</small></div>`
+  const pct=tier>=CAT.tiers.length?100:(xp%per)/per*100;
+  $('#gpTop').innerHTML=GP?`<div class="gpcoin"><i>🪙</i><b>${gpFmt(GP.coins)}</b>GNCOINS</div><div class="gplvl"><div class="gpring" style="--p:${tier/CAT.tiers.length*100}"><span>${tier}</span></div><div class="gpbar"><small><span>${esc(gt('tier'))} ${tier}/${CAT.tiers.length}</span><span>${tier>=CAT.tiers.length?'MAX':(xp%per)+' / '+per+' '+esc(gt('xp'))}</span></small><i><em style="width:${pct}%"></em></i></div></div>`
     :`<div class="gpjoin"><b>${esc(gt('join'))}</b><p>${esc(gt('joinSub'))}</p><button class="pri" id="gpJoinBtn">${esc(t('auJoin')||'Join')}</button></div>`;
   let h='';
   if(gpTab==='pass'){h='<div class="gptrack">'+CAT.tiers.map((r,i)=>{const n=i+1,got=GP&&GP.claimed.includes(n),can=GP&&!got&&tier>=n;
       const icon=r.item?gpIcon(r.item):'🪙',name=r.item?gpName(r.item):'+'+gpFmt(r.coins),rar=r.item?(GP_RAR[CAT.items[r.item].rarity]||'#9fb4c8'):'#ffc21a';
-      return `<div class="gptier${got?' got':can?' can':n>tier+1?' far':''}" style="--r:${rar}"><span class="gpn">${n}</span><div class="gpic">${icon}</div><b>${esc(name)}</b>${got?`<span class="gpok">✓ ${esc(gt('claimed'))}</span>`:can?`<button class="gpb" data-gpclaim="${n}">${esc(gt('claim'))}</button>`:`<span class="gpdim">🔒 ${n*per} ${esc(gt('xp'))}</span>`}</div>`}).join('')+'</div>'}
-  else if(gpTab==='missions'){const ms=GP?GP.missions:[],row=m=>`<div class="gpm"><div><b>${esc(m.t[lang]||m.t.en)}</b><i><em style="width:${m.have/m.need*100}%"></em></i><small>${m.have}/${m.need}</small></div><span class="${m.have>=m.need?'gpok':'gpb0'}">${m.have>=m.need?'✓':'🪙 '+m.reward}</span></div>`;
+      return `<div class="gptier${got?' got':can?' can':n>tier+1?' far':''}${n===tier+1?' cur':''}" style="--r:${rar}"><span class="gpn">${n}</span><div class="gpic">${icon}</div><b>${esc(name)}</b>${got?`<span class="gpok">✓ ${esc(gt('claimed'))}</span>`:can?`<button class="gpb" data-gpclaim="${n}">${esc(gt('claim'))}</button>`:`<span class="gpdim">🔒 ${n*per} ${esc(gt('xp'))}</span>`}</div>`}).join('')+'</div>'}
+  else if(gpTab==='missions'){const ms=GP?GP.missions:[],row=m=>`<div class="gpm${m.have>=m.need?' done':''}"><span class="gpme">${m.have>=m.need?'✅':m.kind==='weekly'?'📅':'⚡'}</span><div><b>${esc(m.t[lang]||m.t.en)}</b><i><em style="width:${m.have/m.need*100}%"></em></i><small>${m.have}/${m.need}</small></div><span class="${m.have>=m.need?'gpok':'gpb0'}">${m.have>=m.need?'✓':'🪙 '+m.reward}</span></div>`;
     const E=CAT.earn,rows=[['hLap',E.lap.coins],['hPb',E.pb.coins],['hTetris','≤'+E.tetris.max],['hRacing','≤'+E.racing.max],['hDish',E.dish.coins],['hSnack',E.snack.coins],['hEgg',E.egg.coins],['hAch',E.ach.coins],['hVisit',E.visit.coins],['hIdea','10–1000']];
     h=(GP?`<h4>${esc(gt('daily'))}</h4>${ms.filter(m=>m.kind==='daily').map(row).join('')}<h4>${esc(gt('weekly'))}</h4>${ms.filter(m=>m.kind==='weekly').map(row).join('')}`:'')+`<h4>${esc(gt('how'))}</h4><div class="gphow">${rows.map(r=>`<div><span>${esc(gt(r[0]))}</span><b>🪙 ${r[1]}</b></div>`).join('')}</div>`}
   else if(gpTab==='shop'||gpTab==='locker'){const ids=Object.keys(CAT.items).filter(id=>gpTab==='shop'?CAT.items[id].price!==0:(GP?GP.owned.includes(id):CAT.items[id].price===0));
     h=CAT.slots.map(sl=>{const list=ids.filter(id=>CAT.items[id].slot===sl);return list.length?`<h4>${esc(gt('slot_'+sl))}</h4><div class="gpgrid">${list.map(id=>gpItemCard(id,gpTab)).join('')}</div>`:''}).join('')}
   else if(gpTab==='bank'){h=GP?`<div class="gpbank"><div><small>${esc(gt('balance'))}</small><b>🪙 ${gpFmt(GP.coins)}</b></div><div><small>${esc(gt('earned'))}</small><b>${gpFmt(GP.earned)}</b></div><div><small>${esc(gt('spent'))}</small><b>${gpFmt(GP.spent)}</b></div><div><small>${esc(gt('today'))}</small><b>${gpFmt(GP.today)} / ${gpFmt(GP.cap)}</b></div></div>
-      <h4>${esc(gt('history'))}</h4><div class="gpled">${GP.ledger.map(l=>`<div><span>${esc(l.r)}</span><small>${new Date(l.t*1000).toLocaleString(lang==='fr'?'fr-FR':lang==='ar'?'ar-MA':'en-GB',{dateStyle:'short',timeStyle:'short'})}</small><b class="${l.a<0?'neg':''}">${l.a>0?'+':''}${gpFmt(l.a)}</b></div>`).join('')||'<p class="gpdim">—</p>'}</div>`:''}
+      <h4>${esc(gt('history'))}</h4><div class="gpled">${GP.ledger.map(l=>`<div data-i="${gpLedIcon(l.r,l.a)}"><span>${esc(l.r)}</span><small>${new Date(l.t*1000).toLocaleString(lang==='fr'?'fr-FR':lang==='ar'?'ar-MA':'en-GB',{dateStyle:'short',timeStyle:'short'})}</small><b class="${l.a<0?'neg':''}">${l.a>0?'+':''}${gpFmt(l.a)}</b></div>`).join('')||'<p class="gpdim">—</p>'}</div>`:''}
   else if(gpTab==='ideas'){h=`<p>${esc(gt('ideaT'))}</p>`+(GP?`<textarea id="gpIdea" maxlength="600" placeholder="${esc(gt('ideaPh'))}"></textarea><button class="pri" id="gpIdeaSend">${esc(gt('send'))}</button><p class="gpdim" id="gpIdeaMsg"></p>
       <div class="gpled">${GP.ideas.map(i=>`<div><span>${esc(i.text)}${i.note?`<br><small>${esc(i.note)}</small>`:''}</span><b class="${i.status==='approved'?'':'neg'}">${esc(gt(i.status))}${i.status==='approved'?' · 🪙 '+i.reward:''}</b></div>`).join('')}</div>`:'')}
   else if(gpTab==='review'){if(!gpReview){h='<p class="gpdim">…</p>';api('gnpass.php?a=review').then(r=>{gpReview=(r.ok&&r.j.ideas)||[];if(gpOpen&&gpTab==='review')gpRender()})}
     else h=gpReview.length?gpReview.map(i=>`<div class="gprev"><p>${esc(i.text)}</p><small>${esc(i.name)} · ${esc(i.provider)}</small><div><input type="number" min="10" max="1000" value="100" id="gpRw${i.id}"> <button class="gpb" data-gpok="${i.id}">${esc(gt('approve'))}</button> <button class="gpb ghost" data-gpno="${i.id}">${esc(gt('decline'))}</button></div></div>`).join(''):`<p class="gpdim">${esc(gt('noIdeas'))}</p>`}
-  el.innerHTML=h;const jb=$('#gpJoinBtn');if(jb)jb.onclick=()=>{gpClose();openPanel('join')}}
+  const tabChanged=el.dataset.tab!==gpTab;el.dataset.tab=gpTab;el.innerHTML=h;if(tabChanged){el.classList.remove('fade');void el.offsetWidth;el.classList.add('fade');el.scrollTop=0}requestAnimationFrame(gpSlide);
+  if(gpTab==='pass'&&tabChanged){const tr=el.querySelector('.gptrack'),c=tr&&(tr.querySelector('.can')||tr.querySelector('.cur'));if(c)tr.scrollLeft=c.offsetLeft-tr.clientWidth/2+c.offsetWidth/2}
+  const jb=$('#gpJoinBtn');if(jb)jb.onclick=()=>{gpClose();openPanel('join')}}
 async function gpClick(e){const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.gptab){gpTab=d.gptab;if(gpTab==='review')gpReview=null;sfx('click');gpRender();return}
   if(d.gpclaim){b.disabled=true;const r=await gpPost({a:'claim',tier:+d.gpclaim});if(r&&!r.msg){sfx('fanfare');const rw=CAT.tiers[+d.gpclaim-1];toast(gt('claimed'),rw.item?gpName(rw.item):'+'+rw.coins+' GNCOINS',2400);const rc=b.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top,50,['#ffc21a','#fff','#b45cff'])}return}
@@ -3776,7 +3836,7 @@ card.addEventListener('click',async e=>{if(panelOpen!=='mod')return;const b=e.ta
   const r=await api('mod.php',body).catch(()=>null);if(r&&r.j){if(r.j.error)toast(md(r.j.error));else{MOD=r.j;sfx('collect');toast(md(a==='mute'?'doneMute':a==='unmute'?'doneUnmute':'doneRole'))}}
   if(MODUI.q)modFind();else renderModPanel(true)});
 function tick(){
-  const dt=Math.min(clock.getDelta(),.05);time+=dt;frame++;U.uTime.value=time;
+  const rawDt=clock.getDelta(),dt=Math.min(rawDt,.05);time+=dt;frame++;U.uTime.value=time;
   updTweens(dt);mpTick(dt);if(myPetOwner.pet){const V=player.vehicle;petTick(myPetOwner.pet,V?V.pos.x:player.pos.x,V?V.pos.z:player.pos.z,V?V.heading:player.rot,dt)}
   if(TG&&TG.lid.userData.float&&!reduce){const L=TG.lid;L.position.y=4.4+Math.sin(time*1.6)*.25;L.rotation.y=time*.4;L.rotation.z=Math.sin(time*1.1)*.05;L.rotation.x=Math.cos(time*.9)*.05}
   const paused=!!(panelOpen||gameOpen||mapOpen||achOpen||snackOpen||albumOpen||brickOpen||inspOpen||gpOpen);const inp=paused?{x:0,y:0,l:0}:inputVec();
@@ -3789,6 +3849,8 @@ function tick(){
   if(mapOpen&&frame%20===0)drawMapTo($('#bigmap'),0,0,4.6,true);updateRace(dt);farmTick(dt);if(MP.on)vcTick();cartTick(dt);if(introDone)footTick(dt);if(introDone&&!xrSession)updatePushers(dt);stepProps(dt);updParticles(dt);updateWorldBits(dt);updateDay(dt);updateCamera(dt);tracks.update(dt);
   if(frame%3===0)anim.forEach(f=>f());
   if(introDone&&frame%5===0&&!reduce){[[8,-8],[-8,8]].forEach(p=>emit(p[0]+(Math.random()-.5)*.6,1.3,p[1]+(Math.random()-.5)*.6,(Math.random()-.5)*.3,.9,(Math.random()-.5)*.3,'#f2ecf8',.18,2.4,-.15,.4,2.5))}
+  // with a full-screen panel open the world is blurred behind it, so draw it at a third of the rate
+  if(paused&&!xrSession&&frame%3)return;if(!paused)dynRes(rawDt);
   mapT+=dt;if(introDone&&mapT>.12){mapT=0;drawMapTo($('#mini'),camFx.focus.x,camFx.focus.z,2.4,false)}
   if(xrSession)R.render(scene,cam);else if(!inspOpen)composer.render(dt);
 }
