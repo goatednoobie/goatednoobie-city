@@ -37,10 +37,10 @@ try {
             require_once __DIR__ . '/_kickbot.php';
             require_once __DIR__ . '/_gp.php';
             if (!kb_can_manage(gn_user())) gn_finish(false, false, 'not_allowed');
-            $b = kb_read('kickbot.json');
-            $b = array_merge($b, ['access' => $tok['access_token'], 'refresh' => $tok['refresh_token'] ?? '', 'exp' => time() + (int)($tok['expires_in'] ?? 3600),
-                'bot_user_id' => (int)$u['user_id'], 'bot_name' => (string)($u['name'] ?? ''), 'connected_at' => time()]);
-            unset($b['err'], $b['last_send_err']); kb_write('kickbot.json', $b);
+            $nt = ['access' => $tok['access_token'], 'refresh' => $tok['refresh_token'] ?? '', 'exp' => time() + (int)($tok['expires_in'] ?? 3600),
+                'bot_user_id' => (int)$u['user_id'], 'bot_name' => (string)($u['name'] ?? ''), 'connected_at' => time()];
+            kb_update(KB_TOK, fn($o) => $nt);
+            kb_update('kickbot.json', function ($o) { unset($o['err'], $o['last_send_err'], $o['access'], $o['refresh'], $o['exp']); return $o; });
             kb_subscribe();
             header('Cache-Control: no-store'); header('Location: /api/kickbot.php?connected=1', true, 302); exit;
         }

@@ -21,10 +21,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($a === 'sub') { $r = kb_subscribe(); $msg = 'Subscribe: ' . json_encode($r); }
     elseif ($a === 'test') { $msg = kb_say('🐐 GoatedNoobie bot is online! Type !daily for free GNCOINS · !commands for the list') ? 'Test message sent.' : 'Sending failed (see "Last send error").'; }
     elseif ($a === 'list') { [$s, $r] = kb_api('GET', '/events/subscriptions', null, kb_app_token()); $msg = 'Subscriptions (' . $s . '): ' . json_encode($r['data'] ?? $r); }
-    elseif ($a === 'off') { $b = kb_read('kickbot.json'); unset($b['access'], $b['refresh'], $b['exp']); kb_write('kickbot.json', $b); $msg = 'Bot account disconnected.'; }
+    elseif ($a === 'off') { kb_update(KB_TOK, fn($o) => []); kb_update('kickbot.json', function ($o) { unset($o['access'], $o['refresh'], $o['exp']); return $o; }); $msg = 'Bot account disconnected.'; }
 }
 $_SESSION['kbcsrf'] = $_SESSION['kbcsrf'] ?? gn_b64url(random_bytes(18));
-$b = kb_read('kickbot.json'); $cid = kb_channel_id();
+$cid = kb_channel_id(); $tk = kb_tok_read(); $b = kb_read('kickbot.json');
 $e = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
 $row = fn($k, $v) => '<tr><th>' . $e($k) . '</th><td>' . $v . '</td></tr>';
 $ago = fn($t) => $t ? $e(gmdate('Y-m-d H:i', (int)$t) . ' UTC') : '—';
@@ -38,10 +38,10 @@ table{width:100%;border-collapse:collapse;background:#ffffff0d;border-radius:14p
 <?php if (!empty($_GET['connected'])) echo '<div class="msg ok">Bot account connected and chat events subscribed.</div>'; if ($msg) echo '<div class="msg">' . $e($msg) . '</div>'; ?>
 <table>
 <?= $row('Channel', $e(kb_channel_slug()) . ' (id ' . $e($cid ?: '?') . ')') ?>
-<?= $row('Bot account', !empty($b['access']) ? '<span class="ok">' . $e($b['bot_name'] ?? '?') . '</span> · connected ' . $ago($b['connected_at'] ?? 0) : '<span class="bad">not connected</span>') ?>
+<?= $row('Bot account', !empty($tk['access']) ? '<span class="ok">' . $e($tk['bot_name'] ?? '?') . '</span> · connected ' . $ago($tk['connected_at'] ?? 0) . (!empty($tk['refreshed_at']) ? ' · renewed ' . $ago($tk['refreshed_at']) : '') : '<span class="bad">not connected</span>') ?>
 <?= $row('Last Kick event', !empty($b['last_event']) ? $e($b['last_event']['type'] ?? '') . ' · ' . $ago($b['last_event']['at'] ?? 0) : '<span class="bad">none received yet</span>') ?>
 <?= $row('Subscribed', !empty($b['subscribed_at']) ? $ago($b['subscribed_at']) . '<br><small>' . $e(json_encode($b['subscribed'] ?? [])) . '</small>' : '—') ?>
-<?= $row('Last send error', $e($b['last_send_err'] ?? $b['err'] ?? '—')) ?>
+<?= $row('Last send error', $e($tk['err'] ?? $b['last_send_err'] ?? '—')) ?>
 <?= $row('Webhook URL', '<code>' . $e(gn_base_url() . '/api/kickhook.php') . '</code>') ?>
 </table>
 <div class="btns">

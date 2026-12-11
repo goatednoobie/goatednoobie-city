@@ -13,7 +13,22 @@ const KB_EVENTS = [['name' => 'chat.message.sent', 'version' => 1], ['name' => '
 
 function kb_file(string $n): string { $d = gn_data_dir(); if (!is_dir($d)) @mkdir($d, 0770, true); return $d . '/' . $n; }
 function kb_read(string $n): array { $f = kb_file($n); $j = is_file($f) ? json_decode((string)@file_get_contents($f), true) : null; return is_array($j) ? $j : []; }
-function kb_write(string $n, array $v): void { $f = kb_file($n); @file_put_contents($f, json_encode($v), LOCK_EX); @chmod($f, 0600); }
+function kb_write(string $n, array $v): void { $f = kb_file($n); $tmp = $f . '.' . getmypid() . '.tmp'; if (@file_put_contents($tmp, json_encode($v)) !== false) { @chmod($tmp, 0600); @rename($tmp, $f); } }
+// read-modify-write under a lock, so two requests at the same time never overwrite each other's changes
+function kb_update(string $n, callable $fn): array {
+    $lock = fopen(kb_file($n . '.lock'), 'c'); if ($lock) flock($lock, LOCK_EX);
+    try { $v = $fn(kb_read($n)); if (is_array($v)) kb_write($n, $v); else $v = kb_read($n); }
+    finally { if ($lock) { flock($lock, LOCK_UN); fclose($lock); } }
+    return $v;
+}
+// the bot account's sign-in lives in its own file; only connecting, refreshing and disconnecting write it
+const KB_TOK = 'kickbot_tok.json';
+function kb_tok_read(): array {
+    $t = kb_read(KB_TOK); if ($t) return $t;
+    $b = kb_read('kickbot.json');   // one-time move from the old shared file
+    if (!empty($b['access'])) { $t = array_intersect_key($b, array_flip(['access', 'refresh', 'exp', 'bot_user_id', 'bot_name', 'connected_at'])); kb_update(KB_TOK, fn($o) => $o ?: $t); return kb_read(KB_TOK); }
+    return [];
+}
 // who may run the bot page: the broadcaster, admins, and the bot's own Kick account (gn-config 'kick_bot', default GoatednoobieBot)
 function kb_bot_login(): string { return strtolower((string)(gn_config()['kick_bot'] ?? 'goatednoobiebot')); }
 function kb_can_manage(?array $u): bool { return $u !== null && (gp_is_admin($u) || ($u['provider'] === 'kick' && strtolower((string)$u['name']) === kb_bot_login())); }
@@ -41,17 +56,17 @@ function kb_app_token(): string {
     return (string)$r['access_token'];
 }
 // the bot account's own token (the account that posts in chat), refreshed when it is about to expire
-function kb_bot_token(): string {
-    $b = kb_read('kickbot.json'); if (empty($b['access'])) return '';
-    if (($b['exp'] ?? 0) > time() + 120) return (string)$b['access'];
-    $lock = fopen(kb_file('kickbot.lock'), 'c'); if ($lock) flock($lock, LOCK_EX);
-    $b = kb_read('kickbot.json');
-    if (($b['exp'] ?? 0) <= time() + 120 && !empty($b['refresh'])) {
+function kb_bot_token(bool $force = false, int $ahead = 120): string {
+    $b = kb_tok_read(); if (empty($b['access'])) return '';
+    if (!$force && ($b['exp'] ?? 0) > time() + $ahead) return (string)$b['access'];
+    $lock = fopen(kb_file(KB_TOK . '.lock'), 'c'); if ($lock) flock($lock, LOCK_EX);
+    $old = (string)$b['access']; $b = kb_read(KB_TOK);
+    if (($force && ($b['access'] ?? '') === $old || ($b['exp'] ?? 0) <= time() + $ahead) && !empty($b['refresh'])) {
         $c = gn_provider('kick');
         [$s, $r] = gn_http('POST', 'https://id.kick.com/oauth/token', ['grant_type' => 'refresh_token', 'client_id' => $c['client_id'], 'client_secret' => $c['client_secret'], 'refresh_token' => $b['refresh']]);
         if ($s === 200 && !empty($r['access_token'])) {
-            $b['access'] = $r['access_token']; $b['refresh'] = $r['refresh_token'] ?? $b['refresh']; $b['exp'] = time() + (int)($r['expires_in'] ?? 3600); kb_write('kickbot.json', $b);
-        } else { $b['err'] = 'refresh_failed ' . $s; kb_write('kickbot.json', $b); }
+            $b['access'] = $r['access_token']; $b['refresh'] = $r['refresh_token'] ?? $b['refresh']; $b['exp'] = time() + (int)($r['expires_in'] ?? 3600); $b['refreshed_at'] = time(); unset($b['err']); kb_write(KB_TOK, $b);
+        } else { $b['err'] = 'refresh_failed ' . $s . ' ' . substr(json_encode($r), 0, 150); kb_write(KB_TOK, $b); }
     }
     if ($lock) { flock($lock, LOCK_UN); fclose($lock); }
     return (string)($b['access'] ?? '');
@@ -71,7 +86,7 @@ function kb_channel_id(): int {
     $b = kb_read('kickbot.json'); if (!empty($b['channel_id'])) return (int)$b['channel_id'];
     [$s, $r] = kb_api('GET', '/channels?slug=' . rawurlencode(kb_channel_slug()), null, kb_app_token());
     $id = (int)($r['data'][0]['broadcaster_user_id'] ?? 0);
-    if ($id) { $b['channel_id'] = $id; kb_write('kickbot.json', $b); }
+    if ($id) kb_update('kickbot.json', function ($o) use ($id) { $o['channel_id'] = $id; return $o; });
     return $id;
 }
 
@@ -82,7 +97,10 @@ function kb_say(string $text, ?string $replyTo = null): bool {
     $body = ['broadcaster_user_id' => $cid, 'content' => mb_substr($text, 0, 480), 'type' => 'user'];
     if ($replyTo) $body['reply_to_message_id'] = $replyTo;
     [$s, $r] = kb_api('POST', '/chat', $body);
-    if ($s < 200 || $s >= 300) { $b = kb_read('kickbot.json'); $b['last_send_err'] = $s . ' ' . substr(json_encode($r), 0, 200); kb_write('kickbot.json', $b); }
+    if ($s === 401 && ($t = kb_bot_token(true)) !== '') [$s, $r] = kb_api('POST', '/chat', $body, $t);   // token rejected: refresh once and retry
+    $err = ($s < 200 || $s >= 300) ? $s . ' ' . substr(json_encode($r), 0, 200) . ' · ' . gmdate('Y-m-d H:i') . ' UTC' : null;
+    $prev = kb_read('kickbot.json')['last_send_err'] ?? null;
+    if ($err !== null || $prev !== null) kb_update('kickbot.json', function ($o) use ($err) { if ($err === null) unset($o['last_send_err']); else $o['last_send_err'] = $err; return $o; });
     return $s >= 200 && $s < 300;
 }
 function kb_subscribe(): array {
@@ -96,7 +114,7 @@ function kb_subscribe(): array {
         $out[] = ['status' => $s, 'resp' => $r['data'] ?? $r];
         if ($s < 300) { $ok = true; foreach (($r['data'] ?? []) as $e) if (!empty($e['error'])) $ok = false; if ($ok) break; }
     }
-    $b = kb_read('kickbot.json'); $b['subscribed'] = $out; $b['subscribed_at'] = time(); kb_write('kickbot.json', $b);
+    kb_update('kickbot.json', function ($o) use ($out) { $o['subscribed'] = $out; $o['subscribed_at'] = time(); return $o; });
     return $out;
 }
 
@@ -160,15 +178,16 @@ function kb_handle_chat(array $e): void {
     kb_tables();
     $who = $e['sender'] ?? []; $text = trim((string)($e['content'] ?? '')); $mid = (string)($e['message_id'] ?? '');
     if (empty($who['user_id'])) return;
-    $b = kb_read('kickbot.json');
-    if (!empty($b['bot_user_id']) && (int)$who['user_id'] === (int)$b['bot_user_id'] && !kb_is_mod($who)) return;   // ignore the bot itself
+    $bt = kb_tok_read();
+    if (!empty($bt['bot_user_id']) && (int)$who['user_id'] === (int)$bt['bot_user_id'] && !kb_is_mod($who)) return;   // ignore the bot itself
     try { kb_chat_activity($who, $text); kb_award_champion(); } catch (Throwable $t) { error_log('kickbot fame: ' . $t->getMessage()); }
     // timed promo line, only while chat is active
-    $b['msgs'] = (int)($b['msgs'] ?? 0) + 1;
-    if ($b['msgs'] >= KB_TIMER_MSGS && time() - (int)($b['timer_at'] ?? 0) > KB_TIMER_MIN * 60) {
-        $i = (int)($b['timer_i'] ?? 0); $b['timer_i'] = ($i + 1) % count(KB_TIMERS); $b['timer_at'] = time(); $b['msgs'] = 0; kb_write('kickbot.json', $b);
-        kb_say(KB_TIMERS[$i]);
-    } else kb_write('kickbot.json', $b);
+    $promo = null;
+    kb_update('kickbot.json', function ($o) use (&$promo) {
+        $o['msgs'] = (int)($o['msgs'] ?? 0) + 1;
+        if ($o['msgs'] >= KB_TIMER_MSGS && time() - (int)($o['timer_at'] ?? 0) > KB_TIMER_MIN * 60) { $i = (int)($o['timer_i'] ?? 0); $promo = KB_TIMERS[$i % count(KB_TIMERS)]; $o['timer_i'] = ($i + 1) % count(KB_TIMERS); $o['timer_at'] = time(); $o['msgs'] = 0; }
+        return $o; });
+    if ($promo !== null) kb_say($promo);
     if ($text === '' || $text[0] !== KB_PREFIX) return;
     $parts = preg_split('/\s+/', substr($text, 1)); $cmd = strtolower((string)array_shift($parts)); $cmd = preg_replace('/[^a-z0-9_]/', '', $cmd);
     if ($cmd === '') return;
@@ -251,7 +270,7 @@ function kb_chat_activity(array $who, string $text): void {
     if ($text === '' || $text[0] === KB_PREFIX) return;
     $clean = mb_strtolower(trim(preg_replace('/\s+/', ' ', $text)));
     if (mb_strlen($clean) < 4 || !kb_is_live()) return;
-    $b = kb_read('kickbot.json'); if (!empty($b['bot_user_id']) && (int)$who['user_id'] === (int)$b['bot_user_id']) return;
+    $b = kb_tok_read(); if (!empty($b['bot_user_id']) && (int)$who['user_id'] === (int)$b['bot_user_id']) return;
     $uid = kb_user_for($who); $db = gp_db(); $wk = gp_week(); $h = substr(md5($clean), 0, 16);
     $q = $db->prepare('SELECT last, lastmsg FROM kb_chatw WHERE uid=? AND week=?'); $q->execute([$uid, $wk]); $r = $q->fetch(PDO::FETCH_ASSOC);
     if (!$r) { gp_ignore_insert('kb_chatw', ['uid', 'week', 'mins', 'last', 'lastmsg'], [$uid, $wk, 0, 0, '']); $r = ['last' => 0, 'lastmsg' => '']; }
