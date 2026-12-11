@@ -3249,7 +3249,7 @@ function mpTick(dt){const now=performance.now();
     const x=+src.x.toFixed(2),z=+src.z.toFixed(2),y=+src.y.toFixed(2),r=+Math.atan2(Math.sin(ang),Math.cos(ang)).toFixed(2),h=(V||hero.visible)?1:0,moved=Math.hypot(x-MP.sent.x,z-MP.sent.z)>.03||Math.abs(r-MP.sent.r)>.04||h!==MP.sent.h||vi!==MP.sent.v||(INSIDE||'')!==MP.sent.b;
     if(MP.sendT<=0&&(moved||MP.beatT<=0)){MP.ws.send(JSON.stringify({t:'p',x,y,z,r,h,v:vi,b:INSIDE||''}));MP.sent={x,z,r,h,v:vi,b:INSIDE||''};MP.sendT=.1;MP.beatT=15}}
   const rt=Date.now()-(MP.off||0)-MP_DELAY;
-  for(const p of MP.peers.values()){const B=p.buf;if(!B||!B.length){p.g.visible=false;continue}
+  for(const p of MP.peers.values()){const B=p.buf;if(!B||!B.length){p.g.visible=false;if(p.pet)p.pet.g.visible=false;continue}
     while(B.length>2&&B[1].t<=rt)B.shift();
     let x,y,z,r,v,vi;const A=B[0],C=B[1];vi=(C&&rt>=C.t?C:A).v;
     if(C&&rt>A.t){const k=Math.min(1,(rt-A.t)/Math.max(1,C.t-A.t));x=A.x+(C.x-A.x)*k;y=A.y+(C.y-A.y)*k;z=A.z+(C.z-A.z)*k;let dr=C.r-A.r;dr=Math.atan2(Math.sin(dr),Math.cos(dr));r=A.r+dr*k;v=k<.5?A.h:C.h}
@@ -3260,6 +3260,7 @@ function mpTick(dt){const now=performance.now();
       if(VK==='bike'){const fx=Math.sin(r),fz=Math.cos(r);x-=fx*.28;z-=fz*.28;y+=.42}else{v=true;y+=.6}}
     p.body.visible=!(p.veh&&VK!=='bike');p.px=x;p.pz=z;petTick(p.pet,x,z,r,dt);
     const ox=p.g.position.x,oz=p.g.position.z;p.g.position.set(x,y,z);p.g.rotation.y=r;p.g.visible=v&&!p.hid;
+    if(p.pet){const show=p.g.visible;if(show&&!p.pet.g.visible){const pg=p.pet.g;pg.position.set(x-Math.sin(r)*1.1,heightAt(x,z),z-Math.cos(r)*1.1)}p.pet.g.visible=show}   // a pet only shows with its owner, and catches up instantly when they reappear
     const sp=Math.hypot(x-ox,z-oz)/Math.max(dt,1e-3);p.sp=(p.sp||0)+(Math.min(sp,12)-(p.sp||0))*Math.min(1,dt*10);p.ph+=dt*p.sp*1.9;const sw=Math.sin(p.ph)*.8*Math.min(1,p.sp/5);
     p.legL.rotation.x=sw;p.legR.rotation.x=-sw;p.armL.rotation.x=-sw*.8;p.armR.rotation.x=sw*.8;
     if(p.veh&&VK==='bike'){p.legL.rotation.x=p.legR.rotation.x=-1.2;p.armL.rotation.x=p.armR.rotation.x=-1.15}
@@ -3942,7 +3943,7 @@ card.addEventListener('click',async e=>{if(panelOpen!=='mod')return;const b=e.ta
   if(MODUI.q)modFind();else renderModPanel(true)});
 function tick(){
   const rawDt=clock.getDelta(),dt=Math.min(rawDt,.05);time+=dt;frame++;U.uTime.value=time;
-  updTweens(dt);mpTick(dt);if(myPetOwner.pet){const V=player.vehicle;petTick(myPetOwner.pet,V?V.pos.x:player.pos.x,V?V.pos.z:player.pos.z,V?V.heading:player.rot,dt)}
+  updTweens(dt);mpTick(dt);if(myPetOwner.pet){const V=player.vehicle;petTick(myPetOwner.pet,V?V.pos.x:player.pos.x,V?V.pos.z:player.pos.z,V?V.heading:player.rot,dt);myPetOwner.pet.g.visible=!!(introDone&&(hero.visible||V))}
   if(TG&&TG.lid.userData.float&&!reduce){const L=TG.lid;L.position.y=4.4+Math.sin(time*1.6)*.25;L.rotation.y=time*.4;L.rotation.z=Math.sin(time*1.1)*.05;L.rotation.x=Math.cos(time*.9)*.05}
   const paused=!!(panelOpen||gameOpen||mapOpen||achOpen||snackOpen||albumOpen||brickOpen||inspOpen||gpOpen||lkOpen);const inp=paused?{x:0,y:0,l:0}:inputVec();
   if(xrSession){vrUpdate(dt)}
