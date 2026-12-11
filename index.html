@@ -619,6 +619,23 @@ body.stickR #tbtns{inset-inline-end:auto;inset-inline-start:max(14px,env(safe-ar
 #gnnews em{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:#ffe27a;box-shadow:0 0 8px #ffc21a;opacity:0;animation:nwSpk 1.4s var(--d) ease-out infinite}
 @keyframes nwSpk{0%{opacity:0;transform:translate(0,0) scale(.4)}30%{opacity:1}100%{opacity:0;transform:translate(calc(var(--x)*220px),calc(var(--y)*-60px)) scale(1)}}
 @media (pointer:coarse) and (orientation:landscape) and (max-height:540px){#gnnews{padding:7px 20px 7px 10px;gap:10px;top:6px}#gnnews .nwicon{font-size:32px}#gnnews strong{font-size:19px}#gnnews span{font-size:12px}#gnnews small{display:none}#gnnews b{font-size:11px}}
+/* emote wheel: see-through, clean */
+#emw{position:fixed;inset:0;z-index:42;display:grid;place-items:center;background:radial-gradient(circle at 50% 50%,#12082233,#12082200 60%);opacity:0;transition:opacity .18s}
+#emw.on{opacity:1}#emw[hidden]{display:none}
+.emring{position:relative;width:calc(var(--r)*2 + 120px);height:calc(var(--r)*2 + 120px);border-radius:50%;background:radial-gradient(circle,#1a0d2e66 0,#1a0d2e55 55%,#1a0d2e00 72%);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);transform:scale(.85);transition:transform .22s cubic-bezier(.2,1.5,.4,1)}
+#emw.on .emring{transform:scale(1)}
+.emring::before{content:'';position:absolute;inset:calc(50% - var(--r) - 2px);border-radius:50%;border:2px dashed #ffffff26}
+.ems{position:absolute;width:86px;height:86px;margin:-43px 0 0 -43px;border-radius:50%;border:2px solid #ffffff38;background:#ffffff14;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:transform .15s,background .15s,border-color .15s;font-family:Cairo,sans-serif}
+.ems:hover,.ems:focus-visible{transform:scale(1.14);background:#ffffff2e;border-color:#ffc21a;outline:none;box-shadow:0 0 22px #ffc21a66}
+.ems i{font-style:normal;font-size:34px;line-height:1;filter:drop-shadow(0 3px 4px #0006)}.ems b{font-size:11px;font-weight:800;line-height:1.1;margin-top:2px;text-shadow:0 1px 3px #000a;max-width:80px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ems kbd{position:absolute;top:-6px;right:-4px;min-width:22px;padding:2px 6px;border-radius:8px;background:#ffc21a;color:#2a1546;font:900 11px Cairo,sans-serif;box-shadow:0 2px 6px #0006}
+.ems.pick{border-color:#53fc18;box-shadow:0 0 22px #53fc1888;animation:emPick .8s ease-in-out infinite}@keyframes emPick{50%{transform:scale(1.1)}}
+.emc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:150px;text-align:center;color:#fff;font-family:Cairo,sans-serif;display:flex;flex-direction:column;align-items:center;gap:6px}
+.emc b{font:24px Lalezar,Cairo,sans-serif;text-shadow:0 3px 0 #0006}.emc button{border:1px solid #ffffff40;background:#ffffff18;color:#fff;border-radius:99px;padding:5px 14px;font:800 12px Cairo,sans-serif;cursor:pointer}.emc button:hover{background:#ffffff30}
+.emc small{font-size:11px;color:#ffe9a0;min-height:14px;line-height:1.2}
+#tEmote{font-size:24px!important}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:540px){.ems{width:72px;height:72px;margin:-36px 0 0 -36px}.ems i{font-size:28px}.ems b{font-size:10px}.emc b{font-size:20px}}
 </style>
 </head>
 <body>
@@ -647,7 +664,7 @@ body.stickR #tbtns{inset-inline-end:auto;inset-inline-start:max(14px,env(safe-ar
   <div id="racehud" hidden><div id="rhTime">0:00.00</div><div id="rhSub"></div><div id="rhMsg"></div></div>
   <button id="prompt" type="button" hidden></button>
   <div id="hint"></div>
-  <div id="tbtns" hidden><button id="tOpen" class="hot" hidden data-i="openBtn"></button><button id="tRide" class="hot" hidden></button><button id="tKick" class="hot" hidden>⚽</button><button id="tTalk" hidden>🎙️</button><button id="tBoost" data-i="boost"></button><button id="tJump" data-i="jump"></button></div>
+  <div id="tbtns" hidden><button id="tOpen" class="hot" hidden data-i="openBtn"></button><button id="tRide" class="hot" hidden></button><button id="tKick" class="hot" hidden>⚽</button><button id="tTalk" hidden>🎙️</button><button id="tEmote" aria-label="Emotes">😀</button><button id="tBoost" data-i="boost"></button><button id="tJump" data-i="jump"></button></div>
 </div>
 <div id="joy" hidden><i></i></div>
 <div id="snack" hidden></div>
@@ -1973,6 +1990,7 @@ function bindInput(){
   const end=e=>{if(joy.on&&e.pointerId===joy.id){joy.on=false;joy.x=joy.y=0;const j=$('#joy');j.classList.remove('act');j.firstChild.style.transform='';if(!isTouch)j.hidden=true}if(drag&&drag.id===e.pointerId)drag=null;if(orbit&&orbit.id===e.pointerId)orbit=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
   cv.addEventListener('wheel',e=>{e.preventDefault();camFx.zoom=Math.max(0,Math.min(1,camFx.zoom-e.deltaY*.0008))},{passive:false});
   $('#tJump').addEventListener('pointerdown',e=>{e.preventDefault();doJump()});
+  $('#tEmote').addEventListener('click',e=>{e.preventDefault();EM.open?emClose():emOpen()});
   $('#tBoost').addEventListener('pointerdown',e=>{e.preventDefault();boostBtn=true});['pointerup','pointercancel','pointerleave'].forEach(n=>$('#tBoost').addEventListener(n,()=>{boostBtn=false}));
   $('#tRide').addEventListener('click',rideToggle);$('#tKick').addEventListener('click',()=>fbKick(.65));$('#bVoice').addEventListener('click',()=>openPanel('voice'));$('#bMod').addEventListener('click',()=>openPanel('mod'));{const tt=$('#tTalk');tt.addEventListener('pointerdown',e=>{e.preventDefault();vcDown()});['pointerup','pointercancel','pointerleave'].forEach(ev=>tt.addEventListener(ev,vcUp))}$('#tOpen').addEventListener('click',interact);
   $('#bMap').addEventListener('click',()=>toggleMap(true));$('#bMenu').addEventListener('click',e=>{e.stopPropagation();const tr=$('.tr');tr.classList.toggle('open');$('#bMenu').setAttribute('aria-expanded',tr.classList.contains('open'));sfx('click')});addEventListener('pointerdown',e=>{const tr=$('.tr');if(tr.classList.contains('open')&&!tr.contains(e.target)){tr.classList.remove('open');$('#bMenu').setAttribute('aria-expanded','false')}});$('#mini').addEventListener('click',()=>toggleMap(true));$('#mapX').addEventListener('click',()=>toggleMap(false));
@@ -3654,7 +3672,7 @@ function mpInit(){if(MP.ws||!SRV||!/^https?:$/.test(location.protocol))return;le
     else if(m.t==='g')fbGoal(m)
     else if(m.t==='mQ')mqMsg(m)
     else if(m.t==='vok'){VC.ok=true;vcUi()}
-    else if(m.t==='build')gnBuildCheck(m.build);else if(m.t==='b')(m.g||[]).forEach(g=>{if(g==='farm')return fmFetchSoon();if(g==='sub')return sbQueue(m.sub);if(g==='fame')return m.fame?fameSet(m.fame):fameLoad();if(boardCache[g])boardCache[g].t=-1e9;if(g==='race'||(panelOpen==='race'&&lbTab===g))setTimeout(()=>loadBoard(g,true),Math.random()*1200)})};   // a leaderboard changed somewhere: refresh it
+    else if(m.t==='build')gnBuildCheck(m.build);else if(m.t==='em')emRecv(m);else if(m.t==='b')(m.g||[]).forEach(g=>{if(g==='farm')return fmFetchSoon();if(g==='sub')return sbQueue(m.sub);if(g==='fame')return m.fame?fameSet(m.fame):fameLoad();if(boardCache[g])boardCache[g].t=-1e9;if(g==='race'||(panelOpen==='race'&&lbTab===g))setTimeout(()=>loadBoard(g,true),Math.random()*1200)})};   // a leaderboard changed somewhere: refresh it
   ws.onclose=()=>{const was=MP.on;MP.on=false;MP.ws=null;for(const id of [...MP.peers.keys()])mpDrop(id);mpHud();if(++MP.tries<=(was?30:3)){clearTimeout(MP.timer);MP.timer=setTimeout(mpInit,Math.min(30000,1500*MP.tries))}};
   ws.onerror=()=>{}}
 function mpRetrack(){if(MP.on&&MP.ws&&MP.ws.readyState===1)MP.ws.send(JSON.stringify({t:'n',n:mpName(),l:myLook}))}
@@ -4553,7 +4571,7 @@ function vcIn(ab){if(!VC.listen||!AC||AC.state!=='running')return;const u=new Ui
   const d=u.subarray(2+n),buf=AC.createBuffer(1,d.length,16000),ch=buf.getChannelData(0);for(let i=0;i<d.length;i++)ch[i]=MU_DEC[d[i]];
   if(!p.vo){p.vo={g:AC.createGain(),pan:AC.createStereoPanner?AC.createStereoPanner():null,next:0};if(p.vo.pan){p.vo.g.connect(p.vo.pan);p.vo.pan.connect(AC.destination)}else p.vo.g.connect(AC.destination)}
   const now=AC.currentTime;if(p.vo.next<now+.04||p.vo.next>now+.6)p.vo.next=now+.12;const s=AC.createBufferSource();s.buffer=buf;s.connect(p.vo.g);s.start(p.vo.next);p.vo.next+=buf.duration;p.talkT=performance.now();vcPeerPos(p)}
-function vcPeerPos(p){if(!p.vo)return;const dx=p.g.position.x-player.pos.x,dz=p.g.position.z-player.pos.z,d=Math.hypot(dx,dz),vol=d<6?1:Math.max(0,1-(d-6)/39);p.vo.g.gain.setTargetAtTime(vol*1.4*(muted?0:1)*vcVol(p.name)/100*VC.master/100,AC.currentTime,.05);
+function vcPeerPos(p){if(!p.vo)return;const dx=p.g.position.x-player.pos.x,dz=p.g.position.z-player.pos.z,d=Math.hypot(dx,dz),vol=d<7.5?1:Math.max(0,1-(d-7.5)/48.75);p.vo.g.gain.setTargetAtTime(vol*1.4*(muted?0:1)*vcVol(p.name)/100*VC.master/100,AC.currentTime,.05);
   if(p.vo.pan){_v.set(1,0,0).applyQuaternion(cam.quaternion);const rx=dx*_v.x+dz*_v.z;p.vo.pan.pan.setTargetAtTime(Math.max(-.8,Math.min(.8,rx/12)),AC.currentTime,.05)}}
 let vcIcon=null;
 function vcTick(){const now=performance.now();if(!vcIcon)vcIcon=new THREE.SpriteMaterial({map:canvasTex(64,64,g=>{g.font='48px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🔊',32,36)}),depthTest:false,transparent:true});
@@ -4647,7 +4665,7 @@ function tick(){
   player.sv+=(-player.squash*120-player.sv*10)*dt;player.squash+=player.sv*dt;heroP.body.scale.set(1-player.squash*.25,1+player.squash*.4,1-player.squash*.25);
   if(mapOpen&&frame%20===0)drawMapTo($('#bigmap'),0,0,4.6,true);updateRace(dt);farmTick(dt);if(MP.on)vcTick();cartTick(dt);if(introDone)footTick(dt);if(introDone&&!xrSession)updatePushers(dt);stepProps(dt);updParticles(dt);updateWorldBits(dt);updateDay(dt);updateCamera(dt);tracks.update(dt);
   if(frame%3===0)anim.forEach(f=>f());
-  if(!paused)for(const f of lifeFx)f();sbTick();avFlapTick();
+  if(!paused)for(const f of lifeFx)f();sbTick();emTick();avFlapTick();
   if(introDone&&frame%5===0&&!reduce){[[8,-8],[-8,8]].forEach(p=>emit(p[0]+(Math.random()-.5)*.6,1.3,p[1]+(Math.random()-.5)*.6,(Math.random()-.5)*.3,.9,(Math.random()-.5)*.3,'#f2ecf8',.18,2.4,-.15,.4,2.5))}
   // with a full-screen panel open the world is blurred behind it, so draw it at a third of the rate
   if(paused&&!xrSession&&frame%3)return;if(!paused)dynRes(rawDt);
@@ -4702,6 +4720,70 @@ function newsNext(){if(NEWS.on||!NEWS.q.length)return;const n=NEWS.q.shift(),L=N
 async function newsPoll(){if(!introDone||document.hidden)return;try{const r=await fetch('api/news.php',{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   for(const n of(j.news||[]))if(n.age<150&&!NEWS.seen.has(n.id))newsShow(n);else newsSeen(n.id)}catch(e){}}
 setInterval(newsPoll,20000);setTimeout(newsPoll,6000);
+// ================= Emotes: a see-through wheel (X, or the 😀 button on phones), keys 1-0 you can rebind; the body moves and emoji float out of it =================
+const EMOTES=[{id:'dance',ic:'💃',loop:1,fx:['🎵','💃','✨','🎶']},{id:'disco',ic:'🕺',loop:1,fx:['✨','🎶','🕺','⭐']},{id:'up',ic:'👍',dur:2.2,fx:['👍']},{id:'down',ic:'👎',dur:2.2,fx:['👎']},
+  {id:'wave',ic:'👋',dur:2.6,fx:['👋']},{id:'laugh',ic:'😂',dur:2.6,fx:['😂','🤣']},{id:'clap',ic:'👏',dur:2.6,fx:['👏']},{id:'love',ic:'❤️',dur:2.8,fx:['❤️','💖','💕']},
+  {id:'salam',ic:'🙏',dur:2.8,fx:['🌙','✨','🤍']},{id:'goat',ic:'🐐',dur:3,fx:['🐐','🔥','👑']}];
+const EMT={en:{title:'Emotes',keys:'Keys',done:'Done',press:'Press a key…',dance:'Dance',disco:'Disco',up:'Thumbs up',down:'Thumbs down',wave:'Wave',laugh:'Laugh',clap:'Clap',love:'Love',salam:'Salam',goat:'GOATED',hint:'X · emotes',edit:'Click an emote, then press a key',taken:'That key is used by the game'},
+  fr:{title:'Émotes',keys:'Touches',done:'OK',press:'Appuie sur une touche…',dance:'Danse',disco:'Disco',up:'Pouce levé',down:'Pouce baissé',wave:'Coucou',laugh:'Rire',clap:'Applaudir',love:'Amour',salam:'Salam',goat:'GOATED',hint:'X · émotes',edit:'Clique une émote puis appuie sur une touche',taken:'Cette touche sert déjà au jeu'},
+  ar:{title:'الإيموتات',keys:'الأزرار',done:'تم',press:'برك على شي زر…',dance:'شطيح',disco:'ديسكو',up:'لايك',down:'ديسلايك',wave:'سلام بيدك',laugh:'ضحك',clap:'صفق',love:'حب',salam:'السلام',goat:'GOATED',hint:'X · الإيموتات',edit:'ختار إيموت و برك على زر',taken:'هاد الزر مستعمل ف اللعبة'}};
+const emt=k=>(EMT[lang]||EMT.en)[k]||EMT.en[k]||k;
+const EM_RESERVED=new Set(['KeyW','KeyA','KeyS','KeyD','Space','ShiftLeft','ShiftRight','KeyE','KeyM','KeyR','KeyH','KeyB','KeyF','KeyQ','KeyG','KeyL','KeyX','Escape','Enter','Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
+const EM={keys:['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0'],me:null,open:false,edit:false,pick:-1,tex:{},pool:[]};
+try{const k=JSON.parse(localStorage.getItem('gn-emkeys')||'null');if(Array.isArray(k)&&k.length===EMOTES.length)EM.keys=k}catch(e){}
+function emKeyName(c){if(!c)return'—';if(c.startsWith('Digit'))return c.slice(5);if(c.startsWith('Key'))return c.slice(3);if(c.startsWith('Numpad'))return'N'+c.slice(6);return c.replace('Left','').replace('Right','').slice(0,5)}
+// emoji particles (one pool shared by everyone)
+function emTex(ch){if(!EM.tex[ch])EM.tex[ch]=new THREE.SpriteMaterial({map:canvasTex(96,96,(g,w)=>{g.font='72px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=6;g.fillText(ch,w/2,w/2+4)},true),transparent:true,depthWrite:false});return EM.tex[ch]}
+function emSpark(){if(!EM.sparkM)EM.sparkM=new THREE.SpriteMaterial({map:canvasTex(32,32,(g,w)=>{const gr=g.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.35,'rgba(255,230,150,.8)');gr.addColorStop(1,'rgba(255,200,80,0)');g.fillStyle=gr;g.fillRect(0,0,w,w)},true),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true});return EM.sparkM}
+function emPart(x,y,z,mat,big,spark){let p=EM.pool.find(q=>q.life<=0);if(!p){if(EM.pool.length>=90)return;p={sp:new THREE.Sprite(),v:new THREE.Vector3(),life:0};scene.add(p.sp);EM.pool.push(p)}
+  p.sp.material=mat;p.sp.position.set(x,y,z);const a=Math.random()*Math.PI*2,r=spark?1.6+Math.random()*1.6:.35+Math.random()*.5;p.v.set(Math.cos(a)*r,spark?1+Math.random()*2:1.1+Math.random()*.7,Math.sin(a)*r);p.life=1;p.max=spark?.7:1.7;p.big=big;p.spark=spark;p.sp.visible=true;p.sp.scale.setScalar(.01)}
+function emBurst(o,E,n){const g=o.g;for(let k=0;k<n;k++)emPart(g.position.x,g.position.y+1.25,g.position.z,emTex(E.fx[k%E.fx.length]),k===0);for(let k=0;k<10;k++)emPart(g.position.x,g.position.y+1.1,g.position.z,emSpark(),false,true)}
+// start / stop on any avatar (me or a peer); o = {g,body,legL,legR,armL,armR}
+function emStart(o,i){const E=EMOTES[i];if(!E||!o)return;o.em={i,t0:time,next:0};emBurst(o,E,4);if(o===EM.meParts&&AC){[523,659,784].forEach((q,k)=>tone(q,.12,'triangle',.05,k*.06))}}
+function emStop(o){if(!o||!o.em)return;o.em=null;[o.armL,o.armR].forEach(a=>{a.rotation.z=0});o.body.rotation.set(0,0,0);o.body.position.x=0}
+function emPose(o,dt){const e=o.em;if(!e)return;const E=EMOTES[e.i],t=time-e.t0;if(!E.loop&&t>E.dur){emStop(o);return}if(E.loop&&t>20){emStop(o);return}
+  const A=o.armL,B=o.armR,LL=o.legL,LR=o.legR,Bd=o.body,s=Math.sin,b=t*7;let bob=0,spin=0;
+  if(time>e.next){e.next=time+(E.loop?.45:.32)+Math.random()*.2;emBurst(o,E,1)}
+  switch(E.id){
+    case'dance':bob=Math.abs(s(b))*.12;A.rotation.x=-1.2+s(b)*.6;B.rotation.x=-1.2-s(b)*.6;A.rotation.z=-1.6-s(b*.5)*.9;B.rotation.z=1.6-s(b*.5)*.9;LL.rotation.x=s(b)*.35;LR.rotation.x=-s(b)*.35;Bd.rotation.z=s(b*.5)*.16;spin=s(t*1.6)*.5;break;
+    case'disco':{const up=s(b*.5)>0;B.rotation.x=up?-2.7:-.3;B.rotation.z=up?.5:-.5;A.rotation.x=-.2;A.rotation.z=-.25;Bd.rotation.z=(up?-1:1)*.14;bob=Math.abs(s(b))*.06;LL.rotation.x=up?.25:0;LR.rotation.x=up?0:.25;break}
+    case'up':B.rotation.x=-1.5;B.rotation.z=.15+s(t*10)*.04;A.rotation.x=-.2;bob=Math.min(1,t*4)*.05;break;
+    case'down':B.rotation.x=-1.1;B.rotation.z=.2;A.rotation.x=-.2;Bd.rotation.x=.12;break;
+    case'wave':B.rotation.x=-.4;B.rotation.z=2.5+s(t*12)*.45;A.rotation.x=0;break;
+    case'laugh':Bd.rotation.x=-.18+s(t*22)*.05;Bd.position.x=s(t*25)*.02;A.rotation.x=-1.2;B.rotation.x=-1.2;A.rotation.z=.5;B.rotation.z=-.5;bob=Math.abs(s(t*14))*.04;break;
+    case'clap':{const c=Math.abs(s(t*9));A.rotation.x=B.rotation.x=-1.35;A.rotation.z=.25+c*.45;B.rotation.z=-.25-c*.45;if(o===EM.meParts&&AC&&c<.15&&time-(e.cl||0)>.2){e.cl=time;noiseHit(AC.currentTime,2600,.12,.04,'bandpass')}break}
+    case'love':A.rotation.z=-2.6;B.rotation.z=2.6;A.rotation.x=B.rotation.x=-.3;Bd.rotation.z=s(t*3)*.08;bob=Math.abs(s(t*5))*.05;break;
+    case'salam':B.rotation.x=-1.55;B.rotation.z=-.85;A.rotation.x=0;Bd.rotation.x=Math.min(.35,t*.8)*(t<2.2?1:Math.max(0,(2.8-t)/.6));break;
+    case'goat':{const h=Math.abs(s(t*6));bob=h*.35;A.rotation.z=-2.8;B.rotation.z=2.8;A.rotation.x=B.rotation.x=0;LL.rotation.x=-h*.5;LR.rotation.x=-h*.5;spin=t*2;break}}
+  if(bob)o.g.position.y+=bob;if(spin)o.g.rotation.y+=spin}
+function emTick(){const dt=Math.min(.05,Math.max(0,time-(EM.lt||time)));EM.lt=time;
+  // my avatar
+  if(typeof heroP!=='undefined'&&heroP){if(!EM.meParts||EM.meParts.body!==heroP.body)EM.meParts={g:hero,body:heroP.body,legL:heroP.legL,legR:heroP.legR,armL:heroP.armL,armR:heroP.armR,em:EM.meParts&&EM.meParts.em};
+    const me=EM.meParts;if(me.em){const moving=Math.hypot(player.vel.x,player.vel.z)>.6||!player.grounded||player.vehicle||player.cart!=null||player.seat!=null||INSIDE&&false;if(moving){emStop(me);emSend(-1)}else emPose(me,dt)}}
+  // other players
+  if(MP.peers)for(const p of MP.peers.values()){if(!p.em)continue;if((p.sp||0)>1.2||p.veh||!p.g.visible){emStop(p);continue}emPose(p,dt)}
+  // particles
+  for(const p of EM.pool){if(p.life<=0)continue;p.life-=dt/p.max;if(p.life<=0){p.sp.visible=false;continue}p.v.multiplyScalar(Math.exp(-(p.spark?3:1.2)*dt));if(!p.spark)p.v.y+=.6*dt;p.sp.position.addScaledVector(p.v,dt);
+    const age=1-p.life,sc=p.spark?.16*p.life:(p.big?1.15:.78)*Math.min(1,age*6)*(p.life<.25?p.life*4:1);p.sp.scale.setScalar(Math.max(.001,sc))}}
+function emPlay(i){if(!introDone||player.vehicle||player.cart!=null||player.seat!=null||panelOpen||gameOpen)return;const me=EM.meParts;if(!me)return;if(me.em&&me.em.i===i&&EMOTES[i].loop){emStop(me);emSend(-1);return}
+  emStop(me);emStart(me,i);emSend(i)}
+function emSend(i){try{if(MP.on&&MP.ws&&MP.ws.readyState===1)MP.ws.send(JSON.stringify({t:'em',e:i}))}catch(e){}}
+function emRecv(m){const p=MP.peers&&MP.peers.get(m.id);if(!p)return;if(m.e<0||!EMOTES[m.e])emStop(p);else{emStop(p);emStart(p,m.e)}}
+// the wheel
+function emUI(){let el=$('#emw');if(el)return el;el=document.createElement('div');el.id='emw';el.hidden=true;document.body.appendChild(el);
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-em]');if(b){const i=+b.dataset.em;if(EM.edit){EM.pick=i;emRender();return}emPlay(i);emClose();return}
+    if(e.target.closest('#emEdit')){EM.edit=!EM.edit;EM.pick=-1;emRender();return}if(e.target===el)emClose()});return el}
+function emRender(){const el=emUI(),n=EMOTES.length,R0=isTouch&&innerHeight<540?118:150;
+  el.innerHTML=`<div class="emring" style="--r:${R0}px">${EMOTES.map((E,i)=>{const a=-Math.PI/2+i/n*Math.PI*2;return`<button class="ems${EM.pick===i?' pick':''}${EM.me&&EM.me===i?' on':''}" data-em="${i}" style="left:calc(50% + ${(Math.cos(a)*R0).toFixed(1)}px);top:calc(50% + ${(Math.sin(a)*R0).toFixed(1)}px)"><i>${E.ic}</i><b>${esc(emt(E.id))}</b>${isTouch&&!EM.edit?'':`<kbd>${EM.pick===i?'…':esc(emKeyName(EM.keys[i]))}</kbd>`}</button>`}).join('')}
+    <div class="emc"><b>${esc(emt('title'))}</b>${isTouch?'':`<button id="emEdit">${EM.edit?'✓ '+esc(emt('done')):'⌨️ '+esc(emt('keys'))}</button>`}<small>${esc(EM.edit?(EM.pick>=0?emt('press'):emt('edit')):'')}</small></div></div>`}
+function emOpen(){if(!introDone||panelOpen||gameOpen)return;EM.open=true;EM.edit=false;EM.pick=-1;emRender();const el=emUI();el.hidden=false;requestAnimationFrame(()=>el.classList.add('on'))}
+function emClose(){const el=$('#emw');if(!el)return;EM.open=false;EM.edit=false;EM.pick=-1;el.classList.remove('on');setTimeout(()=>{if(!EM.open)el.hidden=true},180)}
+addEventListener('keydown',e=>{const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.isContentEditable))return;
+  if(EM.open&&EM.edit&&EM.pick>=0){e.preventDefault();e.stopImmediatePropagation();if(e.code==='Escape'){EM.pick=-1;emRender();return}
+    if(EM_RESERVED.has(e.code)||e.code===VC.key){toast(emt('taken'));return}const old=EM.keys.indexOf(e.code);if(old>=0)EM.keys[old]=EM.keys[EM.pick];EM.keys[EM.pick]=e.code;try{localStorage.setItem('gn-emkeys',JSON.stringify(EM.keys))}catch(_){}EM.pick=-1;emRender();return}
+  if(e.repeat)return;if(e.code==='KeyX'&&introDone&&!panelOpen&&!gameOpen&&!mapOpen){e.preventDefault();EM.open?emClose():emOpen();return}
+  if(EM.open&&e.code==='Escape'){emClose();return}
+  const i=e.code===VC.key?-1:EM.keys.indexOf(e.code);if(i>=0&&introDone&&!panelOpen&&!gameOpen&&!mapOpen&&!brickOpen&&!snackOpen){emPlay(i);if(EM.open)emClose()}},true);
 // ---- updates: the live server tells open pages when a new build is uploaded; the page reloads itself when the player is free ----
 const BUILD='20261211214701';
 function gnBuildCheck(b){if(!b||b===BUILD||BUILD==='dev'||gnBuildCheck.pending)return;let tried='';try{tried=sessionStorage.getItem('gnReloadFor')||''}catch(e){}if(tried===b)return;gnBuildCheck.pending=b;
@@ -4848,6 +4930,7 @@ function sbCine(e,t){if(!e.cine)return;const C=SB.G.position,cl=x=>Math.min(1,Ma
 
 if(location.hash==='#debug'){window.__gnSubCam=(p,q)=>{SB.cam=p?[p,q]:null};lifeFx.push(()=>{if(SB.cam){cam.position.set(...SB.cam[0]);cam.lookAt(...SB.cam[1])}})}
 if(location.hash==='#debug')window.__gnNews=n=>newsShow(n);
+if(location.hash==='#debug')window.__gnEm={EM,play:i=>emPlay(i)};
 if(location.hash==='#debug')window.__gnSubFx=(kind,name,count,months)=>sbQueue({kind:kind||'gift',name:name||'GoatedNoobie',count,months});
 function buildWorldLife(free){let sd=777;const r1=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646},rg=(a,b)=>a+r1()*(b-a),M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),V=new THREE.Vector3(),S=new THREE.Vector3(),C=new THREE.Color();
   // wildflowers on the grass: stem + petals in one small geometry, coloured per instance
