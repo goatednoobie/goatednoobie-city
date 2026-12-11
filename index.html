@@ -4338,7 +4338,7 @@ function xp2Hud(){let el=$('#bXP2');if(!el){const bar=document.querySelector('.h
 setInterval(()=>{xp2Hud();if(WH.fsT)whBadge()},1000);
 /* ---------- the cedar forest (east of the island): trees, a campfire clearing and seats where you press E to sit ---------- */
 const FOREST={c:{x:106,z:-8},seats:[],fire:null};
-const SIT_SYNC=false;   // true = other players see you seated (turned on once every open page runs this code; older pages would draw "sit" as a car)
+const SIT_SYNC=true;   // true = other players see you seated (turned on once every open page runs this code; older pages would draw "sit" as a car)
 const FT={en:{sit:'Sit',stand:'Stand up',name:'Cedar Forest',sub:'Sit by the fire'},fr:{sit:'S’asseoir',stand:'Se lever',name:'Forêt de cèdres',sub:'Assieds-toi près du feu'},ar:{sit:'اجلس',stand:'قف',name:'غابة الأرز',sub:'اجلس قرب النار'}};
 const frt=k=>(FT[lang]||FT.en)[k];
 const seatZ={id:'seat',x:0,z:0,n:0};
@@ -4599,7 +4599,7 @@ const lifeFx=[];
   if(phone){addEventListener('pointerdown',goLand,{once:true});$('#rotFs').addEventListener('click',goLand);
     addEventListener('orientationchange',()=>setTimeout(()=>dispatchEvent(new Event('resize')),350));setInterval(txt,4000)}}
 // ---- updates: the live server tells open pages when a new build is uploaded; the page reloads itself when the player is free ----
-const BUILD='20261211210148';
+const BUILD='20261211214701';
 function gnBuildCheck(b){if(!b||b===BUILD||BUILD==='dev'||gnBuildCheck.pending)return;let tried='';try{tried=sessionStorage.getItem('gnReloadFor')||''}catch(e){}if(tried===b)return;gnBuildCheck.pending=b;
   const go=()=>{const busy=(typeof RACE!=='undefined'&&RACE.on)||panelOpen||mapOpen||xrSession||(SB.cur&&SB.cur.cine);if(busy)return setTimeout(go,2500);
     try{sessionStorage.setItem('gnReloadFor',b)}catch(e){}toast(lang==='ar'?'تحديث جديد…':lang==='fr'?'Nouvelle mise à jour…':'New update, reloading…');setTimeout(()=>location.reload(),1200)};
