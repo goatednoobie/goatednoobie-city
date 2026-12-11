@@ -315,7 +315,7 @@ setInterval(() => { const now = Date.now(); for (const [k, P] of vpending) if (P
 // believing the browser: verified race laps, where the player has been, what they drove.
 const TRACK = require('./track.json'), COAST = require('./coast.json');
 const LAP_A0 = -Math.PI * .25, TW = 7, LAP_MIN_MS = 6000, MAX_SPEED = 90;   // fastest real laps on the board are about 7 s
-const LOOK_SLOTS = ['skin', 'hat', 'top', 'bottom', 'shoes', 'pet', 'car'];
+const LOOK_SLOTS = ['skin', 'hat', 'top', 'bottom', 'shoes', 'back', 'pet', 'car'];
 function cleanLook(l) { const L = {}; if (l && typeof l === 'object') for (const k of LOOK_SLOTS) if (typeof l[k] === 'string' && /^[a-z0-9_]{1,24}$/.test(l[k])) L[k] = l[k]; return L; }
 function ring(arr, a) { a = Math.atan2(Math.sin(a), Math.cos(a)); const f = (a + Math.PI) / (Math.PI * 2) * 720, i = Math.min(719, Math.max(0, Math.floor(f))), k = f - i; return arr[i] * (1 - k) + arr[i + 1] * k; }
 function rectS(R, x, z) { const qx = Math.abs(x - R.x) - R.hx + R.r, qz = Math.abs(z - R.z) - R.hz + R.r; return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - R.r; }

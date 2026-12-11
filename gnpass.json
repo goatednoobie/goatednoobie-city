@@ -199,6 +199,7 @@
   "top",
   "bottom",
   "shoes",
+  "back",
   "pet",
   "car"
  ],
@@ -209,7 +210,8 @@
   "bottom": "bottom_base",
   "shoes": "shoes_clog",
   "pet": "pet_none",
-  "car": "car_none"
+  "car": "car_none",
+  "back": "back_none"
  },
  "items": {
   "skin_base": {
@@ -468,6 +470,56 @@
     "ar": "هودي النيون"
    }
   },
+  "top_guardian": {
+   "slot": "top",
+   "price": 1500,
+   "n": {
+    "en": "Medina Guardian Suit",
+    "fr": "Costume Gardien de la médina",
+    "ar": "بدلة حارس المدينة"
+   },
+   "rarity": "epic"
+  },
+  "top_mech": {
+   "slot": "top",
+   "price": 2000,
+   "n": {
+    "en": "Atlas Mech Armor",
+    "fr": "Armure Mécha de l’Atlas",
+    "ar": "درع الأطلس الآلي"
+   },
+   "rarity": "legend"
+  },
+  "top_cyber": {
+   "slot": "top",
+   "price": 1600,
+   "n": {
+    "en": "Cyber Nomad Suit",
+    "fr": "Costume Nomade cyber",
+    "ar": "بدلة الرحّال السايبر"
+   },
+   "rarity": "epic"
+  },
+  "top_djinn": {
+   "slot": "top",
+   "price": 1400,
+   "n": {
+    "en": "Night Djinn Suit",
+    "fr": "Costume Djinn de la nuit",
+    "ar": "بدلة جنّي الليل"
+   },
+   "rarity": "epic"
+  },
+  "top_titan": {
+   "slot": "top",
+   "price": 2200,
+   "n": {
+    "en": "Volcano Titan",
+    "fr": "Titan du volcan",
+    "ar": "عملاق البركان"
+   },
+   "rarity": "legend"
+  },
   "bottom_base": {
    "slot": "bottom",
    "price": 0,
@@ -625,6 +677,65 @@
     "fr": "Sabots lave",
     "ar": "صندالة اللافا"
    }
+  },
+  "back_none": {
+   "slot": "back",
+   "price": 0,
+   "n": {
+    "en": "Nothing",
+    "fr": "Rien",
+    "ar": "والو"
+   }
+  },
+  "back_cape": {
+   "slot": "back",
+   "price": 600,
+   "n": {
+    "en": "Saffron Cape",
+    "fr": "Cape safran",
+    "ar": "كاب الزعفران"
+   },
+   "rarity": "rare"
+  },
+  "back_bat": {
+   "slot": "back",
+   "price": 1200,
+   "n": {
+    "en": "Night Wings",
+    "fr": "Ailes de la nuit",
+    "ar": "جناحات الليل"
+   },
+   "rarity": "epic"
+  },
+  "back_jet": {
+   "slot": "back",
+   "price": 1300,
+   "n": {
+    "en": "Atlas Jetpack",
+    "fr": "Jetpack de l’Atlas",
+    "ar": "جيتباك الأطلس"
+   },
+   "rarity": "epic"
+  },
+  "back_angel": {
+   "slot": "back",
+   "price": 2000,
+   "n": {
+    "en": "Seraph Wings",
+    "fr": "Ailes de séraphin",
+    "ar": "أجنحة الملاك"
+   },
+   "rarity": "legend"
+  },
+  "back_dragon": {
+   "slot": "back",
+   "price": 2200,
+   "n": {
+    "en": "Dragon Wings",
+    "fr": "Ailes de dragon",
+    "ar": "أجنحة التنين"
+   },
+   "rarity": "legend"
   },
   "pet_none": {
    "slot": "pet",
