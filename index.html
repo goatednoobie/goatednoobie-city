@@ -1193,30 +1193,35 @@ function buildPet(type){const B0=(w,h,d,col,x,y,z,rx)=>{const g=new THREE.BoxGeo
     [-1,1].forEach(s=>{add(new THREE.ConeGeometry(.05,.1,4),'#e8913a',s*.07,.58,.26);add(new THREE.SphereGeometry(.022,6,4),'#2e7d32',s*.055,.47,.38)});
     const tail=add(new THREE.CylinderGeometry(.025,.02,.36,6),'#e8913a',0,.45,-.3);tail.rotation.x=-.6;add(new THREE.BoxGeometry(.24,.04,.08),'#c46f22',0,.41,.04);[[-.08,.15],[.08,.15],[-.08,-.15],[.08,-.15]].forEach(p=>leg(p[0],p[1],.2,'#e8913a'))}
   else if(type==='pet_camel'){
-    // low-poly "papercraft" dromedary: faceted, slightly lumpy, every face a touch lighter or darker
-    const tan='#c79a5f',tanD='#a87d48',tanL='#d8b07a',M=vcMat(),hsh=(x,y,z)=>{const h=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return h-Math.floor(h)};
-    const lumpy=(g,amt)=>{const q=g.attributes.position;for(let k=0;k<q.count;k++){const x=q.getX(k),y=q.getY(k),z=q.getZ(k),n=1+(hsh(x,y,z)-.5)*amt;q.setXYZ(k,x*n,y*n,z*n)}return g};
+    // low-poly "papercraft" dromedary built from overlapping faceted volumes (no gaps between parts);
+    // every face is a touch lighter or darker, like folded paper
+    const tan='#c79a5f',tanD='#a9804c',tanL='#d9b47e',dark='#3a2a1c',M=vcMat(),hsh=(x,y,z)=>{const h=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return h-Math.floor(h)};
     const paper=(L)=>{const g=mergeGeometries(L.map(x=>x.index?x.toNonIndexed():x)),c=g.attributes.color;
-      for(let t=0;t<c.count;t+=3){const f=.9+hsh(t,1,2)*.18;for(let k=0;k<3;k++)c.setXYZ(t+k,c.getX(t+k)*f,c.getY(t+k)*f,c.getZ(t+k)*f)}g.computeVertexNormals();return g};
-    const ell=(rx,ry,rz,col,x,y,z,ws,hs,amt,rotX)=>{const g=lumpy(new THREE.SphereGeometry(1,ws||8,hs||6),amt||.12);g.scale(rx,ry,rz);if(rotX)g.rotateX(rotX);g.translate(x,y,z);return colorize(g,col)};
-    const limb=(r1,r2,a,b,col,seg)=>{const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],len=Math.hypot(dx,dy,dz),g=new THREE.CylinderGeometry(r2,r1,len,seg||6,1);g.translate(0,len/2,0);
-      g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(dx/len,dy/len,dz/len)));g.translate(a[0],a[1],a[2]);return colorize(g,col)};
+      for(let t=0;t<c.count;t+=3){const f=.9+hsh(t*.37,1,2)*.17;for(let k=0;k<3;k++)c.setXYZ(t+k,c.getX(t+k)*f,c.getY(t+k)*f,c.getZ(t+k)*f)}g.computeVertexNormals();return g};
+    // a faceted ellipsoid; dir tilts it along a direction (for neck pieces)
+    const E=(rx,ry,rz,col,x,y,z,ws,hs,tilt)=>{const g=new THREE.SphereGeometry(1,ws||9,hs||7),q=g.attributes.position;
+      for(let k=0;k<q.count;k++){const a=q.getX(k),b=q.getY(k),c=q.getZ(k),n=1+(hsh(a+x,b+y,c+z)-.5)*.07;q.setXYZ(k,a*n,b*n,c*n)}
+      g.scale(rx,ry,rz);if(tilt)g.rotateX(tilt);g.translate(x,y,z);return colorize(g,col)};
     const L=[];
-    L.push(ell(.27,.25,.5,tan,0,.98,-.02,9,7,.14),ell(.22,.2,.24,tan,0,.92,.32,8,6,.12),ell(.2,.18,.22,tanD,0,.92,-.38,8,6,.12));   // body, chest, rump
-    L.push(ell(.19,.27,.24,tanL,0,1.17,-.04,8,6,.16));const hp=lumpy(new THREE.ConeGeometry(.12,.18,6),.1);hp.translate(0,1.43,-.05);L.push(colorize(hp,tanL));   // the hump
-    L.push(limb(.12,.09,[0,.98,.36],[0,1.18,.62],tan,7),ell(.09,.09,.09,tan,0,1.18,.62,6,5),limb(.085,.07,[0,1.18,.62],[0,1.46,.72],tan,7));   // S-curved neck
-    // head: skull, long muzzle, droopy lips, nostrils, eyes with heavy brows, small ears
-    L.push(ell(.1,.1,.15,tan,0,1.52,.82,8,6,.1),ell(.075,.07,.12,tanL,0,1.47,.98,7,5,.08),B0(.13,.025,.05,'#5a3c22',0,1.415,1.03),ell(.055,.03,.06,tanD,0,1.42,1.02,6,4,.05));
-    [-1,1].forEach(s=>{L.push(ell(.018,.012,.012,'#2a1a10',s*.035,1.49,1.09,5,4,.02),ell(.026,.026,.018,'#111111',s*.085,1.56,.88,6,5,.02),ell(.04,.015,.03,tanD,s*.08,1.6,.88,5,4,.05));
-      const ear=lumpy(new THREE.ConeGeometry(.035,.09,5),.1);ear.rotateZ(s*-.5);ear.translate(s*.08,1.64,.76);L.push(colorize(ear,tanD))});
-    // saddle cloth (red with a green stripe) and a tail with a tuft
-    L.push(B0(.46,.02,.36,'#c1272d',0,1.215,-.16,.08),B0(.47,.022,.06,'#0b7a3b',0,1.225,-.16,.08));
-    L.push(limb(.025,.015,[0,1.0,-.56],[0,.7,-.62],tanD,5),ell(.04,.07,.035,'#5a3c22',0,.66,-.62,5,4,.1));
-    const body=new THREE.Mesh(paper(L),M);body.castShadow=true;G.add(body);
-    // legs: thigh, knobbly knee, thin shin, wide two-toed foot; pivots at the hip so the walk cycle swings them
-    [[-.14,.3],[.14,.3],[-.13,-.36],[.13,-.36]].forEach((pp,i)=>{const piv=new THREE.Group();piv.position.set(pp[0],.86,pp[1]);G.add(piv);const back=i>1,K=[];
-      K.push(limb(.075,.055,[0,0,0],[0,-.38,back?-.03:.02],back?tanD:tan,6),ell(.05,.05,.05,tan,0,-.38,back?-.03:.02,5,4,.1),limb(.04,.035,[0,-.38,back?-.03:.02],[0,-.76,0],tan,5),
-        ell(.06,.03,.08,tanD,0,-.8,.03,6,4,.1),B0(.02,.04,.05,'#3a2a1c',-.02,-.8,.1),B0(.02,.04,.05,'#3a2a1c',.02,-.8,.1));
+    // torso: barrel, deep chest, rump, belly line
+    L.push(E(.27,.24,.5,tan,0,1.0,-.02,12,8),E(.22,.23,.25,tan,0,.96,.34,10,7),E(.22,.22,.23,tan,0,.99,-.4,10,7),E(.21,.13,.38,tanL,0,.87,-.01,10,6));
+    // the hump: wide base, rounded peak
+    L.push(E(.2,.22,.28,tanL,0,1.2,-.06,10,7),E(.14,.13,.17,tanL,0,1.36,-.07,8,6),E(.08,.06,.09,tan,0,1.46,-.07,6,5));
+    // shoulders and haunches so the legs grow out of the body
+    [-1,1].forEach(s2=>L.push(E(.08,.18,.11,tan,s2*.15,.84,.32,7,6),E(.09,.21,.14,tanD,s2*.14,.86,-.39,7,6)));
+    // S-curved neck from overlapping pieces, then the head
+    [[1.0,.49,.15,.6],[1.06,.62,.13,.9],[1.15,.72,.115,.5],[1.28,.79,.102,.25],[1.41,.82,.092,.1]].forEach((n,k)=>L.push(E(n[2],n[2]*1.2,n[2]*1.05,k%2?tan:tanL,0,n[0],n[1],8,6,n[3])));
+    L.push(E(.1,.1,.13,tan,0,1.53,.86,9,7),E(.088,.07,.1,tanL,0,1.47,.9,8,6),E(.074,.074,.12,tan,0,1.51,.99,8,6),E(.064,.058,.06,tanL,0,1.48,1.08,7,5),E(.052,.028,.05,tanD,0,1.435,1.08,6,4));
+    L.push(E(.05,.012,.03,dark,0,1.452,1.12,6,3));   // mouth line
+    [-1,1].forEach(s2=>{L.push(E(.016,.01,.014,dark,s2*.032,1.5,1.135,5,3),E(.024,.024,.016,'#111111',s2*.084,1.565,.94,6,5),E(.006,.006,.004,'#ffffff',s2*.09,1.572,.952,4,3),E(.032,.014,.03,tanD,s2*.08,1.595,.93,5,4));
+      const ear=new THREE.SphereGeometry(1,5,4);ear.scale(.02,.05,.034);ear.rotateZ(s2*-.7);ear.translate(s2*.085,1.63,.82);L.push(colorize(ear,tanD))});
+    // tail with a dark tuft
+    L.push(E(.026,.16,.026,tanD,0,.86,-.64,5,5,.2),E(.035,.06,.03,dark,0,.69,-.67,5,4));
+    const body=new THREE.Mesh(paper(L),M);body.castShadow=true;body.receiveShadow=true;G.add(body);
+    // legs: upper leg, knobbly knee, thin shin, fetlock and a wide two-toed foot; pivots at the shoulder/hip
+    [[-.15,.32,0],[.15,.32,0],[-.14,-.39,1],[.14,-.39,1]].forEach(pp=>{const piv=new THREE.Group();piv.position.set(pp[0],.86,pp[1]);G.add(piv);const back=pp[2],kz=back?-.04:.02,K=[];
+      K.push(E(.062,.22,.07,back?tanD:tan,0,-.2,kz*.5,7,6),E(.05,.045,.05,tanD,0,-.43,kz,6,5),E(.036,.19,.038,tan,0,-.62,kz*.5,6,6),E(.04,.03,.04,tanD,0,-.79,0,6,4),
+        E(.066,.026,.09,tanD,0,-.835,.03,7,4),E(.022,.022,.035,dark,-.026,-.84,.1,5,4),E(.022,.022,.035,dark,.026,-.84,.1,5,4));
       const m=new THREE.Mesh(paper(K),M);m.castShadow=true;piv.add(m);legs.push(piv)})}
   else if(type==='pet_chicken'){add(new THREE.SphereGeometry(.18,12,10),'#f5f1e6',0,.32,0).scale.set(1,.95,1.25);add(new THREE.SphereGeometry(.1,10,8),'#f5f1e6',0,.5,.16);
     add(new THREE.BoxGeometry(.03,.09,.12),'#d92637',0,.62,.15);add(new THREE.ConeGeometry(.03,.08,6),'#f29d1e',0,.49,.28).rotation.x=Math.PI/2;add(new THREE.BoxGeometry(.03,.06,.04),'#d92637',0,.43,.24);
@@ -1245,12 +1250,36 @@ function makeVehicle(type,x,z,h){
   const wheel=(r,w,px,pz,front)=>{const piv=new THREE.Group();piv.position.set(px,r,pz);const wm=new THREE.Mesh(new THREE.CylinderGeometry(r,r,w,16),tm('#1d1b24'));wm.rotation.z=Math.PI/2;const hub=new THREE.Mesh(new THREE.CylinderGeometry(r*.5,r*.5,w+.02,10),tm('#d8d8e0'));hub.rotation.z=Math.PI/2;
     const spin=new THREE.Group();spin.add(wm,hub);piv.add(spin);g.add(piv);wheels.push({piv,spin,front,r});};
   if(type==='bike'){P={accel:17,top:12,btop:20,grip:9,steer:3.1,r:.6,mass:1,wheelR:.36,bike:1};
-    const fm=glow('#3fe0a0',1.3);[-.62,.62].forEach((o,i)=>{const piv=new THREE.Group();piv.position.set(0,.36,o);const w=new THREE.Mesh(new THREE.TorusGeometry(.33,.06,8,20),tm('#1d1b24'));w.rotation.y=Math.PI/2;const spin=new THREE.Group();spin.add(w);piv.add(spin);g.add(piv);wheels.push({piv,spin,front:i===1,r:.36})});
-    const tube=(len,px,py,pz,rx)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,len,6),fm);m.position.set(px,py,pz);m.rotation.x=rx;body.add(m)};
-    tube(1.1,0,.72,0,Math.PI/2);tube(.75,0,.62,.36,.5);tube(.7,0,.62,-.34,-.4);tube(.5,0,.98,.6,0);
-    const hb=new THREE.Mesh(new THREE.BoxGeometry(.6,.06,.06),tm('#222222'));hb.position.set(0,1.22,.6);body.add(hb);
-    const seat=new THREE.Mesh(new THREE.BoxGeometry(.2,.08,.36),tm('#222222'));seat.position.set(0,.9,-.38);body.add(seat);
-    const bask=new THREE.Mesh(new THREE.BoxGeometry(.4,.25,.3),tm('#c89a5a'));bask.position.set(0,1.05,.82);body.add(bask);
+    // a low-poly BMX: red frame, chunky tyres, spoked wheels, BMX bars, pegs, chainring, cranks and pedals
+    const RED='#e2231a',BLK='#2a2a2e',GRY='#bfc3c9',TYR='#3b3836',_a=new THREE.Vector3(),_b=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0);
+    const rod=(L,r,p0,p1,col,seg)=>{_a.set(...p0);_b.set(...p1);const d=_b.clone().sub(_a),len=d.length(),g=new THREE.CylinderGeometry(r,r,len,seg||6);g.translate(0,len/2,0);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP,d.normalize()));g.translate(_a.x,_a.y,_a.z);L.push(colorize(g,col))};
+    const box=(L,w,h,d,col,x,y,z,rx)=>{const g=new THREE.BoxGeometry(w,h,d);if(rx)g.rotateX(rx);g.translate(x,y,z);L.push(colorize(g,col))};
+    const flat=(L,parent)=>{const g=mergeGeometries(L.map(x=>x.index?x.toNonIndexed():x));g.computeVertexNormals();const m=new THREE.Mesh(g,vcMat());m.castShadow=true;parent.add(m);return m};
+    const wheelMesh=()=>{const W=[];const t=new THREE.TorusGeometry(.32,.065,5,14);t.rotateY(Math.PI/2);W.push(colorize(t,TYR));const rim=new THREE.TorusGeometry(.255,.018,4,14);rim.rotateY(Math.PI/2);W.push(colorize(rim,GRY));
+      const hub=new THREE.CylinderGeometry(.035,.035,.12,8);hub.rotateZ(Math.PI/2);W.push(colorize(hub,GRY));
+      for(let k=0;k<16;k++){const an=k/16*Math.PI*2,side=k%2?.04:-.04;rod(W,.005,[side,0,0],[0,Math.cos(an)*.255,Math.sin(an)*.255],'#d8dbe0',3)}
+      [-1,1].forEach(sd=>{const pg=new THREE.CylinderGeometry(.03,.03,.13,6);pg.rotateZ(Math.PI/2);pg.translate(sd*.13,0,0);W.push(colorize(pg,BLK))});   // pegs
+      const g=mergeGeometries(W.map(x=>x.index?x.toNonIndexed():x));g.computeVertexNormals();return new THREE.Mesh(g,vcMat())};
+    const RA=[0,.36,-.62],BB=[0,.33,-.04],ST=[0,.86,-.24],HB=[0,.8,.43],HT=[0,.97,.47];
+    // rear wheel
+    {const piv=new THREE.Group();piv.position.set(...RA);const spin=new THREE.Group(),m=wheelMesh();m.castShadow=true;spin.add(m);piv.add(spin);g.add(piv);wheels.push({piv,spin,front:false,r:.36})}
+    // front wheel + fork + bars turn together
+    {const piv=new THREE.Group();piv.position.set(0,.36,.62);const spin=new THREE.Group(),m=wheelMesh();m.castShadow=true;spin.add(m);piv.add(spin);g.add(piv);wheels.push({piv,spin,front:true,r:.36});
+      const F=[],o=(p)=>[p[0],p[1]-.36,p[2]-.62];[-1,1].forEach(sd=>rod(F,.026,o([sd*.06,.36,.62]),o([sd*.05,.8,.44]),RED,6));rod(F,.04,o(HB),o(HT),RED,8);rod(F,.03,o(HT),o([0,1.06,.48]),BLK,6);
+      box(F,.12,.06,.08,BLK,0,1.06-.36,.48-.62);[-1,1].forEach(sd=>{rod(F,.018,o([sd*.06,1.06,.48]),o([sd*.2,1.32,.43]),BLK,6);rod(F,.024,o([sd*.2,1.32,.43]),o([sd*.34,1.33,.43]),'#151515',6)});rod(F,.015,o([-.13,1.19,.455]),o([.13,1.19,.455]),BLK,5);
+      const steer=new THREE.Group();piv.add(steer);flat(F,steer)}
+    // frame, saddle, chain and cranks
+    const Fr=[];rod(Fr,.038,BB,HB,RED,8);rod(Fr,.034,[0,.84,-.22],[0,.9,.45],RED,8);rod(Fr,.036,BB,ST,RED,8);
+    [-1,1].forEach(sd=>{rod(Fr,.02,[sd*.03,.33,-.04],[sd*.06,.36,-.62],RED,6);rod(Fr,.02,[sd*.03,.84,-.22],[sd*.06,.36,-.62],RED,6)});
+    rod(Fr,.024,ST,[0,1.0,-.28],GRY,6);box(Fr,.06,.05,.06,BLK,0,.88,-.245);
+    const sad=new THREE.BoxGeometry(.17,.06,.3);const sp2=sad.attributes.position;for(let k=0;k<sp2.count;k++)if(sp2.getZ(k)>0)sp2.setX(k,sp2.getX(k)*.35);sad.translate(0,1.04,-.27);Fr.push(colorize(sad,'#55524e'));
+    const ring=new THREE.CylinderGeometry(.11,.11,.015,16);ring.rotateZ(Math.PI/2);ring.translate(.07,.33,-.04);Fr.push(colorize(ring,'#5a5a60'));
+    box(Fr,.008,.02,.6,'#444448',.07,.43,-.33,.06);box(Fr,.008,.02,.6,'#444448',.07,.24,-.33,-.03);
+    const cog=new THREE.CylinderGeometry(.045,.045,.02,10);cog.rotateZ(Math.PI/2);cog.translate(.07,.36,-.62);Fr.push(colorize(cog,'#5a5a60'));
+    const fmesh=flat(Fr,body);
+    // cranks spin with the wheels (geared a bit slower)
+    {const piv=new THREE.Group();piv.position.set(...BB);const spin=new THREE.Group(),C=[];[-1,1].forEach(sd=>{rod(C,.018,[sd*.09,0,0],[sd*.09,sd*.17,0],'#3a3a3e',5);box(C,.1,.025,.08,BLK,sd*.15,sd*.17,0)});
+      const ax=new THREE.CylinderGeometry(.03,.03,.2,8);ax.rotateZ(Math.PI/2);C.push(colorize(ax,GRY));flat(C,spin);piv.add(spin);body.add(piv);wheels.push({piv,spin,front:false,r:.8})}
   }else if(type==='race'){P={accel:32,top:24,btop:38,grip:10.5,steer:2.7,r:1.15,mass:2.5,wheelR:.42};
     const pu=tm('#6b34e0'),go=tm('#f5b52e'),bk=tm('#1d1b24');const add=(geo,m,x,y,z)=>{const me=new THREE.Mesh(geo,m);me.position.set(x,y,z);body.add(me);return me};
     add(new THREE.BoxGeometry(1.1,.38,3.6),pu,0,.55,0);add(new THREE.BoxGeometry(1.9,.3,1.5),pu,0,.5,-.3);add(new THREE.BoxGeometry(.7,.22,1),go,0,.45,1.95);
@@ -3063,6 +3092,7 @@ function mpTick(dt){const now=performance.now();
     if(sit){p.legL.rotation.x=p.legR.rotation.x=-1.45;p.armL.rotation.x=p.armR.rotation.x=-.3}}}
 if(location.hash==='#debug')window.__gnLook=l=>makeHero(l);
 if(location.hash==='#debug')window.__gnPet=t=>petSet(myPetOwner,t);
+if(location.hash==='#debug')window.__gnBikes=()=>vehicles.filter(v=>v.kind==='bike').map(v=>[v.pos.x,v.pos.z,v.heading]);
 if(location.hash==='#debug')window.__gnVC={VC,down:()=>vcDown(),up:()=>vcUp(),peers:()=>[...MP.peers.values()].map(p=>p.name)};
 if(location.hash==='#debug')window.__gnFoot={MQS:()=>MQS,MQ,kick:p=>fbKick(p),ball:k=>fbBallPos(k),cart:()=>[cartZ.x,cartZ.z],board:()=>boardCart(),me:()=>[player.pos.x,player.pos.z,player.cart]};
 if(location.hash==='#debug')window.__gnFarm={fetch:()=>fmFetch(),st:()=>FM,zones:()=>zones.map(z=>[z.id,z.x,z.z])};
