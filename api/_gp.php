@@ -76,7 +76,16 @@ function gp_earn(int $uid, int $coins, string $reason): int {
 }
 // Roles: admins come from gn-config.php ('admins', default the streamer's Kick account) and can
 // name moderators in the game; 'mods' in the config are moderators too.
-function gp_roles_table(): void { gp_db()->exec('CREATE TABLE IF NOT EXISTS roles (uid INT PRIMARY KEY, role ' . (gn_is_mysql() ? 'VARCHAR(16)' : 'TEXT') . ' NOT NULL, by_uid INT NOT NULL, at INT NOT NULL)'); }
+// roles the broadcaster asked for, applied once (after that they can be changed in the Moderation panel)
+const GP_SEED_ROLES = [['kick', 'blarje', 'mod']];
+function gp_roles_table(): void {
+    static $done = false; if ($done) return; $done = true;
+    $db = gp_db(); $db->exec('CREATE TABLE IF NOT EXISTS roles (uid INT PRIMARY KEY, role ' . (gn_is_mysql() ? 'VARCHAR(16)' : 'TEXT') . ' NOT NULL, by_uid INT NOT NULL, at INT NOT NULL)');
+    foreach (GP_SEED_ROLES as [$prov, $name, $role]) {
+        $q = $db->prepare('SELECT id FROM users WHERE provider=? AND LOWER(name)=?'); $q->execute([$prov, $name]); $id = (int)$q->fetchColumn();
+        if ($id && gp_ignore_insert('gp_once', ['uid', 'k', 'at'], [0, 'seedrole:' . $prov . ':' . $name, time()])) gp_ignore_insert('roles', ['uid', 'role', 'by_uid', 'at'], [$id, $role, 0, time()]);
+    }
+}
 function gp_cfg_has(string $key, array $def, array $u): bool {
     foreach ((gn_config()[$key] ?? $def) as $m) { $m = strtolower((string)$m); if ($m === (string)$u['id'] || $m === strtolower($u['provider'] . ':' . $u['name'])) return true; }
     return false;
