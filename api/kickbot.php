@@ -19,6 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!hash_equals((string)($_SESSION['kbcsrf'] ?? ''), (string)($_POST['csrf'] ?? ''))) { http_response_code(400); exit('Bad request'); }
     $a = (string)($_POST['a'] ?? '');
     if ($a === 'sub') { $r = kb_subscribe(); $msg = 'Subscribe: ' . json_encode($r); }
+    elseif ($a === 'subfx') { kb_sub_push(['kind' => 'gift', 'name' => 'GoatedNoobie', 'count' => 5]); $msg = 'Sub celebration sent to everyone in the city.'; }
     elseif ($a === 'test') { $msg = kb_say('🐐 GoatedNoobie bot is online! Type !daily for free GNCOINS · !commands for the list') ? 'Test message sent.' : 'Sending failed (see "Last send error").'; }
     elseif ($a === 'list') { [$s, $r] = kb_api('GET', '/events/subscriptions', null, kb_app_token()); $msg = 'Subscriptions (' . $s . '): ' . json_encode($r['data'] ?? $r); }
     elseif ($a === 'off') { kb_update(KB_TOK, fn($o) => []); kb_update('kickbot.json', function ($o) { unset($o['access'], $o['refresh'], $o['exp']); return $o; }); $msg = 'Bot account disconnected.'; }
@@ -46,7 +47,7 @@ table{width:100%;border-collapse:collapse;background:#ffffff0d;border-radius:14p
 </table>
 <div class="btns">
 <a class="b" href="/api/login.php?p=kick&amp;bot=1">🔗 Connect bot account</a>
-<?php foreach (['sub' => '🔔 Subscribe to chat', 'list' => '📋 List subscriptions', 'test' => '💬 Send test message', 'off' => '⏏ Disconnect'] as $k => $l): ?>
+<?php foreach (['sub' => '🔔 Subscribe to chat', 'list' => '📋 List subscriptions', 'test' => '💬 Send test message', 'subfx' => '🎉 Test sub celebration', 'off' => '⏏ Disconnect'] as $k => $l): ?>
 <form method="post" style="margin:0"><input type="hidden" name="csrf" value="<?= $e($_SESSION['kbcsrf']) ?>"><input type="hidden" name="a" value="<?= $k ?>"><button class="<?= $k === 'sub' ? '' : 'g' ?>"><?= $l ?></button></form>
 <?php endforeach; ?>
 </div>

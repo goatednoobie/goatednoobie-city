@@ -4,6 +4,11 @@
 'use strict';
 const http = require('http');
 const { accept } = require('./ws-lite');
+const fs = require('fs'), path = require('path');
+// the site's build id (const BUILD='...' in index.html): open pages reload themselves when a new build is uploaded
+const INDEX = path.join(__dirname, '..', 'index.html');
+const readBuild = () => { try { const m = /const BUILD='([A-Za-z0-9._-]{1,40})'/.exec(fs.readFileSync(INDEX, 'utf8')); return m ? m[1] : ''; } catch { return ''; } };
+let BUILD = readBuild();
 
 const PORT = +process.env.PORT || 8787;
 const HOST = process.env.HOST || '127.0.0.1';
@@ -12,15 +17,16 @@ const MAX_PER_IP = +process.env.MAX_PER_IP || 6;
 const ORIGINS = (process.env.ORIGINS || 'https://goatednoobie.live,https://www.goatednoobie.live').split(',').map(s => s.trim()).filter(Boolean);
 const TICK_MS = 100;
 
-const GAMES = new Set(['race', 'tetris', 'racing', 'dish', 'snack', 'farm', 'fame']);
+const GAMES = new Set(['race', 'tetris', 'racing', 'dish', 'snack', 'farm', 'fame', 'sub']);
 const server = http.createServer((req, res) => {
   // leaderboard changed: only from the PHP API on this same machine (nginx never forwards this path)
   if (req.url === '/_notify' && req.method === 'POST') {
     const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress) && !req.headers['x-forwarded-for'];
     if (!local) { res.writeHead(403); res.end(); return; }
     let body = ''; req.on('data', d => { if (body.length < 4096) body += d; });
-    req.on('end', () => { let g = [], fame = null; try { const j = JSON.parse(body); g = (j.g || []).filter(x => GAMES.has(x)); fame = cleanFame(j.fame); } catch {}
-      if (g.length) broadcast(fame && g.includes('fame') ? { t: 'b', g, fame } : { t: 'b', g }); res.writeHead(204); res.end(); });
+    req.on('end', () => { let g = [], fame = null, sub = null; try { const j = JSON.parse(body); g = (j.g || []).filter(x => GAMES.has(x)); fame = cleanFame(j.fame); sub = cleanSub(j.sub); } catch {}
+      if (g.includes('sub') && !sub) g = g.filter(x => x !== 'sub');
+      if (g.length) { const o = { t: 'b', g }; if (fame && g.includes('fame')) o.fame = fame; if (sub) o.sub = sub; broadcast(o); } res.writeHead(204); res.end(); });
     return;
   }
   if (req.url.startsWith('/_m') || req.url.startsWith('/_v')) return matchLocal(req, res);
@@ -46,7 +52,7 @@ server.on('upgrade', (req, sock, head) => {
     const c = { id, ws, ip, name: 'Guest', st: null, dirty: false, named: false, tokens: 60, last: Date.now(), vtok: 40, listen: true };
     clients.set(id, c); perIp.set(ip, (perIp.get(ip) || 0) + 1);
     // hello: your id, everyone's names and last positions
-    send(ws, { t: 'w', ts: Date.now(), you: id, c: clients.size, all: [...clients.values()].filter(o => o !== c && o.named).map(o => [o.id, o.name, ...(o.st || [0, 0, 0, 0, 0, Date.now(), '']), o.look, o.role || '']) });
+    send(ws, { t: 'w', ts: Date.now(), build: BUILD, you: id, c: clients.size, all: [...clients.values()].filter(o => o !== c && o.named).map(o => [o.id, o.name, ...(o.st || [0, 0, 0, 0, 0, Date.now(), '']), o.look, o.role || '']) });
     send(ws, queueState());
     ws.on('message', raw => {
       c.last = Date.now();
@@ -317,6 +323,13 @@ const TRACK = require('./track.json'), COAST = require('./coast.json');
 const LAP_A0 = -Math.PI * .25, TW = 7, LAP_MIN_MS = 6000, MAX_SPEED = 90;   // fastest real laps on the board are about 7 s
 const LOOK_SLOTS = ['skin', 'hat', 'top', 'bottom', 'shoes', 'back', 'pet', 'car'];
 // Wall of Fame data pushed by the Kick bot: top chatters this week + last champion
+// a Kick sub / resub / gifted subs event for the celebration at the spawn
+function cleanSub(v) {
+  if (!v || typeof v !== 'object' || !['new', 'renew', 'gift'].includes(v.kind)) return null;
+  const n = (x, hi) => Math.max(1, Math.min(hi, +x || 1)) | 0;
+  return { kind: v.kind, name: clean(v.name).slice(0, 24), count: n(v.count, 100), months: n(v.months, 120) };
+}
+fs.watchFile(INDEX, { interval: 4000 }, () => { const b = readBuild(); if (b && b !== BUILD) { BUILD = b; broadcast({ t: 'build', build: b }); } });
 function cleanFame(f) {
   if (!f || typeof f !== 'object') return null; const s = v => String(v || '').slice(0, 24), n = v => Math.max(0, Math.min(1e7, +v || 0)) | 0;
   return { week: (Array.isArray(f.week) ? f.week : []).slice(0, 7).map(r => ({ n: s(r && r.n), x: n(r && r.x) })), champ: f.champ && typeof f.champ === 'object' ? { n: s(f.champ.n), w: s(f.champ.w), x: n(f.champ.x) } : null };

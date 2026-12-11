@@ -9,7 +9,9 @@ const KB_PREFIX = '!';
 const KB_DAILY_BASE = 50, KB_DAILY_STEP = 10, KB_DAILY_MAX_STREAK = 7;    // day 1: 50, +10 per day in a row, up to 110
 const KB_TIMER_MIN = 20, KB_TIMER_MSGS = 8;                               // promo line every 20 min if chat is active
 const KB_SCOPES = 'user:read channel:read chat:write events:subscribe';
-const KB_EVENTS = [['name' => 'chat.message.sent', 'version' => 1], ['name' => 'channel.followed', 'version' => 1]];
+const KB_EVENTS = [['name' => 'chat.message.sent', 'version' => 1], ['name' => 'channel.followed', 'version' => 1],
+    ['name' => 'channel.subscription.new', 'version' => 1], ['name' => 'channel.subscription.renewal', 'version' => 1], ['name' => 'channel.subscription.gifts', 'version' => 1]];
+const KB_EVENTS_V = 2;   // bump when KB_EVENTS changes: the bot re-subscribes by itself
 
 function kb_file(string $n): string { $d = gn_data_dir(); if (!is_dir($d)) @mkdir($d, 0770, true); return $d . '/' . $n; }
 function kb_read(string $n): array { $f = kb_file($n); $j = is_file($f) ? json_decode((string)@file_get_contents($f), true) : null; return is_array($j) ? $j : []; }
@@ -285,6 +287,34 @@ function kb_fame_data(): array {
             'champ' => $champ ? ['n' => (string)$champ['name'], 'w' => (string)$champ['week'], 'x' => (int)$champ['mins'] * KB_XP] : null];
 }
 // send the new ranking straight to everyone in the city (the boards update instantly)
+// ---------- subs: a celebration at the spawn of the city ----------
+function kb_sub_push(array $sub): void {
+    kb_update('kickbot.json', function ($o) use ($sub) { $o['last_sub'] = $sub + ['at' => time()]; return $o; });
+    if (!function_exists('curl_init')) return;
+    $ch = curl_init('http://127.0.0.1:8787/_notify');
+    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => json_encode(['g' => ['sub'], 'sub' => $sub]), CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+        CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT_MS => 200, CURLOPT_TIMEOUT_MS => 400]);
+    @curl_exec($ch);
+}
+function kb_handle_sub(string $type, array $e): void {
+    $nm = fn($u) => (is_array($u) && empty($u['is_anonymous']) && !empty($u['username'])) ? (string)$u['username'] : 'Anonymous';
+    if ($type === 'channel.subscription.gifts') {
+        $g = is_array($e['giftees'] ?? null) ? $e['giftees'] : [];
+        foreach ($g as $u) if (!empty($u['user_id'])) kb_cool('giftee:' . (int)$u['user_id'], 300);   // their own "new sub" event right after is part of this gift
+        kb_sub_push(['kind' => 'gift', 'name' => $nm($e['gifter'] ?? null), 'count' => max(1, count($g))]);
+        return;
+    }
+    $s = $e['subscriber'] ?? []; $uid = (int)($s['user_id'] ?? 0);
+    if ($uid && kb_cool('giftee:' . $uid, 300)) return;
+    $kind = $type === 'channel.subscription.renewal' ? 'renew' : 'new';
+    kb_sub_push(['kind' => $kind, 'name' => $nm($s), 'count' => 1, 'months' => max(1, (int)($e['duration'] ?? 1))]);
+}
+// re-subscribe once when new event types were added (Kick keeps existing subscriptions, so this is safe to repeat)
+function kb_events_check(): void {
+    if ((int)(kb_read('kickbot.json')['events_v'] ?? 0) >= KB_EVENTS_V) return;
+    kb_update('kickbot.json', function ($o) { $o['events_v'] = KB_EVENTS_V; return $o; });
+    kb_subscribe();
+}
 function kb_fame_push(): void {
     $d = kb_fame_data(); kb_write('chatfame.json', $d + ['t' => time()]);
     if (!function_exists('curl_init')) return;

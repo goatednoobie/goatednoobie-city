@@ -19,8 +19,9 @@ if (kb_seen($id)) { echo '{"ok":true,"dup":true}'; exit; }
 echo '{"ok":true}';
 if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
 $e = json_decode($body, true); if (!is_array($e)) exit;
-$b = kb_read('kickbot.json'); $b['last_event'] = ['type' => $type, 'at' => time()]; kb_write('kickbot.json', $b);
+kb_update('kickbot.json', function ($o) use ($type) { $o['last_event'] = ['type' => $type, 'at' => time()]; return $o; });
 try {
     if ($type === 'chat.message.sent') kb_handle_chat($e);
     // follows: no chat message (turned off)
+    elseif (in_array($type, ['channel.subscription.new', 'channel.subscription.renewal', 'channel.subscription.gifts'], true)) kb_handle_sub($type, $e);
 } catch (Throwable $t) { error_log('kickbot: ' . $t->getMessage()); }
