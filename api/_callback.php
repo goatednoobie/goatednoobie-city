@@ -33,6 +33,17 @@ try {
         [$s, $me] = gn_http('GET', 'https://api.kick.com/public/v1/users', [], ['Authorization: Bearer ' . $tok['access_token']]);
         $u = $me['data'][0] ?? null;
         if ($s !== 200 || !$u || empty($u['user_id'])) gn_finish(false, $popup, 'profile');
+        if (!empty($o['bot'])) {   // connecting the chat bot account: keep its tokens, do not sign in as it
+            require_once __DIR__ . '/_kickbot.php';
+            require_once __DIR__ . '/_gp.php';
+            if (!gp_is_admin(gn_user())) gn_finish(false, false, 'not_allowed');
+            $b = kb_read('kickbot.json');
+            $b = array_merge($b, ['access' => $tok['access_token'], 'refresh' => $tok['refresh_token'] ?? '', 'exp' => time() + (int)($tok['expires_in'] ?? 3600),
+                'bot_user_id' => (int)$u['user_id'], 'bot_name' => (string)($u['name'] ?? ''), 'connected_at' => time()]);
+            unset($b['err'], $b['last_send_err']); kb_write('kickbot.json', $b);
+            kb_subscribe();
+            header('Cache-Control: no-store'); header('Location: /api/kickbot.php?connected=1', true, 302); exit;
+        }
         $uid = gn_upsert_user('kick', (string)$u['user_id'], (string)($u['name'] ?? 'Kick player'), (string)($u['profile_picture'] ?? ''));
     } elseif ($P === 'google') {
         [$s, $tok] = gn_http('POST', 'https://oauth2.googleapis.com/token', ['grant_type' => 'authorization_code', 'client_id' => $c['client_id'], 'client_secret' => $c['client_secret'],
