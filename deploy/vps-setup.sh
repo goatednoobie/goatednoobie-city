@@ -71,6 +71,12 @@ server {
   server_tokens off;
   client_max_body_size 2m;
   gzip on; gzip_types text/css application/javascript application/json image/svg+xml;
+  server_tokens off;
+  add_header X-Content-Type-Options nosniff always;
+  add_header Referrer-Policy strict-origin-when-cross-origin always;
+  add_header Content-Security-Policy "frame-ancestors 'self'; object-src 'none'; base-uri 'self'" always;
+  add_header Strict-Transport-Security "max-age=31536000" always;
+  add_header Permissions-Policy "camera=(), geolocation=(), payment=()" always;
   location ~ /\.(git|ht) { deny all; }
   location ~ ^/(server|deploy)/ { deny all; }
   location ~ ^/api/_ { deny all; }

@@ -20,6 +20,14 @@ register_shutdown_function(function () {
     }
 });
 ini_set('display_errors', '0');
+// security headers on every API answer and page: no sniffing, never inside another site's frame, short referrers
+if (!headers_sent()) {
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: DENY');
+    header("Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'none'");
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header_remove('X-Powered-By');
+}
 
 function gn_config(): array {
     static $cfg = null;

@@ -64,7 +64,7 @@ function kb_bot_token(bool $force = false, int $ahead = 120): string {
     $lock = fopen(kb_file(KB_TOK . '.lock'), 'c'); if ($lock) flock($lock, LOCK_EX);
     $old = (string)$b['access']; $b = kb_read(KB_TOK);
     if (($force && ($b['access'] ?? '') === $old || ($b['exp'] ?? 0) <= time() + $ahead) && !empty($b['refresh'])) {
-        $c = gn_provider('kick');
+        $c = gn_provider('kick'); if (!$c) { if ($lock) { flock($lock, LOCK_UN); fclose($lock); } return (string)($b['access'] ?? ''); }
         [$s, $r] = gn_http('POST', 'https://id.kick.com/oauth/token', ['grant_type' => 'refresh_token', 'client_id' => $c['client_id'], 'client_secret' => $c['client_secret'], 'refresh_token' => $b['refresh']]);
         if ($s === 200 && !empty($r['access_token'])) {
             $b['access'] = $r['access_token']; $b['refresh'] = $r['refresh_token'] ?? $b['refresh']; $b['exp'] = time() + (int)($r['expires_in'] ?? 3600); $b['refreshed_at'] = time(); unset($b['err']); kb_write(KB_TOK, $b);

@@ -59,6 +59,7 @@ try {
         else {
             $tk = bin2hex(random_bytes(16));
             gn_tx_begin(); gp_wallet_lock($uid);
+            $q2 = $db->prepare("SELECT COUNT(*) FROM mt_tickets WHERE uid=? AND status='open'"); $q2->execute([$uid]); if ((int)$q2->fetchColumn() > 0) { gn_tx_rollback(); gn_json(['error' => 'already'], 409); }
             if (!gp_spend($uid, MT_FEE, '3v3 match fee')) { gn_tx_rollback(); gn_json(['error' => 'coins'], 409); }
             $db->prepare("INSERT INTO mt_tickets (tk, uid, status, created) VALUES (?,?,?,?)")->execute([$tk, $uid, 'open', time()]);
             gn_tx_commit();

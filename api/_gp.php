@@ -149,7 +149,16 @@ function gp_role(?array $u): string {
 }
 // owner tools (Hard refresh, Sub test in the Moderation panel): only this Kick account
 const GP_DEV = [['kick', 'blarje']];
-function gp_is_dev(?array $u): bool { if (!$u) return false; foreach (GP_DEV as [$p, $n]) if (strtolower((string)$u['provider']) === $p && strtolower((string)$u['name']) === $n) return true; return false; }
+function gp_is_dev(?array $u): bool {
+    if (!$u) return false; $hit = false;
+    foreach (GP_DEV as [$p, $n]) if (strtolower((string)$u['provider']) === $p && strtolower((string)$u['name']) === $n) $hit = true;
+    if (!$hit) return false;
+    // pinned to the account that first used it: if the name is ever renamed and taken by someone else, they get nothing
+    $f = gn_data_dir() . '/owner.json'; $o = is_file($f) ? json_decode((string)@file_get_contents($f), true) : null;
+    if (is_array($o) && !empty($o['uid'])) return (int)$o['uid'] === (int)$u['id'];
+    @file_put_contents($f, json_encode(['uid' => (int)$u['id'], 'at' => time()]), LOCK_EX); @chmod($f, 0600);
+    return true;
+}
 function gp_rank(string $r): int { return GP_RANK[$r] ?? 0; }
 function gp_is_mod(?array $u): bool { return gp_role($u) !== ''; }
 function gp_is_admin(?array $u): bool { return gp_rank(gp_role($u)) >= 2; }
