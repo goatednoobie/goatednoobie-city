@@ -1859,7 +1859,10 @@ function buildAvatar(look){look=look||{};const P={};
   const horn=tm('#f2e4c4');P.horns=[];[-1,1].forEach(s2=>{const hn=new THREE.Mesh(new THREE.ConeGeometry(.08,.42,10),horn);hn.position.set(s2*.24,1.9,-.05);hn.rotation.set(-.5,0,-s2*.55);hn.visible=false;hn.castShadow=true;body.add(hn);P.horns.push(hn)});
   P.hornM=horn;return {hero,P}}
 let myLook={};
-function makeHero(look){if(look)myLook=look;const old=hero,r=buildAvatar(myLook);
+// in a 3v3 match: no skins and no pets, only the outfit (hat, top, bottom, shoes, back)
+function mqIn(id){const m=MQS.m;return !!(id&&m&&(m.st==='count'||m.st==='play')&&m.p.some(q=>q[0]===id))}
+function mqStrip(L,on){if(!on||!L)return L;const o=Object.assign({},L);delete o.skin;delete o.pet;return o}
+function makeHero(look){if(look)myLook=look;const st=mqIn(MP.id);makeHero.st=st;const old=hero,r=buildAvatar(mqStrip(myLook,st));
   if(old){r.hero.position.copy(old.position);r.hero.rotation.copy(old.rotation);r.hero.scale.copy(old.scale);r.hero.visible=old.visible;r.P.body.scale.copy(heroP.body.scale);
     r.P.horns.forEach((h,i)=>h.visible=!!(heroP.horns&&heroP.horns[i]&&heroP.horns[i].visible));scene.remove(old)}
   hero=r.hero;heroP=r.P;scene.add(hero)}
@@ -3868,9 +3871,9 @@ function mpCleanName(n){return String(n||'').replace(/[\u0000-\u001f<>]/g,'').tr
 function mpInit(){if(MP.ws||!SRV||!/^https?:$/.test(location.protocol))return;let ws;try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/live')}catch(e){return}MP.ws=ws;ws.binaryType='arraybuffer';
   ws.onmessage=e=>{if(typeof e.data!=='string'){vcIn(e.data);return}let m;try{m=JSON.parse(e.data)}catch(_){return}
     if(m.ts)mpClock(m.ts);
-    if(m.t==='w'){gnBuildCheck(m.build);if(m.cv)cvSet(m.cv);else cvSet({id:''});MP.id=m.you;MP.on=true;MP.tries=0;MP.count=m.c||1;ws.send(JSON.stringify({t:'n',n:mpName(),l:myLook}));if(MQ.tk)ws.send(JSON.stringify({t:'mq',tk:MQ.tk,team:MQ.team}));vcOnWelcome();MP.sent.x=1e9;(m.all||[]).forEach(a=>{const p=mpSetPeer(a[0],a[2],a[3],a[4],a[5],a[6],a[7]||m.ts||0,false,a[8]);if(p){p.role=a[10]||'';mpSetName(p,roleName(a[1],a[10]));mpSetLook(p,a[9])}});mpHud()}
+    if(m.t==='w'){gnBuildCheck(m.build);if(m.cv)cvSet(m.cv);else cvSet({id:''});MP.id=m.you;MP.on=true;MP.tries=0;MP.count=m.c||1;ws.send(JSON.stringify({t:'n',n:mpName(),l:myLook}));if(MQ.tk)ws.send(JSON.stringify({t:'mq',tk:MQ.tk,team:MQ.team}));vcOnWelcome();MP.sent.x=1e9;(m.all||[]).forEach(a=>{const p=mpSetPeer(a[0],a[2],a[3],a[4],a[5],a[6],a[7]||m.ts||0,false,a[8]);if(p){p.role=a[10]||'';mpSetName(p,roleName(a[1],a[10]));mpSetLook(p,a[9],a[0])}});mpHud()}
     else if(m.t==='s'){MP.count=m.c||MP.count;(m.p||[]).forEach(a=>mpSetPeer(a[0],a[1],a[2],a[3],a[4],a[5],a[6]||m.ts||0,false,a[7],a[8],a[9]));mpHud()}
-    else if(m.t==='n'){const p=MP.peers.get(m.id)||mpSetPeer(m.id,0,0,0,0,0,0,true);if(p){p.role=m.r||'';mpSetName(p,roleName(m.n,m.r));mpSetLook(p,m.l)}}
+    else if(m.t==='n'){const p=MP.peers.get(m.id)||mpSetPeer(m.id,0,0,0,0,0,0,true);if(p){p.role=m.r||'';mpSetName(p,roleName(m.n,m.r));mpSetLook(p,m.l,m.id)}}
     else if(m.t==='muted'){const was=VC.mutedUntil>Date.now();VC.mutedUntil=m.until>Date.now()?m.until:0;if(VC.mutedUntil){vcUp();toast(md('youMuted',{t:fmtLeft(VC.mutedUntil)}))}else if(was)toast(md('youUnmuted'))}
     else if(m.t==='x')mpDrop(m.id)
     else if(m.t==='f')fbMsg(m)
@@ -3885,7 +3888,7 @@ function mpParts(r){return{g:r.hero,body:r.P.body,legL:r.P.legL,legR:r.P.legR,ar
 function mpAvatar(look){const P=mpParts(buildAvatar(look||{}));const tag=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthWrite:false}));tag.position.y=2.55;tag.scale.set(2.4,.6,1);tag.renderOrder=5;P.g.add(tag);P.tag=tag;
   P.g.userData.keep=true;P.g.scale.copy(hero.scale);scene.add(P.g);return P}
 const LOOK_OK=/^[a-z0-9_]{1,24}$/;
-function mpSetLook(p,l){if(!l||typeof l!=='object')return;const L={};for(const k of['skin','hat','top','bottom','shoes','back','pet','car'])if(typeof l[k]==='string'&&LOOK_OK.test(l[k]))L[k]=l[k];const key=JSON.stringify(L);if(p.lookKey===key)return;p.lookKey=key;
+function mpSetLook(p,l,id){if(!l||typeof l!=='object')return;let L={};for(const k of['skin','hat','top','bottom','shoes','back','pet','car'])if(typeof l[k]==='string'&&LOOK_OK.test(l[k]))L[k]=l[k];if(id)p.pid=id;p.lookRaw=L;L=mqStrip(L,mqIn(p.pid));const key=JSON.stringify(L);if(p.lookKey===key)return;p.lookKey=key;
   const old=p.g,n=mpParts(buildAvatar(L));n.g.position.copy(old.position);n.g.rotation.copy(old.rotation);n.g.visible=old.visible;n.g.scale.copy(old.scale);old.remove(p.tag);n.g.add(p.tag);n.g.userData.keep=true;scene.remove(old);scene.add(n.g);Object.assign(p,n);
   p.px=old.position.x;p.pz=old.position.z;petSet(p,L.pet)}
 function mpSetName(p,n){n=mpCleanName(n);if(p.name===n)return;p.name=n;const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.font='800 54px Cairo,system-ui,sans-serif';
@@ -3985,7 +3988,7 @@ const gpName=id=>{const it=CAT&&CAT.items[id];return it?(it.n[lang]||it.n.en):id
 const gpFmt=n=>(+n||0).toLocaleString(lang==='ar'?'ar-MA':lang==='fr'?'fr-FR':'en-US');
 async function gpLoadCat(){if(CAT)return CAT;try{CAT=await fetch('gnpass.json',{cache:'no-cache'}).then(r=>r.json())}catch(e){CAT=null}return CAT}
 async function gpRefresh(){fbSettle();if(!VC.ok)vcTicket();await gpLoadCat();if(!SRV||!ME){GP=null;gpHud();return}try{const r=await api('gnpass.php');if(r.ok&&r.j&&r.j.ok&&!r.j.guest){GP=r.j;gpApplyLook()}}catch(e){}gpHud();if(gpOpen)gpRender()}
-function gpApplyLook(){if(!GP||!GP.loadout)return;const L=GP.loadout,key=JSON.stringify(L);if(key!==JSON.stringify(myLook)){makeHero(L);petSet(myPetOwner,L.pet);mpRetrack()}if(!L.car||L.car==='car_none')dropMyCar()}
+function gpApplyLook(){if(!GP||!GP.loadout)return;const L=GP.loadout,key=JSON.stringify(L);if(key!==JSON.stringify(myLook)){makeHero(L);petSet(myPetOwner,mqIn(MP.id)?null:L.pet);mpRetrack()}if(!L.car||L.car==='car_none')dropMyCar()}
 async function gpPost(body){if(!SRV||!ME)return null;try{const r=await api('gnpass.php',body);if(r.ok&&r.j&&r.j.ok){const before=GP?GP.coins:0;GP=r.j;gpHud();if(gpOpen)gpRender();if(lkOpen)lkRender();return r.j}}catch(e){}return null}
 async function gpEvent(type,data){if(!CAT)await gpLoadCat();if(!SRV||!ME){if(!gpGuestHint&&SRV&&introDone){gpGuestHint=true;toast(gt('join'),'GNPASS',3200)}return}
   const r=await gpPost(Object.assign({a:'event',type},data||{}));if(r&&r.got>0)gpCoinFx(r.got);else if(r&&r.today>=r.cap&&!gpSent.has('cap')){gpSent.add('cap');toast(gt('capHit'))}}
@@ -4481,7 +4484,8 @@ function fbNearBall(){const k=myPitch();if(!k||player.vehicle)return false;if(k=
 
 /* ---------- 3v3 queue, HUD, panel ---------- */
 let fbRings=new Map(),fbWasIn=false;
-function mqMsg(m){const prev=MQS.m;MQS={n:m.n,need:m.need,names:m.names||[],tm:m.tm||[],rd:m.rd||[],m:m.m};const mine=amPlayer();
+function mqLooks(){for(const [id,p] of MP.peers)if(p.lookRaw)mpSetLook(p,p.lookRaw,id);const st=mqIn(MP.id);if(!!makeHero.st!==st&&hero){makeHero();petSet(myPetOwner,st?null:myLook.pet)}}
+function mqMsg(m){const prev=MQS.m;MQS={n:m.n,need:m.need,names:m.names||[],tm:m.tm||[],rd:m.rd||[],m:m.m};mqLooks();const mine=amPlayer();
   if(m.m&&m.m.st==='count'&&(!prev||prev.id!==m.m.id||prev.st!=='count')&&mine>=0){const P=PITCHES.pro,slot=m.m.p.filter(q=>q[1]===mine).findIndex(q=>q[0]===MP.id);
     if(player.vehicle)rideToggle();if(player.cart!=null)leaveCart();closePanel();player.pos.set(P.cx+(mine?5:-5),0,P.cz+(slot-1)*3);player.rot=mine?-Math.PI/2:Math.PI/2;player.vel.set(0,0,0);camFx.focus.copy(player.pos);sfx('bell');toast(fb('kickoff',{n:6}),fb(mine?'blue':'red'),2500)}
   if(m.m&&m.m.st==='end'&&prev&&prev.st!=='end'){const w=m.m.w;toast(w<0?fb('draw'):fb('win',{t:fb(w?'blue':'red')}),m.m.s[0]+' - '+m.m.s[1],4000);if(mine>=0){MQ.tk=null;setTimeout(fbSettle,1800)}}
@@ -5264,7 +5268,7 @@ function kcTick(dt){if(INSIDE!=='live'||!KC.tex)return;
   if(KC.newN){const g=KC.tex.userData.g;let h=0;for(let i=KC.list.length-KC.newN;i<KC.list.length;i++)if(KC.list[i])h+=kcLines(g,KC.list[i],640-64).lines.length*31+8;KC.off+=h;KC.newN=0}   // new lines slide in from below
   const anim=KC.off>.5;if(anim)KC.off*=Math.exp(-dt*7);else KC.off=0;
   KC.blink=(KC.blink||0)+dt;if(!KC.dirty&&!anim&&KC.blink<.25)return;KC.blink=0;KC.dirty=false;drawKC(KC.tex.userData.g,640,500);KC.tex.needsUpdate=true}
-if(location.hash==='#debug'){window.__gnKC=m=>kcRecv(m);window.__gnHD=()=>HDOORS}
+if(location.hash==='#debug'){window.__gnKC=m=>kcRecv(m);window.__gnHD=()=>HDOORS;window.__gnMQ=m=>mqMsg(m);window.__gnHero=()=>({look:myLook,st:makeHero.st,pet:myPetOwner.pet&&myPetOwner.pet.type,id:MP.id,kids:hero.children.length})}
 
 /* ---------- GN Records: a rap / music studio (vocal booth behind glass, vinyl shelf, DJ deck) ----------
    Take a record from the shelf, carry it (its full name shows), put it on the turntable: it plays for everyone in the studio.
