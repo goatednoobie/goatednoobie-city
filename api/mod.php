@@ -38,8 +38,9 @@ if ($a === 'hardrefresh' || $a === 'subtest') {
         @file_put_contents($d . '/refresh.json', json_encode(['id' => (string)time(), 'at' => time(), 'by' => $u['name']]), LOCK_EX);
     } else {
         require_once __DIR__ . '/_kickbot.php';
-        $k = (string)($b['kind'] ?? 'gift'); $k = in_array($k, ['sub', 'resub', 'gift'], true) ? $k : 'gift';
-        kb_sub_push(['kind' => $k, 'name' => (string)$u['name'], 'count' => $k === 'gift' ? 5 : 1, 'months' => $k === 'resub' ? 6 : 1]);
+        $k = ['sub' => 'new', 'resub' => 'renew', 'gift' => 'gift'][(string)($b['kind'] ?? '')] ?? 'gift';   // the celebration's kinds: new, renew, gift
+        $n = $b['count'] ?? 5; $n = is_int($n) ? max(1, min(100, $n)) : 5;
+        kb_sub_push(['kind' => $k, 'name' => (string)$u['name'], 'count' => $k === 'gift' ? $n : 1, 'months' => $k === 'renew' ? 6 : 1]);
     }
     error_log('gn tools: ' . $u['name'] . ' ' . $a);
     $st = $role !== '' ? mod_state($role) : ['ok' => true, 'role' => '', 'tools' => true, 'reports' => [], 'players' => [], 'mutes' => [], 'mods' => [], 'ideas' => 0, 'live' => true];

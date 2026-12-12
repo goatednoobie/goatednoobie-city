@@ -138,5 +138,8 @@ try {
     error_log('gn gnpass: ' . $e->getMessage()); gn_json(['error' => 'server'], 500);
 }
 if ($a === 'equip' || $a === 'drop') gp_tell_look($uid);
-$out = gp_state($u); $out['got'] = $got; if ($msg) $out['msg'] = $msg; if (!empty($spin)) { if ($spin['prize'] === 'skin') $spin['news'] = gp_news_put(['type' => 'jackpot', 'name' => mb_substr((string)$u['name'], 0, 24)]); $out['spin'] = $spin; }
+$out = gp_state($u); $out['got'] = $got; if ($msg) $out['msg'] = $msg; if (!empty($spin)) { if ($spin['prize'] === 'skin') { $spin['news'] = gp_news_put(['type' => 'jackpot', 'name' => mb_substr((string)$u['name'], 0, 24)]);
+    // the bot announces the jackpot in the Kick chat (Kick players get an @mention)
+    try { require_once __DIR__ . '/_kickbot.php'; $nm = mb_substr((string)$u['name'], 0, 24); $who = ($u['provider'] ?? '') === 'kick' ? '@' . $nm : $nm;
+        kb_say("🎰 JACKPOT! $who just won the exclusive Jackpot skin on the Lucky Wheel 🐐👑 Free spin every day at goatednoobie.live"); } catch (Throwable $t) { error_log('jackpot chat: ' . $t->getMessage()); } } $out['spin'] = $spin; }
 gn_json($out);
