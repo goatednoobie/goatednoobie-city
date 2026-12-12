@@ -1177,7 +1177,7 @@ const TiltShader={uniforms:{tDiffuse:{value:null},uRes:{value:new THREE.Vector2(
  if(d>.01){vec4 a=vec4(0.);for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++){a+=texture2D(tDiffuse,vUv+vec2(float(i),float(j))*d*2.6/uRes);}c=mix(c,a/25.,clamp(d*1.5,0.,1.));}
  float v=smoothstep(1.25,.35,length((vUv-.5)*vec2(1.,.85)));c.rgb*=mix(.84,1.,v);gl_FragColor=c;}`};
 // dynamic resolution: drops the render scale when frames get slow and brings it back when they recover
-const DYN={s:0,ema:1/60,slow:0,fast:0,hold:performance.now()+12000};let fxaaPass=null;
+const DYN={ema:1/60,s:1,slow:0,fast:0,hold:performance.now()+12000};   // (keep 's' off the first spot: the deploy rewrite of '{s:N,' must not touch it)let fxaaPass=null;
 function fxaaSet(){if(!fxaaPass)return;const pr=R.getPixelRatio();fxaaPass.enabled=!quality||DYN.s<1;fxaaPass.material.uniforms.resolution.value.set(1/(innerWidth*pr),1/(innerHeight*pr))}
 function pixelRatio(){return Math.min(devicePixelRatio||1,quality?1.75:1.25)*DYN.s*GX.res}
 // loading hitches (start-up, entering a building) don't count; only steady slowness lowers the resolution, and it comes back as soon as frames are fine again
