@@ -124,6 +124,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--saffron);outline-of
 .vcv input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #53fc18;box-shadow:0 0 10px #53fc1888;transition:transform .12s}
 .vcv input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15)}.vcv input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #53fc18}
 .vcv output{flex:0 0 52px;text-align:right;font:800 14px Cairo,sans-serif;color:#cfe}.vcv .fme{user-select:none}
+.fmteams{display:flex;flex-direction:column;gap:3px;margin-top:6px}.fmteam{font-size:12.5px;line-height:1.35;padding:4px 8px;border-radius:9px;background:color-mix(in srgb,var(--tc) 16%,transparent);border-inline-start:3px solid var(--tc);color:#e9e2f5}.fmteam b{color:var(--tc);filter:brightness(1.25)}
+.fmaway{opacity:.55;font-style:normal}.fmwarn{color:#ffc21a!important}.fmpro .fmb{display:flex;flex-direction:column;gap:6px}.fmj,.fmsw{background:var(--tc)!important;color:#fff!important;border:0}.fmsw{opacity:.9}
 .fmlist{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}.fmrow{display:flex;align-items:center;gap:10px;background:#ffffff0d;border:1px solid #ffffff1a;border-radius:14px;padding:8px 10px}.fme{font-size:26px;width:34px;text-align:center;flex:0 0 auto}.fmt{flex:1;min-width:0;display:flex;flex-direction:column}.fmt small{color:var(--mute)}.fmt .fmh{color:#9ccc4a}.fmb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.fmb button{min-height:40px;padding:0 14px;font-size:14px}.fmlog{margin:0 0 8px;padding-inline-start:18px;color:var(--mute);font-size:14px}
 .pri{background:var(--c);color:#150b2a;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px}
 .ghost{background:#ffffff14;border:1px solid #ffffff30;font-weight:600}
@@ -3855,7 +3857,7 @@ function buildNostalgia(){
 /* ================= main loop ================= */
 let mapT=0;
 /* ================= Live visitors: see other people walking around the city (own WebSocket server at /live) ================= */
-const FBALL={};let MQS={n:0,need:6,names:[],m:null},MQ={tk:null},fbCharge=0,fbChargeT=0,fbLastEnd=0,fbScoreSign=null;
+const FBALL={};let MQS={n:0,need:6,names:[],tm:[],rd:[],m:null},MQ={tk:null,team:null},fbCharge=0,fbChargeT=0,fbLastEnd=0,fbScoreSign=null;
 const VC={listen:true,ok:false,mic:null,node:null,src:null,talk:false,tail:0,state:'idle',muted:new Set(),q:[],seq:0};
 VC.key='KeyV';VC.keyLabel='V';VC.binding=false;
 try{VC.listen=localStorage.getItem('gn-voice')!=='0';VC.key=localStorage.getItem('gn-ptt')||'KeyV';VC.keyLabel=localStorage.getItem('gn-ptt-label')||'V';VC.muted=new Set(JSON.parse(localStorage.getItem('gn-voice-muted')||'[]'));VC.vols=JSON.parse(localStorage.getItem('gn-voice-vols')||'{}');const mv=localStorage.getItem('gn-voice-master');VC.master=mv===null?100:+mv}catch(e){}
@@ -3866,7 +3868,7 @@ function mpCleanName(n){return String(n||'').replace(/[\u0000-\u001f<>]/g,'').tr
 function mpInit(){if(MP.ws||!SRV||!/^https?:$/.test(location.protocol))return;let ws;try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/live')}catch(e){return}MP.ws=ws;ws.binaryType='arraybuffer';
   ws.onmessage=e=>{if(typeof e.data!=='string'){vcIn(e.data);return}let m;try{m=JSON.parse(e.data)}catch(_){return}
     if(m.ts)mpClock(m.ts);
-    if(m.t==='w'){gnBuildCheck(m.build);if(m.cv)cvSet(m.cv);else cvSet({id:''});MP.id=m.you;MP.on=true;MP.tries=0;MP.count=m.c||1;ws.send(JSON.stringify({t:'n',n:mpName(),l:myLook}));if(MQ.tk)ws.send(JSON.stringify({t:'mq',tk:MQ.tk}));vcOnWelcome();MP.sent.x=1e9;(m.all||[]).forEach(a=>{const p=mpSetPeer(a[0],a[2],a[3],a[4],a[5],a[6],a[7]||m.ts||0,false,a[8]);if(p){p.role=a[10]||'';mpSetName(p,roleName(a[1],a[10]));mpSetLook(p,a[9])}});mpHud()}
+    if(m.t==='w'){gnBuildCheck(m.build);if(m.cv)cvSet(m.cv);else cvSet({id:''});MP.id=m.you;MP.on=true;MP.tries=0;MP.count=m.c||1;ws.send(JSON.stringify({t:'n',n:mpName(),l:myLook}));if(MQ.tk)ws.send(JSON.stringify({t:'mq',tk:MQ.tk,team:MQ.team}));vcOnWelcome();MP.sent.x=1e9;(m.all||[]).forEach(a=>{const p=mpSetPeer(a[0],a[2],a[3],a[4],a[5],a[6],a[7]||m.ts||0,false,a[8]);if(p){p.role=a[10]||'';mpSetName(p,roleName(a[1],a[10]));mpSetLook(p,a[9])}});mpHud()}
     else if(m.t==='s'){MP.count=m.c||MP.count;(m.p||[]).forEach(a=>mpSetPeer(a[0],a[1],a[2],a[3],a[4],a[5],a[6]||m.ts||0,false,a[7],a[8],a[9]));mpHud()}
     else if(m.t==='n'){const p=MP.peers.get(m.id)||mpSetPeer(m.id,0,0,0,0,0,0,true);if(p){p.role=m.r||'';mpSetName(p,roleName(m.n,m.r));mpSetLook(p,m.l)}}
     else if(m.t==='muted'){const was=VC.mutedUntil>Date.now();VC.mutedUntil=m.until>Date.now()?m.until:0;if(VC.mutedUntil){vcUp();toast(md('youMuted',{t:fmtLeft(VC.mutedUntil)}))}else if(was)toast(md('youUnmuted'))}
@@ -4348,12 +4350,12 @@ function farmTick(dt){const pp=player.vehicle?player.vehicle.pos:player.pos,near
 /* ================= FOOTBALL (derb pitch + 3v3 arena) and the KARROUSSA ================= */
 const FBT={en:{foot:'GN Football',choose:'Pick your game',derbT:'Derb pitch · random',derbD:'Free. Walk in and play with whoever is there. The ball is shared with everyone online.',derbGo:'Go to the derb pitch',
   proT:'3v3 match · 5 GNCOINS',proD:'Fenced arena, three against three. Everyone puts in 5 GNCOINS: the winning team gets 10 each, a draw gives everyone their 5 back.',proJoin:'Join the queue (5)',proLeave:'Leave the queue',
-  queue:'In the queue: {n}/{need}',queued:'You are in the queue. The match starts when 6 players are ready.',playing:'A match is being played. You are next in line.',needLive:'Matches need the live connection. Try again in a moment.',
+  queue:'In the queue: {n}/{need}',queued:'You are in team {t}. The match starts when there are 3 RED and 3 BLUE players.',pickTeam:'Pick your team',joinTeam:'Join {t} (5)',switchTo:'Switch to {t}',away:'away',teamFull:'{t} already has 3: you play the match after, or switch',playing:'A match is being played. You are next in line.',needLive:'Matches need the live connection. Try again in a moment.',
   red:'RED',blue:'BLUE',kickoff:'Kick-off in {n}',win:'{t} wins!',draw:'Draw!',goal:'GOAL!',youWin:'You won! +{n} GNCOINS',youLose:'You lost this one. Rematch?',youDraw:'Draw. Your 5 GNCOINS are back.',refund:'Your 5 GNCOINS are back.',
   shoot:'F · Shoot (hold for power) · Q · Pass',shootT:'Shoot',rideCart:'Ride the karroussa',noCars:'No cars or bikes on the pitch. Walk in!',getOff:'Get off',cartFull:'The karroussa is full',m_already:'You are already in the queue',m_coins:'Not enough GNCOINS',m_offline:'The match server is offline. Your coins are back.',m_playing:'Your match already started'},
  fr:{foot:'GN Football',choose:'Choisis ton match',derbT:'Terrain du derb · libre',derbD:'Gratuit. Entre et joue avec ceux qui sont là. Le ballon est partagé avec tout le monde.',derbGo:'Aller au terrain du derb',
   proT:'Match 3 contre 3 · 5 GNCOINS',proD:'Terrain grillagé, trois contre trois. Chacun met 5 GNCOINS : l’équipe gagnante reçoit 10 chacun, en cas de nul tout le monde récupère ses 5.',proJoin:'Rejoindre la file (5)',proLeave:'Quitter la file',
-  queue:'Dans la file : {n}/{need}',queued:'Tu es dans la file. Le match commence quand 6 joueurs sont prêts.',playing:'Un match est en cours. Tu joues au prochain.',needLive:'Les matchs ont besoin de la connexion live. Réessaie dans un instant.',
+  queue:'Dans la file : {n}/{need}',queued:'Tu es dans l’équipe {t}. Le match commence quand il y a 3 ROUGES et 3 BLEUS.',pickTeam:'Choisis ton équipe',joinTeam:'Rejoindre {t} (5)',switchTo:'Passer en {t}',away:'absent',teamFull:'{t} a déjà 3 joueurs : tu joues le match suivant, ou change d’équipe',playing:'Un match est en cours. Tu joues au prochain.',needLive:'Les matchs ont besoin de la connexion live. Réessaie dans un instant.',
   red:'ROUGE',blue:'BLEU',kickoff:'Coup d’envoi dans {n}',win:'{t} gagne !',draw:'Match nul !',goal:'BUT !',youWin:'Gagné ! +{n} GNCOINS',youLose:'Perdu cette fois. Revanche ?',youDraw:'Match nul. Tes 5 GNCOINS sont rendus.',refund:'Tes 5 GNCOINS sont rendus.',
   shoot:'F · Tirer (maintiens pour la puissance) · Q · Passe',shootT:'Tirer',rideCart:'Monter dans la karroussa',noCars:'Pas de voitures ni de vélos sur le terrain. Entre à pied !',getOff:'Descendre',cartFull:'La karroussa est pleine',m_already:'Tu es déjà dans la file',m_coins:'Pas assez de GNCOINS',m_offline:'Le serveur de match est hors ligne. Tes coins sont rendus.',m_playing:'Ton match a déjà commencé'}};
 const fb=(k,o)=>{let s=(FBT[lang]&&FBT[lang][k]!==undefined)?FBT[lang][k]:(FBT.en[k]!==undefined?FBT.en[k]:k);if(o)for(const q in o)s=s.split('{'+q+'}').join(o[q]);return s};
@@ -4388,7 +4390,7 @@ function buildArena(){const L=[],P=PITCHES.pro,X=P.cx,Z=P.cz,fx=P.hl+1.2,fz=P.hw
   // goals with nets
   const netTex=canvasTex(64,64,(g)=>{g.strokeStyle='#ffffff';g.lineWidth=3;for(let i=0;i<=64;i+=16){g.beginPath();g.moveTo(i,0);g.lineTo(i,64);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(64,i);g.stroke()}},false,true);netTex.repeat.set(4,2);
   const netM=new THREE.MeshBasicMaterial({map:netTex,transparent:true,alphaTest:.3,side:THREE.DoubleSide,depthWrite:false});
-  [-1,1].forEach(e=>{const gx=X+e*P.hl;[-1,1].forEach(s=>cy(L,.07,.07,1.5,8,gx,.75,Z+s*P.goal,'#f4f4f4'));cy(L,.07,.07,P.goal*2,8,gx,1.5,Z,'#f4f4f4',Math.PI/2);
+  [-1,1].forEach(e=>{const gx=X+e*P.hl,tc=TEAMC[e<0?0:1];[-1,1].forEach(s=>cy(L,.08,.08,1.5,8,gx,.75,Z+s*P.goal,tc));cy(L,.08,.08,P.goal*2,8,gx,1.5,Z,tc,Math.PI/2);{const gl=new THREE.Mesh(new THREE.BoxGeometry(.06,.06,P.goal*2+.1),glow(tc,2.2));gl.position.set(gx,1.6,Z);scene.add(gl)}
     const back=new THREE.Mesh(new THREE.PlaneGeometry(P.goal*2,1.5),netM);back.rotation.y=Math.PI/2;back.position.set(gx+e*.9,.75,Z);scene.add(back);
     [-1,1].forEach(s=>{const sd=new THREE.Mesh(new THREE.PlaneGeometry(.9,1.5),netM);sd.position.set(gx+e*.45,.75,Z+s*P.goal);scene.add(sd)});const top=new THREE.Mesh(new THREE.PlaneGeometry(.9,P.goal*2),netM);top.rotation.set(-Math.PI/2,0,Math.PI/2);top.position.set(gx+e*.45,1.5,Z);scene.add(top)});
   // a see-through wire fence: it shows at the sides but never hides the game
@@ -4479,7 +4481,7 @@ function fbNearBall(){const k=myPitch();if(!k||player.vehicle)return false;if(k=
 
 /* ---------- 3v3 queue, HUD, panel ---------- */
 let fbRings=new Map(),fbWasIn=false;
-function mqMsg(m){const prev=MQS.m;MQS={n:m.n,need:m.need,names:m.names||[],m:m.m};const mine=amPlayer();
+function mqMsg(m){const prev=MQS.m;MQS={n:m.n,need:m.need,names:m.names||[],tm:m.tm||[],rd:m.rd||[],m:m.m};const mine=amPlayer();
   if(m.m&&m.m.st==='count'&&(!prev||prev.id!==m.m.id||prev.st!=='count')&&mine>=0){const P=PITCHES.pro,slot=m.m.p.filter(q=>q[1]===mine).findIndex(q=>q[0]===MP.id);
     if(player.vehicle)rideToggle();if(player.cart!=null)leaveCart();closePanel();player.pos.set(P.cx+(mine?5:-5),0,P.cz+(slot-1)*3);player.rot=mine?-Math.PI/2:Math.PI/2;player.vel.set(0,0,0);camFx.focus.copy(player.pos);sfx('bell');toast(fb('kickoff',{n:6}),fb(mine?'blue':'red'),2500)}
   if(m.m&&m.m.st==='end'&&prev&&prev.st!=='end'){const w=m.m.w;toast(w<0?fb('draw'):fb('win',{t:fb(w?'blue':'red')}),m.m.s[0]+' - '+m.m.s[1],4000);if(mine>=0){MQ.tk=null;setTimeout(fbSettle,1800)}}
@@ -4487,18 +4489,24 @@ function mqMsg(m){const prev=MQS.m;MQS={n:m.n,need:m.need,names:m.names||[],m:m.
 async function fbSettle(){if(!ME||!SRV)return;try{const r=await api('match.php');if(r.ok&&r.j&&r.j.ok){MQ.tk=r.j.tk||null;if(GP&&typeof r.j.coins==='number'){GP.coins=r.j.coins;gpHud()}
   (r.j.settled||[]).forEach(s=>{if(s.r==='win'){sfx('trophy');toast(fb('youWin',{n:s.pay}),'',4000)}else if(s.r==='loss')toast(fb('youLose'));else if(s.r==='draw')toast(fb('youDraw'));else toast(fb('refund'))});
   if(MQ.tk&&MP.on&&MP.ws&&MP.ws.readyState===1)MP.ws.send(JSON.stringify({t:'mq',tk:MQ.tk}));if(panelOpen==='foot')renderPanel()}}catch(e){}}
-async function fbJoin(){if(!ME)return openPanel('join');if(!MP.on){toast(fb('needLive'));return}const r=await api('match.php',{a:'join'}).catch(()=>null);if(!r||!r.j)return;
-  if(r.j.msg&&r.j.msg!=='already')toast(fb('m_'+r.j.msg));if(r.j.tk){MQ.tk=r.j.tk;MP.ws.send(JSON.stringify({t:'mq',tk:MQ.tk}));sfx('collect')}if(GP&&typeof r.j.coins==='number'){GP.coins=r.j.coins;gpHud()}renderPanel()}
-async function fbLeave(){const r=await api('match.php',{a:'leave'}).catch(()=>null);if(r&&r.j){if(r.j.msg)toast(fb('m_'+r.j.msg));else{MQ.tk=null;toast(fb('refund'))}if(GP&&typeof r.j.coins==='number'){GP.coins=r.j.coins;gpHud()}}renderPanel()}
-function renderFootPanel(){card.style.setProperty('--c','#53fc18');const inQ=!!MQ.tk,m=MQS.m;
+async function fbJoin(team){if(!ME)return openPanel('join');MQ.team=team;if(!MP.on){toast(fb('needLive'));return}const r=await api('match.php',{a:'join'}).catch(()=>null);if(!r||!r.j)return;
+  if(r.j.msg&&r.j.msg!=='already')toast(fb('m_'+r.j.msg));if(r.j.tk){MQ.tk=r.j.tk;MP.ws.send(JSON.stringify({t:'mq',tk:MQ.tk,team}));sfx('collect')}if(GP&&typeof r.j.coins==='number'){GP.coins=r.j.coins;gpHud()}renderPanel()}
+async function fbLeave(){const r=await api('match.php',{a:'leave'}).catch(()=>null);if(r&&r.j){if(r.j.msg)toast(fb('m_'+r.j.msg));else{MQ.tk=null;MQ.team=null;toast(fb('refund'))}if(GP&&typeof r.j.coins==='number'){GP.coins=r.j.coins;gpHud()}}renderPanel()}
+function mqMyTeam(){if(MQ.team===0||MQ.team===1)return MQ.team;const me=ME&&ME.name;const i=me?MQS.names.indexOf(me):-1;return i>=0&&(MQS.tm[i]===0||MQS.tm[i]===1)?MQS.tm[i]:null}
+function renderFootPanel(){card.style.setProperty('--c','#53fc18');const inQ=!!MQ.tk,m=MQS.m,my=inQ?mqMyTeam():null;
+  const side=t=>{const L=[];MQS.names.forEach((n,i)=>{if((MQS.tm[i]?1:0)===t)L.push(esc(n)+(MQS.rd[i]===0?` <i class="fmaway">(${esc(fb('away'))})</i>`:''))});
+    return `<div class="fmteam" style="--tc:${TEAMC[t]}"><b>${t?'🔵':'🔴'} ${esc(fb(t?'blue':'red'))} ${Math.min(L.length,3)}/3</b>${L.length?' · '+L.join(', '):''}</div>`};
+  const tn=t=>fb(t?'blue':'red'),cnt=t=>MQS.tm.filter(x=>(x?1:0)===t).length;
   card.innerHTML=`<button class="x" id="pX" aria-label="${esc(t('close'))}">×</button><p class="kick">${esc(fb('foot'))}</p><h2>${esc(fb('choose'))}</h2>
   <div class="fmlist"><div class="fmrow"><span class="fme">🏚️</span><div class="fmt"><b>${esc(fb('derbT'))}</b><small>${esc(fb('derbD'))}</small></div><div class="fmb"><button class="ghost" data-fb="derb">${esc(fb('derbGo'))}</button></div></div>
-  <div class="fmrow"><span class="fme">🏟️</span><div class="fmt"><b>${esc(fb('proT'))}</b><small>${esc(fb('proD'))}</small><small class="fmh">${esc(fb('queue',{n:MQS.n,need:MQS.need}))}${MQS.names.length?' · '+esc(MQS.names.join(', ')):''}</small>${inQ?`<small class="fmh">${esc(m&&amPlayer()<0?fb('playing'):fb('queued'))}</small>`:''}</div>
-  <div class="fmb">${!ME?`<button class="pri" data-fb="joinacc">${esc(t('auJoin'))}</button>`:inQ?`<button class="ghost" data-fb="leave">${esc(fb('proLeave'))}</button>`:`<button class="pri" data-fb="join">${esc(fb('proJoin'))}</button>`}</div></div></div>`;
+  <div class="fmrow fmpro"><span class="fme">🏟️</span><div class="fmt"><b>${esc(fb('proT'))}</b><small>${esc(fb('proD'))}</small><div class="fmteams">${side(0)}${side(1)}</div>
+  ${inQ?`<small class="fmh">${esc(m&&amPlayer()<0?fb('playing'):fb('queued',{t:my==null?'':tn(my)}))}</small>${my!=null&&cnt(my)>3?`<small class="fmh fmwarn">${esc(fb('teamFull',{t:tn(my)}))}</small>`:''}`:ME?`<small class="fmh">${esc(fb('pickTeam'))}</small>`:''}</div>
+  <div class="fmb">${!ME?`<button class="pri" data-fb="joinacc">${esc(t('auJoin'))}</button>`:inQ?`${my!=null&&!(m&&amPlayer()>=0)?`<button class="ghost fmsw" data-fb="switch" style="--tc:${TEAMC[1-my]}">${esc(fb('switchTo',{t:tn(1-my)}))}</button>`:''}<button class="ghost" data-fb="leave">${esc(fb('proLeave'))}</button>`:
+    `<button class="pri fmj" data-fb="join0" style="--tc:${TEAMC[0]}">🔴 ${esc(fb('joinTeam',{t:tn(0)}))}</button><button class="pri fmj" data-fb="join1" style="--tc:${TEAMC[1]}">🔵 ${esc(fb('joinTeam',{t:tn(1)}))}</button>`}</div></div></div>`;
   $('#pX').onclick=closePanel}
 card.addEventListener('click',e=>{if(panelOpen!=='foot')return;const b=e.target.closest('[data-fb]');if(!b||b.disabled)return;const a=b.dataset.fb;b.disabled=true;
   if(a==='derb'){closePanel();const P=PITCHES.derb;player.pos.set(P.cx-P.hl+1.5,0,P.cz-P.hw-1.6);player.vel.set(0,0,0);camFx.focus.copy(player.pos)}
-  else if(a==='join')fbJoin();else if(a==='leave')fbLeave();else if(a==='joinacc')openPanel('join')});
+  else if(a==='join0'||a==='join1')fbJoin(a==='join1'?1:0);else if(a==='switch'){const my=mqMyTeam();if(my!=null&&MQ.tk&&MP.on&&MP.ws&&MP.ws.readyState===1){MQ.team=1-my;MP.ws.send(JSON.stringify({t:'mq',tk:MQ.tk,team:MQ.team}));sfx('click')}renderPanel()}else if(a==='leave')fbLeave();else if(a==='joinacc')openPanel('join')});
 function fbHud(){const el=$('#fbhud');if(!el)return;const m=MQS.m,near=Math.hypot(player.pos.x-PITCHES.pro.cx,player.pos.z-PITCHES.pro.cz)<40;
   if(!m||!(near||amPlayer()>=0)){el.hidden=true;return}el.hidden=false;const now=srvNow();let sub='';
   if(m.st==='count')sub=fb('kickoff',{n:Math.max(0,Math.ceil((m.start-now)/1000))});else if(m.st==='play'){const s=Math.max(0,Math.ceil((m.end-now)/1000));sub=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}else sub=m.w<0?fb('draw'):fb('win',{t:fb(m.w?'blue':'red')});

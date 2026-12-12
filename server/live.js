@@ -86,7 +86,7 @@ server.on('upgrade', (req, sock, head) => {
         broadcast({ t: 'em', id: c.id, e }, c);
       } else if (m.t === 'k') kick(c, m);
       else if (m.t === 'bs') ballState(c, m);
-      else if (m.t === 'mq') queueJoin(c, m.tk);
+      else if (m.t === 'mq') queueJoin(c, m.tk, m.team);
       else if (m.t === 'vt') voiceBind(c, m.tk);
       else if (m.t === 'vl') c.listen = !!m.on;
     });
@@ -244,16 +244,19 @@ const tickets = new Map();   // ticket -> { uid, name, c, st: 'queued'|'playing'
 let queue = [];              // tickets waiting, in order
 let match = null, matchSeq = 0;
 function tkOk(tk) { return typeof tk === 'string' && /^[a-f0-9]{32}$/.test(tk); }
-function queueState() { return { t: 'mQ', n: queue.length, need: NEED, names: queue.map(tk => tickets.get(tk).name), m: match ? matchMsg() : null, ts: Date.now() }; }
+function tkReady(T) { return !!(T && T.c && clients.has(T.c.id)); }
+// tm: each queued player's team (0 red, 1 blue); rd: 1 when that player is connected right now
+function queueState() { const Q = queue.map(tk => tickets.get(tk)); return { t: 'mQ', n: queue.length, need: NEED, names: Q.map(T => T.name), tm: Q.map(T => T.team), rd: Q.map(T => tkReady(T) ? 1 : 0), m: match ? matchMsg() : null, ts: Date.now() }; }
+function teamOf(team) { if (team === 0 || team === 1) return team; let r = 0, b = 0; for (const tk of queue) { const T = tickets.get(tk); if (T && T.st === 'queued') T.team ? b++ : r++; } return b < r ? 1 : 0; }   // no choice: the smaller team
 function matchMsg() { return { id: match.id, st: match.st, start: match.start, end: match.end, s: match.s, w: match.w, p: match.players.map(p => [p.c ? p.c.id : '', p.team, p.name]) }; }
-function queueJoin(c, tk) {
+function queueJoin(c, tk, team) {
   if (!tkOk(tk)) return;
   const now = Date.now(); let T = tickets.get(tk);
   if (!T) {
     const P = pending.get(tk); if (!P || P.exp < now) return; pending.delete(tk);
     for (const [k2, o] of tickets) if (o.uid === P.uid && (o.st === 'queued' || o.st === 'playing') && k2 !== tk) return;   // one ticket per person
-    T = { uid: P.uid, name: P.name, c, st: 'queued', at: now }; tickets.set(tk, T); queue.push(tk);
-  } else if (T.st === 'queued' || T.st === 'playing') { T.c = c; T.goneAt = 0; if (match) for (const p of match.players) if (p.tk === tk) p.c = c; }
+    T = { uid: P.uid, name: P.name, c, st: 'queued', at: now, team: teamOf(team) }; tickets.set(tk, T); queue.push(tk);
+  } else if (T.st === 'queued' || T.st === 'playing') { T.c = c; T.goneAt = 0; if (T.st === 'queued' && (team === 0 || team === 1)) T.team = team;   /* switching sides while waiting */ if (match) for (const p of match.players) if (p.tk === tk) p.c = c; }
   else return;
   c.tk = tk; broadcast(queueState()); tryStart();
 }
@@ -261,12 +264,13 @@ function queueGone(c) { if (c.tk) { const T = tickets.get(c.tk); if (T && T.c ==
 function tryStart() {
   if (match) return;
   queue = queue.filter(tk => { const T = tickets.get(tk); return T && T.st === 'queued'; });
-  const ready = queue.filter(tk => { const T = tickets.get(tk); return T.c && clients.has(T.c.id); });
-  if (ready.length < NEED) return;
-  const take = ready.slice(0, NEED); queue = queue.filter(tk => !take.includes(tk));
+  const ready = queue.filter(tk => tkReady(tickets.get(tk)));
+  const per = NEED / 2, red = ready.filter(tk => !tickets.get(tk).team), blue = ready.filter(tk => tickets.get(tk).team === 1);
+  if (red.length < per || blue.length < per) return;   // 3 red + 3 blue, first come first served on each side
+  const take = red.slice(0, per).concat(blue.slice(0, per)); queue = queue.filter(tk => !take.includes(tk));
   const now = Date.now();
   match = { id: ++matchSeq, st: 'count', start: now + COUNT_MS, end: now + COUNT_MS + MATCH_MS, s: [0, 0], w: -1,
-    players: take.map((tk, i) => { const T = tickets.get(tk); T.st = 'playing'; return { tk, c: T.c, team: i % 2, name: T.name }; }) };
+    players: take.map(tk => { const T = tickets.get(tk); T.st = 'playing'; return { tk, c: T.c, team: T.team ? 1 : 0, name: T.name }; }) };
   balls.pro.s = [0, 0]; ballCenter(balls.pro, PITCHES.pro); balls.pro.resetAt = 0;
   broadcast(queueState());
 }
@@ -282,7 +286,7 @@ function matchTick(now) {
     if (T.st === 'queued' && T.goneAt && now - T.goneAt > 30000) { T.st = 'refund'; T.at = now; queue = queue.filter(x => x !== tk); broadcast(queueState()); }
     if ((T.st === 'done' || T.st === 'refund') && now - T.at > 172800000) tickets.delete(tk);
   }
-  if (!match) return;
+  if (!match) { if (now - (matchTick.tryT || 0) > 1000) { matchTick.tryT = now; const rd = queue.map(tk => tkReady(tickets.get(tk)) ? 1 : 0).join(''); if (rd !== matchTick.rd) { matchTick.rd = rd; broadcast(queueState()); } tryStart(); } return; }
   if (match.st === 'count' && now >= match.start) { match.st = 'play'; broadcast(queueState()); }
   else if (match.st === 'play') {
     const here = [0, 1].map(team => match.players.some(p => p.team === team && p.c && clients.has(p.c.id)));
