@@ -1177,12 +1177,14 @@ const TiltShader={uniforms:{tDiffuse:{value:null},uRes:{value:new THREE.Vector2(
  if(d>.01){vec4 a=vec4(0.);for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++){a+=texture2D(tDiffuse,vUv+vec2(float(i),float(j))*d*2.6/uRes);}c=mix(c,a/25.,clamp(d*1.5,0.,1.));}
  float v=smoothstep(1.25,.35,length((vUv-.5)*vec2(1.,.85)));c.rgb*=mix(.84,1.,v);gl_FragColor=c;}`};
 // dynamic resolution: drops the render scale when frames get slow and brings it back when they recover
-const DYN={s:0,ema:1/60,slow:0,fast:0};let fxaaPass=null;
+const DYN={s:0,ema:1/60,slow:0,fast:0,hold:performance.now()+12000};let fxaaPass=null;
 function fxaaSet(){if(!fxaaPass)return;const pr=R.getPixelRatio();fxaaPass.enabled=!quality||DYN.s<1;fxaaPass.material.uniforms.resolution.value.set(1/(innerWidth*pr),1/(innerHeight*pr))}
 function pixelRatio(){return Math.min(devicePixelRatio||1,quality?1.75:1.25)*DYN.s*GX.res}
-function dynRes(raw){if(raw>.25)return;DYN.ema+=(raw-DYN.ema)*.05;const before=DYN.s;
-  if(DYN.ema>1/42){DYN.slow+=raw;DYN.fast=0;if(DYN.slow>1.5&&DYN.s>.55){DYN.s=Math.max(.8,DYN.s-.1);DYN.slow=0}}
-  else if(DYN.ema<1/56){DYN.fast+=raw;DYN.slow=0;if(DYN.fast>5&&DYN.s<1){DYN.s=Math.min(1,DYN.s+.1);DYN.fast=0}}else{DYN.slow=DYN.fast=0}
+// loading hitches (start-up, entering a building) don't count; only steady slowness lowers the resolution, and it comes back as soon as frames are fine again
+function dynHold(ms){DYN.hold=Math.max(DYN.hold,performance.now()+ms);DYN.slow=DYN.fast=0;DYN.ema=1/60}
+function dynRes(raw){if(raw>.1||performance.now()<DYN.hold||document.hidden)return;DYN.ema+=(raw-DYN.ema)*.05;const before=DYN.s;
+  if(DYN.ema>1/38){DYN.slow+=raw;DYN.fast=0;if(DYN.slow>3&&DYN.s>.8){DYN.s=Math.max(.8,DYN.s-.1);DYN.slow=0}}
+  else if(DYN.ema<1/48){DYN.fast+=raw;DYN.slow=0;if(DYN.fast>2&&DYN.s<1){DYN.s=Math.min(1,DYN.s+.1);DYN.fast=0}}else{DYN.slow=DYN.fast=0}
   if(DYN.s!==before){const pr=pixelRatio();R.setPixelRatio(pr);R.setSize(innerWidth,innerHeight);composer.setPixelRatio(pr);composer.setSize(innerWidth,innerHeight);fxaaSet()}}
 function setupRenderer(){
   R=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance',alpha:true});R.setClearAlpha(1);   // alpha only for the cinema screen window
@@ -3795,11 +3797,11 @@ function vitrineCase(I,x,z){const G=I.g,L=[];bx(L,1.5,1,1.5,x,.5,z,'#5a3a26');bx
 /* ---------- moving in and out ---------- */
 function snapCam(){if(INSIDE){const B=IBASE[INSIDE];camFx.focus.set(lerp(player.pos.x,B[0],.42),0,lerp(player.pos.z,B[1]-1,.42))}else camFx.focus.set(player.pos.x,0,player.pos.z);camFx.offset.set(0,0,0);camFx.tracking=true}
 function hideWorld(h){if(h){inHidden=[];for(const o of scene.children){if(o===cam||o===sun||o===sun.target||o===hero||o===pIM||o.userData.keep||o.userData.interior)continue;if(o.visible){o.visible=false;inHidden.push(o)}}}else{inHidden.forEach(o=>o.visible=true);inHidden=[]}}
-function enterBuilding(id){if(inBusy||INSIDE)return;gpVisit(id);if(player.vehicle){toast(t('walkIn'));return}inBusy=true;sfx('open');const f=$('#fade');f.classList.add('on');
+function enterBuilding(id){if(inBusy||INSIDE)return;dynHold(4000);gpVisit(id);if(player.vehicle){toast(t('walkIn'));return}inBusy=true;sfx('open');const f=$('#fade');f.classList.add('on');
   setTimeout(()=>{const I=INT[id]||(INT[id]=buildInterior(id));inRet={x:player.pos.x,z:player.pos.z,rot:player.rot};inRev=[U.uRevealC.value.clone(),U.uRevealR.value];hideWorld(true);for(const k in INT)INT[k].g.visible=k===id;
     INSIDE=id;document.body.classList.add('inside');if(id==='yt')setTimeout(()=>{if(INSIDE==='yt')toast('🎬 '+cwT(1),'',3500)},1400);player.pos.set(I.spawn[0],0,I.spawn[1]);player.vel.set(0,0,0);player.vy=0;player.rot=Math.PI;player.safe.copy(player.pos);snapCam();inLight();
     setTimeout(()=>{f.classList.remove('on');inBusy=false},60);toast(I.name,t('vHint'),3600)},380)}
-function exitBuilding(){if(inBusy||!INSIDE)return;cwStop(true);if(INSIDE==='studio'){recDrop();setTimeout(recPlay,500)}inBusy=true;sfx('open');const f=$('#fade');f.classList.add('on');
+function exitBuilding(){if(inBusy||!INSIDE)return;dynHold(4000);cwStop(true);if(INSIDE==='studio'){recDrop();setTimeout(recPlay,500)}inBusy=true;sfx('open');const f=$('#fade');f.classList.add('on');
   setTimeout(()=>{INT[INSIDE].g.visible=false;INSIDE=null;if(inRev){U.uRevealC.value.copy(inRev[0]);U.uRevealR.value=inRev[1]}document.body.classList.remove('inside');hideWorld(false);const r=inRet||{x:0,z:4.4,rot:0};player.pos.set(r.x,0,r.z);player.vel.set(0,0,0);player.vy=0;player.rot=r.rot+Math.PI;player.safe.copy(player.pos);snapCam();
     setTimeout(()=>{f.classList.remove('on');inBusy=false},60)},380)}
 
@@ -5565,6 +5567,7 @@ function boot(){
   makeVehicle('taxi',1.6,24,Math.PI);makeVehicle('grand',RING*Math.cos(.35),RING*Math.sin(.35),.35+Math.PI);makeVehicle('bike',2.2,-21,0);makeVehicle('bike',-21,2.2,Math.PI/2);makeVehicle('bike',-1.8,46,Math.PI);makeVehicle('race',grid.x,grid.z,grid.h);makeVehicle('crusty',-1.9,31.5,Math.PI);
   buildMapImage();setupVR();bindInput();initBoard();
   camFx.focus.set(0,0,0);camFx.zoomS=.85;updateDay(0);updateCamera(0);
+  try{R.compileAsync?R.compileAsync(scene,cam).catch(()=>{}):R.compile(scene,cam)}catch(e){}dynHold(12000);
   R.setAnimationLoop(tick);
   ready=true;window.__gnReady=true;authInit(/[?&]joined=1/.test(location.search)).then(()=>{if(/[?&]join_error=1/.test(location.search))toast(t('auFail'));if(/[?&]join/.test(location.search))history.replaceState(null,'',location.pathname)});if(location.hash==='#debug'){window.__gnDoors=HDOORS;window.__gnObs=(x,z,r)=>({b:boxes.filter(b=>x>b.x0-r&&x<b.x1+r&&z>b.z0-r&&z<b.z1+r),c:circles.filter(c=>Math.hypot(c.x-x,c.z-z)<c.r+r),h:heightAt(x,z),td:trackD(x,z),props:props.filter(p=>Math.hypot(p.pos.x-x,p.pos.z-z)<r).map(p=>p.kind)});window.__gnTrack=(a,o)=>trackPt(a,o||0).concat([trackTan(a)]);window.__gnRace=()=>({on:RACE.on,exp:RACE.exp,valid:RACE.valid,best:RACE.best,state:boardState,hud:$('#racehud').textContent})}if(location.hash==='#debug')window.__gnTP=(x,z,h)=>{const v=player.vehicle;if(v){v.pos.set(x,0,z);v.vel.set(0,0,0);if(h!==undefined)v.heading=h}player.pos.set(x,0,z);camFx.focus.set(x,0,z)};window.__gnDbg=()=>({frame,time:+time.toFixed(2),intro:introDone,p:[+player.pos.x.toFixed(1),+player.pos.y.toFixed(2),+player.pos.z.toFixed(1)],veh:player.vehicle?player.vehicle.type:null,spd:player.vehicle?+Math.hypot(player.vehicle.vel.x,player.vehicle.vel.z).toFixed(1):0,reveal:+U.uRevealR.value.toFixed(1),knock:knockCount,calls:R.info.render.calls,tris:R.info.render.triangles});$('#istatus').classList.add('ready');applyLang();
 }
