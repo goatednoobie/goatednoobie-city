@@ -5153,7 +5153,7 @@ function cwCam(dt){if(!CW.on&&CW.k<=0)return;if(CW.on&&(INSIDE!=='yt'||player.se
 const CVS={id:'',st:0,paused:false,pos:0,vol:70,by:'',r:null,sc:null,obj:null,yt:null,ytId:'',ready:false,lv:100,syncT:0,blocked:false,err:''};
 try{const r=localStorage.getItem('gn-cvol');if(r!==null&&r!==''&&+r>=0&&+r<=100)CVS.lv=+r}catch(e){}
 function cvt(i){return{en:['Cinema screen','Paste a YouTube link','Play','Pause','Resume','Stop','Volume','Now on screen','paused','Nothing on screen','Tap to start the screen','Screen volume','This video can\'t play here (the owner blocks it)','Bad link','Video not found or private','This video can\'t play right now'],fr:['Écran du cinéma','Colle un lien YouTube','Lancer','Pause','Reprendre','Arrêter','Volume','À l’écran','en pause','Rien à l’écran','Touche pour lancer l’écran','Volume de l’écran','Cette vidéo ne peut pas être lue ici (bloquée par son auteur)','Lien invalide','Vidéo introuvable ou privée','Cette vidéo ne peut pas être lue pour le moment'],ar:['إكران السينما','لصق لينك ديال يوتوب','شغل','بوز','كمل','وقف','الصوت','كيدوز دابا','موقف','والو فالإكران','كليكي باش يخدم الإكران','صوت الإكران','مول الفيديو مانع يخدم برا يوتوب','لينك غالط','الفيديو ما كاينش ولا بريفي','الفيديو ما بغاش يخدم دابا']}[lang]?.[i]||''}
-function cvSet(m){const was=CVS.id;CVS.id=m.id||'';CVS.st=+m.st||0;CVS.paused=!!m.paused;CVS.pos=+m.pos||0;CVS.vol=m.vol==null?70:+m.vol;CVS.by=m.by||'';CVS.err='';if(was!==CVS.id)CVS.blocked=false;CVS.syncT=0;cvBar();if(panelOpen==='mod')renderModPanel(true)}
+function cvSet(m){const was=CVS.id;if(was!==(m.id||'')){CVS.retry=0;CVS.dur=0;CVS.seekT=0}CVS.id=m.id||'';CVS.st=+m.st||0;CVS.paused=!!m.paused;CVS.pos=+m.pos||0;CVS.vol=m.vol==null?70:+m.vol;CVS.by=m.by||'';CVS.err='';if(was!==CVS.id)CVS.blocked=false;CVS.syncT=0;cvBar();if(panelOpen==='mod')renderModPanel(true)}
 function cvWant(){return CVS.paused?CVS.pos:(srvNow()-CVS.st)/1000}
 function cvApi(cb){if(window.YT&&YT.Player)return cb();if(!document.querySelector('script[src*="youtube.com/iframe_api"]')){const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';document.head.appendChild(sc)}let n=0;const t=setInterval(()=>{if(window.YT&&YT.Player){clearInterval(t);cb()}else if(++n>60)clearInterval(t)},300)}
 // a tiny CSS 3D layer (same maths as three's CSS3DRenderer) that lays one HTML element onto the 3D screen
@@ -5170,17 +5170,21 @@ function cvEnsure(){if(CVS.r||!CW.I)return;const r=css3d();r.domElement.id='cv3d
   const o=new THREE.Object3D();o.position.set(CW.I.bx,4.15,CW.I.bz-8.53);o.scale.setScalar(13.6/1280);r.add(wrap,o);CVS.obj={element:wrap,o}}
 function cvKill(){cvHole(false);if(CVS.yt){try{CVS.yt.destroy()}catch(e){}CVS.yt=null}CVS.ytId='';CVS.ready=false;if(CVS.obj){const w=CVS.obj.element;if(!w.querySelector('#cvFrame')){const d=document.createElement('div');d.id='cvFrame';w.innerHTML='';w.appendChild(d)}}if(CVS.r)CVS.r.domElement.style.display='none'}
 function cvVol(){if(!CVS.yt||!CVS.ready)return;const v=Math.round(CVS.vol*CVS.lv/100);try{if(v<=0)CVS.yt.mute();else{CVS.yt.unMute();CVS.yt.setVolume(v)}}catch(e){}}
-function cvSync(){const y=CVS.yt;if(!y||!CVS.ready||!y.getPlayerState)return;const want=cvWant(),stt=y.getPlayerState();
-  try{if(want<0||CVS.paused){if(stt===1)y.pauseVideo();if(Math.abs((y.getCurrentTime()||0)-Math.max(0,want))>.8)y.seekTo(Math.max(0,want),true)}
-    else{if(stt!==1&&stt!==3)y.playVideo();if(Math.abs((y.getCurrentTime()||0)-want)>1.3)y.seekTo(want,true)}}catch(e){}
+// gentle sync: never jump while YouTube is loading or showing an ad (that breaks its player, error 5), and at most one jump every 8 s
+function cvSync(){const y=CVS.yt;if(!y||!CVS.ready||!y.getPlayerState)return;const want=cvWant(),stt=y.getPlayerState(),now=performance.now();
+  let dur=0,cur=0;try{dur=y.getDuration()||0;cur=y.getCurrentTime()||0}catch(e){}
+  if(stt===1&&dur>(CVS.dur||0))CVS.dur=dur;const real=dur>0&&dur>=(CVS.dur||0)*.8;   // an ad is a shorter different video: don't fight it
+  const canSeek=(stt===1||stt===2)&&real&&now-(CVS.seekT||0)>8000&&now-(CVS.born||0)>20000;   // no jumps in the first 20 s (pre-roll ads)
+  try{if(want<0||CVS.paused){if(stt===1)y.pauseVideo();if(canSeek&&Math.abs(cur-Math.max(0,want))>2){CVS.seekT=now;y.seekTo(Math.max(0,want),true)}}
+    else{if(stt===2||stt===5||stt===-1)y.playVideo();if(canSeek&&Math.abs(cur-want)>2.5&&(!CVS.dur||want<CVS.dur)){CVS.seekT=now;y.seekTo(want,true)}}}catch(e){}
   cvVol();CVS.blocked=!CVS.paused&&want>2&&stt!==1&&stt!==3;cvBar()}
 function cvFrame(dt){const show=INSIDE==='yt'&&!!CVS.id&&!!CW.I;
   if(!show){if(CVS.yt||(CVS.r&&CVS.r.domElement.style.display!=='none'))cvKill();return}
   cvEnsure();CVS.r.domElement.style.display='';
-  if(CVS.ytId!==CVS.id){if(CVS.yt){CVS.ytId=CVS.id;CVS.ready=false;try{CVS.yt.loadVideoById({videoId:CVS.id,startSeconds:Math.max(0,cvWant())});CVS.ready=true}catch(e){}}
+  if(CVS.ytId!==CVS.id){if(CVS.yt){CVS.ytId=CVS.id;CVS.ready=false;CVS.born=performance.now();try{CVS.yt.loadVideoById({videoId:CVS.id,startSeconds:Math.max(0,cvWant())});CVS.ready=true}catch(e){}}
     else if(!CVS.loading){CVS.loading=true;const id=CVS.id;cvApi(()=>{CVS.loading=false;if(INSIDE!=='yt'||CVS.id!==id||CVS.yt)return;CVS.ytId=id;
-      CVS.yt=new YT.Player('cvFrame',{width:1280,height:550,videoId:id,playerVars:{autoplay:1,playsinline:1,controls:0,rel:0,modestbranding:1,disablekb:1,fs:0,iv_load_policy:3,start:Math.max(0,Math.floor(cvWant()))},
-        events:{onReady:()=>{CVS.ready=true;cvVol();cvSync()},onError:e=>{const c=+(e&&e.data);CVS.err=c===101||c===150?cvt(12):c===100?cvt(14):cvt(15)+' ('+c+')';cvBar()}}})})}}
+      CVS.born=performance.now();CVS.yt=new YT.Player('cvFrame',{width:1280,height:550,videoId:id,playerVars:{autoplay:1,playsinline:1,controls:0,rel:0,modestbranding:1,disablekb:1,fs:0,iv_load_policy:3,start:Math.max(0,Math.floor(cvWant()))},
+        events:{onReady:()=>{CVS.ready=true;cvVol();cvSync()},onError:e=>{const c=+(e&&e.data);if(c===5&&(CVS.retry||0)<3){CVS.retry=(CVS.retry||0)+1;setTimeout(()=>{if(CVS.yt){try{CVS.yt.destroy()}catch(_){}CVS.yt=null}CVS.ytId='';CVS.ready=false;const w=CVS.obj&&CVS.obj.element;if(w){w.innerHTML='<div id="cvFrame"></div>'}},1500);return}CVS.err=c===101||c===150?cvt(12):c===100?cvt(14):cvt(15)+' ('+c+')';cvBar()}}})})}}
   CVS.syncT-=dt;if(CVS.syncT<=0){CVS.syncT=1;cvSync()}
   CVS.r.render(cam);cvHole(true)}
 // the 3D screen becomes a see-through window (alpha 0): the video behind the canvas shows, people in front draw over it
