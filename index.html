@@ -718,6 +718,18 @@ body.gmapon .tl,body.gmapon .tr,body.gmapon #tbtns,body.gmapon #joy,body.gmapon 
 
 body.cwon .tl,body.cwon .tr,body.cwon #tbtns,body.cwon #joy,body.cwon #prompt,body.cwon #hint,body.cwon #racehud{opacity:0;pointer-events:none;transition:opacity .6s}
 .tl,.tr,#tbtns,#prompt,#hint{transition:opacity .6s}
+
+#cv3d{position:absolute;left:0;top:0;pointer-events:none;z-index:1}
+#cv3d *{pointer-events:none}
+.cvwrap{width:1280px;height:550px;background:#000}.cvwrap iframe{width:1280px;height:550px;border:0;display:block}
+#cvbar{position:fixed;left:50%;bottom:max(54px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:#140b26cc;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font:800 13px Cairo,sans-serif}
+#cvbar input{width:120px;accent-color:#ff3355}#cvbar button{border:0;background:transparent;color:#fff;font:800 13px Cairo,sans-serif;cursor:pointer}
+#cvbar .cvmute{font-size:18px}#cvbar .cvstart{background:#ff3355;border-radius:999px;padding:5px 12px}.cverr{color:#ffb4b4}
+.md-cine{margin:4px 0 10px;padding:8px 10px;border-radius:14px;background:#ff335514;border:1.5px dashed #ff335566}.md-cine .kick{margin:0 0 4px;color:#ff6b88}
+.md-cine .cvnow{margin:0 0 6px;font-size:12.5px;opacity:.85}.cvrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.cvrow input[type=url]{flex:1;min-width:160px;height:36px;border-radius:12px;border:1.5px solid #ffffff2a;background:#ffffff10;color:#fff;padding:0 12px;font:600 13px Cairo,sans-serif}
+.cvrow input[type=range]{width:130px;accent-color:#ff3355}
+@media (pointer:coarse) and (max-height:540px),(hover:none) and (max-height:540px){#cvbar{zoom:.75;bottom:8px}}
 </style>
 </head>
 <body>
@@ -1176,7 +1188,7 @@ function setupRenderer(){
   fxaaPass=new ShaderPass(FXAAShader);composer.addPass(fxaaPass);fxaaSet();   // smooths jagged edges when MSAA is off (phones, low quality)
   onResize();addEventListener('resize',onResize);
 }
-function onResize(){const w=innerWidth,h=innerHeight;cam.aspect=w/h;cam.updateProjectionMatrix();R.setPixelRatio(pixelRatio());R.setSize(w,h);composer.setPixelRatio(pixelRatio());composer.setSize(w,h);fxaaSet();
+function onResize(){const w=innerWidth,h=innerHeight;if(typeof CVS!=='undefined'&&CVS.r)CVS.r.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();R.setPixelRatio(pixelRatio());R.setSize(w,h);composer.setPixelRatio(pixelRatio());composer.setSize(w,h);fxaaSet();
   const v=new THREE.Vector2();R.getDrawingBufferSize(v);U.uRes.value.copy(v);TiltShader.uniforms&&tiltPass.uniforms.uRes.value.copy(v);tiltPass.enabled=!!quality&&!!GX.blur}
 
 /* ================= textures ================= */
@@ -1334,8 +1346,8 @@ function buildCity(){
 /* ================= landmarks, stalls, lanterns, decor ================= */
 const zones=[],anim=[];
 function zone(id,x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const c=new THREE.Color(ZC[id].color);
-  const ring=new THREE.Mesh(new THREE.RingGeometry(2.2,2.6,48),glow(c,2.2));ring.rotation.x=-Math.PI/2;ring.position.y=.06;g.add(ring);
-  const disk=new THREE.Mesh(new THREE.CircleGeometry(2.2,48),unlit(new THREE.MeshBasicMaterial({color:c.clone().multiplyScalar(.6),transparent:true,opacity:.25,depthWrite:false}),{key:'zd'}));disk.rotation.x=-Math.PI/2;disk.position.y=.05;g.add(disk);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(1.32,1.56,48),glow(c,2.2));   // circles 0.6xring.rotation.x=-Math.PI/2;ring.position.y=.06;g.add(ring);
+  const disk=new THREE.Mesh(new THREE.CircleGeometry(1.32,48),unlit(new THREE.MeshBasicMaterial({color:c.clone().multiplyScalar(.6),transparent:true,opacity:.25,depthWrite:false}),{key:'zd'}));disk.rotation.x=-Math.PI/2;disk.position.y=.05;g.add(disk);
   const lab=new THREE.Group();lab.position.y=3;g.add(lab);const tx=signTex(ZC[id].plat,ZC[id].color,4,1.3,'');
   const plate=new THREE.Mesh(new THREE.PlaneGeometry(3.4,1.1),unlit(new THREE.MeshBasicMaterial({map:tx,transparent:true,side:THREE.DoubleSide,color:new THREE.Color(1.6,1.6,1.6)}),{key:'s'}));lab.add(plate);
   const zo={id,x,z,g,ring,lab,tx,scale:0,near:false};zones.push(zo);drawZoneLabel(zo);return zo}
@@ -1890,7 +1902,7 @@ function removeVeh(v){const i=vehicles.indexOf(v);if(i>=0)vehicles.splice(i,1);s
 function dropMyCar(){if(myCar&&player.vehicle!==myCar)removeVeh(myCar)}
 
 const vehicles=[];
-const VSPD=1.6;
+const VSPD=1.6*.35;
 function makeVehicle(type,x,z,h){
   const g=new THREE.Group(),body=new THREE.Group();g.add(body);const wheels=[];let P;const blink=[],brake=[];let antenna=null;
   // wheel: rounded tyre with sidewall, multi-spoke rim, brake disc and caliper (all low-poly, flat shaded)
@@ -2023,7 +2035,7 @@ function makeVehicle(type,x,z,h){
     const head=new THREE.Mesh(new THREE.ConeGeometry(.08,.22,8),glow('#f5b52e',1.4));head.position.y=1.15;ant.add(head);antenna={g:ant,rx:0,rz:0,vx:0,vz:0};
     wheel(.38,.3,-.82,wb,true);wheel(.38,.3,.82,wb,true);wheel(.38,.3,-.82,-wb,false);wheel(.38,.3,.82,-wb,false)}
   g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});g.position.set(x,heightAt(x,z),z);scene.add(g);
-  P.top*=VSPD;P.btop*=VSPD;P.accel*=VSPD;   // every car and bike: x1.6 speed
+  P.top*=VSPD;P.btop*=VSPD;   // every car and bike: 0.56x the original top speed and boost (1.6x, then 65% less)
   const v={type,kind:type==='bike'?'bike':'car',g,body,wheels,blink,brake,antenna,P,pos:g.position,vel:new THREE.Vector3(),heading:h,steer:0,vy:0,grounded:true,air:0,
     susp:{p:0,pv:0,r:0,rv:0,y:0,yv:0},lastVf:0,spawn:{x,z,h},trails:null,brakeOn:false};
   if(v.kind==='car')v.trails=[new Trail('#25f4ee',.16),new Trail('#ff4f8b',.16)];
@@ -2244,7 +2256,7 @@ function buildEggs(spots){spots.forEach(p=>{const g=new THREE.Group(),gm=glow('#
   g.position.set(p[0],.7,p[1]);scene.add(g);eggs.push({g,found:false})})}
 function updateWorldBits(dt){
   const pp=player.pos;activeZone=null;let bd=1e9;
-  for(const z of zones){const d=Math.hypot(pp.x-z.x,pp.z-z.z);const near=d<3;if(near&&d<bd){bd=d;activeZone=z}z.scale=lerp(z.scale,near?1:.55,Math.min(1,dt*8));z.lab.scale.setScalar(z.scale);z.lab.position.y=3+Math.sin(time*2+z.x)*.12;z.lab.quaternion.copy(cam.quaternion);
+  for(const z of zones){const d=Math.hypot(pp.x-z.x,pp.z-z.z);const near=d<1.9;if(near&&d<bd){bd=d;activeZone=z}z.scale=lerp(z.scale,near?1:.55,Math.min(1,dt*8));z.lab.scale.setScalar(z.scale);z.lab.position.y=3+Math.sin(time*2+z.x)*.12;z.lab.quaternion.copy(cam.quaternion);
     z.ring.material.color.copy(new THREE.Color(ZC[z.id].color)).multiplyScalar(near?3.2:1.6+Math.sin(time*3)*.4)}
   if(!activeZone&&!INSIDE&&!player.vehicle){let bd=1.4,best=null;for(const d of HDOORS){const dd=Math.hypot(pp.x-d[0],pp.z-d[1]);if(dd<bd){bd=dd;best=d}}if(best){houseZ.x=best[0];houseZ.z=best[1];activeZone=houseZ}}
   if(!activeZone&&!INSIDE&&!player.vehicle&&player.cart==null&&CART.g&&Math.hypot(pp.x-cartZ.x,pp.z-cartZ.z)<3)activeZone=cartZ;
@@ -3050,7 +3062,12 @@ function buildInterior(id){const [BX,BZ]=IBASE[id];const g=new THREE.Group();g.p
 function inCinema(I){const G=I.g;iShell(I,{w:20,d:18,h:7.5,floor:'#3a0c15',wall:'#5c1421',wall2:'#4a0f1a',trim:'#22070d',door:5});
   const L=[];bx(L,2.6,.03,16.5,0,.015,.2,'#8a1a2b');bx(L,.12,.035,16.5,-1.36,.02,.2,'#d9a441');bx(L,.12,.035,16.5,1.36,.02,.2,'#d9a441');
   // screen wall: frame, stage and curtains
-  bx(L,15,7,.35,0,4.1,-8.75,'#140306');bx(L,16,.6,2,0,.3,-7.8,'#2a0a10');
+  bx(L,15,7,.35,0,4.1,-8.75,'#140306');bx(L,16,.6,2,0,.3,-7.8,'#2a0a10');bx(L,16.04,.05,.08,0,.6,-6.82,'#d9a441');
+  // stairs up to the stage: one in the middle, one on each side (each step is easy to walk up)
+  [[0,2.8],[-5.8,2.2],[5.8,2.2]].forEach(([sx,sw])=>{bx(L,sw,.4,.45,sx,.2,-6.57,'#3a0d17');bx(L,sw,.2,.45,sx,.1,-6.12,'#4a1220');bx(L,sw,.03,.05,sx,.41,-6.36,'#d9a441');bx(L,sw,.03,.05,sx,.21,-5.91,'#d9a441');
+    supports.push({x0:I.bx+sx-sw/2,x1:I.bx+sx+sw/2,z0:I.bz-6.8,z1:I.bz-6.35,y:.4},{x0:I.bx+sx-sw/2,x1:I.bx+sx+sw/2,z0:I.bz-6.35,z1:I.bz-5.9,y:.2})});
+  supports.push({x0:I.bx-8,x1:I.bx+8,z0:I.bz-8.8,z1:I.bz-6.8,y:.6});
+  I.col(0,-7.8,16,2,.4);[[0,2.8],[-5.8,2.2],[5.8,2.2]].forEach(([sx,sw])=>I.col(sx,-6.575,sw,.45,.2));   // the stage edge: only the stairs take you up
   for(let i=0;i<9;i++){bx(L,.42,7,.5,-7.9+i*.18,3.6,-8.4+(i%2)*.12,i%2?'#b5162a':'#8e1020');bx(L,.42,7,.5,7.9-i*.18,3.6,-8.4+(i%2)*.12,i%2?'#b5162a':'#8e1020')}
   bx(L,16.5,1,.6,0,7.4,-8.4,'#9e1426');
   // rows of seats with an aisle in the middle
@@ -3826,7 +3843,7 @@ function mpCleanName(n){return String(n||'').replace(/[\u0000-\u001f<>]/g,'').tr
 function mpInit(){if(MP.ws||!SRV||!/^https?:$/.test(location.protocol))return;let ws;try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/live')}catch(e){return}MP.ws=ws;ws.binaryType='arraybuffer';
   ws.onmessage=e=>{if(typeof e.data!=='string'){vcIn(e.data);return}let m;try{m=JSON.parse(e.data)}catch(_){return}
     if(m.ts)mpClock(m.ts);
-    if(m.t==='w'){gnBuildCheck(m.build);MP.id=m.you;MP.on=true;MP.tries=0;MP.count=m.c||1;ws.send(JSON.stringify({t:'n',n:mpName(),l:myLook}));if(MQ.tk)ws.send(JSON.stringify({t:'mq',tk:MQ.tk}));vcOnWelcome();MP.sent.x=1e9;(m.all||[]).forEach(a=>{const p=mpSetPeer(a[0],a[2],a[3],a[4],a[5],a[6],a[7]||m.ts||0,false,a[8]);if(p){p.role=a[10]||'';mpSetName(p,roleName(a[1],a[10]));mpSetLook(p,a[9])}});mpHud()}
+    if(m.t==='w'){gnBuildCheck(m.build);if(m.cv)cvSet(m.cv);else cvSet({id:''});MP.id=m.you;MP.on=true;MP.tries=0;MP.count=m.c||1;ws.send(JSON.stringify({t:'n',n:mpName(),l:myLook}));if(MQ.tk)ws.send(JSON.stringify({t:'mq',tk:MQ.tk}));vcOnWelcome();MP.sent.x=1e9;(m.all||[]).forEach(a=>{const p=mpSetPeer(a[0],a[2],a[3],a[4],a[5],a[6],a[7]||m.ts||0,false,a[8]);if(p){p.role=a[10]||'';mpSetName(p,roleName(a[1],a[10]));mpSetLook(p,a[9])}});mpHud()}
     else if(m.t==='s'){MP.count=m.c||MP.count;(m.p||[]).forEach(a=>mpSetPeer(a[0],a[1],a[2],a[3],a[4],a[5],a[6]||m.ts||0,false,a[7],a[8],a[9]));mpHud()}
     else if(m.t==='n'){const p=MP.peers.get(m.id)||mpSetPeer(m.id,0,0,0,0,0,0,true);if(p){p.role=m.r||'';mpSetName(p,roleName(m.n,m.r));mpSetLook(p,m.l)}}
     else if(m.t==='muted'){const was=VC.mutedUntil>Date.now();VC.mutedUntil=m.until>Date.now()?m.until:0;if(VC.mutedUntil){vcUp();toast(md('youMuted',{t:fmtLeft(VC.mutedUntil)}))}else if(was)toast(md('youUnmuted'))}
@@ -3835,7 +3852,7 @@ function mpInit(){if(MP.ws||!SRV||!/^https?:$/.test(location.protocol))return;le
     else if(m.t==='g')fbGoal(m)
     else if(m.t==='mQ')mqMsg(m)
     else if(m.t==='vok'){VC.ok=true;vcUi()}
-    else if(m.t==='build')gnBuildCheck(m.build);else if(m.t==='em')emRecv(m);else if(m.t==='b')(m.g||[]).forEach(g=>{if(g==='farm')return fmFetchSoon();if(g==='sub')return sbQueue(m.sub);if(g==='fame')return m.fame?fameSet(m.fame):fameLoad();if(boardCache[g])boardCache[g].t=-1e9;if(g==='race'||(panelOpen==='race'&&lbTab===g))setTimeout(()=>loadBoard(g,true),Math.random()*1200)})};   // a leaderboard changed somewhere: refresh it
+    else if(m.t==='build')gnBuildCheck(m.build);else if(m.t==='em')emRecv(m);else if(m.t==='cv')cvSet(m);else if(m.t==='b')(m.g||[]).forEach(g=>{if(g==='farm')return fmFetchSoon();if(g==='sub')return sbQueue(m.sub);if(g==='fame')return m.fame?fameSet(m.fame):fameLoad();if(boardCache[g])boardCache[g].t=-1e9;if(g==='race'||(panelOpen==='race'&&lbTab===g))setTimeout(()=>loadBoard(g,true),Math.random()*1200)})};   // a leaderboard changed somewhere: refresh it
   ws.onclose=()=>{const was=MP.on;MP.on=false;MP.ws=null;for(const id of [...MP.peers.keys()])mpDrop(id);mpHud();if(++MP.tries<=(was?30:3)){clearTimeout(MP.timer);MP.timer=setTimeout(mpInit,Math.min(30000,1500*MP.tries))}};
   ws.onerror=()=>{}}
 function mpRetrack(){if(MP.on&&MP.ws&&MP.ws.readyState===1)MP.ws.send(JSON.stringify({t:'n',n:mpName(),l:myLook}))}
@@ -4858,6 +4875,7 @@ function renderModPanel(fresh){if(!fresh)modLoad();card.style.setProperty('--c',
   if(!M||M.error){card.innerHTML=h+`<p>${esc(M?md('noLive'):'…')}</p>`;$('#pX').onclick=closePanel;return}
   if(M.tools||(GP&&GP.tools)){const T={en:['Owner tools','Hard refresh','Sure? Tap again','Sub test','Sub','Resub','Gift ×5'],fr:['Outils du proprio','Hard refresh','Sûr ? Re-clique','Test sub','Sub','Resub','Gift ×5'],ar:['أدوات المالك','ريفريش للكل','متأكد؟ عاود كليكي','تجربة السب','Sub','Resub','Gift ×5']}[lang]||[];const rc=MODUI.rfOk;
     h+=`<div class="md-tools"><p class="kick">⚙️ ${esc(T[0])}</p><div class="md-act"><button class="md-chip ${rc?'warn':''}" data-md="tool" data-a="hardrefresh">🔄 ${esc(rc?T[2]:T[1])}</button><span class="md-tsep">🎉 ${esc(T[3])}</span><button class="md-chip" data-md="tool" data-a="subtest" data-k="sub">${T[4]}</button><button class="md-chip" data-md="tool" data-a="subtest" data-k="resub">${T[5]}</button><span class="md-tsep">🎁 Gift</span>${[1,5,10,25,50,100].map(n=>`<button class="md-chip" data-md="tool" data-a="subtest" data-k="gift" data-n="${n}">×${n}</button>`).join('')}</div></div>`}
+  h+=cvModHtml();
   h+=`<div class="md-search"><span>🔍</span><input id="mdQ" placeholder="${esc(adm?md('findAll'):md('findOnline'))}" value="${esc(MODUI.q)}" autocomplete="off"><button class="md-go" data-md="search">${esc(md('search'))}</button></div>`;
   const q=MODUI.q.trim().toLowerCase(),others=M.players.filter(p=>p.id!==MP.id&&(!q||p.name.toLowerCase().includes(q)));
   const reps=M.reports||[],tabs=[['reports','⚠️ '+vrt('tab'),reps.reduce((a,r)=>a+r.n,0)],['players',md('tPlayers'),M.players.filter(p=>p.id!==MP.id).length],['muted',md('tMuted'),M.mutes.length]];if(adm)tabs.push(['team',md('tTeam'),M.mods.length]);
@@ -4876,6 +4894,7 @@ card.addEventListener('click',async e=>{if(panelOpen!=='mod')return;const b=e.ta
   if(a==='open'){if(e.target.closest('.md-act'))return;MODUI.open=MODUI.open===b.dataset.k?'':b.dataset.k;sfx('click');return renderModPanel(true)}
   if(a==='tab'){MODUI.tab=b.dataset.t;MODUI.open='';return renderModPanel(true)}if(a==='search')return modFind();
   if(a==='ideas'){closePanel();gpOpenUI('review');return}if(a==='tp')return modTp(b.dataset.id,b.dataset.n,b.dataset.b);
+  if(a==='cine'){cvMod(b.dataset.c);return}
   if(a==='tool'){const ta=b.dataset.a;if(ta==='hardrefresh'&&!MODUI.rfOk){MODUI.rfOk=true;sfx('click');clearTimeout(MODUI.rfT);MODUI.rfT=setTimeout(()=>{MODUI.rfOk=false;if(panelOpen==='mod')renderModPanel(true)},5000);return renderModPanel(true)}
     MODUI.rfOk=false;b.disabled=true;const r=await api('mod.php',{a:ta,kind:b.dataset.k||'',count:+(b.dataset.n||5)}).catch(()=>null);
     if(r&&r.j&&!r.j.error){sfx('collect');toast(ta==='hardrefresh'?'🔄 '+(lang==='ar'?'الريفريش تصيفط للكل':lang==='fr'?'Hard refresh envoyé à tout le monde':'Hard refresh sent to everyone'):'🎉 '+(lang==='ar'?'تجربة السب تصيفطات':lang==='fr'?'Test sub envoyé':'Sub test sent'))}
@@ -4901,7 +4920,7 @@ updateRace(dt);farmTick(dt);if(MP.on)vcTick();cartTick(dt);if(introDone)footTick
   // with a full-screen panel open the world is blurred behind it, so draw it at a third of the rate
   if(paused&&!GM.on&&!xrSession&&frame%3)return;if(!paused)dynRes(rawDt);
   mapT+=dt;if(introDone&&mapT>.12){mapT=0;drawMapTo($('#mini'),camFx.focus.x,camFx.focus.z,2.4,false)}
-  if(xrSession)R.render(scene,cam);else if(!inspOpen)composer.render(dt);
+  if(xrSession)R.render(scene,cam);else if(!inspOpen)composer.render(dt);cvFrame(dt);
 }
 
 /* ---------- world life: birds, clouds, wildflowers, butterflies (all instanced, a handful of draw calls) ---------- */
@@ -5124,6 +5143,68 @@ function cwCam(dt){if(!CW.on&&CW.k<=0)return;if(CW.on&&(INSIDE!=='yt'||player.se
     if(CW.on){cwStop();return}if(onScreen(e))cwStart()},true);
   addEventListener('pointermove',e=>{if(INSIDE!=='yt'||isTouch||CW.on||!isCv(e))return;const n=performance.now();if(n-hovT<90)return;hovT=n;R.domElement.style.cursor=onScreen(e)?'pointer':''});
   addEventListener('keydown',e=>{if(!CW.on)return;if(e.code==='Escape'||e.code===KB.use||e.code===KB.jump||e.code==='Enter'){e.preventDefault();e.stopImmediatePropagation();cwStop()}},true)}
+
+/* ---------- cinema screen video (YouTube), set by mods / the broadcaster in the Moderation panel ----------
+   The YouTube player sits on the 3D screen (CSS3D), everybody plays the same moment (server clock);
+   each person can turn the screen down for themselves. It only loads while you are in the cinema. */
+const CVS={id:'',st:0,paused:false,pos:0,vol:70,by:'',r:null,sc:null,obj:null,yt:null,ytId:'',ready:false,lv:100,syncT:0,blocked:false,err:''};
+try{const r=localStorage.getItem('gn-cvol');if(r!==null&&r!==''&&+r>=0&&+r<=100)CVS.lv=+r}catch(e){}
+function cvt(i){return{en:['Cinema screen','Paste a YouTube link','Play','Pause','Resume','Stop','Volume','Now on screen','paused','Nothing on screen','Tap to start the screen','Screen volume','This video can\'t play here (the owner blocks it)','Bad link'],fr:['Écran du cinéma','Colle un lien YouTube','Lancer','Pause','Reprendre','Arrêter','Volume','À l’écran','en pause','Rien à l’écran','Touche pour lancer l’écran','Volume de l’écran','Cette vidéo ne peut pas être lue ici','Lien invalide'],ar:['إكران السينما','لصق لينك ديال يوتوب','شغل','بوز','كمل','وقف','الصوت','كيدوز دابا','موقف','والو فالإكران','كليكي باش يخدم الإكران','صوت الإكران','هاد الفيديو ما يمكنش يخدم هنا','لينك غالط']}[lang]?.[i]||''}
+function cvSet(m){const was=CVS.id;CVS.id=m.id||'';CVS.st=+m.st||0;CVS.paused=!!m.paused;CVS.pos=+m.pos||0;CVS.vol=m.vol==null?70:+m.vol;CVS.by=m.by||'';CVS.err='';if(was!==CVS.id)CVS.blocked=false;CVS.syncT=0;cvBar();if(panelOpen==='mod')renderModPanel(true)}
+function cvWant(){return CVS.paused?CVS.pos:(srvNow()-CVS.st)/1000}
+function cvApi(cb){if(window.YT&&YT.Player)return cb();if(!document.querySelector('script[src*="youtube.com/iframe_api"]')){const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';document.head.appendChild(sc)}let n=0;const t=setInterval(()=>{if(window.YT&&YT.Player){clearInterval(t);cb()}else if(++n>60)clearInterval(t)},300)}
+// a tiny CSS 3D layer (same maths as three's CSS3DRenderer) that lays one HTML element onto the 3D screen
+function css3d(){const dom=document.createElement('div'),camEl=document.createElement('div');dom.style.overflow='hidden';camEl.style.transformStyle='preserve-3d';camEl.style.pointerEvents='none';dom.appendChild(camEl);
+  const E=v=>Math.abs(v)<1e-10?0:v,R={domElement:dom,w:0,h:0,fov:-1,items:[],
+    setSize(w,h){R.w=w;R.h=h;dom.style.width=w+'px';dom.style.height=h+'px';camEl.style.width=w+'px';camEl.style.height=h+'px'},
+    add(el,obj){el.style.position='absolute';camEl.appendChild(el);R.items.push({el,obj})},
+    render(camera){const hh=R.h/2,hw=R.w/2,fov=camera.projectionMatrix.elements[5]*hh;if(fov!==R.fov){dom.style.perspective=fov+'px';R.fov=fov}
+      camera.updateMatrixWorld();const e=camera.matrixWorldInverse.elements;
+      camEl.style.transform=`translateZ(${fov}px) matrix3d(${E(e[0])},${E(-e[1])},${E(e[2])},${E(e[3])},${E(e[4])},${E(-e[5])},${E(e[6])},${E(e[7])},${E(e[8])},${E(-e[9])},${E(e[10])},${E(e[11])},${E(e[12])},${E(-e[13])},${E(e[14])},${E(e[15])}) translate(${hw}px,${hh}px)`;
+      for(const it of R.items){it.obj.updateMatrixWorld();const m=it.obj.matrixWorld.elements;it.el.style.transform=`translate(-50%,-50%) matrix3d(${E(m[0])},${E(m[1])},${E(m[2])},${E(m[3])},${E(-m[4])},${E(-m[5])},${E(-m[6])},${E(-m[7])},${E(m[8])},${E(m[9])},${E(m[10])},${E(m[11])},${E(m[12])},${E(m[13])},${E(m[14])},${E(m[15])})`}}};return R}
+function cvEnsure(){if(CVS.r||!CW.I)return;const r=css3d();r.domElement.id='cv3d';r.setSize(innerWidth,innerHeight);$('#stage').appendChild(r.domElement);CVS.r=r;
+  const wrap=document.createElement('div');wrap.className='cvwrap';const inner=document.createElement('div');inner.id='cvFrame';wrap.appendChild(inner);
+  const o=new THREE.Object3D();o.position.set(CW.I.bx,4.15,CW.I.bz-8.53);o.scale.setScalar(13.6/1280);r.add(wrap,o);CVS.obj={element:wrap,o}}
+function cvKill(){if(CW.mesh)CW.mesh.visible=true;CVS.mk='';if(CVS.yt){try{CVS.yt.destroy()}catch(e){}CVS.yt=null}CVS.ytId='';CVS.ready=false;if(CVS.obj){const w=CVS.obj.element;if(!w.querySelector('#cvFrame')){const d=document.createElement('div');d.id='cvFrame';w.innerHTML='';w.appendChild(d)}}if(CVS.r)CVS.r.domElement.style.display='none'}
+function cvVol(){if(!CVS.yt||!CVS.ready)return;const v=Math.round(CVS.vol*CVS.lv/100);try{if(v<=0)CVS.yt.mute();else{CVS.yt.unMute();CVS.yt.setVolume(v)}}catch(e){}}
+function cvSync(){const y=CVS.yt;if(!y||!CVS.ready||!y.getPlayerState)return;const want=cvWant(),stt=y.getPlayerState();
+  try{if(want<0||CVS.paused){if(stt===1)y.pauseVideo();if(Math.abs((y.getCurrentTime()||0)-Math.max(0,want))>.8)y.seekTo(Math.max(0,want),true)}
+    else{if(stt!==1&&stt!==3)y.playVideo();if(Math.abs((y.getCurrentTime()||0)-want)>1.3)y.seekTo(want,true)}}catch(e){}
+  cvVol();CVS.blocked=!CVS.paused&&want>2&&stt!==1&&stt!==3;cvBar()}
+function cvFrame(dt){const show=INSIDE==='yt'&&!!CVS.id&&!!CW.I;
+  if(!show){if(CVS.yt||(CVS.r&&CVS.r.domElement.style.display!=='none'))cvKill();return}
+  cvEnsure();CVS.r.domElement.style.display='';
+  if(CVS.ytId!==CVS.id){if(CVS.yt){CVS.ytId=CVS.id;CVS.ready=false;try{CVS.yt.loadVideoById({videoId:CVS.id,startSeconds:Math.max(0,cvWant())});CVS.ready=true}catch(e){}}
+    else if(!CVS.loading){CVS.loading=true;const id=CVS.id;cvApi(()=>{CVS.loading=false;if(INSIDE!=='yt'||CVS.id!==id||CVS.yt)return;CVS.ytId=id;
+      CVS.yt=new YT.Player('cvFrame',{width:1280,height:550,videoId:id,playerVars:{autoplay:1,playsinline:1,controls:0,rel:0,modestbranding:1,disablekb:1,fs:0,iv_load_policy:3,start:Math.max(0,Math.floor(cvWant()))},
+        events:{onReady:()=>{CVS.ready=true;cvVol();cvSync()},onError:e=>{CVS.err=cvt(12);cvBar()}}})})}}
+  CVS.syncT-=dt;if(CVS.syncT<=0){CVS.syncT=1;cvSync()}
+  CVS.r.render(cam);if(CW.mesh)CW.mesh.visible=false;cvMask()}
+// people in front of the screen stay visible: the video layer gets a hole around every avatar that overlaps it
+const _cm=new THREE.Vector3();
+function cvMask(){const el=CVS.r.domElement,W=innerWidth,H=innerHeight,I=CW.I,pr=(x,y,z)=>{_cm.set(x,y,z).project(cam);return[(_cm.x+1)/2*W,(1-_cm.y)/2*H,_cm.z]};
+  const rect=(x,z,y0,h)=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const dx of[-.5,.5])for(const dz of[-.5,.5])for(const yy of[y0,y0+h]){const q=pr(x+dx,yy,z+dz);if(q[2]>1)return null;a=Math.min(a,q[0]);b=Math.min(b,q[1]);c=Math.max(c,q[0]);d=Math.max(d,q[1])}return[a,b,c-a,d-b]};
+  const R=[],add=(x,z,y)=>{if(Math.abs(x-I.bx)>10||Math.abs(z-I.bz)>9||R.length>=24)return;const r=rect(x,z,y,2.15);if(r&&r[2]>1&&r[3]>1)R.push(r)};
+  if(hero.visible)add(hero.position.x,hero.position.z,hero.position.y);for(const q of MP.peers.values())if(q.g.visible)add(q.g.position.x,q.g.position.z,q.g.position.y);
+  const k=R.map(r=>r.map(v=>Math.round(v)).join(',')).join(';');if(k===CVS.mk)return;CVS.mk=k;
+  if(!R.length){el.style.maskImage=el.style.webkitMaskImage='';return}
+  const img=['linear-gradient(#000 0 0)',...R.map(()=>'linear-gradient(#000 0 0)')].join(','),sz=['100% 100%',...R.map(r=>`${r[2]}px ${r[3]}px`)].join(','),ps=['0 0',...R.map(r=>`${r[0]}px ${r[1]}px`)].join(',');
+  for(const pf of['','webkit']){const S=el.style,n=x=>pf?pf+x[0].toUpperCase()+x.slice(1):x;S[n('maskImage')]=img;S[n('maskSize')]=sz;S[n('maskPosition')]=ps;S[n('maskRepeat')]='no-repeat'}
+  el.style.maskComposite='exclude';el.style.webkitMaskComposite='xor'}
+function cvBar(){let el=$('#cvbar');const show=INSIDE==='yt'&&!!CVS.id;if(!el){if(!show)return;el=document.createElement('div');el.id='cvbar';document.body.appendChild(el);
+    el.addEventListener('input',e=>{if(e.target.id==='cvLv'){CVS.lv=+e.target.value;try{localStorage.setItem('gn-cvol',CVS.lv)}catch(_){}cvVol();el.querySelector('#cvLvN').textContent=CVS.lv}});
+    el.addEventListener('click',e=>{const b=e.target.closest('[data-cv]');if(!b)return;if(b.dataset.cv==='start'){try{CVS.yt&&CVS.yt.playVideo();CVS.yt&&CVS.yt.unMute()}catch(_){}}else if(b.dataset.cv==='mute'){CVS.lv=CVS.lv>0?0:80;try{localStorage.setItem('gn-cvol',CVS.lv)}catch(_){}cvVol();el.dataset.k=''}cvBar()})}
+  el.hidden=!show;if(!show)return;const k=[CVS.lv,CVS.blocked,CVS.err,lang].join('|');if(el.dataset.k===k)return;el.dataset.k=k;
+  el.innerHTML=`${CVS.err?`<span class="cverr">⚠️ ${esc(CVS.err)}</span>`:CVS.blocked?`<button data-cv="start" class="cvstart">▶️ ${esc(cvt(10))}</button>`:''}<button data-cv="mute" class="cvmute" title="${esc(cvt(11))}">${CVS.lv>0?'🔊':'🔇'}</button><input id="cvLv" type="range" min="0" max="100" value="${CVS.lv}" aria-label="${esc(cvt(11))}"><b id="cvLvN">${CVS.lv}</b>`}
+setInterval(()=>{if(INSIDE==='yt'||$('#cvbar'))cvBar()},1500);
+function cvModHtml(){const st=CVS.id?`<p class="cvnow">🎬 ${esc(cvt(7))}: <b>youtu.be/${esc(CVS.id)}</b>${CVS.by?' · '+esc(CVS.by):''}${CVS.paused?' · '+esc(cvt(8)):''}</p>`:`<p class="cvnow">${esc(cvt(9))}</p>`;
+  return`<div class="md-cine"><p class="kick">🎬 ${esc(cvt(0))}</p>${st}<div class="cvrow"><input id="cvLink" type="url" placeholder="${esc(cvt(1))}" autocomplete="off" value="${esc(CVS.draft||'')}"><button class="md-chip" data-md="cine" data-c="play">▶️ ${esc(cvt(2))}</button></div>
+  <div class="cvrow"><span>🔊 ${esc(cvt(6))}</span><input id="cvVolM" type="range" min="0" max="100" value="${CVS.vol}"><b id="cvVolN">${CVS.vol}</b>${CVS.id?`<button class="md-chip" data-md="cine" data-c="${CVS.paused?'resume':'pause'}">${CVS.paused?'▶️ '+esc(cvt(4)):'⏸️ '+esc(cvt(3))}</button><button class="md-chip warn" data-md="cine" data-c="stop">⏹️ ${esc(cvt(5))}</button>`:''}</div></div>`}
+$('#card').addEventListener('input',e=>{if(panelOpen!=='mod')return;if(e.target.id==='cvLink')CVS.draft=e.target.value;if(e.target.id==='cvVolM'){const n=$('#cvVolN');if(n)n.textContent=e.target.value}});
+$('#card').addEventListener('change',e=>{if(panelOpen==='mod'&&e.target.id==='cvVolM'&&CVS.id)cvMod('vol')});
+$('#card').addEventListener('keydown',e=>{if(panelOpen==='mod'&&e.target.id==='cvLink'){e.stopPropagation();if(e.key==='Enter')cvMod('play')}});
+async function cvMod(c){const body={a:'cinema',c,vol:+(($('#cvVolM')||{}).value||CVS.vol)};if(c==='play'){body.link=(($('#cvLink')||{}).value||'').trim();if(!body.link){toast(cvt(13));return}}
+  const r=await api('mod.php',body).catch(()=>null);if(r&&r.j&&!r.j.error){if(r.j.cv)cvSet(r.j.cv);sfx('collect');if(c==='play'){CVS.draft='';if($('#cvLink'))$('#cvLink').value=''}}else toast('⚠️ '+(r&&r.j&&r.j.error==='bad_link'?cvt(13):((r&&r.j&&r.j.error)||'error')))}
 // ---- updates: the live server tells open pages when a new build is uploaded; the page reloads itself when the player is free ----
 const BUILD='20261212000220';
 function gnBuildCheck(b){if(!b||b===BUILD||BUILD==='dev')return;let tried='';try{tried=sessionStorage.getItem('gnReloadFor')||''}catch(e){}if(tried===b)return;gnCountdown(b)}

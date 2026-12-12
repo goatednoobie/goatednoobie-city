@@ -14,7 +14,7 @@ function mod_state(string $role): array {
     $mutes = []; foreach ($db->query('SELECT m.uid, m.until, u.name FROM voice_mutes m JOIN users u ON u.id=m.uid WHERE m.until > ' . time())->fetchAll(PDO::FETCH_ASSOC) as $r) $mutes[] = ['uid' => (int)$r['uid'], 'until' => (int)$r['until'], 'name' => $r['name']];
     $mods = []; foreach ($db->query("SELECT r.uid, r.role, u.name, u.provider FROM roles r JOIN users u ON u.id=r.uid ORDER BY u.name")->fetchAll(PDO::FETCH_ASSOC) as $r) $mods[] = ['uid' => (int)$r['uid'], 'role' => $r['role'], 'name' => $r['name']];
     $q = $db->query("SELECT COUNT(*) FROM gp_ideas WHERE status='pending'");
-    return ['ok' => true, 'role' => $role, 'tools' => $GLOBALS['tools'], 'reports' => gp_reports_open(), 'players' => $live['players'] ?? [], 'mutes' => $mutes, 'mods' => $mods, 'ideas' => (int)$q->fetchColumn(), 'live' => $live !== null];
+    $cvr = gn_live('/_acinema'); return ['ok' => true, 'cv' => $cvr['cv'] ?? null, 'role' => $role, 'tools' => $GLOBALS['tools'], 'reports' => gp_reports_open(), 'players' => $live['players'] ?? [], 'mutes' => $mutes, 'mods' => $mods, 'ideas' => (int)$q->fetchColumn(), 'live' => $live !== null];
 }
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
     // find any account by name (admins and the broadcaster), to give roles or mute people who are offline
@@ -45,6 +45,22 @@ if ($a === 'hardrefresh' || $a === 'subtest') {
     error_log('gn tools: ' . $u['name'] . ' ' . $a);
     $st = $role !== '' ? mod_state($role) : ['ok' => true, 'role' => '', 'tools' => true, 'reports' => [], 'players' => [], 'mutes' => [], 'mods' => [], 'ideas' => 0, 'live' => true];
     gn_json($st + ['done' => $a]);
+}
+// cinema screen: any mod, admin, the broadcaster (or the owner) puts a YouTube video on the cinema screen for everyone
+if ($a === 'cinema') {
+    if (!gp_rate((int)$u['id'], 'cine', 20)) gn_json(['error' => 'slow_down'], 429);
+    $c = (string)($b['c'] ?? ''); $body = ['a' => $c, 'by' => (string)$u['name'], 'vol' => (int)($b['vol'] ?? 70)];
+    if ($c === 'play') {
+        $link = trim((string)($b['link'] ?? '')); $id = '';
+        if (preg_match('~^[A-Za-z0-9_-]{11}$~', $link)) $id = $link;
+        elseif (preg_match('~(?:youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/)|youtu\.be/)([A-Za-z0-9_-]{11})~i', $link, $mm)) $id = $mm[1];
+        if ($id === '') gn_json(['error' => 'bad_link'], 400);
+        $body['id'] = $id;
+    } elseif (!in_array($c, ['pause', 'resume', 'stop', 'vol'], true)) gn_json(['error' => 'bad'], 400);
+    $r = gn_live('/_acinema', $body);
+    if (!$r) gn_json(['error' => 'offline'], 503);
+    error_log('gn cinema: ' . $u['name'] . ' ' . $c . ' ' . ($body['id'] ?? ''));
+    gn_json(($role !== '' ? mod_state($role) : ['ok' => true, 'role' => '', 'tools' => true]) + ['cv' => $r['cv'] ?? null]);
 }
 if ($role === '') gn_json(['error' => 'forbidden'], 403);
 $target = $b['uid'] ?? 0; $target = is_int($target) ? $target : 0; $msg = null;

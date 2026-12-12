@@ -52,7 +52,7 @@ server.on('upgrade', (req, sock, head) => {
     const c = { id, ws, ip, name: 'Guest', st: null, dirty: false, named: false, tokens: 60, last: Date.now(), vtok: 40, listen: true };
     clients.set(id, c); perIp.set(ip, (perIp.get(ip) || 0) + 1);
     // hello: your id, everyone's names and last positions
-    send(ws, { t: 'w', ts: Date.now(), build: BUILD, you: id, c: clients.size, all: [...clients.values()].filter(o => o !== c && o.named).map(o => [o.id, o.name, ...(o.st || [0, 0, 0, 0, 0, Date.now(), '']).slice(0, 7), o.look, o.role || '']) });
+    send(ws, { t: 'w', ts: Date.now(), build: BUILD, you: id, c: clients.size, cv: CV.id ? cvMsg() : null, all: [...clients.values()].filter(o => o !== c && o.named).map(o => [o.id, o.name, ...(o.st || [0, 0, 0, 0, 0, Date.now(), '']).slice(0, 7), o.look, o.role || '']) });
     send(ws, queueState());
     ws.on('message', raw => {
       c.last = Date.now();
@@ -203,6 +203,9 @@ function goalCheck(k, P, B, now) {
 
 // goals for the scorers leaderboard: GN ARENA only, signed-in scorer only; outside a match it needs 2+ players there
 // (nobody farms an empty pitch), in a 3v3 match an own goal never counts. The PHP API collects them via /_agoals.
+// cinema screen (YouTube): set by mods / the broadcaster through the PHP API (/_acinema); everyone plays it at the same moment
+let CV = { id: '', st: 0, paused: false, pos: 0, vol: 70, by: '', at: 0 };
+function cvMsg() { return { t: 'cv', id: CV.id, st: CV.st, paused: CV.paused, pos: CV.pos, vol: CV.vol, by: CV.by, ts: Date.now() }; }
 const goalLog = [];
 function goalCredit(k, P, team, B, now) {
   if (k !== 'pro') return;   // only the GN ARENA counts for the board, never the derb pitch
@@ -404,6 +407,20 @@ function accountLocal(req, res) {
   if (!local) return out({ error: 'forbidden' }, 403);
   const u = new URL(req.url, 'http://x'), uid = +u.searchParams.get('uid') || 0, S = seenBy.get(uid), now = Date.now();
   if (u.pathname === '/_agoals') return out({ g: goalLog.splice(0, goalLog.length) });
+  if (u.pathname === '/_acinema' && req.method === 'POST') {
+    let body = ''; req.on('data', d => { if (body.length < 2048) body += d; });
+    req.on('end', () => { let b = {}; try { b = JSON.parse(body); } catch {}
+      const now = Date.now(), a = String(b.a || ''), vol = Number.isFinite(+b.vol) ? Math.max(0, Math.min(100, Math.round(+b.vol))) : CV.vol;
+      if (a === 'play' && /^[A-Za-z0-9_-]{11}$/.test(String(b.id || ''))) CV = { id: String(b.id), st: now + 1500, paused: false, pos: 0, vol, by: String(b.by || '').slice(0, 24), at: now };   // starts 1.5 s from now on every screen
+      else if (a === 'pause' && CV.id && !CV.paused) { CV.pos = Math.max(0, (now - CV.st) / 1000); CV.paused = true; }
+      else if (a === 'resume' && CV.id && CV.paused) { CV.st = now + 800 - CV.pos * 1000; CV.paused = false; }
+      else if (a === 'vol' && CV.id) CV.vol = vol;
+      else if (a === 'stop') CV = { id: '', st: 0, paused: false, pos: 0, vol: CV.vol, by: '', at: now };
+      else return out({ error: 'bad' }, 400);
+      broadcast(cvMsg()); out({ ok: true, cv: cvMsg() }); });
+    return;
+  }
+  if (u.pathname === '/_acinema') return out({ cv: cvMsg() });
   if (u.pathname === '/_alook' && req.method === 'POST') {      // the player changed outfit: show it to everyone
     let body = ''; req.on('data', d => { if (body.length < 2048) body += d; });
     req.on('end', () => { let b = {}; try { b = JSON.parse(body); } catch {}
