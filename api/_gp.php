@@ -240,6 +240,17 @@ function gp_reports_open(): array {
 }
 function gp_reports_close(int $uid): void { gp_reports_table(); gp_db()->prepare('UPDATE voice_reports SET done=1 WHERE target=? AND done=0')->execute([$uid]); }
 // one-time fix asked by the broadcaster (2026-12-11): refund Nossair999's last farm plot renewal (1000 GNCOINS) and take that week back
+// one time: reset the race-track leaderboard (lap times). The old rows are kept in scores_race_bak_20261212.
+function gp_fix_race_reset(): void {
+    try {
+        if (!gp_ignore_insert('gp_once', ['uid', 'k', 'at'], [0, 'fix:reset-race-20261212', time()])) return;
+        $db = gn_db();
+        $db->exec("CREATE TABLE IF NOT EXISTS scores_race_bak_20261212 AS SELECT * FROM scores WHERE game='race'");
+        $n = $db->exec("DELETE FROM scores WHERE game='race'");
+        error_log('gn fix: race leaderboard reset, ' . (int)$n . ' rows moved to scores_race_bak_20261212');
+        gn_notify_live(['race']);
+    } catch (Throwable $t) { error_log('gn race reset failed: ' . $t->getMessage()); }
+}
 function gp_fix_once(): void {
     try {
         if (!gp_ignore_insert('gp_once', ['uid', 'k', 'at'], [0, 'fix:refund-renew-nossair999', time()])) return;
