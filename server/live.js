@@ -72,9 +72,13 @@ server.on('upgrade', (req, sock, head) => {
         const v = typeof m.v === 'string' && /^[a-z]{0,12}$/.test(m.v) ? m.v : '';
         const now = cTime(c, m.q, Date.now()); if (c.st && now > c.st[5]) { const dt = Math.max(.05, (now - c.st[5]) / 1000); c.vx = Math.max(-14, Math.min(14, (x - c.st[0]) / dt)); c.vz = Math.max(-14, Math.min(14, (z - c.st[2]) / dt)); }
         const u = v && Array.isArray(m.u) && m.u.length === 2 ? m.u.map(n => num(n, 80)) : null;   // vehicle velocity, for smooth curves on other screens
-        const bldNow = typeof m.b === 'string' && /^[a-z]{0,12}$/.test(m.b) ? m.b : ''; if (bldNow === 'live' && c.bld !== 'live' && chatLog.length) chatToRoom(chatLog.slice(-30), c);
+        const bldNow = typeof m.b === 'string' && /^[a-z]{0,12}$/.test(m.b) ? m.b : ''; if (bldNow === 'live' && c.bld !== 'live' && chatLog.length) chatToRoom(chatLog.slice(-30), c); if (bldNow === 'studio' && c.bld !== 'studio' && VY.id) vyTo(c);
         c.st = u && u[0] !== null && u[1] !== null ? [x, y || 0, z, r || 0, m.h ? 1 : 0, now, v, u[0], u[1]] : [x, y || 0, z, r || 0, m.h ? 1 : 0, now, v]; c.dirty = true; c.bld = typeof m.b === 'string' && /^[a-z]{0,12}$/.test(m.b) ? m.b : '';
         if (c.voice) observe(c, x, z, v, Date.now());
+      } else if (m.t === 'vy') {   // a record put on / taken off the deck in the studio
+      const now = Date.now(); if (c.bld !== 'studio' || now - (c.vyAt || 0) < 1200) return; c.vyAt = now;
+      const id = typeof m.id === 'string' && /^(s:[^<>]{1,80}|u:\/?music\/[A-Za-z0-9 _\-.()]{1,80})$/.test(m.id) ? m.id : '';
+      VY = { id, n: id ? String(m.n || '').replace(/[<>]/g, '').slice(0, 80) : '', by: id ? String(c.name || '').slice(0, 24) : '', at: now }; vyTo(); return;
       } else if (m.t === 'em') {
         // emote: an index into the emote list (-1 = stop); at most ~3 a second per visitor
         const e = Number.isInteger(m.e) ? m.e : NaN; if (!(e >= -1 && e < 16) || !c.named) return;
@@ -217,6 +221,9 @@ function goalCheck(k, P, B, now) {
 let CV = { id: '', st: 0, paused: false, pos: 0, vol: 70, by: '', at: 0 };
 // Kick chat for the wall in the Kick building: the PHP webhook posts each message here (/_achat);
 // it goes only to visitors inside that building, and the last 30 are sent to anyone who walks in
+// GN Records studio: the record on the DJ deck, heard by everyone inside the studio
+let VY = { id: '', n: '', by: '', at: 0 };
+function vyTo(c) { const s = JSON.stringify({ t: 'vy', ...VY }); if (c) { if (c.ws.readyState === 1) c.ws.send(s); return; } for (const o of clients.values()) if (o.bld === 'studio' && o.ws.readyState === 1) o.ws.send(s); }
 const chatLog = [];
 function chatToRoom(list, c) { const s = JSON.stringify({ t: 'kc', l: list, all: !!c }); if (c) { if (c.ws.readyState === 1) c.ws.send(s); return; } for (const o of clients.values()) if (o.bld === 'live' && o.ws.readyState === 1 && o.ws.bufferedAmount < 256 * 1024) o.ws.send(s); }
 function cvMsg() { return { t: 'cv', id: CV.id, st: CV.st, paused: CV.paused, pos: CV.pos, vol: CV.vol, by: CV.by, ts: Date.now() }; }
