@@ -661,7 +661,8 @@ body.camlock #stage canvas{cursor:none}
 
 /* phones: the whole interface at 0.6 (the move stick keeps its size so it stays easy to use) */
 @media (pointer:coarse) and (max-height:540px),(hover:none) and (max-height:540px){
-  .tl,.tr,#tbtns,#prompt,#toast,#gnnews,#gnupd,#vtalk,#fbhud,#racehud,#pcard,.ov,#gp,#lk,#emw{zoom:.6}
+  .tl,.tr,#prompt,#toast,#gnnews,#gnupd,#vtalk,#fbhud,#racehud,#pcard,.ov,#gp,#lk,#emw{zoom:.6}
+  #tbtns{zoom:.9}   /* jump, boost, open, talk, emote: 1.5x the rest */
   .ytwin{display:none!important}
 }
 }

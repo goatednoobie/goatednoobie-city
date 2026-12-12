@@ -73,6 +73,11 @@ server.on('upgrade', (req, sock, head) => {
         const now = Date.now(); if (c.st && now > c.st[5]) { const dt = Math.max(.05, (now - c.st[5]) / 1000); c.vx = Math.max(-14, Math.min(14, (x - c.st[0]) / dt)); c.vz = Math.max(-14, Math.min(14, (z - c.st[2]) / dt)); }
         c.st = [x, y || 0, z, r || 0, m.h ? 1 : 0, now, v]; c.dirty = true; c.bld = typeof m.b === 'string' && /^[a-z]{0,12}$/.test(m.b) ? m.b : '';
         if (c.voice) observe(c, x, z, v, now);
+      } else if (m.t === 'em') {
+        // emote: an index into the emote list (-1 = stop); at most ~3 a second per visitor
+        const e = Number.isInteger(m.e) ? m.e : NaN; if (!(e >= -1 && e < 16) || !c.named) return;
+        const now = Date.now(); if (now - (c.emT || 0) < 300) return; c.emT = now;
+        broadcast({ t: 'em', id: c.id, e }, c);
       } else if (m.t === 'k') kick(c, m);
       else if (m.t === 'bs') ballState(c, m);
       else if (m.t === 'mq') queueJoin(c, m.tk);
@@ -295,7 +300,7 @@ setInterval(() => {
 // Only signed-in visitors can talk: the PHP API gives them a one-time ticket. Frames are 16 kHz
 // mu-law audio; the server passes each frame to the people within earshot who have voice on.
 const vpending = new Map();
-const EARSHOT = 45;
+const EARSHOT = 56;   // 45 x 1.25
 function voiceBind(c, tk) {
   const P = tkOk(tk) && vpending.get(tk); if (!P || P.exp < Date.now()) return;
   vpending.delete(tk); c.voice = P.uid; c.name = P.name || c.name; c.look = P.look || {}; c.vmute = P.mute || 0; c.role = P.role || '';
