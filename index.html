@@ -4816,7 +4816,7 @@ function vcPeerPos(p){if(!p.vo)return;const dx=p.g.position.x-player.pos.x,dz=p.
   if(p.vo.pan){_v.set(1,0,0).applyQuaternion(cam.quaternion);const rx=dx*_v.x+dz*_v.z;p.vo.pan.pan.setTargetAtTime(Math.max(-.8,Math.min(.8,rx/12)),AC.currentTime,.05)}}
 let vcIcon=null;
 function vcTick(){const now=performance.now();if(!vcIcon)vcIcon=new THREE.SpriteMaterial({map:canvasTex(64,64,g=>{g.font='48px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🔊',32,36)}),depthTest:false,transparent:true});
-  for(const p of MP.peers.values()){const on=p.talkT&&now-p.talkT<350;if(on&&!p.vIcon){p.vIcon=new THREE.Sprite(vcIcon);p.vIcon.scale.set(.7,.7,.7);p.vIcon.position.set(0,3.25,0);p.vIcon.renderOrder=999;p.g.add(p.vIcon)}if(p.vIcon)p.vIcon.visible=!!on;if(on)vcPeerPos(p)}
+  for(const p of MP.peers.values()){const on=p.talkT&&now-p.talkT<350;if(on&&!p.vIcon){p.vIcon=new THREE.Sprite(vcIcon);p.vIcon.scale.set(.7,.7,.7);p.vIcon.position.set(0,3.25,0);p.vIcon.renderOrder=999;p.g.add(p.vIcon)}if(p.vIcon)p.vIcon.visible=!!on&&!CW.on;if(on)vcPeerPos(p)}
   if(frame%20===0)vcUi()}
 const PTT_TAKEN=['Enter','Escape','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 function pttLabel(e){if(e.code.startsWith('Key'))return e.code.slice(3);if(e.code.startsWith('Digit'))return e.code.slice(5);if(e.code.startsWith('Numpad'))return 'Num '+e.code.slice(6);return({ControlLeft:'Left Ctrl',ControlRight:'Right Ctrl',AltLeft:'Left Alt',AltRight:'Right Alt',Backquote:'`',CapsLock:'Caps Lock'})[e.code]||(e.key&&e.key.length===1?e.key.toUpperCase():e.code)}
@@ -5137,7 +5137,8 @@ function cwCam(dt){if(!CW.on&&CW.k<=0)return;if(CW.on&&(INSIDE!=='yt'||player.se
   CW.tp.set(sx,4.15,sz+d);CW.o.position.copy(CW.tp);CW.o.up.set(0,1,0);CW.o.lookAt(sx,4.15,sz);CW.o.rotateY(Math.PI);CW.tq.copy(CW.o.quaternion);   // a camera looks down its -z
   CW.bp.copy(cam.position);CW.bq.copy(cam.quaternion);
   cam.position.lerpVectors(CW.bp,CW.tp,e);cam.quaternion.slerpQuaternions(CW.bq,CW.tq,e);cam.fov=CW.fov0+(fv-CW.fov0)*e;cam.updateProjectionMatrix();
-  if(CW.k<=0){cam.fov=CW.fov0;cam.updateProjectionMatrix()}}
+  if(CW.k<=0){cam.fov=CW.fov0;cam.updateProjectionMatrix()}
+  const hide=CW.on||CW.k>.05;if(CW.hid!==hide||hide){CW.hid=hide;for(const q of MP.peers.values()){if(q.tag)q.tag.visible=!hide;if(hide&&q.vIcon)q.vIcon.visible=false}}}   // watching: no names or icons over the screen
 {const rc=new THREE.Raycaster(),v2=new THREE.Vector2();let dn=null,hovT=0;const isCv=e=>typeof R!=='undefined'&&R&&e.target===R.domElement;
   const onScreen=e=>{if(INSIDE!=='yt'||!CW.mesh)return false;const r=R.domElement.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(v2,cam);return rc.intersectObject(CW.mesh,false).length>0};
   addEventListener('pointerdown',e=>{if(isCv(e))dn={x:e.clientX,y:e.clientY,t:performance.now(),joy:joy.on&&joy.id===e.pointerId}},true);
@@ -5151,7 +5152,7 @@ function cwCam(dt){if(!CW.on&&CW.k<=0)return;if(CW.on&&(INSIDE!=='yt'||player.se
    each person can turn the screen down for themselves. It only loads while you are in the cinema. */
 const CVS={id:'',st:0,paused:false,pos:0,vol:70,by:'',r:null,sc:null,obj:null,yt:null,ytId:'',ready:false,lv:100,syncT:0,blocked:false,err:''};
 try{const r=localStorage.getItem('gn-cvol');if(r!==null&&r!==''&&+r>=0&&+r<=100)CVS.lv=+r}catch(e){}
-function cvt(i){return{en:['Cinema screen','Paste a YouTube link','Play','Pause','Resume','Stop','Volume','Now on screen','paused','Nothing on screen','Tap to start the screen','Screen volume','This video can\'t play here (the owner blocks it)','Bad link'],fr:['Écran du cinéma','Colle un lien YouTube','Lancer','Pause','Reprendre','Arrêter','Volume','À l’écran','en pause','Rien à l’écran','Touche pour lancer l’écran','Volume de l’écran','Cette vidéo ne peut pas être lue ici','Lien invalide'],ar:['إكران السينما','لصق لينك ديال يوتوب','شغل','بوز','كمل','وقف','الصوت','كيدوز دابا','موقف','والو فالإكران','كليكي باش يخدم الإكران','صوت الإكران','هاد الفيديو ما يمكنش يخدم هنا','لينك غالط']}[lang]?.[i]||''}
+function cvt(i){return{en:['Cinema screen','Paste a YouTube link','Play','Pause','Resume','Stop','Volume','Now on screen','paused','Nothing on screen','Tap to start the screen','Screen volume','This video can\'t play here (the owner blocks it)','Bad link','Video not found or private','This video can\'t play right now'],fr:['Écran du cinéma','Colle un lien YouTube','Lancer','Pause','Reprendre','Arrêter','Volume','À l’écran','en pause','Rien à l’écran','Touche pour lancer l’écran','Volume de l’écran','Cette vidéo ne peut pas être lue ici (bloquée par son auteur)','Lien invalide','Vidéo introuvable ou privée','Cette vidéo ne peut pas être lue pour le moment'],ar:['إكران السينما','لصق لينك ديال يوتوب','شغل','بوز','كمل','وقف','الصوت','كيدوز دابا','موقف','والو فالإكران','كليكي باش يخدم الإكران','صوت الإكران','مول الفيديو مانع يخدم برا يوتوب','لينك غالط','الفيديو ما كاينش ولا بريفي','الفيديو ما بغاش يخدم دابا']}[lang]?.[i]||''}
 function cvSet(m){const was=CVS.id;CVS.id=m.id||'';CVS.st=+m.st||0;CVS.paused=!!m.paused;CVS.pos=+m.pos||0;CVS.vol=m.vol==null?70:+m.vol;CVS.by=m.by||'';CVS.err='';if(was!==CVS.id)CVS.blocked=false;CVS.syncT=0;cvBar();if(panelOpen==='mod')renderModPanel(true)}
 function cvWant(){return CVS.paused?CVS.pos:(srvNow()-CVS.st)/1000}
 function cvApi(cb){if(window.YT&&YT.Player)return cb();if(!document.querySelector('script[src*="youtube.com/iframe_api"]')){const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';document.head.appendChild(sc)}let n=0;const t=setInterval(()=>{if(window.YT&&YT.Player){clearInterval(t);cb()}else if(++n>60)clearInterval(t)},300)}
@@ -5179,7 +5180,7 @@ function cvFrame(dt){const show=INSIDE==='yt'&&!!CVS.id&&!!CW.I;
   if(CVS.ytId!==CVS.id){if(CVS.yt){CVS.ytId=CVS.id;CVS.ready=false;try{CVS.yt.loadVideoById({videoId:CVS.id,startSeconds:Math.max(0,cvWant())});CVS.ready=true}catch(e){}}
     else if(!CVS.loading){CVS.loading=true;const id=CVS.id;cvApi(()=>{CVS.loading=false;if(INSIDE!=='yt'||CVS.id!==id||CVS.yt)return;CVS.ytId=id;
       CVS.yt=new YT.Player('cvFrame',{width:1280,height:550,videoId:id,playerVars:{autoplay:1,playsinline:1,controls:0,rel:0,modestbranding:1,disablekb:1,fs:0,iv_load_policy:3,start:Math.max(0,Math.floor(cvWant()))},
-        events:{onReady:()=>{CVS.ready=true;cvVol();cvSync()},onError:e=>{CVS.err=cvt(12);cvBar()}}})})}}
+        events:{onReady:()=>{CVS.ready=true;cvVol();cvSync()},onError:e=>{const c=+(e&&e.data);CVS.err=c===101||c===150?cvt(12):c===100?cvt(14):cvt(15)+' ('+c+')';cvBar()}}})})}}
   CVS.syncT-=dt;if(CVS.syncT<=0){CVS.syncT=1;cvSync()}
   CVS.r.render(cam);cvHole(true)}
 // the 3D screen becomes a see-through window (alpha 0): the video behind the canvas shows, people in front draw over it
