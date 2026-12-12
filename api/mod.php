@@ -56,6 +56,7 @@ if ($a === 'cinema') {
         elseif (preg_match('~(?:youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/)|youtu\.be/)([A-Za-z0-9_-]{11})~i', $link, $mm)) $id = $mm[1];
         if ($id === '') gn_json(['error' => 'bad_link'], 400);
         $body['id'] = $id;
+    } elseif ($c === 'seek') { $body['pos'] = max(0, min(86400, (float)($b['pos'] ?? 0)));
     } elseif (!in_array($c, ['pause', 'resume', 'stop', 'vol'], true)) gn_json(['error' => 'bad'], 400);
     $r = gn_live('/_acinema', $body);
     if (!$r) gn_json(['error' => 'offline'], 503);

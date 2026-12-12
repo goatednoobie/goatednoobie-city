@@ -415,6 +415,7 @@ function accountLocal(req, res) {
       else if (a === 'pause' && CV.id && !CV.paused) { CV.pos = Math.max(0, (now - CV.st) / 1000); CV.paused = true; }
       else if (a === 'resume' && CV.id && CV.paused) { CV.st = now + 800 - CV.pos * 1000; CV.paused = false; }
       else if (a === 'vol' && CV.id) CV.vol = vol;
+      else if (a === 'seek' && CV.id && Number.isFinite(+b.pos)) { const pos = Math.max(0, Math.min(86400, +b.pos)); if (CV.paused) CV.pos = pos; else CV.st = now + 400 - pos * 1000; }
       else if (a === 'stop') CV = { id: '', st: 0, paused: false, pos: 0, vol: CV.vol, by: '', at: now };
       else return out({ error: 'bad' }, 400);
       broadcast(cvMsg()); out({ ok: true, cv: cvMsg() }); });
