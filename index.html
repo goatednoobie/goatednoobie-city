@@ -4875,7 +4875,7 @@ document.addEventListener('pointerlockchange',()=>{const on=typeof R!=='undefine
 setTimeout(()=>{const m=$('#hudMenu');if(!m||isTouch)return;const mk=(id,fn)=>{const b=document.createElement('button');b.className='tile';b.id=id;b.addEventListener('click',fn);m.appendChild(b)};
   mk('bCamT',()=>{CAMO.toggle=!CAMO.toggle;camoSave();sfx('click')});mk('bCamY',()=>{CAMO.inv=!CAMO.inv;camoSave();sfx('click')});camoLab();setInterval(camoLab,4000)},500);
 // ---- updates: the live server tells open pages when a new build is uploaded; the page reloads itself when the player is free ----
-const BUILD='20261211235206';
+const BUILD='20261212000220';
 function gnBuildCheck(b){if(!b||b===BUILD||BUILD==='dev')return;let tried='';try{tried=sessionStorage.getItem('gnReloadFor')||''}catch(e){}if(tried===b)return;gnCountdown(b)}
 // owner pressed Hard refresh in the mod panel: news.php's 'refresh' id changes, every open page counts down and reloads
 let RF0=null;function rfCheck(id){id=String(id||'');if(RF0===null){RF0=id;return}if(id&&id!==RF0){RF0=id;gnCountdown('r'+id)}}
