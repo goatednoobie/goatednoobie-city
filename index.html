@@ -737,6 +737,11 @@ body.cwon #cv3d .cvwrap,body.cwon #cv3d iframe{pointer-events:auto}
 #cvbar .cvsep{width:1px;height:20px;background:#ffffff33;margin:0 2px}#cvbar .cvseek{width:220px}#cvbar small.cvad{opacity:.75;font-weight:700;max-width:220px;line-height:1.15}
 #cvbar .cvleave{background:#ffffff1f!important;border-radius:999px;padding:5px 12px!important}
 
+
+.recyt{position:fixed;right:14px;bottom:64px;z-index:39;padding:3px 3px 13px;border-radius:10px;background:#140b26cc;border:1.5px solid #b14cff;box-shadow:0 0 18px #b14cff55}
+.recyt-scr{width:200px;height:200px;border-radius:7px;overflow:hidden;background:#050506}.recyt-scr iframe{width:100%;height:100%;border:0;display:block}
+.recyt i{position:absolute;left:0;right:0;bottom:2px;text-align:center;font:800 7px/1 Arial,sans-serif;font-style:normal;letter-spacing:.6px;color:#ffffffc0;pointer-events:none}
+@media (max-width:900px){.recyt{bottom:150px;right:8px;zoom:.75}}
 #rechud{position:fixed;left:50%;top:max(64px,env(safe-area-inset-top));transform:translateX(-50%);z-index:31;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 10px;border-radius:999px;background:#140b26e6;border:2px solid var(--c,#b14cff);box-shadow:0 0 18px color-mix(in srgb,var(--c,#b14cff) 50%,transparent);color:#fff;font-family:Cairo,sans-serif;pointer-events:none}
 #rechud i{font-style:normal;font-size:26px;animation:upSpin 2.2s linear infinite}#rechud small{display:block;font-size:11px;opacity:.7;font-weight:700}#rechud b{display:block;font-size:16px;font-weight:900;max-width:60vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
@@ -981,8 +986,8 @@ function ytLoadApi(){if(YTP||window.__ytl)return;window.__ytl=1;const go=()=>{tr
   if(window.YT&&YT.Player)go();else{window.onYouTubeIframeAPIReady=go;const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=ytFailNow;document.head.appendChild(sc)}
   setTimeout(()=>{if(!ytReady)ytFailNow()},12000)}
 function ytFailNow(){if(ytFail)return;ytFail=true;ytNote=performance.now()+3000;if(TRACKS[trk].yt)setTrack(YTS.length);else musicUI();ytWinUI()}
-function ytWinUI(){const w=$('#ytWin');if(!w)return;const on=!!(TRACKS[trk].yt&&!musicMuted&&AC&&!ytFail&&YTP);w.hidden=!on}
-function ytApply(){const T=TRACKS[trk];ytWinUI();if(!T.yt){if(ytReady)try{YTP.pauseVideo()}catch(e){}return}
+function ytWinUI(){const w=$('#ytWin');if(!w)return;const on=!!(TRACKS[trk].yt&&!musicMuted&&AC&&!ytFail&&YTP&&!window.__recBusy);w.hidden=!on}
+function ytApply(){const T=TRACKS[trk];ytWinUI();if(!T.yt||window.__recBusy){if(ytReady)try{YTP.pauseVideo()}catch(e){}return}
   if(!AC||ytFail)return;if(!YTP){ytLoadApi();return}if(!ytReady)return;
   try{YTP.setVolume(Math.round(100*Math.pow(musicVol/10,1.6)));if(muted)YTP.mute();else YTP.unMute();
     if(musicMuted){YTP.pauseVideo();return}if(ytCur!==T.yt){ytCur=T.yt;YTP.loadVideoById(T.yt)}else YTP.playVideo()}catch(e){}}
@@ -993,7 +998,7 @@ function musicUI(){const nm=$('#mName');if(!nm)return;const vr=$('#mVol');if(vr&
   $('#mMute').innerHTML=musicMuted?'<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
   $('#mMute').setAttribute('aria-label',t(musicMuted?'mus_on':'mus_off'));$('#mPrev').setAttribute('aria-label',t('mus_prev'));$('#mNext').setAttribute('aria-label',t('mus_next'))}
 function setTrack(i){const dir=i<trk?-1:1;trk=(i+TRACKS.length)%TRACKS.length;if(ytFail)for(let k=0;k<TRACKS.length&&TRACKS[trk].yt;k++)trk=(trk+dir+TRACKS.length)%TRACKS.length;step=0;if(!AC)initAudio();if(AC){const n=AC.currentTime;nextT=n+.06;if(!musicMuted){musicG.gain.cancelScheduledValues(n);musicG.gain.setValueAtTime(0,n);musicG.gain.linearRampToValueAtTime(mvol(),n+.5)}}musicSave();musicUI();if(drnG&&AC&&TRACKS[trk].yt)drnG.gain.setTargetAtTime(0,AC.currentTime,.1);ytApply()}
-function setMusicVol(v){musicVol=Math.max(0,Math.min(10,Math.round(v)));if(!AC)initAudio();if(AC&&!musicMuted){const n=AC.currentTime;musicG.gain.cancelScheduledValues(n);musicG.gain.setTargetAtTime(mvol(),n,.04)}volShowT=performance.now()+1400;musicSave();musicUI();ytApply();clearTimeout(window.__mvt);window.__mvt=setTimeout(musicUI,1450)}
+function setMusicVol(v){musicVol=Math.max(0,Math.min(10,Math.round(v)));if(!AC)initAudio();if(window.__recBusy){window.__recVol&&window.__recVol()}else if(AC&&!musicMuted){const n=AC.currentTime;musicG.gain.cancelScheduledValues(n);musicG.gain.setTargetAtTime(mvol(),n,.04)}volShowT=performance.now()+1400;musicSave();musicUI();if(!window.__recBusy)ytApply();clearTimeout(window.__mvt);window.__mvt=setTimeout(musicUI,1450)}
 function setMusicMute(m){musicMuted=m;if(!AC)initAudio();if(AC){const n=AC.currentTime;musicG.gain.cancelScheduledValues(n);musicG.gain.setTargetAtTime(m?0:mvol(),n,.06)}musicSave();musicUI();ytApply()}
 function dum(tm){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(150,tm);o.frequency.exponentialRampToValueAtTime(48,tm+.16);g.gain.setValueAtTime(.8,tm);g.gain.exponentialRampToValueAtTime(.001,tm+.3);o.connect(g);g.connect(musicG);o.start(tm);o.stop(tm+.32)}
 function noiseHit(tm,freq,vol,dur,type){const n=AC.createBufferSource();n.buffer=noiseBuf;const h=AC.createBiquadFilter();h.type=type||'highpass';h.frequency.value=freq;const g=AC.createGain();g.gain.setValueAtTime(vol,tm);g.gain.exponentialRampToValueAtTime(.001,tm+dur);n.connect(h);h.connect(g);g.connect(type==='music'?musicG:sfxG);n.start(tm);n.stop(tm+dur+.02)}
@@ -5258,12 +5263,12 @@ if(location.hash==='#debug'){window.__gnKC=m=>kcRecv(m);window.__gnHD=()=>HDOORS
    Records = the game's own tracks + any listed in studio.json ([{"n":"Name","url":"music/file.mp3"}], same site only). */
 const REC={list:[],hold:null,cur:null,prevTrk:null,audio:null,disc:null,tag:null,deckDisc:null,np:null,json:false};
 const REC_COL=['#ff4f8b','#ffd23f','#25f4ee','#b14cff','#53fc18','#ff9b3d','#7aa7ff','#ff6b6b'];
-function rect(i){return{en:['Pick a record','Take one, carry it to the DJ deck and put it on. Everyone in the studio hears it.','Take','You hold','Put the record on','Take the record off','Take a record from the shelf first','Now playing','Nothing playing','Music is muted: turn it on in the music player','Records'],
-  fr:['Choisis un disque','Prends-en un, porte-le au DJ et pose-le : tout le studio l’entend.','Prendre','Tu tiens','Poser le disque','Retirer le disque','Prends d’abord un disque sur l’étagère','En lecture','Rien en lecture','La musique est coupée : active-la dans le lecteur','Disques'],
-  ar:['ختار ديسك','خود واحد، هزو للديدجي و حطو: كاع اللي فالستوديو غيسمعوه.','خود','هاز','حط الديسك','حيد الديسك','خود ديسك من الخزانة الأول','كيدور دابا','والو كيدور','الموسيقى مسكتة: شعلها فالـ MP3 player','الديسكات']}[lang]?.[i]||''}
+function rect(i){return{en:['Pick a record','Take one, carry it to the DJ deck and put it on. Everyone in the studio hears it.','Take','You hold','Put the record on','Take the record off','Take a record from the shelf first','Now playing','Nothing playing','Music is muted: turn it on in the music player','Records','Tap the screen to hear the record','This YouTube record can’t play here'],
+  fr:['Choisis un disque','Prends-en un, porte-le au DJ et pose-le : tout le studio l’entend.','Prendre','Tu tiens','Poser le disque','Retirer le disque','Prends d’abord un disque sur l’étagère','En lecture','Rien en lecture','La musique est coupée : active-la dans le lecteur','Disques','Touche l’écran pour écouter le disque','Ce disque YouTube ne peut pas être lu ici'],
+  ar:['ختار ديسك','خود واحد، هزو للديدجي و حطو: كاع اللي فالستوديو غيسمعوه.','خود','هاز','حط الديسك','حيد الديسك','خود ديسك من الخزانة الأول','كيدور دابا','والو كيدور','الموسيقى مسكتة: شعلها فالـ MP3 player','الديسكات','كليكي على الشاشة باش تسمع الديسك','هاد الديسك ديال يوتوب ما يقدرش يتشغل هنا']}[lang]?.[i]||''}
 function recList(){const L=TRACKS.filter(t=>!t.yt).map(t=>({id:'s:'+t.n,n:t.n}));if(REC.extra)L.push(...REC.extra);return L.map((r,i)=>({...r,c:REC_COL[i%REC_COL.length]}))}
 async function recLoadJson(){if(REC.json)return;REC.json=true;try{const r=await fetch('studio.json',{cache:'no-store'});if(!r.ok)return;const j=await r.json();
-  REC.extra=(Array.isArray(j)?j:[]).filter(e=>e&&typeof e.n==='string'&&typeof e.url==='string'&&/^\/?music\/[A-Za-z0-9 _\-.()]+\.(mp3|ogg|m4a)$/i.test(e.url)).slice(0,40).map(e=>({id:'u:'+e.url,n:e.n.slice(0,80),url:e.url}))}catch(e){}}
+  REC.extra=(Array.isArray(j)?j:[]).filter(e=>e&&typeof e.n==='string'&&(typeof e.url==='string'&&/^\/?music\/[A-Za-z0-9 _\-.()]+\.(mp3|ogg|m4a)$/i.test(e.url)||typeof e.yt==='string'&&/^[A-Za-z0-9_-]{11}$/.test(e.yt))).slice(0,40).map(e=>e.yt?{id:'y:'+e.yt,n:e.n.slice(0,80),yt:e.yt}:{id:'u:'+e.url,n:e.n.slice(0,80),url:e.url})}catch(e){}}
 function vinylMesh(col,r){const g=new THREE.Group();const d=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.02,40),toon(new THREE.MeshLambertMaterial({color:'#0c0c10'}),{key:'vin'}));g.add(d);
   const lb=new THREE.Mesh(new THREE.CylinderGeometry(r*.34,r*.34,.024,24),new THREE.MeshBasicMaterial({color:col}));g.add(lb);
   for(const k of[.55,.72,.88]){const ring=new THREE.Mesh(new THREE.TorusGeometry(r*k,.004,4,40),new THREE.MeshBasicMaterial({color:'#2a2a33'}));ring.rotation.x=Math.PI/2;ring.position.y=.012;g.add(ring)}return g}
@@ -5276,12 +5281,26 @@ function recHud(){let el=$('#rechud');if(!REC.hold){if(el)el.hidden=true;return}
 function recPrompt(id){const k=isTouch?'':'E · ';if(id==='crate')return k+rect(0);if(REC.hold)return k+rect(4)+' · '+REC.hold.n;if(REC.cur&&REC.cur.id)return k+rect(5);return rect(6)}
 function recDeck(){if(REC.hold){const r=REC.hold;recDrop();recSend(r);return}if(REC.cur&&REC.cur.id){const r=recList().find(x=>x.id===REC.cur.id)||{id:REC.cur.id,n:REC.cur.n,c:'#b14cff'};recSend(null);recHold(r);return}toast(rect(6))}
 function recSend(r){if(MP.on&&MP.ws&&MP.ws.readyState===1)MP.ws.send(JSON.stringify({t:'vy',id:r?r.id:'',n:r?r.n:''}));recSet({id:r?r.id:'',n:r?r.n:'',by:ME&&ME.name||''})}   // the server echoes it to everyone in the studio
-function recSet(m){const id=typeof m.id==='string'?m.id.slice(0,160):'',was=REC.cur&&REC.cur.id;REC.cur=id?{id,n:String(m.n||'').slice(0,80),by:String(m.by||'').slice(0,24)}:null;if(was!==id)recPlay();recNP()}
+function recSet(m){const id=typeof m.id==='string'?m.id.slice(0,160):'',was=REC.cur&&REC.cur.id;REC.cur=id?{id,n:String(m.n||'').slice(0,80),by:String(m.by||'').slice(0,24),el:Math.max(0,+m.el||0),rt:performance.now()}:null;if(was!==id)recPlay();recNP()}
+function recMusicOff(){if(REC.prevTrk==null)REC.prevTrk=trk;if(musicG)musicG.gain.value=0;window.__recBusy=true;if(TRACKS[trk]&&TRACKS[trk].yt&&ytReady)try{YTP.pauseVideo()}catch(e){}ytWinUI()}
+function recYtStop(){const w=$('#recYt');if(w)w.hidden=true;if(REC.yp&&REC.ypReady)try{REC.yp.stopVideo()}catch(e){}REC.ypWant=null}
+window.__recVol=()=>{recYtVol();if(REC.audio)REC.audio.volume=muted?0:Math.min(1,mvol()*2.4)};
+function recYtVol(){if(!REC.yp||!REC.ypReady)return;try{REC.yp.setVolume(Math.round(100*Math.pow(musicVol/10,1.6)));if(muted)REC.yp.mute();else REC.yp.unMute()}catch(e){}}
+// a YouTube record: played with the official YouTube player in a small window while you're in the studio
+function recYt(vid,cur){let w=$('#recYt');if(!w){w=document.createElement('div');w.id='recYt';w.className='recyt';w.innerHTML='<div class="recyt-scr"><div id="recYtFrame"></div></div><i>💿 GN RECORDS · YouTube</i>';document.body.appendChild(w)}w.hidden=false;
+  const at=()=>Math.max(0,(cur.el+performance.now()-cur.rt)/1000);REC.ypWant=vid;
+  const play=()=>{if(REC.ypWant!==vid)return;try{REC.yp.loadVideoById({videoId:vid,startSeconds:at()});recYtVol()}catch(e){}
+    setTimeout(()=>{if(REC.ypWant!==vid||!REC.yp)return;let st=-1;try{st=REC.yp.getPlayerState()}catch(e){}if(st!==1&&st!==3){toast(rect(11));addEventListener('pointerdown',()=>{if(REC.ypWant===vid)try{REC.yp.playVideo()}catch(e){}},{once:true,capture:true})}},3500)};
+  if(REC.yp){if(REC.ypReady)play();else REC.ypQ=play;return}
+  cvApi(()=>{try{REC.yp=new YT.Player('recYtFrame',{width:'100%',height:'100%',videoId:vid,playerVars:{playsinline:1,rel:0,modestbranding:1,controls:1},
+    events:{onReady:()=>{REC.ypReady=true;const q=REC.ypQ||play;REC.ypQ=null;q()},onStateChange:e=>{if(e.data===0&&REC.ypWant)try{REC.yp.seekTo(0,true);REC.yp.playVideo()}catch(x){}},onError:()=>{toast(rect(12))}}})}catch(e){toast(rect(12))}})}
 function recPlay(){if(REC.audio){try{REC.audio.pause()}catch(e){}REC.audio=null}
-  if(INSIDE!=='studio'||!REC.cur){if(REC.prevTrk!=null){const p=REC.prevTrk;REC.prevTrk=null;if(musicG&&musicMuted===false)musicG.gain.value=mvol();setTrack(p)}if(REC.deckDisc)REC.deckDisc.visible=false;return}
+  const yt=INSIDE==='studio'&&REC.cur&&REC.cur.id.startsWith('y:');if(!yt)recYtStop();
+  if(INSIDE!=='studio'||!REC.cur){window.__recBusy=false;if(REC.prevTrk!=null){const p=REC.prevTrk;REC.prevTrk=null;if(musicG&&musicMuted===false)musicG.gain.value=mvol();setTrack(p)}if(REC.deckDisc)REC.deckDisc.visible=false;ytWinUI();return}
   const id=REC.cur.id;if(REC.deckDisc){REC.deckDisc.visible=true;const r=recList().find(x=>x.id===id);REC.deckDisc.children[1].material.color.set(r?r.c:'#b14cff')}
-  if(id.startsWith('s:')){const i=TRACKS.findIndex(t=>!t.yt&&t.n===id.slice(2));if(i<0)return;if(REC.prevTrk==null)REC.prevTrk=trk;if(musicG&&!musicMuted)musicG.gain.value=mvol();setTrack(i);if(musicMuted)toast(rect(9))}
-  else if(id.startsWith('u:')){if(REC.prevTrk==null)REC.prevTrk=trk;if(musicG)musicG.gain.value=0;const a=new Audio(id.slice(2));a.loop=true;a.volume=Math.min(1,mvol()*2.4);if(muted)a.volume=0;a.play().catch(()=>{});REC.audio=a}}
+  if(id.startsWith('s:')){const i=TRACKS.findIndex(t=>!t.yt&&t.n===id.slice(2));if(i<0)return;if(REC.prevTrk==null)REC.prevTrk=trk;window.__recBusy=false;if(musicG&&!musicMuted)musicG.gain.value=mvol();setTrack(i);if(musicMuted)toast(rect(9))}
+  else if(id.startsWith('u:')){recMusicOff();const a=new Audio(id.slice(2)),cur=REC.cur;a.loop=true;a.addEventListener('loadedmetadata',()=>{const d=a.duration;if(d>0&&isFinite(d))a.currentTime=((cur.el+performance.now()-cur.rt)/1000)%d},{once:true});a.volume=Math.min(1,mvol()*2.4);if(muted)a.volume=0;a.play().catch(()=>{toast(rect(11));addEventListener('pointerdown',()=>{if(REC.audio===a)a.play().catch(()=>{})},{once:true,capture:true})});REC.audio=a}
+  else if(id.startsWith('y:')){recMusicOff();recYt(id.slice(2),REC.cur)}}
 function recNP(){const T=REC.np;if(!T)return;const g=T.userData.g,W=768,H=192;g.clearRect(0,0,W,H);g.fillStyle='#120a22';rrect(g,6,6,W-12,H-12,34);g.fill();g.strokeStyle='#25f4ee';g.lineWidth=6;rrect(g,8,8,W-16,H-16,32);g.stroke();
   g.textAlign='center';g.textBaseline='middle';g.fillStyle='#25f4ee';g.font='800 30px Cairo, sans-serif';g.fillText(REC.cur?'▶  '+rect(7).toUpperCase():rect(8),W/2,50,W-60);g.fillStyle='#fff';g.font='44px Lalezar, Cairo, sans-serif';g.fillText(REC.cur?'💿 '+REC.cur.n:'💿 · · ·',W/2,118,W-60);
   if(REC.cur&&REC.cur.by){g.fillStyle='#ffffff99';g.font='700 22px Cairo, sans-serif';g.fillText(REC.cur.by,W/2,160,W-60)}T.needsUpdate=true}

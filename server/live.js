@@ -77,7 +77,7 @@ server.on('upgrade', (req, sock, head) => {
         if (c.voice) observe(c, x, z, v, Date.now());
       } else if (m.t === 'vy') {   // a record put on / taken off the deck in the studio
       const now = Date.now(); if (c.bld !== 'studio' || now - (c.vyAt || 0) < 1200) return; c.vyAt = now;
-      const id = typeof m.id === 'string' && /^(s:[^<>]{1,80}|u:\/?music\/[A-Za-z0-9 _\-.()]{1,80})$/.test(m.id) ? m.id : '';
+      const id = typeof m.id === 'string' && /^(s:[^<>]{1,80}|u:\/?music\/[A-Za-z0-9 _\-.()]{1,80}|y:[A-Za-z0-9_-]{11})$/.test(m.id) ? m.id : '';
       VY = { id, n: id ? String(m.n || '').replace(/[<>]/g, '').slice(0, 80) : '', by: id ? String(c.name || '').slice(0, 24) : '', at: now }; vyTo(); return;
       } else if (m.t === 'em') {
         // emote: an index into the emote list (-1 = stop); at most ~3 a second per visitor
@@ -223,7 +223,7 @@ let CV = { id: '', st: 0, paused: false, pos: 0, vol: 70, by: '', at: 0 };
 // it goes only to visitors inside that building, and the last 30 are sent to anyone who walks in
 // GN Records studio: the record on the DJ deck, heard by everyone inside the studio
 let VY = { id: '', n: '', by: '', at: 0 };
-function vyTo(c) { const s = JSON.stringify({ t: 'vy', ...VY }); if (c) { if (c.ws.readyState === 1) c.ws.send(s); return; } for (const o of clients.values()) if (o.bld === 'studio' && o.ws.readyState === 1) o.ws.send(s); }
+function vyTo(c) { const s = JSON.stringify({ t: 'vy', ...VY, el: VY.id ? Date.now() - VY.at : 0 }); /* el: how far into the record it is */ if (c) { if (c.ws.readyState === 1) c.ws.send(s); return; } for (const o of clients.values()) if (o.bld === 'studio' && o.ws.readyState === 1) o.ws.send(s); }
 const chatLog = [];
 function chatToRoom(list, c) { const s = JSON.stringify({ t: 'kc', l: list, all: !!c }); if (c) { if (c.ws.readyState === 1) c.ws.send(s); return; } for (const o of clients.values()) if (o.bld === 'live' && o.ws.readyState === 1 && o.ws.bufferedAmount < 256 * 1024) o.ws.send(s); }
 function cvMsg() { return { t: 'cv', id: CV.id, st: CV.st, paused: CV.paused, pos: CV.pos, vol: CV.vol, by: CV.by, ts: Date.now() }; }
