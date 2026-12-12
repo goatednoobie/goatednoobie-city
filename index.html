@@ -118,7 +118,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--saffron);outline-of
 .card h2{font:400 clamp(32px,6vw,44px)/1.05 Lalezar,Cairo,sans-serif;margin:4px 0 8px;text-wrap:balance}
 .card p{margin:0 0 16px;color:var(--mute)}
 .row{display:flex;gap:10px;flex-wrap:wrap}
-#bVoice.talk{background:#ff3b3b;box-shadow:0 0 0 4px #ff3b3b55}#bVoice.off{opacity:.6}#tTalk.talk{background:#ff3b3b}
+#bVoice.talk{background:#ff3b3b;box-shadow:0 0 0 4px #ff3b3b55}#bVoice.off{opacity:.6}#tTalk.talk{background:#ff3b3b}#tTalk,#tbtns button{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #fbhud{position:absolute;top:118px;left:50%;transform:translateX(-50%);background:var(--glass);backdrop-filter:blur(6px);border-radius:16px;padding:6px 20px;text-align:center;pointer-events:none;font:400 26px/1.1 Lalezar,Cairo,sans-serif;white-space:nowrap}#fbhud span{margin:0 10px;color:#fff}#fbhud small{display:block;font:700 13px Cairo,system-ui,sans-serif;color:var(--mute)}
 .vcv input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;margin:8px 0 2px;border-radius:99px;background:linear-gradient(90deg,#53fc18,#25f4ee var(--p,50%),#ffffff22 var(--p,50%));outline:none;cursor:pointer}
 .vcv input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #53fc18;box-shadow:0 0 10px #53fc1888;transition:transform .12s}
@@ -658,6 +658,13 @@ body.camlock #stage canvas{cursor:none}
 #gnupd.on{opacity:1;transform:translate(-50%,0)}#gnupd i{font-style:normal;font-size:30px;animation:upSpin 1.6s linear infinite}@keyframes upSpin{to{transform:rotate(360deg)}}
 #gnupd b{display:block;font:20px/1.1 Lalezar,Cairo,sans-serif;color:#9fe8ff}#gnupd small{display:block;font-weight:800;font-size:13px;color:#ffffffc8}
 #gnupd em{font-style:normal;min-width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#25b8ee;color:#0b1430;font:900 26px Cairo,sans-serif;animation:upTick 1s ease-out infinite}@keyframes upTick{0%{transform:scale(1.25)}100%{transform:scale(1)}}
+
+/* phones: the whole interface at 0.6 (the move stick keeps its size so it stays easy to use) */
+@media (pointer:coarse) and (max-height:540px),(hover:none) and (max-height:540px){
+  .tl,.tr,#tbtns,#prompt,#toast,#gnnews,#gnupd,#vtalk,#fbhud,#racehud,#pcard,.ov,#gp,#lk,#emw{zoom:.6}
+  .ytwin{display:none!important}
+}
+}
 </style>
 </head>
 <body>
@@ -863,7 +870,7 @@ const LOFI=[[50,53,57,60,64],[43,53,59,64],[48,52,55,59,62],[45,55,60,64]],DRIVE
   CHAABI=[74,null,72,70,null,69,70,null,69,67,null,66,67,null,66,63,null,62,66,67,69,70,69,null],PENTA=[62,65,67,69,72,74,77];
  const YTS=[['kSXt_zQn9Yc',"l'Morphine - Sucré Salé"],['pJ5Wuh2CTOE',"l'Morphine - Rooftop"],['2C9BEfwU60E',"l'Morphine - Gourou"],['C4DdWaDM0VY','Draganov - Wili'],['IpPPzkFYBaw','Draganov - Maak'],['IABtAdP1Qp8','ElGrandeToto - Diplomatico']];
 const TRACKS=[
- ...YTS.map(([id,n])=>({n,yt:id})),
+ ...(isTouch?[]:YTS.map(([id,n])=>({n,yt:id}))),
  {n:'Medina Chill',d:.3125,len:32,step(s,tm){if(s===0)setDrone([73.42,110,146.83],.06,tm);const p=s%8;if(p===0||p===4)dum(tm);if(p===2||p===3||p===6)tek(tm);
    if(s%2===0&&Math.random()<.6){mel=Math.max(0,Math.min(7,mel+[-2,-1,-1,1,1,2][Math.floor(Math.random()*6)]));pluck(SCALE[mel]*(Math.random()<.25?.5:1),tm)}}},
  {n:'Lo-fi Tagine',d:.375,len:32,swing:.07,step(s,tm){const p=s%8,c=LOFI[Math.floor(s/8)%4];
@@ -2016,7 +2023,7 @@ function bindInput(){
   $('#tJump').addEventListener('pointerdown',e=>{e.preventDefault();doJump()});
   $('#tEmote').addEventListener('click',e=>{e.preventDefault();EM.open?emClose():emOpen()});
   $('#tBoost').addEventListener('pointerdown',e=>{e.preventDefault();boostBtn=true});['pointerup','pointercancel','pointerleave'].forEach(n=>$('#tBoost').addEventListener(n,()=>{boostBtn=false}));
-  $('#tRide').addEventListener('click',rideToggle);$('#tKick').addEventListener('click',()=>fbKick(.65));$('#bVoice').addEventListener('click',()=>openPanel('voice'));$('#bMod').addEventListener('click',()=>openPanel('mod'));{const tt=$('#tTalk');tt.addEventListener('pointerdown',e=>{e.preventDefault();vcDown()});['pointerup','pointercancel','pointerleave'].forEach(ev=>tt.addEventListener(ev,vcUp))}$('#tOpen').addEventListener('click',interact);
+  $('#tRide').addEventListener('click',rideToggle);$('#tKick').addEventListener('click',()=>fbKick(.65));$('#bVoice').addEventListener('click',()=>openPanel('voice'));$('#bMod').addEventListener('click',()=>openPanel('mod'));{const tt=$('#tTalk');tt.addEventListener('pointerdown',e=>{e.preventDefault();try{tt.setPointerCapture(e.pointerId)}catch(_){}vcDown()});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>tt.addEventListener(ev,vcUp));tt.addEventListener('contextmenu',e=>e.preventDefault())}$('#tOpen').addEventListener('click',interact);
   $('#bMap').addEventListener('click',()=>toggleMap(true));$('#bMenu').addEventListener('click',e=>{e.stopPropagation();const tr=$('.tr');tr.classList.toggle('open');$('#bMenu').setAttribute('aria-expanded',tr.classList.contains('open'));sfx('click')});addEventListener('pointerdown',e=>{const tr=$('.tr');if(tr.classList.contains('open')&&!tr.contains(e.target)){tr.classList.remove('open');$('#bMenu').setAttribute('aria-expanded','false')}});$('#mini').addEventListener('click',()=>toggleMap(true));$('#mapX').addEventListener('click',()=>toggleMap(false));
   $('#mapov').addEventListener('click',e=>{if(e.target.id==='mapov')toggleMap(false)});
   $('#bAch').addEventListener('click',()=>toggleAch(true));$('#bBoard').addEventListener('click',()=>openPanel('race'));$('#bJoin').addEventListener('click',()=>openPanel(ME?'profile':'join'));$('#achX').addEventListener('click',()=>toggleAch(false));$('#achov').addEventListener('click',e=>{if(e.target.id==='achov')toggleAch(false)});
