@@ -2481,10 +2481,10 @@ function updateRace(dt){const v=player.vehicle,hud=$('#racehud');
     if(td>TW/2+2.6){RACE.off+=dt;if(RACE.off>1.2&&RACE.valid){RACE.valid=false;raceMsg(t('trackLimits'));sfx('bad')}}}
   RACE.prev=sec;RACE.msgT-=dt;
   $('#rhTime').textContent=RACE.on?fmtT((time-RACE.t0)*1000):'0:00.00';
-  $('#rhSub').textContent=t('best')+' '+fmtT(RACE.best)+(RACE.on?' · '+t('sector')+' '+Math.min(4,RACE.exp)+'/4':'');
+  $('#rhSub').textContent=(lang==='ar'?'الأخير':lang==='fr'?'Dernier':'Last')+' '+fmtT(RACE.last)+(RACE.on?' · '+t('sector')+' '+Math.min(4,RACE.exp)+'/4':'');
   $('#rhMsg').textContent=RACE.msgT>0?RACE.msg:(RACE.on?'':t('startHint'));$('#rhTime').style.color=RACE.on&&!RACE.valid?'#ff8a8a':'#fff'}
 function finishLap(ms){ms=Math.round(ms);unlock('lap');if(ms<7000)return;gpEvent('lap',{ms});const pb=!RACE.best||ms<RACE.best;
-  raceMsg((pb?t('pb')+' ':'')+fmtT(ms));if(pb){RACE.best=ms;try{localStorage.setItem('gn-best-lap',ms)}catch(e){}sfx('fanfare');burst(innerWidth/2,90,80,['#ff3b3b','#f5b52e','#fff','#3fe0a0']);submitLap(ms);refreshBoard3D()}else sfx('collect')}
+  RACE.last=ms;raceMsg((pb?t('pb')+' ':'')+fmtT(ms));if(pb){RACE.best=ms;try{localStorage.setItem('gn-best-lap',ms)}catch(e){}sfx('fanfare');burst(innerWidth/2,90,80,['#ff3b3b','#f5b52e','#fff','#3fe0a0']);submitLap(ms);refreshBoard3D()}else sfx('collect')}
 /* shared leaderboard (claude.ai db capability) */
 let DB=null,USERC=null,myId=null,canWrite=null,board=[],boardState='loading',myDoc=null,saving=false;
 function cleanName(n){return String(n||'').replace(/[\u0000-\u001f\u007f<>]/g,'').trim().slice(0,16)}
