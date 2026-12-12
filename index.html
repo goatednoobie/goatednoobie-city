@@ -709,6 +709,12 @@ body.gmapon .tl,body.gmapon .tr,body.gmapon #tbtns,body.gmapon #joy,body.gmapon 
 @keyframes kbBlink{50%{opacity:.55}}
 .kb-foot{display:flex;justify-content:flex-end;margin-top:10px}.kb-reset{border:1.5px solid #ffffff33;background:transparent;color:inherit;padding:7px 14px;border-radius:12px;font:800 13px Cairo,sans-serif;cursor:pointer}
 @media (max-width:700px){.kb-list{grid-template-columns:1fr}}
+
+#bKeys::before{content:'⚙️'}
+.set-tabs{display:flex;gap:6px;margin:4px 0 10px;padding:4px;border-radius:14px;background:#ffffff0d;width:max-content}
+.set-tabs button{border:0;border-radius:11px;padding:7px 16px;background:transparent;color:inherit;font:800 14px Cairo,sans-serif;cursor:pointer;opacity:.7}
+.set-tabs button.on{background:var(--accent,#ffc21a);color:#1b1030;opacity:1}
+.gx-list{display:grid;gap:8px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -729,7 +735,7 @@ body.gmapon .tl,body.gmapon .tr,body.gmapon #tbtns,body.gmapon #joy,body.gmapon 
       <button class="hb gpbtn" id="bGP" title="GNPASS"><i><span class="gnc"></span></i><b id="gpCoins">GNPASS</b></button><button class="hb" id="bCar" hidden title="G">🏎️</button><span class="hb live" id="bLive" hidden title="Live visitors"><i></i><b id="liveN">1</b></span><button class="hb ico" id="bVoice" hidden title="Voice chat"><i>🎧</i></button><button class="hb ico" id="bMod" hidden title="Moderation"><i>🛡️</i></button><button class="hb join" id="bJoin"><img id="joinAv" alt="" referrerpolicy="no-referrer" hidden><span id="joinTx">Join</span></button><button class="hb ico" id="bMenu" aria-expanded="false" aria-label="Settings"><span class="burger"><i></i><i></i><i></i></span></button>
     </div>
     <div class="hudmenu" id="hudMenu">
-      <button class="tile" id="bTime"></button><button class="tile" id="bAch" data-i="ach"></button><button class="tile" id="bQual"></button><button class="tile" id="bSound"></button><button class="tile" id="bLang"></button><button class="tile" id="bStuck" data-i="stuck"></button><button class="tile" id="bStick" hidden></button><button class="tile" id="bVR" hidden>VR</button><button class="tile" id="bHelp" aria-label="Controls">Controls</button>
+      <button class="tile" id="bTime"></button><button class="tile" id="bAch" data-i="ach"></button><button class="tile" id="bQual" hidden></button><button class="tile" id="bSound"></button><button class="tile" id="bLang"></button><button class="tile" id="bStuck" data-i="stuck"></button><button class="tile" id="bStick" hidden></button><button class="tile" id="bVR" hidden>VR</button><button class="tile" id="bHelp" aria-label="Controls">Controls</button>
     </div>
     <button id="bMap" data-i="map" hidden></button><button id="bBoard" data-i="lbBtn" hidden></button>
   </div>
@@ -844,6 +850,10 @@ const isTouch=matchMedia('(pointer:coarse)').matches;
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let ready=false,started=false,introDone=false,muted=false,panelOpen=null,gameOpen=false,G=null,mapOpen=false,achOpen=false,showHint=true;
 let quality=isTouch?0:1;try{const q=localStorage.getItem('gn-q');if(q==='0'||q==='1')quality=+q}catch(e){}
+// graphics settings (☰ → Settings → Graphics)
+const GX={blur:1,glow:1,shadow:1,res:1};try{const o=JSON.parse(localStorage.getItem('gn-gfx')||'{}');for(const k of['blur','glow','shadow'])if(o[k]===0||o[k]===1)GX[k]=o[k];if([.7,.85,1].includes(o.res))GX.res=o.res}catch(e){}
+function gxSave(){try{localStorage.setItem('gn-gfx',JSON.stringify(GX))}catch(e){}gxApply()}
+function gxApply(){if(!R)return;if(bloomPass)bloomPass.enabled=!!GX.glow;if(sun)sun.castShadow=!!GX.shadow;onResize()}
 const TIMES=['auto','day','dusk','night','dawn'],TIMEP={day:.07,dusk:.25,night:.47,dawn:.8};let timeMode='auto';
 const achState={};try{Object.assign(achState,JSON.parse(localStorage.getItem('gn-ach')||'{}'))}catch(e){}
 let SRV=false,ME=null,PROV=[],progT=0,authApplying=false;
@@ -1140,7 +1150,7 @@ const TiltShader={uniforms:{tDiffuse:{value:null},uRes:{value:new THREE.Vector2(
 // dynamic resolution: drops the render scale when frames get slow and brings it back when they recover
 const DYN={s:1,ema:1/60,slow:0,fast:0};let fxaaPass=null;
 function fxaaSet(){if(!fxaaPass)return;const pr=R.getPixelRatio();fxaaPass.enabled=!quality||DYN.s<1;fxaaPass.material.uniforms.resolution.value.set(1/(innerWidth*pr),1/(innerHeight*pr))}
-function pixelRatio(){return Math.min(devicePixelRatio||1,quality?1.75:1.25)*DYN.s}
+function pixelRatio(){return Math.min(devicePixelRatio||1,quality?1.75:1.25)*DYN.s*GX.res}
 function dynRes(raw){if(raw>.25)return;DYN.ema+=(raw-DYN.ema)*.05;const before=DYN.s;
   if(DYN.ema>1/42){DYN.slow+=raw;DYN.fast=0;if(DYN.slow>1.5&&DYN.s>.55){DYN.s=Math.max(.8,DYN.s-.1);DYN.slow=0}}
   else if(DYN.ema<1/56){DYN.fast+=raw;DYN.slow=0;if(DYN.fast>5&&DYN.s<1){DYN.s=Math.min(1,DYN.s+.1);DYN.fast=0}}else{DYN.slow=DYN.fast=0}
@@ -1154,7 +1164,7 @@ function setupRenderer(){
     vertexShader:'void main(){gl_Position=vec4(position.xy,.9999,1.);}',
     fragmentShader:'uniform vec3 uFogA;uniform vec3 uFogB;uniform vec2 uRes;void main(){vec2 u=gl_FragCoord.xy/uRes;gl_FragColor=vec4(mix(uFogA,uFogB,smoothstep(.05,1.,length((u-vec2(.5,.95))*vec2(uRes.x/uRes.y,1.))*.85)),1.);}'}));
   bg.frustumCulled=false;bg.renderOrder=-999;bg.userData.keep=true;scene.add(bg);
-  sun=new THREE.DirectionalLight(0xffffff,Math.PI);sun.castShadow=true;sun.shadow.mapSize.set(quality?2048:1024,quality?2048:1024);
+  sun=new THREE.DirectionalLight(0xffffff,Math.PI);sun.castShadow=!!GX.shadow;sun.shadow.mapSize.set(quality?2048:1024,quality?2048:1024);
   const sc=sun.shadow.camera;sc.left=sc.bottom=-28;sc.right=sc.top=28;sc.near=1;sc.far=110;sun.shadow.bias=-.0006;sun.shadow.normalBias=.04;scene.add(sun,sun.target);
   const rt=new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,samples:quality?4:0});
   composer=new EffectComposer(R,rt);composer.addPass(new RenderPass(scene,cam));
@@ -1164,7 +1174,7 @@ function setupRenderer(){
   onResize();addEventListener('resize',onResize);
 }
 function onResize(){const w=innerWidth,h=innerHeight;cam.aspect=w/h;cam.updateProjectionMatrix();R.setPixelRatio(pixelRatio());R.setSize(w,h);composer.setPixelRatio(pixelRatio());composer.setSize(w,h);fxaaSet();
-  const v=new THREE.Vector2();R.getDrawingBufferSize(v);U.uRes.value.copy(v);TiltShader.uniforms&&tiltPass.uniforms.uRes.value.copy(v);tiltPass.enabled=!!quality}
+  const v=new THREE.Vector2();R.getDrawingBufferSize(v);U.uRes.value.copy(v);TiltShader.uniforms&&tiltPass.uniforms.uRes.value.copy(v);tiltPass.enabled=!!quality&&!!GX.blur}
 
 /* ================= textures ================= */
 let dataTex,dataImg,tracks;
@@ -2100,7 +2110,9 @@ function bindInput(){
   $('#bAch').addEventListener('click',()=>toggleAch(true));$('#bBoard').addEventListener('click',()=>openPanel('race'));$('#bJoin').addEventListener('click',()=>openPanel(ME?'profile':'join'));$('#achX').addEventListener('click',()=>toggleAch(false));$('#achov').addEventListener('click',e=>{if(e.target.id==='achov')toggleAch(false)});
   $('#bStuck').addEventListener('click',()=>{respawn(true);resetProps()});
   $('#bTime').addEventListener('click',()=>{timeMode=TIMES[(TIMES.indexOf(timeMode)+1)%TIMES.length];if(timeMode!=='auto')dayP=TIMEP[timeMode];applyLang()});
-  $('#bQual').addEventListener('click',()=>{quality=quality?0:1;try{localStorage.setItem('gn-q',quality)}catch(e){}sun.shadow.mapSize.set(quality?2048:1024,quality?2048:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}buildGrass();onResize();applyLang()});
+  $('#bQual').addEventListener('click',()=>{setQuality(quality?0:1)});
+  function setQuality(v){quality=v;try{localStorage.setItem('gn-q',quality)}catch(e){}sun.shadow.mapSize.set(quality?2048:1024,quality?2048:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}buildGrass();onResize();applyLang()}
+  window.setQualityGN=setQuality;
 }
 function inputVec(){let x=((keys[KB.right]||keys.ArrowRight)?1:0)-((keys[KB.left]||keys.ArrowLeft)?1:0)+joy.x,y=((keys[KB.fwd]||keys.ArrowUp)?1:0)-((keys[KB.back]||keys.ArrowDown)?1:0)+joy.y;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}return {x,y,l:Math.min(1,l)}}
 function screenToWorld(x,y){const th=camFx.theta;return {x:-Math.sin(th)*y+Math.cos(th)*x,z:-Math.cos(th)*y-Math.sin(th)*x}}
@@ -5019,9 +5031,8 @@ function camoLab(){const T={en:['Camera: hold','Camera: toggle','Invert Y: off',
   const a=$('#bCamT'),b=$('#bCamY');if(a)a.textContent=T[CAMO.toggle?1:0];if(b)b.textContent=T[CAMO.inv?3:2]}
 addEventListener('mousemove',e=>{if(typeof R==='undefined'||!R||document.pointerLockElement!==R.domElement)return;camFx.theta-=e.movementX*.0045;camFx.phi=Math.max(Math.PI*.1,Math.min(Math.PI*.45,camFx.phi+e.movementY*.003*(CAMO.inv?-1:1)))});
 document.addEventListener('pointerlockchange',()=>{const on=typeof R!=='undefined'&&R&&document.pointerLockElement===R.domElement;document.body.classList.toggle('camlock',on);if(on&&CAMO.toggle)toast(lang==='ar'?'🎥 الكاميرا حرة · عاود برك ولا Esc':lang==='fr'?'🎥 Caméra libre · réappuie ou Échap':'🎥 Free camera · press again or Esc','',2200)});
-setTimeout(()=>{const m=$('#hudMenu');if(!m||isTouch)return;const mk=(id,fn)=>{const b=document.createElement('button');b.className='tile';b.id=id;b.addEventListener('click',fn);m.appendChild(b)};
-  mk('bKeys',()=>{$('.tr')&&$('.tr').classList.remove('open');openPanel('keys')});$('#bKeys').textContent=lang==='ar'?'⌨️ الأزرار':lang==='fr'?'⌨️ Contrôles':'⌨️ Controls';
-  mk('bCamT',()=>{CAMO.toggle=!CAMO.toggle;camoSave();sfx('click')});mk('bCamY',()=>{CAMO.inv=!CAMO.inv;camoSave();sfx('click')});camoLab();setInterval(camoLab,4000)},500);
+setTimeout(()=>{const m=$('#hudMenu');if(!m)return;const b=document.createElement('button');b.className='tile';b.id='bKeys';b.addEventListener('click',()=>{$('.tr')&&$('.tr').classList.remove('open');SET.tab=isTouch?'gfx':SET.tab;openPanel('keys')});m.insertBefore(b,$('#bSound'));
+  const lab=()=>{b.textContent=lang==='ar'?'الإعدادات':lang==='fr'?'Réglages':'Settings'};lab();setInterval(lab,4000)},500);
 
 /* ---------- ☰ → Controls: rebind every key, camera hold / toggle, invert Y ---------- */
 const KBB={act:null};
@@ -5030,8 +5041,19 @@ function kbT(i){return{en:['Settings','Controls','Click a key, then press the ne
   fr:['Réglages','Contrôles','Clique une touche, puis appuie sur la nouvelle. Les flèches bougent aussi.','Appuie sur une touche…','Caméra','Maintenir','Bascule','Inverser Y','Non','Oui','Par défaut','Maintenir : la caméra tourne tant que tu tiens le bouton. Bascule : un appui pour tourner librement, un autre pour arrêter.','Cette touche sert à un emote','Cette touche ne peut pas servir','Touche du clavier ou molette / bouton latéral'],
   ar:['الإعدادات','الأزرار','كليكي على زر، و من بعد ورك على الجديد. الفليشات ديما كيحركو.','ورك على شي زر…','الكاميرا','شد','ضغطة وحدة','قلب Y','لا','آه','رجع الأصل','شد: الكاميرا كتدور ملي شاد الزر. ضغطة وحدة: ورك مرة باش تدور بحرية و مرة باش توقف.','هاد الزر مستعمل فإيموت','هاد الزر ما يمكنش','زر الكلافيي ولا الروضة / زر الجنب']}[lang]?.[i]??''}
 function kbGet(a){return a==='ptt'?VC.key:KB[a]}
-function renderKeys(){const card=$('#card'),li=lang==='fr'?2:lang==='ar'?3:1;
-  card.innerHTML=`<button class="x" id="pX" aria-label="${esc(t('close'))}">×</button><p class="kick">⚙️ ${esc(kbT(0))}</p><h2>⌨️ ${esc(kbT(1))}</h2>
+const SET={tab:'ctl'};
+function gxT(i){return{en:['Graphics','Quality','Low','High','Resolution','Blur (depth effect)','Glow','Shadows','Off','On','Lower settings run smoother on older computers and phones.'],fr:['Graphismes','Qualité','Basse','Haute','Résolution','Flou (profondeur)','Lueur','Ombres','Non','Oui','Des réglages plus bas tournent mieux sur les vieux ordis et téléphones.'],ar:['الكرافيك','الجودة','ناقصة','عالية','الريزولوسيون','البلور (العمق)','الضو','الظلال','لا','آه','الإعدادات الناقصة كيمشيو مزيان فالبيسيات و التيليفونات القدام.']}[lang]?.[i]??''}
+function renderGfx(){const seg=(k,opts)=>`<div class="kb-seg">${opts.map(([v,l])=>`<button data-gx="${k}" data-v="${v}" class="${(k==='q'?quality:GX[k])==v?'on':''}">${esc(l)}</button>`).join('')}</div>`;
+  return`<p class="kb-note">${esc(gxT(10))}</p><div class="gx-list">
+  <div class="kb-row"><span>✨ ${esc(gxT(1))}</span>${seg('q',[[0,gxT(2)],[1,gxT(3)]])}</div>
+  <div class="kb-row"><span>🖥️ ${esc(gxT(4))}</span>${seg('res',[[.7,'70%'],[.85,'85%'],[1,'100%']])}</div>
+  <div class="kb-row"><span>🌫️ ${esc(gxT(5))}</span>${seg('blur',[[0,gxT(8)],[1,gxT(9)]])}</div>
+  <div class="kb-row"><span>💡 ${esc(gxT(6))}</span>${seg('glow',[[0,gxT(8)],[1,gxT(9)]])}</div>
+  <div class="kb-row"><span>🌗 ${esc(gxT(7))}</span>${seg('shadow',[[0,gxT(8)],[1,gxT(9)]])}</div></div>`}
+function renderKeys(){const card=$('#card'),li=lang==='fr'?2:lang==='ar'?3:1;if(isTouch)SET.tab='gfx';
+  const tabs=`<div class="set-tabs">${isTouch?'':`<button data-st="ctl" class="${SET.tab==='ctl'?'on':''}">🎮 ${esc(kbT(1))}</button>`}<button data-st="gfx" class="${SET.tab==='gfx'?'on':''}">🖼️ ${esc(gxT(0))}</button></div>`;
+  if(SET.tab==='gfx'){card.innerHTML=`<button class="x" id="pX" aria-label="${esc(t('close'))}">×</button><h2>⚙️ ${esc(kbT(0))}</h2>${tabs}${renderGfx()}`;$('#pX').onclick=()=>{KBB.act=null;closePanel()};return}
+  card.innerHTML=`<button class="x" id="pX" aria-label="${esc(t('close'))}">×</button><h2>⚙️ ${esc(kbT(0))}</h2>${tabs}
   <div class="kb-cam"><b>🎥 ${esc(kbT(4))}</b><div class="kb-seg"><button data-kbc="hold" class="${CAMO.toggle?'':'on'}">${esc(kbT(5))}</button><button data-kbc="toggle" class="${CAMO.toggle?'on':''}">${esc(kbT(6))}</button></div>
     <b>↕️ ${esc(kbT(7))}</b><div class="kb-seg"><button data-kbc="inv0" class="${CAMO.inv?'':'on'}">${esc(kbT(8))}</button><button data-kbc="inv1" class="${CAMO.inv?'on':''}">${esc(kbT(9))}</button></div></div>
   <p class="kb-note">${esc(kbT(11))}</p><p class="kb-note">${esc(kbT(2))}</p>
@@ -5049,7 +5071,9 @@ function kbAssign(code,label){const a=KBB.act;if(!a)return;KBB.act=null;
   kbSave();sfx('collect');renderKeys()}
 addEventListener('keydown',e=>{if(!KBB.act||panelOpen!=='keys')return;e.preventDefault();e.stopImmediatePropagation();if(e.code==='Escape'){KBB.act=null;return renderKeys()}kbAssign(e.code,e.key&&e.key.length===1?e.key.toUpperCase():kbLabel(e.code))},true);
 addEventListener('mousedown',e=>{if(!KBB.act||panelOpen!=='keys'||!(KBB.act==='cam'||KBB.act==='ptt'))return;if(e.button!==1&&e.button<3)return;e.preventDefault();e.stopImmediatePropagation();kbAssign('Mouse'+(e.button+1),kbLabel('Mouse'+(e.button+1)))},true);
-$('#card').addEventListener('click',e=>{if(panelOpen!=='keys')return;const b=e.target.closest('[data-kb],[data-kbc]');if(!b)return;
+$('#card').addEventListener('click',e=>{if(panelOpen!=='keys')return;const b=e.target.closest('[data-kb],[data-kbc],[data-st],[data-gx]');if(!b)return;
+  if(b.dataset.st){SET.tab=b.dataset.st;KBB.act=null;sfx('click');return renderKeys()}
+  if(b.dataset.gx){const k=b.dataset.gx,v=+b.dataset.v;if(k==='q'){if(quality!==v)window.setQualityGN(v)}else{GX[k]=v;gxSave()}sfx('click');return renderKeys()}
   if(b.dataset.kb){KBB.act=KBB.act===b.dataset.kb?null:b.dataset.kb;sfx('click');return renderKeys()}
   const c=b.dataset.kbc;if(c==='hold'||c==='toggle'){CAMO.toggle=c==='toggle';camoSave()}else if(c==='inv0'||c==='inv1'){CAMO.inv=c==='inv1';camoSave()}
   else if(c==='reset'){Object.assign(KB,KB_DEF);pttSet('KeyV','V');kbSave()}sfx('click');renderKeys()});
