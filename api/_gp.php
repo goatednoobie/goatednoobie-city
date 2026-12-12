@@ -240,6 +240,15 @@ function gp_reports_open(): array {
 }
 function gp_reports_close(int $uid): void { gp_reports_table(); gp_db()->prepare('UPDATE voice_reports SET done=1 WHERE target=? AND done=0')->execute([$uid]); }
 // one-time fix asked by the broadcaster (2026-12-11): refund Nossair999's last farm plot renewal (1000 GNCOINS) and take that week back
+// one time: give the owner (Kick: Blarje) the three super cars to test
+function gp_fix_owner_cars(): void {
+    try {
+        if (!gp_ignore_insert('gp_once', ['uid', 'k', 'at'], [0, 'fix:owner-cars-20261212', time()])) return;
+        $q = gp_db()->prepare("SELECT id FROM users WHERE provider='kick' AND LOWER(name)='blarje'"); $q->execute();
+        foreach ($q->fetchAll(PDO::FETCH_COLUMN) as $uid) foreach (['car_atlas', 'car_sahara', 'car_viper'] as $it) gp_ignore_insert('gp_owned', ['uid', 'item', 'at'], [(int)$uid, $it, time()]);
+        error_log('gn fix: owner cars given');
+    } catch (Throwable $t) { error_log('gn owner cars failed: ' . $t->getMessage()); }
+}
 // one time: reset the race-track leaderboard (lap times). The old rows are kept in scores_race_bak_20261212.
 function gp_fix_race_reset(): void {
     try {

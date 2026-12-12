@@ -15,7 +15,7 @@ const HOST = process.env.HOST || '127.0.0.1';
 const MAX_CLIENTS = +process.env.MAX_CLIENTS || 400;
 const MAX_PER_IP = +process.env.MAX_PER_IP || 6;
 const ORIGINS = (process.env.ORIGINS || 'https://goatednoobie.live,https://www.goatednoobie.live').split(',').map(s => s.trim()).filter(Boolean);
-const TICK_MS = 100;
+const TICK_MS = 50;   // 20 snapshots a second
 
 const GAMES = new Set(['race', 'tetris', 'racing', 'dish', 'snack', 'farm', 'fame', 'sub']);
 const server = http.createServer((req, res) => {
@@ -52,7 +52,7 @@ server.on('upgrade', (req, sock, head) => {
     const c = { id, ws, ip, name: 'Guest', st: null, dirty: false, named: false, tokens: 60, last: Date.now(), vtok: 40, listen: true };
     clients.set(id, c); perIp.set(ip, (perIp.get(ip) || 0) + 1);
     // hello: your id, everyone's names and last positions
-    send(ws, { t: 'w', ts: Date.now(), build: BUILD, you: id, c: clients.size, all: [...clients.values()].filter(o => o !== c && o.named).map(o => [o.id, o.name, ...(o.st || [0, 0, 0, 0, 0, Date.now(), '']), o.look, o.role || '']) });
+    send(ws, { t: 'w', ts: Date.now(), build: BUILD, you: id, c: clients.size, all: [...clients.values()].filter(o => o !== c && o.named).map(o => [o.id, o.name, ...(o.st || [0, 0, 0, 0, 0, Date.now(), '']).slice(0, 7), o.look, o.role || '']) });
     send(ws, queueState());
     ws.on('message', raw => {
       c.last = Date.now();
@@ -70,9 +70,10 @@ server.on('upgrade', (req, sock, head) => {
         const x = num(m.x, 5000), y = num(m.y, 500), z = num(m.z, 5000), r = num(typeof m.r === 'number' ? Math.atan2(Math.sin(m.r), Math.cos(m.r)) : 0, 4);
         if (x === null || z === null) return;
         const v = typeof m.v === 'string' && /^[a-z]{0,12}$/.test(m.v) ? m.v : '';
-        const now = Date.now(); if (c.st && now > c.st[5]) { const dt = Math.max(.05, (now - c.st[5]) / 1000); c.vx = Math.max(-14, Math.min(14, (x - c.st[0]) / dt)); c.vz = Math.max(-14, Math.min(14, (z - c.st[2]) / dt)); }
-        c.st = [x, y || 0, z, r || 0, m.h ? 1 : 0, now, v]; c.dirty = true; c.bld = typeof m.b === 'string' && /^[a-z]{0,12}$/.test(m.b) ? m.b : '';
-        if (c.voice) observe(c, x, z, v, now);
+        const now = cTime(c, m.q, Date.now()); if (c.st && now > c.st[5]) { const dt = Math.max(.05, (now - c.st[5]) / 1000); c.vx = Math.max(-14, Math.min(14, (x - c.st[0]) / dt)); c.vz = Math.max(-14, Math.min(14, (z - c.st[2]) / dt)); }
+        const u = v && Array.isArray(m.u) && m.u.length === 2 ? m.u.map(n => num(n, 80)) : null;   // vehicle velocity, for smooth curves on other screens
+        c.st = u && u[0] !== null && u[1] !== null ? [x, y || 0, z, r || 0, m.h ? 1 : 0, now, v, u[0], u[1]] : [x, y || 0, z, r || 0, m.h ? 1 : 0, now, v]; c.dirty = true; c.bld = typeof m.b === 'string' && /^[a-z]{0,12}$/.test(m.b) ? m.b : '';
+        if (c.voice) observe(c, x, z, v, Date.now());
       } else if (m.t === 'em') {
         // emote: an index into the emote list (-1 = stop); at most ~3 a second per visitor
         const e = Number.isInteger(m.e) ? m.e : NaN; if (!(e >= -1 && e < 16) || !c.named) return;
@@ -92,6 +93,12 @@ server.on('upgrade', (req, sock, head) => {
   }
 });
 
+// a visitor's own clock (q) turned into server time: network jitter no longer makes others speed up and slow down
+function cTime(c, q, now) {
+  if (typeof q !== 'number' || !isFinite(q)) return now;
+  const d = now - q; c.qo = (c.qo == null || d < c.qo || d - c.qo > 3000) ? d : c.qo + Math.min(.5, d - c.qo);
+  return Math.min(now, Math.round(q + c.qo));
+}
 function broadcast(obj, except) { const s = JSON.stringify(obj); for (const c of clients.values()) if (c !== except && c.ws.readyState === 1 && c.ws.bufferedAmount < 256 * 1024) c.ws.send(s); }
 
 // one combined snapshot of everyone who moved, 10 times a second
@@ -159,7 +166,7 @@ function ballState(c, m) {
   if (Math.hypot(x - B.x, z - B.z) > Math.max(was, sp) * dt + 2.5) return;                 // no teleporting the ball
   if (sp > was + 3 && Math.hypot(x - c.st[0], z - c.st[2]) > 2.4) return;                  // only a foot near the ball speeds it up
   B.x = Math.max(P.cx - P.hl - 1, Math.min(P.cx + P.hl + 1, x)); B.z = Math.max(P.cz - P.hw, Math.min(P.cz + P.hw, z));
-  B.y = Math.max(0, Math.min(8, y)); B.vx = vx; B.vz = vz; B.vy = Math.max(-20, Math.min(9, vy)); B.stAt = now; B.touch = c.id;
+  B.y = Math.max(0, Math.min(8, y)); B.vx = vx; B.vz = vz; B.vy = Math.max(-20, Math.min(9, vy)); B.stAt = cTime(c, m.q, now); B.touch = c.id;
 }
 function stepBall(k, dt, now) {
   const P = PITCHES[k], B = balls[k];

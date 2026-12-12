@@ -2133,6 +2133,7 @@ function updateWalk(dt,inp){
   player.vy-=24*dt;player.pos.y+=player.vy*dt;const ground=supportAt(player.pos.x,player.pos.z,player.pos.y);const floor=wet?Math.max(ground,WATER_Y-.45):ground;
   if(player.pos.y<=floor){if(!player.grounded&&player.vy<-4){player.sv-=Math.min(6,-player.vy*.5);sfx('land');for(let i=0;i<6;i++)emit(player.pos.x,floor+.05,player.pos.z,(Math.random()-.5)*3,1+Math.random(),(Math.random()-.5)*3,'#f3c08a',.12,.6,5,2)}player.pos.y=floor;player.vy=0;player.grounded=true;player.air=0}else{player.grounded=false;player.air+=dt}
   collide(player.pos,.33,player.pos.y);
+  if(INSIDE&&INT[INSIDE]&&INT[INSIDE].W){const I=INT[INSIDE],m=.42;player.pos.x=Math.max(I.bx-I.W+m,Math.min(I.bx+I.W-m,player.pos.x));player.pos.z=Math.max(I.bz-I.D+m,Math.min(I.bz+I.D-m,player.pos.z))}   // never through a wall inside a building
   for(const o of vehicles){const dx=player.pos.x-o.pos.x,dz=player.pos.z-o.pos.z,d=Math.hypot(dx,dz),m=o.P.r*.8+.35;if(d<m&&d>.001){player.pos.x=o.pos.x+dx/d*m;player.pos.z=o.pos.z+dz/d*m}}
   hitProps(player.pos,player.vel,.35,.6,player.pos.y);
   const sp=Math.hypot(player.vel.x,player.vel.z);if(sp>.3)player.rot=player.rot+angDiff(player.rot,Math.atan2(player.vel.x,player.vel.z))*Math.min(1,dt*12);
@@ -2241,7 +2242,7 @@ function updateWorldBits(dt){
     z.ring.material.color.copy(new THREE.Color(ZC[z.id].color)).multiplyScalar(near?3.2:1.6+Math.sin(time*3)*.4)}
   if(!activeZone&&!INSIDE&&!player.vehicle){let bd=1.4,best=null;for(const d of HDOORS){const dd=Math.hypot(pp.x-d[0],pp.z-d[1]);if(dd<bd){bd=dd;best=d}}if(best){houseZ.x=best[0];houseZ.z=best[1];activeZone=houseZ}}
   if(!activeZone&&!INSIDE&&!player.vehicle&&player.cart==null&&CART.g&&Math.hypot(pp.x-cartZ.x,pp.z-cartZ.z)<3)activeZone=cartZ;
-  if(!activeZone&&!INSIDE&&!player.vehicle&&player.cart==null&&player.seat==null&&FOREST.seats.length&&Math.hypot(pp.x-FOREST.c.x,pp.z-FOREST.c.z)<9){let bd=1.5,best=-1;FOREST.seats.forEach((s,i)=>{const d=Math.hypot(pp.x-s.x,pp.z-s.z);if(d<bd){bd=d;best=i}});if(best>=0){seatZ.n=best;seatZ.x=FOREST.seats[best].x;seatZ.z=FOREST.seats[best].z;activeZone=seatZ}}
+  if(!activeZone&&!player.vehicle&&player.cart==null&&player.seat==null&&FOREST.seats.length&&(INSIDE==='yt'||!INSIDE&&Math.hypot(pp.x-FOREST.c.x,pp.z-FOREST.c.z)<9)){let bd=1.5,best=-1;const want=INSIDE||undefined;FOREST.seats.forEach((s,i)=>{if(s.in!==want)return;const d=Math.hypot(pp.x-s.x,pp.z-s.z);if(d<bd){bd=d;best=i}});if(best>=0){seatZ.n=best;seatZ.x=FOREST.seats[best].x;seatZ.z=FOREST.seats[best].z;activeZone=seatZ}}
   if(player.cart!=null||player.seat!=null)activeZone=null;
   if(!activeZone&&!INSIDE&&!player.vehicle){const n=fmFindPlot(pp.x,pp.z);if(n){plotZ.n=n;plotZ.x=FM_PLOT[n].x;plotZ.z=FM_PLOT[n].z;activeZone=plotZ}}
   eggs.forEach((e,i)=>{if(e.found)return;e.g.rotation.y=time*1.6;e.g.position.y=.7+Math.sin(time*2.4+i)*.18;if(frame%10===i)emit(e.g.position.x+(Math.random()-.5)*.6,e.g.position.y,e.g.position.z+(Math.random()-.5)*.6,0,.9,0,'#fff2a8',.06,.9,-.2);
@@ -2309,6 +2310,7 @@ function mvPan(dx,dy){const d=mvDist(GM.z),u=2*d*Math.tan(20*Math.PI/180)/innerH
   const sc=u*(1+mvTilt(GM.z)*.9);GM.tx=gmc(GM.tx-_mr.x*dx*sc+_mf.x*dy*sc,-140,140);GM.tz=gmc(GM.tz-_mr.z*dx*sc+_mf.z*dy*sc,-140,140);GM.cx=GM.tx;GM.cz=GM.tz}
 function mvZoom(dz,sx,sy){const z0=GM.zt,z1=gmc(z0+dz,0,1);if(z1===z0)return;GM.zt=z1;
   if(sx!=null){const rc=new THREE.Raycaster(),m=new THREE.Vector2(sx/innerWidth*2-1,-(sy/innerHeight)*2+1);rc.setFromCamera(m,cam);const t0=-rc.ray.origin.y/rc.ray.direction.y;if(t0>0){const P=rc.ray.at(t0,_mv),f=1-mvDist(z1)/mvDist(z0);GM.tx=gmc(GM.tx+(P.x-GM.tx)*f,-140,140);GM.tz=gmc(GM.tz+(P.z-GM.tz)*f,-140,140)}}}
+if(location.hash==='#debug')window.__gnEnter=id=>enterBuilding(id);
 {const el=$('#gmap');document.body.appendChild(el);
   el.addEventListener('pointerdown',e=>{if(e.target.closest('.gm-ui,.gm-pin'))return;el.setPointerCapture(e.pointerId);GM.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button});GM.moved=0;if(GM.ptr.size===2){const [p1,p2]=[...GM.ptr.values()];GM.pinch=Math.hypot(p1.x-p2.x,p1.y-p2.y)}});
   el.addEventListener('pointermove',e=>{const p=GM.ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;GM.moved+=Math.abs(dx)+Math.abs(dy);
@@ -3030,7 +3032,7 @@ function iShell(I,o){const G=I.g,L=[],W=o.w/2,D=o.d/2,h=o.h||7;
   bxw(0,-D-.25,o.w+.5,.5);bxw(-W-.25,0,.5,o.d+.5);bxw(0,D+.25,o.w+.5,.5);bxw(W+.25,0,.5,o.d+.5);
   const mat=iGlow(G,2.4,.04,1.2,dx,.03,D-.8,'#ffffff',1.2);mat.material.transparent=true;mat.material.opacity=.35;
   const ex=sign('EXIT','#ffffff',1.6,.6,'',2);ex.position.set(dx,3.75,D+.52);G.add(ex);
-  I.spawn=[I.bx+dx-.5,I.bz+D-4.2];I.door=[I.bx+dx,I.bz+D-1.1];I.col=bxw}
+  I.spawn=[I.bx+dx-.5,I.bz+D-4.2];I.door=[I.bx+dx,I.bz+D-1.1];I.col=bxw;I.W=W;I.D=D}
 function iZone(I,id,x,z){const zo=zone(id,I.bx+x,I.bz+z);zo.inside=true;I.g.attach(zo.g);drawZoneLabel(zo);return zo}
 function iPoster(G,draw,w,h,x,y,z,ry){const tx=canvasTex(Math.round(256*w/h),256,draw,true);const p=iPlane(G,tx,w,h,x,y,z,ry,1.05);const L=[];bx(L,w+.2,h+.2,.08,0,0,-.05,'#1b1410');const f=iMesh(G,L,false);f.position.set(x,y,z);f.rotation.y=ry||0;return p}
 
@@ -3048,7 +3050,8 @@ function inCinema(I){const G=I.g;iShell(I,{w:20,d:18,h:7.5,floor:'#3a0c15',wall:
   // rows of seats with an aisle in the middle
   const rows=[-3.6,-1,1.6,4.2];rows.forEach((rz,ri)=>[-1,1].forEach(sd=>{for(let k=0;k<7;k++){const sx=sd*(2+k*.92);
     bx(L,.82,.42,.78,sx,.42,rz,'#c2263a');bx(L,.82,.95,.16,sx,.85,rz+.42,'#a81d30');bx(L,.1,.55,.8,sx-.46,.5,rz,'#2a0a10')}
-    I.col(sd*(2+3*.92),rz+.1,7*.92+.2,1.05,1.3)}));
+    I.col(sd*(2+3*.92),rz+.1,7*.92+.2,1.05,1.3);
+    for(let k=0;k<7;k++)FOREST.seats.push({x:I.bx+sd*(2+k*.92),y:.2,z:I.bz+rz+.02,r:Math.PI,in:'yt'})}));   // every cinema seat: E / tap to sit
   iMesh(G,L);
   const scr=liveTex('yt',1024,440,(g,W,H)=>{const t2=time;const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,`hsl(${(t2*12)%360},55%,18%)`);gr.addColorStop(1,'#0a0204');g.fillStyle=gr;g.fillRect(0,0,W,H);
     for(let i=0;i<14;i++){const x=(i*97+t2*60)%(W+120)-60,y=H*.18+Math.sin(t2+i)*40+(i%4)*70;g.fillStyle=`rgba(255,${120+i*8},90,.08)`;g.beginPath();g.arc(x,y,50+i*3,0,6.3);g.fill()}
@@ -3818,7 +3821,7 @@ function mpInit(){if(MP.ws||!SRV||!/^https?:$/.test(location.protocol))return;le
   ws.onmessage=e=>{if(typeof e.data!=='string'){vcIn(e.data);return}let m;try{m=JSON.parse(e.data)}catch(_){return}
     if(m.ts)mpClock(m.ts);
     if(m.t==='w'){gnBuildCheck(m.build);MP.id=m.you;MP.on=true;MP.tries=0;MP.count=m.c||1;ws.send(JSON.stringify({t:'n',n:mpName(),l:myLook}));if(MQ.tk)ws.send(JSON.stringify({t:'mq',tk:MQ.tk}));vcOnWelcome();MP.sent.x=1e9;(m.all||[]).forEach(a=>{const p=mpSetPeer(a[0],a[2],a[3],a[4],a[5],a[6],a[7]||m.ts||0,false,a[8]);if(p){p.role=a[10]||'';mpSetName(p,roleName(a[1],a[10]));mpSetLook(p,a[9])}});mpHud()}
-    else if(m.t==='s'){MP.count=m.c||MP.count;(m.p||[]).forEach(a=>mpSetPeer(a[0],a[1],a[2],a[3],a[4],a[5],a[6]||m.ts||0,false,a[7]));mpHud()}
+    else if(m.t==='s'){MP.count=m.c||MP.count;(m.p||[]).forEach(a=>mpSetPeer(a[0],a[1],a[2],a[3],a[4],a[5],a[6]||m.ts||0,false,a[7],a[8],a[9]));mpHud()}
     else if(m.t==='n'){const p=MP.peers.get(m.id)||mpSetPeer(m.id,0,0,0,0,0,0,true);if(p){p.role=m.r||'';mpSetName(p,roleName(m.n,m.r));mpSetLook(p,m.l)}}
     else if(m.t==='muted'){const was=VC.mutedUntil>Date.now();VC.mutedUntil=m.until>Date.now()?m.until:0;if(VC.mutedUntil){vcUp();toast(md('youMuted',{t:fmtLeft(VC.mutedUntil)}))}else if(was)toast(md('youUnmuted'))}
     else if(m.t==='x')mpDrop(m.id)
@@ -3845,39 +3848,45 @@ function mpClock(ts){const now=Date.now(),d=now-ts;const Q=MP.dq||(MP.dq=[]);Q.p
   if(MP.off==null||m<MP.off-150)MP.off=m;else if(m<MP.off)MP.off+=(m-MP.off)*.5;else MP.off+=Math.min(15,(m-MP.off)*.25)}   // faster link: catch up at once; slower link: follow over a few seconds
 // how late updates arrive decides how far in the past others are played: stable network = snappy, jittery network = smooth
 function mpLate(t){if(MP.off==null)return;const late=Date.now()-MP.off-t;if(!isFinite(late)||late>2500||late<-500)return;MP.lateHi=Math.min(900,Math.max(late,(MP.lateHi||120)*.99))}   // ignores old positions sent on arrival
-function mpSetPeer(id,x,y,z,r,h,ts,hidden,vi){if(typeof id!=='string'||id===MP.id||!isFinite(x)||!isFinite(z))return null;let p=MP.peers.get(id);const t=ts||(Date.now()-(MP.off||0));
+function mpSetPeer(id,x,y,z,r,h,ts,hidden,vi,ux,uz){if(typeof id!=='string'||id===MP.id||!isFinite(x)||!isFinite(z))return null;let p=MP.peers.get(id);const t=ts||(Date.now()-(MP.off||0));
   if(!p){if(MP.peers.size>=120)return null;p=mpAvatar();p.id=id;p.buf=[];p.ph=0;MP.peers.set(id,p);p.g.position.set(x,y||0,z);p.g.rotation.y=r||0;mpSetName(p,'Guest')}
   if(hidden){p.hid=true;return p}p.hid=false;
   const last=p.buf[p.buf.length-1];if(last&&t<=last.t)return p;
   if(last&&last.v!==(typeof vi==='string'?vi:''))p.buf.length=0;   // got in or out of a vehicle: switch straight away
-  if(last&&Math.hypot(x-last.x,z-last.z)>10){p.buf.length=0;p.snap=true}   // respawn / entered a building: jump straight there
-  if(last&&t-last.t>300)p.buf.push({...last,t:t-100});   // standing still, then starts walking: start from where they stood
-  if(ts)mpLate(t);p.buf.push({t,x,y:y||0,z,r:r||0,h:h!==0,v:typeof vi==='string'?vi:''});if(p.buf.length>40)p.buf.shift();if(p.buf.length===1){p.g.position.set(x,y||0,z);p.g.rotation.y=r||0}return p}
+  const hasU=typeof ux==='number'&&typeof uz==='number',spd=hasU?Math.hypot(ux,uz):0;
+  if(last&&Math.hypot(x-last.x,z-last.z)>10+spd*Math.min(2,(t-last.t)/1000)*1.5){p.buf.length=0;p.snap=true}   // respawn / entered a building: jump straight there (a fast car may cover more)
+  if(last&&t-last.t>300&&spd<1)p.buf.push({...last,t:t-100});   // standing still, then starts walking: start from where they stood
+  if(ts)mpLate(t);p.buf.push({t,x,y:y||0,z,r:r||0,h:h!==0,v:typeof vi==='string'?vi:'',u:hasU?[ux,uz]:null});if(p.buf.length>40)p.buf.shift();if(p.buf.length===1){p.g.position.set(x,y||0,z);p.g.rotation.y=r||0}return p}
 function mpDrop(id){const p=MP.peers.get(id);if(!p)return;scene.remove(p.g);if(p.veh)scene.remove(p.veh);if(p.pet)scene.remove(p.pet.g);if(p.tag.material.map)p.tag.material.map.dispose();MP.peers.delete(id)}
 function mpHud(){const el=$('#bLive');if(!el)return;el.hidden=!MP.on;$('#bVoice').hidden=!MP.on;$('#liveN').textContent=MP.count}
 function mpTick(dt){const now=performance.now();
   if(MP.on&&MP.ws&&MP.ws.readyState===1){MP.sendT-=dt;MP.beatT-=dt;
     const V=player.vehicle,vi=V?V.type:(player.cart!=null?'kar'+'abc'[player.cart]:(player.seat!=null&&SIT_SYNC?'sit':'')),src=V?V.pos:hero.position,ang=V?V.heading:hero.rotation.y;
     const x=+src.x.toFixed(2),z=+src.z.toFixed(2),y=+src.y.toFixed(2),r=+Math.atan2(Math.sin(ang),Math.cos(ang)).toFixed(2),h=(V||hero.visible)?1:0,moved=Math.hypot(x-MP.sent.x,z-MP.sent.z)>.03||Math.abs(r-MP.sent.r)>.04||h!==MP.sent.h||vi!==MP.sent.v||(INSIDE||'')!==MP.sent.b;
-    if(MP.sendT<=0&&(moved||MP.beatT<=0)){MP.ws.send(JSON.stringify({t:'p',x,y,z,r,h,v:vi,b:INSIDE||''}));MP.sent={x,z,r,h,v:vi,b:INSIDE||''};MP.sendT=.1;MP.beatT=15}}
+    if(MP.sendT<=0&&(moved||MP.beatT<=0)){const o={t:'p',x,y,z,r,h,v:vi,b:INSIDE||'',q:Date.now()};if(V&&V.vel)o.u=[+V.vel.x.toFixed(2),+V.vel.z.toFixed(2)];MP.ws.send(JSON.stringify(o));MP.sent={x,z,r,h,v:vi,b:INSIDE||''};MP.sendT=V?.05:.1;MP.beatT=15}}
   {const want=Math.max(150,Math.min(650,(MP.lateHi||120)+70));mpDelay+=(want-mpDelay)*Math.min(1,dt*(want>mpDelay?3:.4))}
   const rt=Date.now()-(MP.off||0)-mpDelay,kS=1-Math.exp(-dt*16);
   for(const p of MP.peers.values()){const B=p.buf;if(!B||!B.length){p.g.visible=false;if(p.pet)p.pet.g.visible=false;continue}
     while(B.length>2&&B[1].t<=rt)B.shift();
     let x,y,z,r,v,vi;const A=B[0],C=B[1];vi=(C&&rt>=C.t?C:A).v;
-    if(C&&rt>A.t){const k=Math.min(1,(rt-A.t)/Math.max(1,C.t-A.t));x=A.x+(C.x-A.x)*k;y=A.y+(C.y-A.y)*k;z=A.z+(C.z-A.z)*k;let dr=C.r-A.r;dr=Math.atan2(Math.sin(dr),Math.cos(dr));r=A.r+dr*k;v=k<.5?A.h:C.h}
+    if(C&&rt>A.t){const k=Math.min(1,(rt-A.t)/Math.max(1,C.t-A.t));x=A.x+(C.x-A.x)*k;y=A.y+(C.y-A.y)*k;z=A.z+(C.z-A.z)*k;
+      if(A.u&&C.u){const T=(C.t-A.t)/1000;if(T>0&&T<.5){const k2=k*k,k3=k2*k,h00=2*k3-3*k2+1,h10=k3-2*k2+k,h01=-2*k3+3*k2,h11=k3-k2;x=h00*A.x+h10*T*A.u[0]+h01*C.x+h11*T*C.u[0];z=h00*A.z+h10*T*A.u[1]+h01*C.z+h11*T*C.u[1]}}   /* a car follows its real curve between updates */
+      let dr=C.r-A.r;dr=Math.atan2(Math.sin(dr),Math.cos(dr));r=A.r+dr*k;v=k<.5?A.h:C.h}
     else{const L=rt<=A.t?A:B[B.length-1];x=L.x;y=L.y;z=L.z;r=L.r;v=L.h;
       // the next update is late: keep going the way they were moving for a moment instead of freezing, then stop gently
+      if(rt>L.t&&L.u&&L.v){const e=Math.min(rt-L.t,350)/1000;x=L.x+L.u[0]*e;z=L.z+L.u[1]*e}   // a car keeps driving for a moment while the next update is on its way
       const P2=B.length>1?B[B.length-2]:null;if(rt>L.t&&P2&&L.t>P2.t&&!L.v&&L.t-P2.t<400){const ext=Math.min(rt-L.t,280)/1000,fade=1-Math.min(1,Math.max(0,(rt-L.t-280)/400)),k2=ext*1000/(L.t-P2.t);
         if(Math.hypot(L.x-P2.x,L.z-P2.z)<4){x=L.x+(L.x-P2.x)*k2*fade;z=L.z+(L.z-P2.z)*k2*fade}}}
     let sit=false;if(vi==='sit'){sit=true;vi=''}else if(vi&&vi.startsWith('kar')&&CART.g){const S=cartSeat('abc'.indexOf(vi[3]));x=S.x;y=S.y;z=S.z;r=S.r;v=true;sit=true;vi=''}
     const VK=vi?(vi==='bike'?'bike':'car'):'';if((p.vehT||'')!==(vi||'')){if(p.veh){scene.remove(p.veh);p.veh=null}p.vehT=vi||'';if(vi){p.veh=vehTemplate(vi).clone(true);p.veh.userData.keep=true;scene.add(p.veh)}}
+    {const T=p.tg||(p.tg={x,y,z,r,init:false});if(!T.init||p.snap||Math.hypot(x-T.x,z-T.z)>12){p.sx=x;p.sy=y;p.sz=z;p.sr=r;T.init=true}else{p.sx+=x-T.x;p.sy+=y-T.y;p.sz+=z-T.z;let dr0=r-T.r;dr0=Math.atan2(Math.sin(dr0),Math.cos(dr0));p.sr+=dr0;
+      const ke=1-Math.exp(-dt*(vi?9:12));p.sx+=(x-p.sx)*ke;p.sy+=(y-p.sy)*ke;p.sz+=(z-p.sz)*ke;let de=r-p.sr;de=Math.atan2(Math.sin(de),Math.cos(de));p.sr+=de*ke}
+      T.x=x;T.y=y;T.z=z;T.r=r;x=p.sx;y=p.sy;z=p.sz;r=p.sr}   // move with the target, smooth away only the corrections
     if(p.veh){p.veh.position.set(x,y,z);p.veh.rotation.set(0,r,0,'YXZ');p.veh.visible=!p.hid&&introDone;p.vx2=x;p.vz2=z;p.vs=(p.vs||0);
       if(VK==='bike'){const fx=Math.sin(r),fz=Math.cos(r);x-=fx*.28;z-=fz*.28;y+=.42}else{v=true;y+=.6}}
     p.body.visible=!(p.veh&&VK!=='bike');p.px=x;p.pz=z;petTick(p.pet,x,z,r,dt);
     // ease toward the target so a late update never snaps (a real teleport, more than 8 m, still jumps)
-    if(p.rx===undefined||p.snap||Math.hypot(x-p.rx,z-p.rz)>8||vi){p.rx=x;p.ry=y;p.rz=z;p.rr=r;p.snap=false}else{p.rx+=(x-p.rx)*kS;p.ry+=(y-p.ry)*kS;p.rz+=(z-p.rz)*kS;let d2=r-p.rr;d2=Math.atan2(Math.sin(d2),Math.cos(d2));p.rr+=d2*kS}
-    if(!vi){x=p.rx;y=p.ry;z=p.rz;r=p.rr}
+    p.snap=false;
     const ox=p.g.position.x,oz=p.g.position.z;p.g.position.set(x,y,z);p.g.rotation.y=r;p.g.visible=v&&!p.hid&&introDone;   // nobody else shows on the entrance screen
     if(p.pet){const show=p.g.visible;if(show&&!p.pet.g.visible){const pg=p.pet.g;pg.position.set(x-Math.sin(r)*1.1,heightAt(x,z),z-Math.cos(r)*1.1)}p.pet.g.visible=show}   // a pet only shows with its owner, and catches up instantly when they reappear
     const sp=Math.hypot(x-ox,z-oz)/Math.max(dt,1e-3);p.sp=(p.sp||0)+(Math.min(sp,12)-(p.sp||0))*Math.min(1,dt*10);p.ph+=dt*p.sp*1.9;const sw=Math.sin(p.ph)*.8*Math.min(1,p.sp/5);
@@ -3889,7 +3898,7 @@ if(location.hash==='#debug')window.__gnPet=t=>petSet(myPetOwner,t);
 if(location.hash==='#debug')window.__gnKick=v=>{KL.live=!!v;KL.viewers=v?1234:0;kickHud()};
 if(location.hash==='#debug')window.__gnBikes=()=>vehicles.filter(v=>v.kind==='bike').map(v=>[v.pos.x,v.pos.z,v.heading]);
 if(location.hash==='#debug')window.__gnVC={VC,down:()=>vcDown(),up:()=>vcUp(),peers:()=>[...MP.peers.values()].map(p=>p.name)};
-if(location.hash==='#debug')window.__gnFoot={MQS:()=>MQS,MQ,kick:p=>fbKick(p),ball:k=>fbBallPos(k),cart:()=>[cartZ.x,cartZ.z],board:()=>boardCart(),me:()=>[player.pos.x,player.pos.z,player.cart]};
+if(location.hash==='#debug')window.__gnFoot={F:k=>FBALL[k],MQS:()=>MQS,MQ,kick:p=>fbKick(p),ball:k=>fbBallPos(k),cart:()=>[cartZ.x,cartZ.z],board:()=>boardCart(),me:()=>[player.pos.x,player.pos.z,player.cart]};
 if(location.hash==='#debug')window.__gnFarm={fetch:()=>fmFetch(),st:()=>FM,zones:()=>zones.map(z=>[z.id,z.x,z.z])};
 if(location.hash==='#debug')window.__gnWorld=()=>({CR:[...CR],TR:[...TR],boxes,zones:zones.map(z=>[z.id,z.x,z.z]),hero:[hero.position.x,hero.position.z]});
 if(location.hash==='#debug')window.__gnMP={MP,init:()=>{SRV=true;mpInit()}};
@@ -4383,7 +4392,7 @@ function buildBalls(){const tx=ballTex();for(const k in PITCHES){const P=PITCHES
 /* ---------- ball: server state, prediction, offline physics ---------- */
 function fbMsg(m){const B=FBALL[m.k];if(!B)return;const b=m.b,prev=B.s;const wasMine=B.mine;B.owner=m.o||'';B.mine=!!MP.id&&B.owner===MP.id;
   if(B.mine&&!wasMine){const p=fbBallPos(m.k);Object.assign(B.loc,{x:b[0],z:b[1],y:b[2],vx:b[3],vz:b[4],vy:b[5],resetAt:0});if(p&&Math.hypot(p.x-b[0],p.z-b[1])<1.5){B.loc.x=p.x;B.loc.z=p.z}B.sendT=0}
-  if(!B.mine){B.s={x:b[0],z:b[1],y:b[2],vx:b[3],vz:b[4],vy:b[5],ts:m.ts};
+  if(!B.mine){B.s={x:b[0],z:b[1],y:b[2],vx:b[3],vz:b[4],vy:b[5],ts:m.ts};ballRemote(m.k,B.s,m.ts);
     if(prev&&Math.hypot(b[3],b[4])-Math.hypot(prev.vx,prev.vz)>6){const P=PITCHES[m.k];if(Math.hypot(player.pos.x-b[0],player.pos.z-b[1])<30)sfx('hit')}}
   if(m.s)fbScore(m.k,m.s)}
 function fbScore(k,s){const B=FBALL[k];if(B.score[0]===s[0]&&B.score[1]===s[1])return;B.score=[s[0],s[1]];if(k==='derb'&&fbScoreSign)signTex(s[0]+' - '+s[1],'#ffc21a',2.2,.9,'',fbScoreSign.material.map)}
@@ -4397,8 +4406,15 @@ function localBallStep(k,dt,online){const P=PITCHES[k],B=FBALL[k].loc,now=perfor
   B.vy-=20*dt;B.y+=B.vy*dt;if(B.y<=0){B.y=0;B.vy=B.vy<-2?-B.vy*.45:0}const f=B.y>.05?Math.exp(-.25*dt):Math.exp(-1.15*dt);B.vx*=f;B.vz*=f;B.x+=B.vx*dt;B.z+=B.vz*dt;
   const ex=B.x-P.cx,ez=B.z-P.cz;if(Math.abs(ez)>P.hw-.3){B.z=P.cz+Math.sign(ez)*(P.hw-.3);B.vz=-B.vz*.6}
   if(Math.abs(ex)>P.hl-.3){if(Math.abs(ez)<P.goal-.2&&B.y<1.6){if(online){if(Math.abs(ex)>P.hl+.7){B.x=P.cx+Math.sign(ex)*(P.hl+.7);B.vx=0;B.vz*=.3}}else{const team=ex>0?0:1;B.score[team]++;B.resetAt=now+2600;B.vx*=.15;B.vz*=.15;fbGoal({k,team,s:B.score})}}else{B.x=P.cx+Math.sign(ex)*(P.hl-.3);B.vx=-B.vx*.6}}}
-function fbBallPos(k){const F=FBALL[k],P=PITCHES[k];if(!MP.on||F.mine||!F.s)return F.loc;const s=F.s,t=Math.max(0,Math.min(1,(srvNow()-s.ts)/1000)),fr=(1-Math.exp(-1.15*t))/1.15;
-  let x=s.x+s.vx*fr,z=s.z+s.vz*fr;x=Math.max(P.cx-P.hl-1,Math.min(P.cx+P.hl+1,x));z=Math.max(P.cz-P.hw+.3,Math.min(P.cz+P.hw-.3,z));return{x,z,y:Math.max(0,s.y+s.vy*t-10*t*t)}}
+// other people's ball: the same physics runs here (bounces, walls, goal nets), fast-forwarded by the network delay;
+// a new update only nudges it, the gap is smoothed away over a few frames
+function ballPhys(P,B,dt){B.vy-=20*dt;B.y+=B.vy*dt;if(B.y<=0){B.y=0;B.vy=B.vy<-2?-B.vy*.45:0}const f=B.y>.05?Math.exp(-.25*dt):Math.exp(-1.15*dt);B.vx*=f;B.vz*=f;B.x+=B.vx*dt;B.z+=B.vz*dt;
+  const ex=B.x-P.cx,ez=B.z-P.cz;if(Math.abs(ez)>P.hw-.3){B.z=P.cz+Math.sign(ez)*(P.hw-.3);B.vz=-B.vz*.6}
+  if(Math.abs(ex)>P.hl-.3){if(Math.abs(ez)<P.goal-.2&&B.y<1.6){if(Math.abs(ex)>P.hl+.7){B.x=P.cx+Math.sign(ex)*(P.hl+.7);B.vx=0;B.vz*=.3}}else{B.x=P.cx+Math.sign(ex)*(P.hl-.3);B.vx=-B.vx*.6}}}
+function ballRemote(k,s,ts){const F=FBALL[k],P=PITCHES[k],S={x:s.x,z:s.z,y:s.y,vx:s.vx,vz:s.vz,vy:s.vy};let lag=Math.max(0,Math.min(.4,(srvNow()-ts)/1000));while(lag>1e-4){const h=Math.min(1/120,lag);ballPhys(P,S,h);lag-=h}
+  if(F.p&&F.e){const ex=F.p.x+F.e.x-S.x,ez=F.p.z+F.e.z-S.z,ey=F.p.y+F.e.y-S.y;if(Math.hypot(ex,ez)<3){F.e={x:ex,z:ez,y:ey}}else F.e={x:0,z:0,y:0}}else F.e={x:0,z:0,y:0};F.p=S}
+function ballRemoteStep(k,dt){const F=FBALL[k];if(!F.p)return;let t=Math.min(dt,.3);while(t>1e-4){const h=Math.min(1/120,t);ballPhys(PITCHES[k],F.p,h);t-=h}const d=Math.exp(-dt*9);F.e.x*=d;F.e.z*=d;F.e.y*=d}
+function fbBallPos(k){const F=FBALL[k];if(!MP.on||F.mine||!F.p)return F.loc;return{x:F.p.x+F.e.x,z:F.p.z+F.e.z,y:Math.max(0,F.p.y+F.e.y)}}
 function fbKick(pw,pass){const k=myPitch();if(!k||player.vehicle)return false;if(k==='pro'&&!(MQS.m&&MQS.m.st==='play'&&amPlayer()>=0))return false;
   const b=fbBallPos(k);if(Math.hypot(b.x-player.pos.x,b.z-player.pos.z)>1.9)return false;let a=player.rot;
   if(pass){const t=fbPassTarget(k,a);if(t)a=Math.atan2(t.x-b.x,t.z-b.z);pw=Math.min(.55,Math.max(.12,t?Math.hypot(t.x-b.x,t.z-b.z)/26:.3))}
@@ -4445,8 +4461,9 @@ function fbRing(id,team){let r=fbRings.get(id);if(!r){r=new THREE.Mesh(new THREE
 function footTick(dt){const m=MQS.m,live=m&&(m.st==='count'||m.st==='play');
   // balls
   for(const k in FBALL){const F=FBALL[k],P=PITCHES[k];const near=Math.hypot(player.pos.x-P.cx,player.pos.z-P.cz)<60;if(!near&&!F.s)continue;if(!MP.on)localBallStep(k,dt);
-    else if(F.mine){localBallStep(k,dt,true);F.sendT=(F.sendT||0)-dt;if(F.sendT<=0&&MP.ws&&MP.ws.readyState===1){F.sendT=.05;const B=F.loc;MP.ws.send(JSON.stringify({t:'bs',k,b:[B.x,B.z,B.y,B.vx,B.vz,B.vy].map(v=>+v.toFixed(2))}))}}
-    const b=fbBallPos(k),M=F.m;const ox=M.position.x,oz=M.position.z;if(Math.hypot(b.x-ox,b.z-oz)>4)M.position.set(b.x,b.y+.35,b.z);else{const q=1-Math.exp(-18*dt);M.position.x+=(b.x-ox)*q;M.position.z+=(b.z-oz)*q;M.position.y+=(b.y+.35-M.position.y)*q}
+    else if(F.mine){localBallStep(k,dt,true);F.sendT=(F.sendT||0)-dt;if(F.sendT<=0&&MP.ws&&MP.ws.readyState===1){F.sendT=.05;const B=F.loc;MP.ws.send(JSON.stringify({t:'bs',k,b:[B.x,B.z,B.y,B.vx,B.vz,B.vy].map(v=>+v.toFixed(2)),q:Date.now()}))}}
+    else ballRemoteStep(k,dt);
+    const b=fbBallPos(k),M=F.m;const ox=M.position.x,oz=M.position.z;if(Math.hypot(b.x-ox,b.z-oz)>4)M.position.set(b.x,b.y+.35,b.z);else{const q=1-Math.exp(-(MP.on&&!F.mine?40:18)*dt);M.position.x+=(b.x-ox)*q;M.position.z+=(b.z-oz)*q;M.position.y+=(b.y+.35-M.position.y)*q}
     const dx=M.position.x-ox,dz=M.position.z-oz,d=Math.hypot(dx,dz);if(d>1e-4){M.rotateOnWorldAxis(_v.set(dz/d,0,-dx/d),d/.35)}
     if(F.sh){const h=Math.max(0,M.position.y-.35);F.sh.position.set(M.position.x,.06,M.position.z);F.sh.scale.setScalar(Math.max(.4,1-h*.15));F.sh.material.opacity=Math.max(.12,.45-h*.06)}}
   // keep people out of the arena unless they are playing, and keep players in
