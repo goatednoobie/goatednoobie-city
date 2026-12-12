@@ -188,9 +188,20 @@ function goalCheck(k, P, B, now) {
     if (Math.abs(ez) < P.goal - .2 && B.y < 1.6) {   // goal! +x end is team 0's target
       const team = ex > 0 ? 0 : 1; B.s[team]++; B.lastGoal = now; B.resetAt = now + 2600; B.vx *= .15; B.vz *= .15;
       B.owner = null; broadcast({ t: 'g', k, team, s: B.s, by: B.touch || '', ts: now });
+      goalCredit(k, P, team, B, now);
       if (k === 'pro' && match) match.s = B.s;
     } else { B.x = P.cx + Math.sign(ex) * (P.hl - .3); B.vx = -B.vx * .6; }
   }
+}
+
+// goals for the scorers leaderboard: signed-in scorer only; on free pitches it needs 2+ players there
+// (nobody farms an empty pitch), in a 3v3 match an own goal never counts. The PHP API collects them via /_agoals.
+const goalLog = [];
+function goalCredit(k, P, team, B, now) {
+  const c = B.touch && clients.get(B.touch); if (!c || !c.voice) return;
+  if (k === 'pro' && match && match.st === 'play') { const p = match.players.find(q => q.c && q.c.id === c.id); if (!p || p.team !== team) return; }
+  else { let n = 0; for (const o of clients.values()) if (onPitch(o, P, 3)) n++; if (n < 2) return; }
+  goalLog.push({ uid: c.voice, name: String(c.name || '').slice(0, 24), k, at: Math.floor(now / 1000) }); if (goalLog.length > 3000) goalLog.shift();
 }
 
 // ---------- 3v3 queue and matches ----------
@@ -384,6 +395,7 @@ function accountLocal(req, res) {
   const out = (o, code) => { res.writeHead(code || 200, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
   if (!local) return out({ error: 'forbidden' }, 403);
   const u = new URL(req.url, 'http://x'), uid = +u.searchParams.get('uid') || 0, S = seenBy.get(uid), now = Date.now();
+  if (u.pathname === '/_agoals') return out({ g: goalLog.splice(0, goalLog.length) });
   if (u.pathname === '/_alook' && req.method === 'POST') {      // the player changed outfit: show it to everyone
     let body = ''; req.on('data', d => { if (body.length < 2048) body += d; });
     req.on('end', () => { let b = {}; try { b = JSON.parse(body); } catch {}
