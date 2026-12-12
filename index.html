@@ -4306,7 +4306,7 @@ function buildArena(){const L=[],P=PITCHES.pro,X=P.cx,Z=P.cz,fx=P.hl+1.2,fz=P.hw
   for(let k=0;k<3;k++){bx(L,.5,.45+k*.45,7,X-fx-1.6-k*.7,(.45+k*.45)/2,Z,'#b9c0c8');addBox(X-fx-1.6-k*.7,Z,.5,7,.45+k*.45)}
   const m=new THREE.Mesh(mergeGeometries(L),vcMat());m.castShadow=m.receiveShadow=true;scene.add(m);
   const s=sign('GN ARENA · 3v3','#53fc18',4.6,1.2,'5 GNCOINS',1.5);s.position.set(X,3.4,Z-fz-.1);scene.add(s);
-  zone('foot',80,4.6)}
+  zone('foot',X,Z-fz-2.6)}   // in front of the GN ARENA, right under its sign
 function buildBalls(){const tx=ballTex();for(const k in PITCHES){const P=PITCHES[k],m=new THREE.Mesh(new THREE.SphereGeometry(.35,18,12),toon(new THREE.MeshLambertMaterial({map:tx}),{key:'ball'}));m.castShadow=true;m.position.set(P.cx,.35,P.cz);scene.add(m);
   const sh=new THREE.Mesh(new THREE.CircleGeometry(.38,16),new THREE.MeshBasicMaterial({color:'#000',transparent:true,opacity:.4,depthWrite:false}));sh.rotation.x=-Math.PI/2;scene.add(sh);
   FBALL[k]={m,sh,s:null,loc:{x:P.cx,z:P.cz,y:0,vx:0,vz:0,vy:0,score:[0,0],resetAt:0},score:[0,0]}}}
