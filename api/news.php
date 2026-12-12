@@ -11,4 +11,5 @@ if (is_array($all)) foreach ($all as $e) {
     $age = time() - (int)($e['at'] ?? 0);
     if ($age >= 0 && $age < 600 && isset($e['id'], $e['type'])) $out[] = ['id' => (string)$e['id'], 'type' => (string)$e['type'], 'name' => (string)($e['name'] ?? ''), 'age' => $age];
 }
-echo json_encode(['news' => $out]);
+$r = is_file($rf = gn_data_dir() . '/refresh.json') ? json_decode((string)@file_get_contents($rf), true) : null;   // id changes when the owner presses Hard refresh
+echo json_encode(['news' => $out, 'refresh' => is_array($r) ? (string)($r['id'] ?? '') : '']);

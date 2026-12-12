@@ -651,6 +651,7 @@ body.stickR #tbtns{inset-inline-end:auto;inset-inline-start:max(14px,env(safe-ar
 #bCamT::before{content:'🎥'}#bCamY::before{content:'↕️'}
 body.camlock #stage canvas{cursor:none}
 .fmconfirm{flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-radius:14px;background:#ffc21a1c;border:1.5px solid #ffc21a88}.fmconfirm p{flex-basis:100%;margin:0 0 2px;font-weight:800;color:#ffe9a0}
+.md-tools{margin:4px 0 10px;padding:8px 10px;border-radius:14px;background:#ffc21a14;border:1.5px dashed #ffc21a66}.md-tools .kick{margin:0 0 6px;color:#ffc21a}.md-tools .md-act{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0;border:0}.md-tsep{font-weight:800;font-size:12px;opacity:.8;margin-left:6px}
 #gnupd{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;z-index:70;display:flex;align-items:center;gap:14px;padding:10px 14px 10px 16px;border-radius:20px;background:linear-gradient(135deg,#1d2a5ef5,#120a2af5);border:2.5px solid #25b8ee;box-shadow:0 0 30px #25b8ee66,0 12px 30px #0009;color:#fff;font-family:Cairo,sans-serif;pointer-events:none;opacity:0;transform:translate(-50%,-140%);transition:opacity .4s,transform .5s cubic-bezier(.2,1.5,.4,1)}
 #gnupd.on{opacity:1;transform:translate(-50%,0)}#gnupd i{font-style:normal;font-size:30px;animation:upSpin 1.6s linear infinite}@keyframes upSpin{to{transform:rotate(360deg)}}
 #gnupd b{display:block;font:20px/1.1 Lalezar,Cairo,sans-serif;color:#9fe8ff}#gnupd small{display:block;font-weight:800;font-size:13px;color:#ffffffc8}
@@ -2000,12 +2001,13 @@ function bindInput(){
     if(e.pointerType==='mouse'&&(e.button===1||e.button===3||e.button===4)&&VC.key!=='Mouse'+(e.button+1)&&CAMO.toggle){e.preventDefault();if(document.pointerLockElement===cv)document.exitPointerLock();else{try{const pr=cv.requestPointerLock();if(pr&&pr.catch)pr.catch(()=>{})}catch(_){}}return}
     if(e.pointerType==='mouse'&&(e.button===1||e.button===3||e.button===4)&&VC.key!=='Mouse'+(e.button+1)){e.preventDefault();orbit={id:e.pointerId,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
     if(e.button!==0&&e.pointerType==='mouse')return;
+    if(document.pointerLockElement===cv)return;   // free camera (toggle) is on: it stays on you, no panning
     drag={id:e.pointerId,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
   cv.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()});   // no auto-scroll on middle click
   cv.addEventListener('pointermove',e=>{
     if(joy.on&&e.pointerId===joy.id){joyMove(e.clientX,e.clientY);return}
     if(orbit&&orbit.id===e.pointerId){const dx=e.clientX-orbit.x,dy=e.clientY-orbit.y;orbit.x=e.clientX;orbit.y=e.clientY;camFx.theta-=dx*(orbit.touch?.008:.006);camFx.phi=Math.max(Math.PI*.1,Math.min(Math.PI*.45,camFx.phi+dy*.004*(CAMO.inv?-1:1)));return}
-    if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
+    if(!drag||drag.id!==e.pointerId||document.pointerLockElement===cv)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
     const k=camRadius()*.0016,th=camFx.theta;camFx.offset.x+=(-Math.cos(th)*dx-Math.sin(th)*dy*1.5)*k;camFx.offset.z+=(Math.sin(th)*dx-Math.cos(th)*dy*1.5)*k;camFx.tracking=false});
   const end=e=>{if(joy.on&&e.pointerId===joy.id){joy.on=false;joy.x=joy.y=0;const j=$('#joy');j.classList.remove('act');j.firstChild.style.transform='';if(!isTouch)j.hidden=true}if(drag&&drag.id===e.pointerId)drag=null;if(orbit&&orbit.id===e.pointerId)orbit=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
   cv.addEventListener('wheel',e=>{e.preventDefault();camFx.zoom=Math.max(0,Math.min(1,camFx.zoom-e.deltaY*.0008))},{passive:false});
@@ -2127,7 +2129,8 @@ function camRadius(){const asp=innerWidth/innerHeight;return lerp(15,44,1-camFx.
 const _inT=new THREE.Vector3();
 function updateCamera(dt){const v=player.vehicle;let tgt=v?v.pos:player.pos;if(INSIDE){const B=IBASE[INSIDE];_inT.set(lerp(player.pos.x,B[0],.42),0,lerp(player.pos.z,B[1]-1,.42));tgt=_inT}
   if(!camFx.tracking){const i=inputVec();if(i.l>.1)camFx.tracking=true}
-  if(camFx.tracking)camFx.offset.multiplyScalar(1-Math.min(1,dt*2.2));
+  const camLk=document.pointerLockElement&&document.pointerLockElement===R.domElement;if(camLk)camFx.tracking=true   // toggle camera: always centred on the player
+  if(camFx.tracking)camFx.offset.multiplyScalar(1-Math.min(1,dt*(camLk?9:2.2)));
   _v.set(tgt.x+camFx.offset.x,Math.max(0,tgt.y)*.6,tgt.z+camFx.offset.z);camFx.focus.lerp(_v,Math.min(1,dt*7));
   const spd=v?Math.hypot(v.vel.x,v.vel.z):0;const zt=(introDone?camFx.zoom-.36*smooth(6,28,spd):(started?.75:.85))*(INSIDE?1.32:1);camFx.zoomS=lerp(camFx.zoomS,zt,Math.min(1,dt*(introDone?2:1.2)));
   const r=camRadius();_v.setFromSphericalCoords(r,camFx.phi,camFx.theta);cam.position.copy(camFx.focus).add(_v);cam.lookAt(camFx.focus);
@@ -3800,7 +3803,7 @@ async function gpEvent(type,data){if(!CAT)await gpLoadCat();if(!SRV||!ME){if(!gp
   const r=await gpPost(Object.assign({a:'event',type},data||{}));if(r&&r.got>0)gpCoinFx(r.got);else if(r&&r.today>=r.cap&&!gpSent.has('cap')){gpSent.add('cap');toast(gt('capHit'))}}
 function gpVisit(id){if(!CAT||!CAT.buildings.includes(id)||gpSent.has('v:'+id))return;gpSent.add('v:'+id);gpEvent('visit',{id})}
 function gpCoinFx(n){const el=$('#gpCoins');toast('+'+gpFmt(n)+' '+gt('got'),'',1800);sfx('collect');if(el){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,26,['#ffc21a','#fff2a8','#f5b52e'])}}
-function gpHud(){const bm=$('#bMod');if(bm)bm.hidden=!(GP&&GP.role);const b=$('#bGP');if(!b)return;$('#gpCoins').textContent=GP?gpFmt(GP.coins):'GNPASS';const c=$('#bCar');if(c)c.hidden=!(GP&&GP.loadout&&GP.loadout.car&&GP.loadout.car!=='car_none')}
+function gpHud(){const bm=$('#bMod');if(bm)bm.hidden=!(GP&&(GP.role||GP.tools));const b=$('#bGP');if(!b)return;$('#gpCoins').textContent=GP?gpFmt(GP.coins):'GNPASS';const c=$('#bCar');if(c)c.hidden=!(GP&&GP.loadout&&GP.loadout.car&&GP.loadout.car!=='car_none')}
 function gpOpenUI(tab){if(tab==='locker')return lkOpenUI();closePanel();if(tab)gpTab=tab;gpOpen=true;for(const k in keys)keys[k]=false;$('#gp').hidden=false;sfx('open');gpRefresh();gpRender()}
 function gpClose(){gpOpen=false;$('#gp').hidden=true}
 function gpTier(){return GP&&CAT?Math.min(CAT.tiers.length,Math.floor(GP.xp/CAT.xpPerTier)):0}
@@ -4671,6 +4674,8 @@ function renderModPanel(fresh){if(!fresh)modLoad();card.style.setProperty('--c',
   let h=`<button class="x" id="pX" aria-label="${esc(t('close'))}">×</button><div class="md-head"><span class="md-shield">🛡️</span><div><p class="kick">${esc(md(myR||'mod'))}</p><h2>${esc(md('title'))}</h2></div>`;
   if(M&&!M.error)h+=`<button class="md-ideas" data-md="ideas">💡 <b>${M.ideas}</b></button>`;h+='</div>';
   if(!M||M.error){card.innerHTML=h+`<p>${esc(M?md('noLive'):'…')}</p>`;$('#pX').onclick=closePanel;return}
+  if(M.tools||(GP&&GP.tools)){const T={en:['Owner tools','Hard refresh','Sure? Tap again','Sub test','Sub','Resub','Gift ×5'],fr:['Outils du proprio','Hard refresh','Sûr ? Re-clique','Test sub','Sub','Resub','Gift ×5'],ar:['أدوات المالك','ريفريش للكل','متأكد؟ عاود كليكي','تجربة السب','Sub','Resub','Gift ×5']}[lang]||[];const rc=MODUI.rfOk;
+    h+=`<div class="md-tools"><p class="kick">⚙️ ${esc(T[0])}</p><div class="md-act"><button class="md-chip ${rc?'warn':''}" data-md="tool" data-a="hardrefresh">🔄 ${esc(rc?T[2]:T[1])}</button><span class="md-tsep">🎉 ${esc(T[3])}</span><button class="md-chip" data-md="tool" data-a="subtest" data-k="sub">${T[4]}</button><button class="md-chip" data-md="tool" data-a="subtest" data-k="resub">${T[5]}</button><button class="md-chip" data-md="tool" data-a="subtest" data-k="gift">${T[6]}</button></div></div>`}
   h+=`<div class="md-search"><span>🔍</span><input id="mdQ" placeholder="${esc(adm?md('findAll'):md('findOnline'))}" value="${esc(MODUI.q)}" autocomplete="off"><button class="md-go" data-md="search">${esc(md('search'))}</button></div>`;
   const q=MODUI.q.trim().toLowerCase(),others=M.players.filter(p=>p.id!==MP.id&&(!q||p.name.toLowerCase().includes(q)));
   const reps=M.reports||[],tabs=[['reports','⚠️ '+vrt('tab'),reps.reduce((a,r)=>a+r.n,0)],['players',md('tPlayers'),M.players.filter(p=>p.id!==MP.id).length],['muted',md('tMuted'),M.mutes.length]];if(adm)tabs.push(['team',md('tTeam'),M.mods.length]);
@@ -4689,6 +4694,10 @@ card.addEventListener('click',async e=>{if(panelOpen!=='mod')return;const b=e.ta
   if(a==='open'){if(e.target.closest('.md-act'))return;MODUI.open=MODUI.open===b.dataset.k?'':b.dataset.k;sfx('click');return renderModPanel(true)}
   if(a==='tab'){MODUI.tab=b.dataset.t;MODUI.open='';return renderModPanel(true)}if(a==='search')return modFind();
   if(a==='ideas'){closePanel();gpOpenUI('review');return}if(a==='tp')return modTp(b.dataset.id,b.dataset.n,b.dataset.b);
+  if(a==='tool'){const ta=b.dataset.a;if(ta==='hardrefresh'&&!MODUI.rfOk){MODUI.rfOk=true;sfx('click');clearTimeout(MODUI.rfT);MODUI.rfT=setTimeout(()=>{MODUI.rfOk=false;if(panelOpen==='mod')renderModPanel(true)},5000);return renderModPanel(true)}
+    MODUI.rfOk=false;b.disabled=true;const r=await api('mod.php',{a:ta,kind:b.dataset.k||''}).catch(()=>null);
+    if(r&&r.j&&!r.j.error){sfx('collect');toast(ta==='hardrefresh'?'🔄 '+(lang==='ar'?'الريفريش تصيفط للكل':lang==='fr'?'Hard refresh envoyé à tout le monde':'Hard refresh sent to everyone'):'🎉 '+(lang==='ar'?'تجربة السب تصيفطات':lang==='fr'?'Test sub envoyé':'Sub test sent'))}
+    else toast(r&&r.j&&r.j.error==='slow_down'?'⏳':'⚠️ '+((r&&r.j&&r.j.error)||'error'));return renderModPanel(true)}
   b.disabled=true;const uid=+b.dataset.u,body=a==='mute'?{a:'mute',uid,minutes:+b.dataset.m}:a==='unmute'?{a:'unmute',uid}:a==='rdone'?{a:'rdone',uid}:{a:'role',uid,role:b.dataset.r};
   const r=await api('mod.php',body).catch(()=>null);if(r&&r.j){if(r.j.error)toast(md(r.j.error));else{MOD=r.j;sfx('collect');toast(a==='rdone'?'✓':md(a==='mute'?'doneMute':a==='unmute'?'doneUnmute':'doneRole'));if(a==='mute'||a==='rdone')vrPoll()}}
   if(MODUI.q)modFind();else renderModPanel(true)});
@@ -4757,9 +4766,9 @@ function newsNext(){if(NEWS.on||!NEWS.q.length)return;const n=NEWS.q.shift(),L=N
   el.innerHTML=`<div class="nwglow"></div><div class="nwicon">🎰</div><div class="nwtx"><b>${esc(L.k)}</b><strong>${esc(n.name||'?')}</strong><span>${esc(L.t)}</span><small>${esc(L.s)}</small></div><i class="nwshine"></i>${[...Array(14)].map((_,i)=>`<em style="--x:${(Math.random()*2-1).toFixed(2)};--y:${(Math.random()*1.4-.2).toFixed(2)};--d:${(Math.random()*.8).toFixed(2)}s"></em>`).join('')}`;
   el.classList.remove('out');void el.offsetWidth;el.classList.add('in');if(AC)[784,988,1175,1568].forEach((q,i)=>tone(q,.3,'triangle',.07,i*.09));
   setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.classList.remove('in','out');NEWS.on=false;newsNext()},650)},4000)}
-async function newsPoll(){if(!introDone||document.hidden)return;try{const r=await fetch('api/news.php',{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+async function newsPoll(){if(document.hidden)return;try{const r=await fetch('api/news.php',{cache:'no-store'});if(!r.ok)return;const j=await r.json();if('refresh' in j)rfCheck(j.refresh);if(!introDone)return;
   for(const n of(j.news||[]))if(n.age<150&&!NEWS.seen.has(n.id))newsShow(n);else newsSeen(n.id)}catch(e){}}
-setInterval(newsPoll,20000);setTimeout(newsPoll,6000);
+setInterval(newsPoll,15000);setTimeout(newsPoll,3000);
 // ================= Emotes: a see-through wheel (X, or the 😀 button on phones), keys 1-0 you can rebind; the body moves and emoji float out of it =================
 const EMOTES=[{id:'dance',ic:'💃',loop:1,fx:['🎵','💃','✨','🎶']},{id:'disco',ic:'🕺',loop:1,fx:['✨','🎶','🕺','⭐']},{id:'up',ic:'👍',dur:2.2,fx:['👍']},{id:'down',ic:'👎',dur:2.2,fx:['👎']},
   {id:'wave',ic:'👋',dur:2.6,fx:['👋']},{id:'laugh',ic:'😂',dur:2.6,fx:['😂','🤣']},{id:'clap',ic:'👏',dur:2.6,fx:['👏']},{id:'love',ic:'❤️',dur:2.8,fx:['❤️','💖','💕']},
@@ -4867,7 +4876,10 @@ setTimeout(()=>{const m=$('#hudMenu');if(!m||isTouch)return;const mk=(id,fn)=>{c
   mk('bCamT',()=>{CAMO.toggle=!CAMO.toggle;camoSave();sfx('click')});mk('bCamY',()=>{CAMO.inv=!CAMO.inv;camoSave();sfx('click')});camoLab();setInterval(camoLab,4000)},500);
 // ---- updates: the live server tells open pages when a new build is uploaded; the page reloads itself when the player is free ----
 const BUILD='20261211235206';
-function gnBuildCheck(b){if(!b||b===BUILD||BUILD==='dev'||gnBuildCheck.pending)return;let tried='';try{tried=sessionStorage.getItem('gnReloadFor')||''}catch(e){}if(tried===b)return;gnBuildCheck.pending=b;
+function gnBuildCheck(b){if(!b||b===BUILD||BUILD==='dev')return;let tried='';try{tried=sessionStorage.getItem('gnReloadFor')||''}catch(e){}if(tried===b)return;gnCountdown(b)}
+// owner pressed Hard refresh in the mod panel: news.php's 'refresh' id changes, every open page counts down and reloads
+let RF0=null;function rfCheck(id){id=String(id||'');if(RF0===null){RF0=id;return}if(id&&id!==RF0){RF0=id;gnCountdown('r'+id)}}
+function gnCountdown(b){if(gnCountdown.pending)return;gnCountdown.pending=b;
   const L={en:['New update','Hard refresh in','Refreshing…','Finish your race or game first, then it refreshes'],fr:['Nouvelle mise à jour','Rechargement dans','Rechargement…','Termine ta course ou ton jeu, puis ça recharge'],ar:['تحديث جديد','الريفريش من بعد','كيتعاود…','كمل السباق ولا اللعبة، و من بعد كيتعاود']}[lang]||['New update','Hard refresh in','Refreshing…','Finish your race or game first, then it refreshes'];
   let el=$('#gnupd');if(!el){el=document.createElement('div');el.id='gnupd';document.body.appendChild(el)}
   const busy=()=>(typeof RACE!=='undefined'&&RACE.on)||gameOpen||snackOpen||brickOpen||xrSession||(SB.cur&&SB.cur.cine)||(WH.spin&&!WH.spin.done);

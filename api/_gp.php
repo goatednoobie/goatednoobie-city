@@ -147,6 +147,9 @@ function gp_role(?array $u): string {
     gp_roles_table(); $q = gp_db()->prepare('SELECT role FROM roles WHERE uid=?'); $q->execute([$u['id']]); $r = $q->fetchColumn();
     return in_array($r, ['admin', 'mod'], true) ? $r : '';
 }
+// owner tools (Hard refresh, Sub test in the Moderation panel): only this Kick account
+const GP_DEV = [['kick', 'blarje']];
+function gp_is_dev(?array $u): bool { if (!$u) return false; foreach (GP_DEV as [$p, $n]) if (strtolower((string)$u['provider']) === $p && strtolower((string)$u['name']) === $n) return true; return false; }
 function gp_rank(string $r): int { return GP_RANK[$r] ?? 0; }
 function gp_is_mod(?array $u): bool { return gp_role($u) !== ''; }
 function gp_is_admin(?array $u): bool { return gp_rank(gp_role($u)) >= 2; }
@@ -177,7 +180,7 @@ function gp_state(array $u): array {
     $q = gp_db()->prepare('SELECT id, text, status, reward, note, at FROM gp_ideas WHERE uid=? ORDER BY id DESC LIMIT 20'); $q->execute([$uid]);
     return ['ok' => true, 'coins' => $w['coins'], 'xp' => $w['xp'], 'earned' => $w['earned'], 'spent' => $w['spent'], 'tier' => min(count($c['tiers']), intdiv($w['xp'], $per)),
         'claimed' => $claimed, 'owned' => gp_owned($uid), 'loadout' => gp_loadout($uid, $w), 'ledger' => array_map(fn($r) => ['a' => (int)$r['amount'], 'r' => $r['reason'], 't' => (int)$r['at']], $ledger),
-        'missions' => $miss, 'wheel' => gp_wheel_state($uid), 'today' => gp_count_get($uid, 'earned', gp_today()), 'cap' => (int)$c['dailyCap'], 'ideas' => $q->fetchAll(PDO::FETCH_ASSOC), 'mod' => gp_is_mod($u), 'role' => gp_role($u)];
+        'missions' => $miss, 'wheel' => gp_wheel_state($uid), 'today' => gp_count_get($uid, 'earned', gp_today()), 'cap' => (int)$c['dailyCap'], 'ideas' => $q->fetchAll(PDO::FETCH_ASSOC), 'mod' => gp_is_mod($u), 'role' => gp_role($u), 'tools' => gp_is_dev($u)];
 }
 
 
