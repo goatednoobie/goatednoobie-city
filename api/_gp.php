@@ -260,13 +260,13 @@ function gp_fix_owner_cars_remove(): void {
     } catch (Throwable $t) { error_log('gn owner cars remove failed: ' . $t->getMessage()); }
 }
 // one time: reset the race-track leaderboard (lap times). The old rows are kept in scores_race_bak_20261212.
-function gp_fix_race_reset(): void {
+function gp_fix_race_reset(string $tag = '20261212'): void {
     try {
-        if (!gp_ignore_insert('gp_once', ['uid', 'k', 'at'], [0, 'fix:reset-race-20261212', time()])) return;
+        if (!preg_match('~^[0-9a-z]{1,16}$~', $tag) || !gp_ignore_insert('gp_once', ['uid', 'k', 'at'], [0, 'fix:reset-race-' . $tag, time()])) return;
         $db = gn_db();
-        $db->exec("CREATE TABLE IF NOT EXISTS scores_race_bak_20261212 AS SELECT * FROM scores WHERE game='race'");
+        $db->exec("CREATE TABLE IF NOT EXISTS scores_race_bak_$tag AS SELECT * FROM scores WHERE game='race'");
         $n = $db->exec("DELETE FROM scores WHERE game='race'");
-        error_log('gn fix: race leaderboard reset, ' . (int)$n . ' rows moved to scores_race_bak_20261212');
+        error_log('gn fix: race leaderboard reset, ' . (int)$n . ' rows moved to scores_race_bak_' . $tag);
         gn_notify_live(['race']);
     } catch (Throwable $t) { error_log('gn race reset failed: ' . $t->getMessage()); }
 }
