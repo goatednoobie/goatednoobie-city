@@ -344,7 +344,7 @@ setInterval(() => { const now = Date.now(); for (const [k, P] of vpending) if (P
 // The PHP API asks these questions before it pays coins or accepts a score, instead of
 // believing the browser: verified race laps, where the player has been, what they drove.
 const TRACK = require('./track.json'), COAST = require('./coast.json');
-const LAP_A0 = -Math.PI * .25, TW = 7, LAP_MIN_MS = 6000, MAX_SPEED = 90;   // fastest real laps on the board are about 7 s
+const LAP_A0 = -Math.PI * .25, TW = 7, LAP_MIN_MS = 3500, MAX_SPEED = 120;   // cars are 1.6x faster now: fastest real laps about 4.5 s
 const LOOK_SLOTS = ['skin', 'hat', 'top', 'bottom', 'shoes', 'back', 'pet', 'car'];
 // Wall of Fame data pushed by the Kick bot: top chatters this week + last champion
 // a Kick sub / resub / gifted subs event for the celebration at the spawn

@@ -249,6 +249,16 @@ function gp_fix_owner_cars(): void {
         error_log('gn fix: owner cars given');
     } catch (Throwable $t) { error_log('gn owner cars failed: ' . $t->getMessage()); }
 }
+// one time: take the three test super cars back from the owner (Kick: Blarje); an equipped one falls back to "no super car"
+function gp_fix_owner_cars_remove(): void {
+    try {
+        if (!gp_ignore_insert('gp_once', ['uid', 'k', 'at'], [0, 'fix:owner-cars-remove-20261212', time()])) return;
+        $q = gp_db()->prepare("SELECT id FROM users WHERE provider='kick' AND LOWER(name)='blarje'"); $q->execute();
+        $d = gp_db()->prepare("DELETE FROM gp_owned WHERE uid=? AND item IN ('car_atlas','car_sahara','car_viper')");
+        foreach ($q->fetchAll(PDO::FETCH_COLUMN) as $uid) $d->execute([(int)$uid]);
+        error_log('gn fix: owner cars removed');
+    } catch (Throwable $t) { error_log('gn owner cars remove failed: ' . $t->getMessage()); }
+}
 // one time: reset the race-track leaderboard (lap times). The old rows are kept in scores_race_bak_20261212.
 function gp_fix_race_reset(): void {
     try {

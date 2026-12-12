@@ -715,6 +715,9 @@ body.gmapon .tl,body.gmapon .tr,body.gmapon #tbtns,body.gmapon #joy,body.gmapon 
 .set-tabs button{border:0;border-radius:11px;padding:7px 16px;background:transparent;color:inherit;font:800 14px Cairo,sans-serif;cursor:pointer;opacity:.7}
 .set-tabs button.on{background:var(--accent,#ffc21a);color:#1b1030;opacity:1}
 .gx-list{display:grid;gap:8px;margin-top:8px}
+
+body.cwon .tl,body.cwon .tr,body.cwon #tbtns,body.cwon #joy,body.cwon #prompt,body.cwon #hint,body.cwon #racehud{opacity:0;pointer-events:none;transition:opacity .6s}
+.tl,.tr,#tbtns,#prompt,#hint{transition:opacity .6s}
 </style>
 </head>
 <body>
@@ -1887,6 +1890,7 @@ function removeVeh(v){const i=vehicles.indexOf(v);if(i>=0)vehicles.splice(i,1);s
 function dropMyCar(){if(myCar&&player.vehicle!==myCar)removeVeh(myCar)}
 
 const vehicles=[];
+const VSPD=1.6;
 function makeVehicle(type,x,z,h){
   const g=new THREE.Group(),body=new THREE.Group();g.add(body);const wheels=[];let P;const blink=[],brake=[];let antenna=null;
   // wheel: rounded tyre with sidewall, multi-spoke rim, brake disc and caliper (all low-poly, flat shaded)
@@ -2019,6 +2023,7 @@ function makeVehicle(type,x,z,h){
     const head=new THREE.Mesh(new THREE.ConeGeometry(.08,.22,8),glow('#f5b52e',1.4));head.position.y=1.15;ant.add(head);antenna={g:ant,rx:0,rz:0,vx:0,vz:0};
     wheel(.38,.3,-.82,wb,true);wheel(.38,.3,.82,wb,true);wheel(.38,.3,-.82,-wb,false);wheel(.38,.3,.82,-wb,false)}
   g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});g.position.set(x,heightAt(x,z),z);scene.add(g);
+  P.top*=VSPD;P.btop*=VSPD;P.accel*=VSPD;   // every car and bike: x1.6 speed
   const v={type,kind:type==='bike'?'bike':'car',g,body,wheels,blink,brake,antenna,P,pos:g.position,vel:new THREE.Vector3(),heading:h,steer:0,vy:0,grounded:true,air:0,
     susp:{p:0,pv:0,r:0,rv:0,y:0,yv:0},lastVf:0,spawn:{x,z,h},trails:null,brakeOn:false};
   if(v.kind==='car')v.trails=[new Trail('#25f4ee',.16),new Trail('#ff4f8b',.16)];
@@ -2220,7 +2225,8 @@ function updateDay(dt){if(timeMode==='auto'&&introDone)dayP=(dayP+dt/240)%1;let 
 /* ================= camera ================= */
 function camRadius(){const asp=innerWidth/innerHeight;return lerp(15,44,1-camFx.zoomS)*(1+Math.max(0,1.3-asp)*.5)}
 const _inT=new THREE.Vector3();
-function updateCamera(dt){if(GM.on){mapCamUpdate(dt);return}const v=player.vehicle;let tgt=v?v.pos:player.pos;if(INSIDE){const B=IBASE[INSIDE];_inT.set(lerp(player.pos.x,B[0],.42),0,lerp(player.pos.z,B[1]-1,.42));tgt=_inT}
+function updateCamera(dt){updateCameraBase(dt);if(!GM.on)cwCam(dt)}
+function updateCameraBase(dt){if(GM.on){mapCamUpdate(dt);return}const v=player.vehicle;let tgt=v?v.pos:player.pos;if(INSIDE){const B=IBASE[INSIDE];_inT.set(lerp(player.pos.x,B[0],.42),0,lerp(player.pos.z,B[1]-1,.42));tgt=_inT}
   if(!camFx.tracking){const i=inputVec();if(i.l>.1)camFx.tracking=true}
   const camLk=document.pointerLockElement&&document.pointerLockElement===R.domElement;if(camLk)camFx.tracking=true   // toggle camera: always centred on the player
   if(camFx.tracking)camFx.offset.multiplyScalar(1-Math.min(1,dt*(camLk?9:2.2)));
@@ -3059,7 +3065,7 @@ function inCinema(I){const G=I.g;iShell(I,{w:20,d:18,h:7.5,floor:'#3a0c15',wall:
     g.fillStyle='#fff';g.textAlign='center';g.font=`72px ${iFont}`;g.fillText('GoatedNoobie TV',W/2,H*.8);
     const msg='NEW VIDEO EVERY WEEK  ·  SUBSCRIBE @GOATEDNOOBIE  ·  TAGINE REACTIONS  ·  STREET FOOD  ·  GAMING  ·  ';g.font='800 28px Cairo, sans-serif';g.fillStyle='#ffd27a';const mw=g.measureText(msg).width,ox=-(t2*90)%mw;g.textAlign='left';g.fillText(msg+msg,ox,H*.95);
     g.fillStyle='rgba(0,0,0,.16)';for(let y=(t2*50)%5;y<H;y+=5)g.fillRect(0,y,W,2)});
-  iPlane(G,scr,13.6,5.85,0,4.15,-8.55,0,1.25);
+  CW.mesh=iPlane(G,scr,13.6,5.85,0,4.15,-8.55,0,1.25);CW.I=I;   // the screen: click / tap it to watch
   // marquee bulbs around the screen
   const bl=[];for(let x=-7;x<=7;x+=.5)bl.push({x:I.bx+x,y:7.22,z:I.bz-8.5},{x:I.bx+x,y:1.08,z:I.bz-8.5});for(let y=1.4;y<7;y+=.5)bl.push({x:I.bx-7.3,y,z:I.bz-8.5},{x:I.bx+7.3,y,z:I.bz-8.5});
   const bim=instanced(new THREE.SphereGeometry(.08,6,4),glow('#ffd27a',3),bl,false);scene.remove(bim);G.attach(bim);
@@ -3758,9 +3764,9 @@ function snapCam(){if(INSIDE){const B=IBASE[INSIDE];camFx.focus.set(lerp(player.
 function hideWorld(h){if(h){inHidden=[];for(const o of scene.children){if(o===cam||o===sun||o===sun.target||o===hero||o===pIM||o.userData.keep||o.userData.interior)continue;if(o.visible){o.visible=false;inHidden.push(o)}}}else{inHidden.forEach(o=>o.visible=true);inHidden=[]}}
 function enterBuilding(id){if(inBusy||INSIDE)return;gpVisit(id);if(player.vehicle){toast(t('walkIn'));return}inBusy=true;sfx('open');const f=$('#fade');f.classList.add('on');
   setTimeout(()=>{const I=INT[id]||(INT[id]=buildInterior(id));inRet={x:player.pos.x,z:player.pos.z,rot:player.rot};inRev=[U.uRevealC.value.clone(),U.uRevealR.value];hideWorld(true);for(const k in INT)INT[k].g.visible=k===id;
-    INSIDE=id;document.body.classList.add('inside');player.pos.set(I.spawn[0],0,I.spawn[1]);player.vel.set(0,0,0);player.vy=0;player.rot=Math.PI;player.safe.copy(player.pos);snapCam();inLight();
+    INSIDE=id;document.body.classList.add('inside');if(id==='yt')setTimeout(()=>{if(INSIDE==='yt')toast('🎬 '+cwT(1),'',3500)},1400);player.pos.set(I.spawn[0],0,I.spawn[1]);player.vel.set(0,0,0);player.vy=0;player.rot=Math.PI;player.safe.copy(player.pos);snapCam();inLight();
     setTimeout(()=>{f.classList.remove('on');inBusy=false},60);toast(I.name,t('vHint'),3600)},380)}
-function exitBuilding(){if(inBusy||!INSIDE)return;inBusy=true;sfx('open');const f=$('#fade');f.classList.add('on');
+function exitBuilding(){if(inBusy||!INSIDE)return;cwStop(true);inBusy=true;sfx('open');const f=$('#fade');f.classList.add('on');
   setTimeout(()=>{INT[INSIDE].g.visible=false;INSIDE=null;if(inRev){U.uRevealC.value.copy(inRev[0]);U.uRevealR.value=inRev[1]}document.body.classList.remove('inside');hideWorld(false);const r=inRet||{x:0,z:4.4,rot:0};player.pos.set(r.x,0,r.z);player.vel.set(0,0,0);player.vy=0;player.rot=r.rot+Math.PI;player.safe.copy(player.pos);snapCam();
     setTimeout(()=>{f.classList.remove('on');inBusy=false},60)},380)}
 
@@ -5094,6 +5100,30 @@ $('#card').addEventListener('click',e=>{if(panelOpen!=='keys')return;const b=e.t
   if(b.dataset.kb){KBB.act=KBB.act===b.dataset.kb?null:b.dataset.kb;sfx('click');return renderKeys()}
   const c=b.dataset.kbc;if(c==='hold'||c==='toggle'){CAMO.toggle=c==='toggle';camoSave()}else if(c==='inv0'||c==='inv1'){CAMO.inv=c==='inv1';camoSave()}
   else if(c==='reset'){Object.assign(KB,KB_DEF);pttSet('KeyV','V');kbSave()}sfx('click');renderKeys()});
+
+/* ---------- cinema: click / tap the screen → you sit down and the camera glides onto the screen to watch ---------- */
+const CW={on:false,k:0,mesh:null,I:null,fov0:25,bp:new THREE.Vector3(),bq:new THREE.Quaternion(),tp:new THREE.Vector3(),tq:new THREE.Quaternion(),o:new THREE.Object3D()};
+function cwT(i){return{en:['Enjoy the show 🍿 · Esc or tap to leave','Click the screen to watch'],fr:['Bon film 🍿 · Échap ou touche pour sortir','Clique sur l’écran pour regarder'],ar:['تفرج مزيان 🍿 · Esc ولا كليكي باش تخرج','كليكي على الإكران باش تتفرج']}[lang]?.[i]||''}
+function cwStart(){if(CW.on||INSIDE!=='yt'||!CW.I||player.vehicle||panelOpen)return;
+  if(player.seat==null||FOREST.seats[player.seat].in!=='yt'){let best=-1,bd=1e9;const I=CW.I,want={x:I.bx,z:I.bz+1.6};   // the best seat near the middle, not one somebody is already in
+    FOREST.seats.forEach((st,i)=>{if(st.in!=='yt')return;for(const q of MP.peers.values())if(q.g.visible&&Math.hypot(q.g.position.x-st.x,q.g.position.z-st.z)<.35)return;const d=Math.hypot(st.x-want.x,st.z-want.z)*1+Math.hypot(st.x-player.pos.x,st.z-player.pos.z)*.35;if(d<bd){bd=d;best=i}});
+    if(best<0)return;if(player.seat!=null)standUp();sitDown(best);rideSeat()}
+  if(CW.k<=0)CW.fov0=cam.fov;CW.on=true;document.body.classList.add('cwon');sfx('open');toast(cwT(0),'',3200)}
+function cwStop(now){if(!CW.on&&CW.k<=0)return;CW.on=false;document.body.classList.remove('cwon');if(now){CW.k=0;cam.fov=CW.fov0;cam.updateProjectionMatrix()}}
+function cwCam(dt){if(!CW.on&&CW.k<=0)return;if(CW.on&&(INSIDE!=='yt'||player.seat==null))cwStop();
+  CW.k=Math.max(0,Math.min(1,CW.k+(CW.on?1:-1)*dt/1.7));const e=CW.k<.5?4*CW.k**3:1-Math.pow(-2*CW.k+2,3)/2;   // ease in and out
+  const I=CW.I,fv=40,tv=Math.tan(fv/2*Math.PI/180),d=Math.min(12.5,Math.max(2.925/tv/.9,6.8/(tv*cam.aspect)/.94)),sx=I.bx,sz=I.bz-8.55;
+  CW.tp.set(sx,4.15,sz+d);CW.o.position.copy(CW.tp);CW.o.up.set(0,1,0);CW.o.lookAt(sx,4.15,sz);CW.o.rotateY(Math.PI);CW.tq.copy(CW.o.quaternion);   // a camera looks down its -z
+  CW.bp.copy(cam.position);CW.bq.copy(cam.quaternion);
+  cam.position.lerpVectors(CW.bp,CW.tp,e);cam.quaternion.slerpQuaternions(CW.bq,CW.tq,e);cam.fov=CW.fov0+(fv-CW.fov0)*e;cam.updateProjectionMatrix();
+  if(CW.k<=0){cam.fov=CW.fov0;cam.updateProjectionMatrix()}}
+{const rc=new THREE.Raycaster(),v2=new THREE.Vector2();let dn=null,hovT=0;const isCv=e=>typeof R!=='undefined'&&R&&e.target===R.domElement;
+  const onScreen=e=>{if(INSIDE!=='yt'||!CW.mesh)return false;const r=R.domElement.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(v2,cam);return rc.intersectObject(CW.mesh,false).length>0};
+  addEventListener('pointerdown',e=>{if(isCv(e))dn={x:e.clientX,y:e.clientY,t:performance.now(),joy:joy.on&&joy.id===e.pointerId}},true);
+  addEventListener('pointerup',e=>{if(!isCv(e))return;const d=dn;dn=null;if(!d||d.joy||!introDone||panelOpen||Math.hypot(e.clientX-d.x,e.clientY-d.y)>7||performance.now()-d.t>450)return;
+    if(CW.on){cwStop();return}if(onScreen(e))cwStart()},true);
+  addEventListener('pointermove',e=>{if(INSIDE!=='yt'||isTouch||CW.on||!isCv(e))return;const n=performance.now();if(n-hovT<90)return;hovT=n;R.domElement.style.cursor=onScreen(e)?'pointer':''});
+  addEventListener('keydown',e=>{if(!CW.on)return;if(e.code==='Escape'||e.code===KB.use||e.code===KB.jump||e.code==='Enter'){e.preventDefault();e.stopImmediatePropagation();cwStop()}},true)}
 // ---- updates: the live server tells open pages when a new build is uploaded; the page reloads itself when the player is free ----
 const BUILD='20261212000220';
 function gnBuildCheck(b){if(!b||b===BUILD||BUILD==='dev')return;let tried='';try{tried=sessionStorage.getItem('gnReloadFor')||''}catch(e){}if(tried===b)return;gnCountdown(b)}
