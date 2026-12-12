@@ -180,6 +180,11 @@ function kb_handle_chat(array $e): void {
     kb_tables();
     $who = $e['sender'] ?? []; $text = trim((string)($e['content'] ?? '')); $mid = (string)($e['message_id'] ?? '');
     if (empty($who['user_id'])) return;
+    // the live chat wall in the Kick building (only people inside it get it); emotes become their name
+    try { $shown = trim(preg_replace('~\[emote:\d+:([A-Za-z0-9_]+)\]~', ':$1:', $text) ?? $text);
+        $col = (string)($who['identity']['username_color'] ?? '');
+        if ($shown !== '') gn_live('/_achat', ['n' => (string)($who['username'] ?? ''), 'c' => preg_match('~^#[0-9a-fA-F]{6}$~', $col) ? $col : '', 'm' => mb_substr($shown, 0, 300)]);
+    } catch (Throwable $t) {}
     $bt = kb_tok_read();
     if (!empty($bt['bot_user_id']) && (int)$who['user_id'] === (int)$bt['bot_user_id'] && !kb_is_mod($who)) return;   // ignore the bot itself
     try { kb_chat_activity($who, $text); kb_award_champion(); } catch (Throwable $t) { error_log('kickbot fame: ' . $t->getMessage()); }

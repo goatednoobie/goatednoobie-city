@@ -3183,6 +3183,7 @@ function inStudio(I){const G=I.g;iShell(I,{w:20,d:18,h:7.5,floor:'#ead5b6',wall:
 
 /* ---------- Kick: the stream room ---------- */
 function inStream(I){const G=I.g;iShell(I,{w:20,d:18,h:7.5,floor:'#15171c',wall:'#17191f',wall2:'#121419',trim:'#0b0c10',door:5});
+  KC.tex=canvasTex(640,500,(g,W,H)=>drawKC(g,W,H),true);KC.tex.anisotropy=8;iPlane(G,KC.tex,4.6,3.6,6.3,3,-8.68,0,1.1);   // live Kick chat on the back wall
   const L=[];
   // acoustic foam on the back wall
   for(let j=0;j<4;j++)for(let i=0;i<8;i++){const x=-8.2+i*1.05,y=1.6+j*1.05;if(i>=3&&i<=4&&j>=1)continue;bx(L,.95,.95,.2,x,y+1.4,-8.82,(i+j)%2?'#1d2622':'#192019')}
@@ -3859,7 +3860,7 @@ function mpInit(){if(MP.ws||!SRV||!/^https?:$/.test(location.protocol))return;le
     else if(m.t==='g')fbGoal(m)
     else if(m.t==='mQ')mqMsg(m)
     else if(m.t==='vok'){VC.ok=true;vcUi()}
-    else if(m.t==='build')gnBuildCheck(m.build);else if(m.t==='em')emRecv(m);else if(m.t==='cv')cvSet(m);else if(m.t==='b')(m.g||[]).forEach(g=>{if(g==='farm')return fmFetchSoon();if(g==='sub')return sbQueue(m.sub);if(g==='fame')return m.fame?fameSet(m.fame):fameLoad();if(boardCache[g])boardCache[g].t=-1e9;if(g==='race'||(panelOpen==='race'&&lbTab===g))setTimeout(()=>loadBoard(g,true),Math.random()*1200)})};   // a leaderboard changed somewhere: refresh it
+    else if(m.t==='build')gnBuildCheck(m.build);else if(m.t==='em')emRecv(m);else if(m.t==='cv')cvSet(m);else if(m.t==='kc')kcRecv(m);else if(m.t==='b')(m.g||[]).forEach(g=>{if(g==='farm')return fmFetchSoon();if(g==='sub')return sbQueue(m.sub);if(g==='fame')return m.fame?fameSet(m.fame):fameLoad();if(boardCache[g])boardCache[g].t=-1e9;if(g==='race'||(panelOpen==='race'&&lbTab===g))setTimeout(()=>loadBoard(g,true),Math.random()*1200)})};   // a leaderboard changed somewhere: refresh it
   ws.onclose=()=>{const was=MP.on;MP.on=false;MP.ws=null;for(const id of [...MP.peers.keys()])mpDrop(id);mpHud();if(++MP.tries<=(was?30:3)){clearTimeout(MP.timer);MP.timer=setTimeout(mpInit,Math.min(30000,1500*MP.tries))}};
   ws.onerror=()=>{}}
 function mpRetrack(){if(MP.on&&MP.ws&&MP.ws.readyState===1)MP.ws.send(JSON.stringify({t:'n',n:mpName(),l:myLook}))}
@@ -4927,7 +4928,7 @@ updateRace(dt);farmTick(dt);if(MP.on)vcTick();cartTick(dt);if(introDone)footTick
   // with a full-screen panel open the world is blurred behind it, so draw it at a third of the rate
   if(paused&&!GM.on&&!xrSession&&frame%3)return;if(!paused)dynRes(rawDt);
   mapT+=dt;if(introDone&&mapT>.12){mapT=0;drawMapTo($('#mini'),camFx.focus.x,camFx.focus.z,2.4,false)}
-  if(xrSession)R.render(scene,cam);else if(!inspOpen)composer.render(dt);cvFrame(dt);
+  kcTick(dt);  if(xrSession)R.render(scene,cam);else if(!inspOpen)composer.render(dt);cvFrame(dt);
 }
 
 /* ---------- world life: birds, clouds, wildflowers, butterflies (all instanced, a handful of draw calls) ---------- */
@@ -5214,6 +5215,33 @@ $('#card').addEventListener('keydown',e=>{if(panelOpen==='mod'&&e.target.id==='c
 async function cvMod(c,pos){if(c==='browse'){closePanel();if(INSIDE!=='yt'){enterBuilding('yt');setTimeout(()=>{CW.browse=true;cwStart()},2300)}else{CW.browse=true;cwStart()}return}
   const body={a:'cinema',c,vol:+(($('#cvVolM')||{}).value||CVS.vol)};if(c==='seek')body.pos=Math.max(0,+pos||0);if(c==='play'){body.link=(($('#cvLink')||{}).value||'').trim();if(!body.link){toast(cvt(13));return}}
   const r=await api('mod.php',body).catch(()=>null);if(r&&r.j&&!r.j.error){if(r.j.cv)cvSet(r.j.cv);sfx('collect');if(c==='play'){CVS.draft='';if($('#cvLink'))$('#cvLink').value=''}}else toast('⚠️ '+(r&&r.j&&r.j.error==='bad_link'?cvt(13):((r&&r.j&&r.j.error)||'error')))}
+
+/* ---------- Kick chat, live on the wall of the Kick building (the server only sends it to people inside) ---------- */
+const KC={tex:null,list:[],off:0,dirty:true};
+const KC_COL=['#53fc18','#ffd23f','#25f4ee','#ff6bd6','#ff9b3d','#9d8bff','#7dffb0'];
+function kcRecv(m){if(!Array.isArray(m.l))return;const add=m.l.filter(e=>e&&e.n&&e.m).map(e=>({n:String(e.n).slice(0,26),m:String(e.m).slice(0,300),c:/^#[0-9a-f]{6}$/i.test(e.c||'')?e.c:''}));
+  if(m.all)KC.list=add.slice(-30);else{KC.list.push(...add);if(KC.list.length>30)KC.list.splice(0,KC.list.length-30);KC.newN=(KC.newN||0)+add.length}KC.dirty=true}
+function kcLines(g,e,maxW){const name=e.n+': ',words=e.m.split(/\s+/);g.font='800 25px Cairo, sans-serif';const nw=g.measureText(name).width;const lines=[];let cur='',w0=nw;
+  for(const wd of words){const t=cur?cur+' '+wd:wd;if(g.measureText(t).width>maxW-w0&&cur){lines.push(cur);cur=wd;w0=0}else cur=t}lines.push(cur);return{nw,lines}}
+function drawKC(g,W,H){g.clearRect(0,0,W,H);const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#1d0f33');gr.addColorStop(1,'#0e2a0a');g.fillStyle=gr;rrect(g,6,6,W-12,H-12,28);g.fill();
+  g.lineWidth=8;g.strokeStyle='#53fc18';rrect(g,8,8,W-16,H-16,26);g.stroke();g.textBaseline='middle';
+  g.textAlign='left';g.fillStyle='#ffd23f';g.font='48px Lalezar, Cairo, sans-serif';g.fillText('💬 KICK CHAT',32,52,W-200);
+  const pul=.55+.45*Math.sin(performance.now()/300);g.fillStyle='#ff2d55';rrect(g,W-150,30,118,44,22);g.fill();g.fillStyle=`rgba(255,255,255,${pul.toFixed(2)})`;g.beginPath();g.arc(W-124,52,8,0,Math.PI*2);g.fill();g.fillStyle='#fff';g.font='900 22px Cairo, sans-serif';g.fillText('LIVE',W-108,53);
+  g.fillStyle='#ffffffa0';g.font='700 20px Cairo, sans-serif';g.fillText('kick.com/goatednoobie',34,94);
+  const top=118,bot=H-24,lh=31;g.save();g.beginPath();g.rect(20,top,W-40,bot-top);g.clip();
+  if(!KC.list.length){g.textAlign='center';g.fillStyle='#d6cbe8';g.font='600 26px Cairo, sans-serif';g.fillText('Chat on kick.com/goatednoobie',W/2,(top+bot)/2-18,W-60);g.fillText('and your messages show up here!',W/2,(top+bot)/2+18,W-60);g.restore();return}
+  let y=bot-14+KC.off;
+  for(let i=KC.list.length-1;i>=0&&y>top-40;i--){const e=KC.list[i],L=kcLines(g,e,W-64),hgt=L.lines.length*lh+8;let yy=y-hgt+lh/2+4;
+    const col=e.c||KC_COL[[...e.n].reduce((a,ch)=>a+ch.charCodeAt(0),0)%KC_COL.length];
+    L.lines.forEach((ln,j)=>{let x=32;if(j===0){g.fillStyle=col;g.font='800 25px Cairo, sans-serif';g.fillText(e.n+':',x,yy);x+=L.nw}g.fillStyle='#fff';g.font='600 25px Cairo, sans-serif';g.fillText(ln,x,yy);yy+=lh});
+    y-=hgt}
+  g.restore();
+  const fade=g.createLinearGradient(0,top,0,top+40);fade.addColorStop(0,'#1c1131');fade.addColorStop(1,'rgba(28,17,49,0)');g.fillStyle=fade;g.fillRect(20,top,W-40,40)}
+function kcTick(dt){if(INSIDE!=='live'||!KC.tex)return;
+  if(KC.newN){const g=KC.tex.userData.g;let h=0;for(let i=KC.list.length-KC.newN;i<KC.list.length;i++)if(KC.list[i])h+=kcLines(g,KC.list[i],640-64).lines.length*31+8;KC.off+=h;KC.newN=0}   // new lines slide in from below
+  const anim=KC.off>.5;if(anim)KC.off*=Math.exp(-dt*7);else KC.off=0;
+  KC.blink=(KC.blink||0)+dt;if(!KC.dirty&&!anim&&KC.blink<.25)return;KC.blink=0;KC.dirty=false;drawKC(KC.tex.userData.g,640,500);KC.tex.needsUpdate=true}
+if(location.hash==='#debug')window.__gnKC=m=>kcRecv(m);
 // ---- updates: the live server tells open pages when a new build is uploaded; the page reloads itself when the player is free ----
 const BUILD='20261212000220';
 function gnBuildCheck(b){if(!b||b===BUILD||BUILD==='dev')return;let tried='';try{tried=sessionStorage.getItem('gnReloadFor')||''}catch(e){}if(tried===b)return;gnCountdown(b)}

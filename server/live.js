@@ -72,6 +72,7 @@ server.on('upgrade', (req, sock, head) => {
         const v = typeof m.v === 'string' && /^[a-z]{0,12}$/.test(m.v) ? m.v : '';
         const now = cTime(c, m.q, Date.now()); if (c.st && now > c.st[5]) { const dt = Math.max(.05, (now - c.st[5]) / 1000); c.vx = Math.max(-14, Math.min(14, (x - c.st[0]) / dt)); c.vz = Math.max(-14, Math.min(14, (z - c.st[2]) / dt)); }
         const u = v && Array.isArray(m.u) && m.u.length === 2 ? m.u.map(n => num(n, 80)) : null;   // vehicle velocity, for smooth curves on other screens
+        const bldNow = typeof m.b === 'string' && /^[a-z]{0,12}$/.test(m.b) ? m.b : ''; if (bldNow === 'live' && c.bld !== 'live' && chatLog.length) chatToRoom(chatLog.slice(-30), c);
         c.st = u && u[0] !== null && u[1] !== null ? [x, y || 0, z, r || 0, m.h ? 1 : 0, now, v, u[0], u[1]] : [x, y || 0, z, r || 0, m.h ? 1 : 0, now, v]; c.dirty = true; c.bld = typeof m.b === 'string' && /^[a-z]{0,12}$/.test(m.b) ? m.b : '';
         if (c.voice) observe(c, x, z, v, Date.now());
       } else if (m.t === 'em') {
@@ -107,11 +108,20 @@ setInterval(() => {
   for (const c of clients.values()) {
     c.tokens = Math.min(60, c.tokens + 4); c.vtok = Math.min(40, c.vtok + 3);
     if (now - c.last > 60000) { c.ws.terminate(); continue; }   // silent for a minute: drop
-    if (c.dirty && c.named) { moved.push([c.id, ...c.st]); c.dirty = false; }
+    if (c.dirty && c.named) { moved.push({ k: c.bld || '', row: [c.id, ...c.st] }); c.dirty = false; }
   }
-  const s = JSON.stringify({ t: 's', ts: now, c: clients.size, p: moved });
-  if (!moved.length && (now / TICK_MS | 0) % 20) return;     // nothing moved: only send the count every 2 s
-  for (const c of clients.values()) if (c.ws.readyState === 1 && c.ws.bufferedAmount < 256 * 1024) c.ws.send(s);
+  // full speed only for people in the same place (same building, or both outside); everyone else once a second
+  const slow = (now / TICK_MS | 0) % 20 === 0, cache = new Map();
+  for (const c of clients.values()) {
+    if (c.ws.readyState !== 1 || c.ws.bufferedAmount >= 256 * 1024) continue;
+    const key = c.bld || ''; let s = cache.get(key);
+    if (s === undefined) {
+      const p = moved.filter(m => m.k === key).map(m => m.row);
+      if (slow) for (const o of clients.values()) if (o.named && o.st && (o.bld || '') !== key) p.push([o.id, ...o.st]);
+      s = p.length || slow ? JSON.stringify({ t: 's', ts: now, c: clients.size, p }) : null; cache.set(key, s);
+    }
+    if (s) c.ws.send(s);
+  }
 }, TICK_MS);
 
 
@@ -205,6 +215,10 @@ function goalCheck(k, P, B, now) {
 // (nobody farms an empty pitch), in a 3v3 match an own goal never counts. The PHP API collects them via /_agoals.
 // cinema screen (YouTube): set by mods / the broadcaster through the PHP API (/_acinema); everyone plays it at the same moment
 let CV = { id: '', st: 0, paused: false, pos: 0, vol: 70, by: '', at: 0 };
+// Kick chat for the wall in the Kick building: the PHP webhook posts each message here (/_achat);
+// it goes only to visitors inside that building, and the last 30 are sent to anyone who walks in
+const chatLog = [];
+function chatToRoom(list, c) { const s = JSON.stringify({ t: 'kc', l: list, all: !!c }); if (c) { if (c.ws.readyState === 1) c.ws.send(s); return; } for (const o of clients.values()) if (o.bld === 'live' && o.ws.readyState === 1 && o.ws.bufferedAmount < 256 * 1024) o.ws.send(s); }
 function cvMsg() { return { t: 'cv', id: CV.id, st: CV.st, paused: CV.paused, pos: CV.pos, vol: CV.vol, by: CV.by, ts: Date.now() }; }
 const goalLog = [];
 function goalCredit(k, P, team, B, now) {
@@ -407,6 +421,14 @@ function accountLocal(req, res) {
   if (!local) return out({ error: 'forbidden' }, 403);
   const u = new URL(req.url, 'http://x'), uid = +u.searchParams.get('uid') || 0, S = seenBy.get(uid), now = Date.now();
   if (u.pathname === '/_agoals') return out({ g: goalLog.splice(0, goalLog.length) });
+  if (u.pathname === '/_achat' && req.method === 'POST') {
+    let body = ''; req.on('data', d => { if (body.length < 4096) body += d; });
+    req.on('end', () => { let b = {}; try { b = JSON.parse(body); } catch {}
+      const n = String(b.n || '').slice(0, 26), m = String(b.m || '').slice(0, 300), col = /^#[0-9a-fA-F]{6}$/.test(String(b.c || '')) ? b.c : '';
+      if (!n || !m) return out({ error: 'bad' }, 400);
+      const e = { n, m, c: col, t: Date.now() }; chatLog.push(e); if (chatLog.length > 30) chatLog.shift(); chatToRoom([e]); out({ ok: true }); });
+    return;
+  }
   if (u.pathname === '/_acinema' && req.method === 'POST') {
     let body = ''; req.on('data', d => { if (body.length < 2048) body += d; });
     req.on('end', () => { let b = {}; try { b = JSON.parse(body); } catch {}
