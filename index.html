@@ -694,6 +694,21 @@ body.camlock #stage canvas{cursor:none}
 .gm-leg .lp{background:#ffc21a;border:2px solid #fff}.gm-leg .lw{background:#fff;border:2px solid #1b1030}.gm-leg .lm{width:0;height:0;border-radius:0;border-left:12px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent}
 body.gmapon .tl,body.gmapon .tr,body.gmapon #tbtns,body.gmapon #joy,body.gmapon #prompt,body.gmapon #hint{visibility:hidden}
 @media (pointer:coarse) and (max-height:540px),(hover:none) and (max-height:540px){.gm-ui{zoom:.7}}
+
+.kb-cam{display:grid;grid-template-columns:auto auto;gap:8px 12px;align-items:center;justify-content:start;margin:6px 0 4px}
+.kb-seg{display:inline-flex;border-radius:12px;overflow:hidden;border:1.5px solid #ffffff2a}
+.kb-seg button{border:0;padding:6px 14px;background:transparent;color:inherit;font:800 13px Cairo,sans-serif;cursor:pointer;opacity:.7}
+.kb-seg button.on{background:var(--accent,#ffc21a);color:#1b1030;opacity:1}
+.kb-note{margin:4px 0;font-size:12px;opacity:.72;font-weight:700}
+.kb-list{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:8px}
+.kb-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 8px 6px 12px;border-radius:12px;background:#ffffff0d}
+.kb-row span{font-weight:800;font-size:13px}.kb-row small{display:block;font-size:10.5px;opacity:.6;font-weight:700}
+.kb-row.bind{outline:2px solid #ffc21a;background:#ffc21a1f}
+.kb-key{min-width:74px;padding:6px 10px;border-radius:10px;border:1.5px solid #ffffff33;border-bottom-width:3.5px;background:#ffffff14;color:inherit;font:900 13px Cairo,sans-serif;cursor:pointer;white-space:nowrap}
+.kb-key.chg{border-color:#53fc18aa}.kb-row.bind .kb-key{border-color:#ffc21a;animation:kbBlink 1s ease-in-out infinite}
+@keyframes kbBlink{50%{opacity:.55}}
+.kb-foot{display:flex;justify-content:flex-end;margin-top:10px}.kb-reset{border:1.5px solid #ffffff33;background:transparent;color:inherit;padding:7px 14px;border-radius:12px;font:800 13px Cairo,sans-serif;cursor:pointer}
+@media (max-width:700px){.kb-list{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -845,7 +860,7 @@ function applyLang(){musicUI();updateJoinBtn();gpHud();if(gpOpen)gpRender();if(i
   $('#bSound').textContent=$('#iSound').textContent=muted?t('soundOff'):t('soundOn');
   $('#bQual').textContent=quality?t('qHigh'):t('qLow');
   $('#bTime').textContent=t({auto:'tAuto',day:'tDay',dusk:'tDusk',night:'tNight',dawn:'tDawn'}[timeMode]);
-  $('#hint').textContent=isTouch?t('controlsTouch'):t('controls');
+  $('#hint').textContent=isTouch?t('controlsTouch'):kbHint();
   if(!started)$('#istatus').textContent=ready?(isTouch?t('clickTouch'):t('clickStart')):t('loading');
   if(panelOpen)renderPanel();if(gameOpen&&G)(G.over?renderEnd():renderGame());if(achOpen)renderAch();if(GM.on)gmBuild();if(snackOpen)snRender();if(brickOpen)$('#bkHint').textContent=t(isTouch?'bk_hintT':'bk_hint');if(albumOpen){$('#albTitle').textContent=t('alb_t');$('#albHint').textContent=t('alb_hint');if(PF)pfLabel();else albRender(true)}
   if(ready)zones.forEach(z=>drawZoneLabel(z));
@@ -2001,6 +2016,19 @@ function makeVehicle(type,x,z,h){
 const player={pos:new THREE.Vector3(0,0,0),vel:new THREE.Vector3(),vy:0,rot:0,vehicle:null,phase:0,grounded:true,air:0,squash:0,sv:0,safe:new THREE.Vector3(0,0,4.4),safeT:0,inWater:false};
 
 /* ================= input ================= */
+// ---- key bindings (☰ → Controls): saved in this browser; the arrow keys always move too ----
+const KB_DEF={fwd:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',sprint:'ShiftLeft',jump:'Space',use:'KeyE',drift:'KeyB',honk:'KeyH',respawn:'KeyR',car:'KeyG',map:'KeyM',emote:'KeyX',kick:'KeyQ',shoot:'KeyF',mute:'KeyL',cam:'Mouse2'};
+const KB={...KB_DEF};try{const o=JSON.parse(localStorage.getItem('gn-keys')||'{}');for(const k in KB_DEF)if(typeof o[k]==='string'&&/^[A-Za-z0-9]{2,24}$/.test(o[k]))KB[k]=o[k]}catch(e){}
+function kbSave(){try{localStorage.setItem('gn-keys',JSON.stringify(KB))}catch(e){}const h=document.getElementById('hint');if(h&&!isTouch)h.textContent=kbHint()}
+function kbSprint(){return keys[KB.sprint]||(KB.sprint==='ShiftLeft'&&keys.ShiftRight)}
+function kbLabel(c){if(!c)return'—';const M={Space:'Space',ShiftLeft:'Shift',ShiftRight:'Right Shift',ControlLeft:'Ctrl',ControlRight:'Right Ctrl',AltLeft:'Alt',AltRight:'Alt Gr',Tab:'Tab',CapsLock:'Caps',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Backslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backspace:'Backspace',Mouse2:lang==='fr'?'Clic molette':lang==='ar'?'الروضة':'Middle mouse',Mouse4:lang==='ar'?'ماوس 4':'Mouse 4',Mouse5:lang==='ar'?'ماوس 5':'Mouse 5'};
+  if(M[c])return M[c];if(/^Key[A-Z]$/.test(c))return c.slice(3);if(/^Digit\d$/.test(c))return c.slice(5);if(/^Numpad/.test(c))return'Num '+c.slice(6);if(/^Arrow/.test(c))return{ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→'}[c];return c}
+function kbHint(){const L=kbLabel,mv=[KB.fwd,KB.left,KB.back,KB.right].every(c=>/^Key[A-Z]$/.test(c))?L(KB.fwd)+L(KB.left)+L(KB.back)+L(KB.right):[KB.fwd,KB.left,KB.back,KB.right].map(L).join('/');
+  if(lang==='fr')return`${mv} bouger · ${L(KB.sprint)} turbo · ${L(KB.jump)} sauter · ${L(KB.use)} ou clic : ouvrir / monter · ${L(KB.drift)} drift · glisse pour regarder · ${L(KB.map)} carte · ${L(KB.respawn)} réapparaître · ${L(KB.honk)} klaxon`;
+  if(lang==='ar')return`${mv} تحرك · ${L(KB.sprint)} سرعة · ${L(KB.jump)} نقز · ${L(KB.use)} ولا كليك: حل / ركب · ${L(KB.drift)} درفت · جر باش تشوف · ${L(KB.map)} الخريطة · ${L(KB.respawn)} رجوع · ${L(KB.honk)} كلاكسون`;
+  return`${mv} move · ${L(KB.sprint)} boost · ${L(KB.jump)} jump · ${L(KB.use)} or click: open / get in · ${L(KB.drift)} drift · drag to look · ${L(KB.map)} map · ${L(KB.respawn)} respawn · ${L(KB.honk)} honk`}
+function camKey(down){const cv=typeof R!=='undefined'&&R&&R.domElement;if(!cv||String(KB.cam).startsWith('Mouse'))return;const lock=()=>{try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(_){}};
+  if(CAMO.toggle){if(down){if(document.pointerLockElement===cv)document.exitPointerLock();else lock()}}else if(down){if(document.pointerLockElement!==cv)lock()}else if(document.pointerLockElement===cv)document.exitPointerLock()}
 const keys={};let joy={on:false,id:null,ox:0,oy:0,x:0,y:0},boostBtn=false,typed='',goatMode=false;
 let orbit=null;
 const camFx={zoom:.45,zoomS:1,roll:0,rollV:0,shake:0,offset:new THREE.Vector3(),tracking:true,focus:new THREE.Vector3(0,0,0),phi:Math.PI*.27,theta:Math.PI*.25};
@@ -2016,25 +2044,26 @@ function bindInput(){
     if(e.key==='Escape'){if(gameOpen)closeGame();else if(panelOpen)closePanel();else if(mapOpen)toggleMap(false);else if(achOpen)toggleAch(false);return}
     if(gameOpen&&G&&!G.answered&&!G.over){const n=e.key==='0'?10:parseInt(e.key,10);if(n>=1&&n<=10){answer(n);return}}
     if(panelOpen||gameOpen||gpOpen||!introDone)return;
-    if(e.code==='KeyG'&&!e.repeat){callMyCar();return}
-    if(e.code==='KeyM'&&!e.repeat){toggleMap(!mapOpen);return}
+    if(e.code===KB.car&&!e.repeat){callMyCar();return}
+    if(e.code===KB.map&&!e.repeat){toggleMap(!mapOpen);return}
+    if(e.code===KB.cam&&!e.repeat){camKey(true);return}
     if(mapOpen||achOpen)return;
-    keys[e.code]=true;if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();
+    keys[e.code]=true;if(e.code===KB.jump||e.code==='Space'||e.code.startsWith('Arrow')||e.code==='Tab')e.preventDefault();
     if(e.repeat)return;
-    if(player.cart!=null&&(e.code==='KeyE'||e.code==='Space')){leaveCart();return}
-    if(player.seat!=null&&(e.code==='KeyE'||e.code==='Space')){standUp();return}
-    if(e.code==='KeyF'&&!fbChargeT){fbChargeT=performance.now()}
-    if(e.code==='KeyQ'&&!e.repeat&&fbNearBall()){fbKick(.3,true);return}
+    if(player.cart!=null&&(e.code===KB.use||e.code===KB.jump)){leaveCart();return}
+    if(player.seat!=null&&(e.code===KB.use||e.code===KB.jump)){standUp();return}
+    if(e.code===KB.shoot&&!fbChargeT){fbChargeT=performance.now()}
+    if(e.code===KB.kick&&!e.repeat&&fbNearBall()){fbKick(.3,true);return}
     if(e.code===VC.key&&!e.repeat){vcDown();return}
-    if(e.code==='KeyE'){if(activeZone&&!player.vehicle)interact();else rideToggle()}
-    if(e.code==='Space')doJump();
+    if(e.code===KB.use){if(activeZone&&!player.vehicle)interact();else rideToggle()}
+    if(e.code===KB.jump)doJump();
     if(e.code==='Enter')interact();
-    if(e.code==='KeyR')respawn(true);
-    if(e.code==='KeyL')setMute(!muted);
-    if(e.code==='KeyH')sfx(player.vehicle&&player.vehicle.kind==='bike'?'bell':'honk');
+    if(e.code===KB.respawn)respawn(true);
+    if(e.code===KB.mute)setMute(!muted);
+    if(e.code===KB.honk)sfx(player.vehicle&&player.vehicle.kind==='bike'?'bell':'honk');
     typed=(typed+(e.key||'').toLowerCase()).slice(-4);if(typed==='goat'){goatMode=!goatMode;sfx('bleat');toast(t('goat')+(goatMode?' ON':' OFF'));heroP.hornM.color.set(goatMode?'#ffc533':'#f2e4c4');heroP.hornM.emissive.set(goatMode?'#7a5200':'#000000');heroP.horns.forEach(h=>h.visible=goatMode);unlock('goat')}
   });
-  addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyF')fbRelease();if(e.code===VC.key)vcUp();if(brickOpen)bkKey(e,false)});addEventListener('blur',()=>{for(const k in keys)keys[k]=false;vcUp()});
+  addEventListener('keyup',e=>{keys[e.code]=false;if(e.code===KB.shoot)fbRelease();if(e.code===KB.cam)camKey(false);if(e.code===VC.key)vcUp();if(brickOpen)bkKey(e,false)});addEventListener('blur',()=>{for(const k in keys)keys[k]=false;vcUp()});
   const cv=R.domElement;let drag=null;
   // the stick: knob follows the thumb up to the rim, with a small dead zone in the middle
   function joyMove(x,y){let dx=x-joy.ox,dy=y-joy.oy;const m=isTouch?50:55,l=Math.hypot(dx,dy);if(l>m){dx*=m/l;dy*=m/l}const k=Math.hypot(dx,dy)/m,dz=.12,s=k<dz?0:(k-dz)/(1-dz)/Math.max(k,1e-6);joy.x=dx/m*s;joy.y=-dy/m*s;$('#joy').firstChild.style.transform=`translate(${dx}px,${dy}px)`}
@@ -2049,8 +2078,8 @@ function bindInput(){
         if(!orbit){orbit={id:e.pointerId,x:e.clientX,y:e.clientY,touch:true};try{cv.setPointerCapture(e.pointerId)}catch(_){}}return}                    // anywhere else: turn the camera
       if(joy.on)return;joy={on:true,id:e.pointerId,ox:e.clientX,oy:e.clientY,x:0,y:0};const j=$('#joy');j.hidden=false;j.style.left=e.clientX+'px';j.style.top=e.clientY+'px';j.firstChild.style.transform='';try{cv.setPointerCapture(e.pointerId)}catch(_){};return}
     // middle button and the two side buttons (mouse 3, 4, 5) orbit the camera around you while held; a button used for push-to-talk keeps talking instead
-    if(e.pointerType==='mouse'&&(e.button===1||e.button===3||e.button===4)&&VC.key!=='Mouse'+(e.button+1)&&CAMO.toggle){e.preventDefault();if(document.pointerLockElement===cv)document.exitPointerLock();else{try{const pr=cv.requestPointerLock();if(pr&&pr.catch)pr.catch(()=>{})}catch(_){}}return}
-    if(e.pointerType==='mouse'&&(e.button===1||e.button===3||e.button===4)&&VC.key!=='Mouse'+(e.button+1)){e.preventDefault();orbit={id:e.pointerId,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
+    if(e.pointerType==='mouse'&&KB.cam==='Mouse'+(e.button+1)&&VC.key!==KB.cam&&CAMO.toggle){e.preventDefault();if(document.pointerLockElement===cv)document.exitPointerLock();else{try{const pr=cv.requestPointerLock();if(pr&&pr.catch)pr.catch(()=>{})}catch(_){}}return}
+    if(e.pointerType==='mouse'&&KB.cam==='Mouse'+(e.button+1)&&VC.key!==KB.cam){e.preventDefault();orbit={id:e.pointerId,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
     if(e.button!==0&&e.pointerType==='mouse')return;
     if(document.pointerLockElement===cv)return;   // free camera (toggle) is on: it stays on you, no panning
     drag={id:e.pointerId,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
@@ -2073,7 +2102,7 @@ function bindInput(){
   $('#bTime').addEventListener('click',()=>{timeMode=TIMES[(TIMES.indexOf(timeMode)+1)%TIMES.length];if(timeMode!=='auto')dayP=TIMEP[timeMode];applyLang()});
   $('#bQual').addEventListener('click',()=>{quality=quality?0:1;try{localStorage.setItem('gn-q',quality)}catch(e){}sun.shadow.mapSize.set(quality?2048:1024,quality?2048:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}buildGrass();onResize();applyLang()});
 }
-function inputVec(){let x=((keys.KeyD||keys.ArrowRight)?1:0)-((keys.KeyA||keys.ArrowLeft)?1:0)+joy.x,y=((keys.KeyW||keys.ArrowUp)?1:0)-((keys.KeyS||keys.ArrowDown)?1:0)+joy.y;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}return {x,y,l:Math.min(1,l)}}
+function inputVec(){let x=((keys[KB.right]||keys.ArrowRight)?1:0)-((keys[KB.left]||keys.ArrowLeft)?1:0)+joy.x,y=((keys[KB.fwd]||keys.ArrowUp)?1:0)-((keys[KB.back]||keys.ArrowDown)?1:0)+joy.y;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}return {x,y,l:Math.min(1,l)}}
 function screenToWorld(x,y){const th=camFx.theta;return {x:-Math.sin(th)*y+Math.cos(th)*x,z:-Math.cos(th)*y-Math.sin(th)*x}}
 function doJump(){if(!introDone)return;if(player.vehicle){const v=player.vehicle;if(v.grounded){v.vy=v.kind==='bike'?7:8.5;v.grounded=false;v.susp.yv-=3;sfx('jump')}}else if(player.grounded){player.vy=7.2;player.grounded=false;player.sv+=4;sfx('jump')}}
 function nearestVehicle(){let best=null,bd=1e9;for(const v of vehicles){const d=Math.hypot(v.pos.x-player.pos.x,v.pos.z-player.pos.z);if(d<(v.kind==='car'?2.8:1.9)&&d<bd){bd=d;best=v}}return best}
@@ -2085,7 +2114,7 @@ function respawn(manual){if(player.seat!=null)standUp();if(INSIDE){exitBuilding(
 
 /* ================= updates ================= */
 function updateWalk(dt,inp){
-  const wv=screenToWorld(inp.x,inp.y);const run=(keys.ShiftLeft||keys.ShiftRight||boostBtn||inp.l>.92&&isTouch)?1:0;let spd=(run?8.5:4.8)*(goatMode?1.6:1);
+  const wv=screenToWorld(inp.x,inp.y);const run=(kbSprint()||boostBtn||inp.l>.92&&isTouch)?1:0;let spd=(run?8.5:4.8)*(goatMode?1.6:1);
   const gh=heightAt(player.pos.x,player.pos.z);const wet=gh<WATER_Y-.1;if(wet)spd*=.5;
   const tx=wv.x*spd,tz=wv.z*spd,acc=player.grounded?14:4;player.vel.x=lerp(player.vel.x,tx,Math.min(1,acc*dt));player.vel.z=lerp(player.vel.z,tz,Math.min(1,acc*dt));
   player.pos.x+=player.vel.x*dt;player.pos.z+=player.vel.z*dt;
@@ -2102,9 +2131,9 @@ function updateWalk(dt,inp){
   hero.position.set(player.pos.x,player.pos.y+Math.abs(Math.sin(player.phase))*.06*amt,player.pos.z);hero.rotation.set(0,player.rot,0);
 }
 function updateVehicle(v,dt,inp){
-  const P=v.P;let thr=0,steer=0;const boost=(keys.ShiftLeft||keys.ShiftRight||boostBtn)?1:0,hand=keys.KeyB||keys.ControlLeft;
+  const P=v.P;let thr=0,steer=0;const boost=(kbSprint()||boostBtn)?1:0,hand=keys[KB.drift]||(KB.drift==='KeyB'&&keys.ControlLeft);
   if(joy.on&&joy.l!==0&&inp.l>.15){const wv=screenToWorld(inp.x,inp.y);const tgt=Math.atan2(wv.x,wv.z);let d=angDiff(v.heading,tgt);if(Math.abs(d)<2.1){thr=Math.pow(inp.l,1.5);steer=Math.max(-1,Math.min(1,d*1.8))}else{thr=-inp.l;steer=Math.max(-1,Math.min(1,-angDiff(v.heading,tgt+Math.PI)*1.8))}}
-  else{thr=((keys.KeyW||keys.ArrowUp)?1:0)-((keys.KeyS||keys.ArrowDown)?1:0);steer=((keys.KeyA||keys.ArrowLeft)?1:0)-((keys.KeyD||keys.ArrowRight)?1:0)}
+  else{thr=((keys[KB.fwd]||keys.ArrowUp)?1:0)-((keys[KB.back]||keys.ArrowDown)?1:0);steer=((keys[KB.left]||keys.ArrowLeft)?1:0)-((keys[KB.right]||keys.ArrowRight)?1:0)}
   v.steer=lerp(v.steer,steer,Math.min(1,dt*8));
   const fx=Math.sin(v.heading),fz=Math.cos(v.heading),rx=-Math.cos(v.heading),rz=Math.sin(v.heading);
   let vf=v.vel.x*fx+v.vel.z*fz,vr=v.vel.x*rx+v.vel.z*rz;const gh=heightAt(v.pos.x,v.pos.z),wet=gh<WATER_Y-.1;
@@ -2300,7 +2329,7 @@ const card=$('#card');
 function openPanel(id){if(id==='plot')fmSel=plotZ.n;gpVisit(id);panelOpen=id;if(player.vehicle)player.vehicle.vel.multiplyScalar(.2);for(const k in keys)keys[k]=false;renderPanel();$('#panel').hidden=false;sfx('open');
   if(!['rate','race','snack','album','brick'].includes(id)){visited.add(id);if(['insta','yt','tt','live'].every(k=>visited.has(k)))unlock('socials')}}
 function closePanel(){panelOpen=null;$('#panel').hidden=true}
-function renderPanel(){const id=panelOpen,c=ZC[id];if(id==='wheel'||id==='wheelwin')return whRender();if(id==='join')return renderJoin();if(id==='plot'||id==='seeds'||id==='souk')return renderFarmPanel(id);if(id==='foot')return renderFootPanel();if(id==='voice')return renderVoicePanel();if(id==='mod')return renderModPanel();if(id==='profile')return renderProfile();if(id==='race')return renderRacePanel();
+function renderPanel(){const id=panelOpen,c=ZC[id];if(id==='keys')return renderKeys();if(id==='wheel'||id==='wheelwin')return whRender();if(id==='join')return renderJoin();if(id==='plot'||id==='seeds'||id==='souk')return renderFarmPanel(id);if(id==='foot')return renderFootPanel();if(id==='voice')return renderVoicePanel();if(id==='mod')return renderModPanel();if(id==='profile')return renderProfile();if(id==='race')return renderRacePanel();
   if(id==='brick'){card.style.setProperty('--c','#ffd21c');card.innerHTML=`<button class="x" id="pX" aria-label="${esc(t('close'))}">×</button><p class="kick">Nostalgia · ZMAN ZWIN</p><h2>${esc(t('bk_t'))}</h2><p>${esc(t('bk_d'))}</p><div class="row"><button class="pri" id="pPlay">${esc(t('bk_b'))}</button><button class="ghost" id="pC">${esc(t('close'))}</button></div>`;
     $('#pX').onclick=closePanel;$('#pC').onclick=closePanel;$('#pPlay').onclick=openBrick;return}
   if(id==='album'){card.style.setProperty('--c',c.color);card.innerHTML=`<button class="x" id="pX" aria-label="${esc(t('close'))}">×</button><p class="kick">${esc(c.plat)} · ZMAN ZWIN</p><h2>${esc(t('alb_t'))}</h2><p>${esc(t('alb_d'))}</p><div class="row"><button class="pri" id="pPlay">${esc(t('alb_b'))}</button><button class="ghost" id="pC">${esc(t('close'))}</button></div>`;
@@ -4310,7 +4339,7 @@ function buildArena(){const L=[],P=PITCHES.pro,X=P.cx,Z=P.cz,fx=P.hl+1.2,fz=P.hw
 /* ---------- top scorers board beside the pitches (api/goals.php): this week / all time, switches every 8 s ---------- */
 const SCB={tex:null,d:null,page:0,last:0,next:0};
 function scbDraw(){const T=SCB.tex;if(!T)return;const g=T.userData.g,W=1024,H=640,d=SCB.d||{week:[],all:[]},wk=SCB.page===0,rows=(wk?d.week:d.all)||[];
-  const L={en:['TOP SCORERS','THIS WEEK','ALL TIME','No goals yet. Score with 2+ players on the pitch!','goals'],fr:['MEILLEURS BUTEURS','CETTE SEMAINE','DE TOUS LES TEMPS','Pas encore de buts. Marque à 2+ joueurs sur le terrain !','buts'],ar:['أحسن الهدافين','هاد السيمانة','ديما','مازال ما كاين حتى بوت. سجل و انتوما 2+ فالتيران!','بوت']}[lang]||[];
+  const L={en:['TOP SCORERS','THIS WEEK','ALL TIME','No goals yet. Score in the GN ARENA!','goals'],fr:['MEILLEURS BUTEURS','CETTE SEMAINE','DE TOUS LES TEMPS','Pas encore de buts. Marque dans la GN ARENA !','buts'],ar:['أحسن الهدافين','هاد السيمانة','ديما','مازال ما كاين حتى بوت. سجل فـ GN ARENA!','بوت']}[lang]||[];
   const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0d3b1c');gr.addColorStop(1,'#07210f');g.fillStyle=gr;g.fillRect(0,0,W,H);
   g.strokeStyle='#53fc18';g.lineWidth=10;g.strokeRect(5,5,W-10,H-10);
   g.fillStyle='#53fc18';g.fillRect(0,0,W,104);g.fillStyle='#07210f';g.font='900 58px Lalezar, Cairo, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('⚽  '+L[0]+'  ⚽',W/2,56);
@@ -4735,11 +4764,11 @@ let vcIcon=null;
 function vcTick(){const now=performance.now();if(!vcIcon)vcIcon=new THREE.SpriteMaterial({map:canvasTex(64,64,g=>{g.font='48px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🔊',32,36)}),depthTest:false,transparent:true});
   for(const p of MP.peers.values()){const on=p.talkT&&now-p.talkT<350;if(on&&!p.vIcon){p.vIcon=new THREE.Sprite(vcIcon);p.vIcon.scale.set(.7,.7,.7);p.vIcon.position.set(0,3.25,0);p.vIcon.renderOrder=999;p.g.add(p.vIcon)}if(p.vIcon)p.vIcon.visible=!!on;if(on)vcPeerPos(p)}
   if(frame%20===0)vcUi()}
-const PTT_TAKEN=['KeyW','KeyA','KeyS','KeyD','KeyE','KeyF','KeyG','KeyM','KeyR','KeyH','KeyL','KeyB','Space','ShiftLeft','ShiftRight','Enter','Escape','Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
+const PTT_TAKEN=['Enter','Escape','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 function pttLabel(e){if(e.code.startsWith('Key'))return e.code.slice(3);if(e.code.startsWith('Digit'))return e.code.slice(5);if(e.code.startsWith('Numpad'))return 'Num '+e.code.slice(6);return({ControlLeft:'Left Ctrl',ControlRight:'Right Ctrl',AltLeft:'Left Alt',AltRight:'Right Alt',Backquote:'`',CapsLock:'Caps Lock'})[e.code]||(e.key&&e.key.length===1?e.key.toUpperCase():e.code)}
 function pttSet(code,label){VC.key=code;VC.keyLabel=label;VC.binding=false;try{localStorage.setItem('gn-ptt',code);localStorage.setItem('gn-ptt-label',label)}catch(e){}sfx('collect');toast(vc('keySet',{k:label}));if(panelOpen==='voice')renderPanel();vcUi()}
 addEventListener('keydown',e=>{if(!VC.binding)return;e.preventDefault();e.stopImmediatePropagation();if(e.code==='Escape'){VC.binding=false;renderPanel();return}
-  if(PTT_TAKEN.includes(e.code)){toast(vc('taken'));return}pttSet(e.code,pttLabel(e))},true);
+  if(PTT_TAKEN.includes(e.code)||Object.values(KB).includes(e.code)||(typeof EM!=='undefined'&&EM.keys.includes(e.code))){toast(vc('taken'));return}pttSet(e.code,pttLabel(e))},true);
 addEventListener('mousedown',e=>{if(e.button<3)return;e.preventDefault();if(VC.binding){pttSet('Mouse'+(e.button+1),'Mouse '+(e.button+1));return}if(VC.key==='Mouse'+(e.button+1))vcDown()},true);
 addEventListener('mouseup',e=>{if(e.button<3)return;e.preventDefault();if(VC.key==='Mouse'+(e.button+1))vcUp()},true);
 addEventListener('auxclick',e=>{if(e.button>=3)e.preventDefault()},true);
@@ -4895,7 +4924,7 @@ const EMT={en:{title:'Emotes',keys:'Keys',done:'Done',press:'Press a key…',dan
   fr:{title:'Émotes',keys:'Touches',done:'OK',press:'Appuie sur une touche…',dance:'Danse',disco:'Disco',up:'Pouce levé',down:'Pouce baissé',wave:'Coucou',laugh:'Rire',clap:'Applaudir',love:'Amour',salam:'Salam',goat:'GOATED',hint:'X · émotes',edit:'Clique une émote puis appuie sur une touche',taken:'Cette touche sert déjà au jeu'},
   ar:{title:'الإيموتات',keys:'الأزرار',done:'تم',press:'برك على شي زر…',dance:'شطيح',disco:'ديسكو',up:'لايك',down:'ديسلايك',wave:'سلام بيدك',laugh:'ضحك',clap:'صفق',love:'حب',salam:'السلام',goat:'GOATED',hint:'X · الإيموتات',edit:'ختار إيموت و برك على زر',taken:'هاد الزر مستعمل ف اللعبة'}};
 const emt=k=>(EMT[lang]||EMT.en)[k]||EMT.en[k]||k;
-const EM_RESERVED=new Set(['KeyW','KeyA','KeyS','KeyD','Space','ShiftLeft','ShiftRight','KeyE','KeyM','KeyR','KeyH','KeyB','KeyF','KeyQ','KeyG','KeyL','KeyX','Escape','Enter','Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
+const EM_RESERVED=new Set(['ShiftRight','Escape','Enter','Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);   // plus every key bound in ☰ → Controls
 const EM={keys:['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0'],me:null,open:false,edit:false,pick:-1,tex:{},pool:[]};
 try{const k=JSON.parse(localStorage.getItem('gn-emkeys')||'null');if(Array.isArray(k)&&k.length===EMOTES.length)EM.keys=k}catch(e){}
 function emKeyName(c){if(!c)return'—';if(c.startsWith('Digit'))return c.slice(5);if(c.startsWith('Key'))return c.slice(3);if(c.startsWith('Numpad'))return'N'+c.slice(6);return c.replace('Left','').replace('Right','').slice(0,5)}
@@ -4947,8 +4976,8 @@ function emOpen(){if(!introDone||panelOpen||gameOpen)return;EM.open=true;EM.edit
 function emClose(){const el=$('#emw');if(!el)return;EM.open=false;EM.edit=false;EM.pick=-1;el.classList.remove('on');setTimeout(()=>{if(!EM.open)el.hidden=true},180)}
 addEventListener('keydown',e=>{const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.isContentEditable))return;
   if(EM.open&&EM.edit&&EM.pick>=0){e.preventDefault();e.stopImmediatePropagation();if(e.code==='Escape'){EM.pick=-1;emRender();return}
-    if(EM_RESERVED.has(e.code)||e.code===VC.key){toast(emt('taken'));return}const old=EM.keys.indexOf(e.code);if(old>=0)EM.keys[old]=EM.keys[EM.pick];EM.keys[EM.pick]=e.code;try{localStorage.setItem('gn-emkeys',JSON.stringify(EM.keys))}catch(_){}EM.pick=-1;emRender();return}
-  if(e.repeat)return;if(e.code==='KeyX'&&introDone&&!panelOpen&&!gameOpen&&!mapOpen){e.preventDefault();EM.open?emClose():emOpen();return}
+    if(EM_RESERVED.has(e.code)||Object.values(KB).includes(e.code)||e.code===VC.key){toast(emt('taken'));return}const old=EM.keys.indexOf(e.code);if(old>=0)EM.keys[old]=EM.keys[EM.pick];EM.keys[EM.pick]=e.code;try{localStorage.setItem('gn-emkeys',JSON.stringify(EM.keys))}catch(_){}EM.pick=-1;emRender();return}
+  if(e.repeat)return;if(e.code===KB.emote&&introDone&&!panelOpen&&!gameOpen&&!mapOpen){e.preventDefault();EM.open?emClose():emOpen();return}
   if(EM.open&&e.code==='Escape'){emClose();return}
   const i=e.code===VC.key?-1:EM.keys.indexOf(e.code);if(i>=0&&introDone&&!panelOpen&&!gameOpen&&!mapOpen&&!brickOpen&&!snackOpen){emPlay(i);if(EM.open)emClose()}},true);
 // ================= voice safety: who is talking now, tap a player to mute or report, reports go to the mods =================
@@ -4989,9 +5018,41 @@ function camoSave(){try{localStorage.setItem('gn-camo',JSON.stringify(CAMO))}cat
 function camoLab(){const T={en:['Camera: hold','Camera: toggle','Invert Y: off','Invert Y: on'],fr:['Caméra : maintenir','Caméra : bascule','Inverser Y : non','Inverser Y : oui'],ar:['الكاميرا: شد','الكاميرا: ضغطة وحدة','قلب Y: لا','قلب Y: آه']}[lang]||['Camera: hold','Camera: toggle','Invert Y: off','Invert Y: on'];
   const a=$('#bCamT'),b=$('#bCamY');if(a)a.textContent=T[CAMO.toggle?1:0];if(b)b.textContent=T[CAMO.inv?3:2]}
 addEventListener('mousemove',e=>{if(typeof R==='undefined'||!R||document.pointerLockElement!==R.domElement)return;camFx.theta-=e.movementX*.0045;camFx.phi=Math.max(Math.PI*.1,Math.min(Math.PI*.45,camFx.phi+e.movementY*.003*(CAMO.inv?-1:1)))});
-document.addEventListener('pointerlockchange',()=>{const on=typeof R!=='undefined'&&R&&document.pointerLockElement===R.domElement;document.body.classList.toggle('camlock',on);if(on)toast(lang==='ar'?'🎥 الكاميرا حرة · عاود برك ولا Esc':lang==='fr'?'🎥 Caméra libre · réappuie ou Échap':'🎥 Free camera · press again or Esc','',2200)});
+document.addEventListener('pointerlockchange',()=>{const on=typeof R!=='undefined'&&R&&document.pointerLockElement===R.domElement;document.body.classList.toggle('camlock',on);if(on&&CAMO.toggle)toast(lang==='ar'?'🎥 الكاميرا حرة · عاود برك ولا Esc':lang==='fr'?'🎥 Caméra libre · réappuie ou Échap':'🎥 Free camera · press again or Esc','',2200)});
 setTimeout(()=>{const m=$('#hudMenu');if(!m||isTouch)return;const mk=(id,fn)=>{const b=document.createElement('button');b.className='tile';b.id=id;b.addEventListener('click',fn);m.appendChild(b)};
+  mk('bKeys',()=>{$('.tr')&&$('.tr').classList.remove('open');openPanel('keys')});$('#bKeys').textContent=lang==='ar'?'⌨️ الأزرار':lang==='fr'?'⌨️ Contrôles':'⌨️ Controls';
   mk('bCamT',()=>{CAMO.toggle=!CAMO.toggle;camoSave();sfx('click')});mk('bCamY',()=>{CAMO.inv=!CAMO.inv;camoSave();sfx('click')});camoLab();setInterval(camoLab,4000)},500);
+
+/* ---------- ☰ → Controls: rebind every key, camera hold / toggle, invert Y ---------- */
+const KBB={act:null};
+const KB_ACTS=[['fwd','Move forward','Avancer','القدام'],['back','Move back','Reculer','اللور'],['left','Move left','Aller à gauche','ليسر'],['right','Move right','Aller à droite','ليمن'],['sprint','Sprint / boost','Sprint / turbo','الجري / السرعة'],['jump','Jump','Sauter','نقز'],['use','Open / get in','Ouvrir / monter','حل / ركب'],['drift','Drift (handbrake)','Drift (frein à main)','درفت'],['honk','Honk','Klaxon','كلاكسون'],['respawn','Respawn','Réapparaître','رجوع للبداية'],['car','Call my car','Appeler ma voiture','عيط على الطوموبيل'],['map','Map','Carte','الخريطة'],['emote','Emote wheel','Roue des emotes','الإيموت'],['kick','Football: quick kick','Foot : tir rapide','الكورة: شوطة'],['shoot','Football: power shot (hold)','Foot : frappe (maintenir)','الكورة: شوطة قوية (شد)'],['mute','Mute sound','Couper le son','سكت الصوت'],['cam','Free camera','Caméra libre','الكاميرا الحرة'],['ptt','Push to talk','Appuyer pour parler','ضغط باش تهضر']];
+function kbT(i){return{en:['Settings','Controls','Click a key, then press the new one. Arrow keys always move too.','Press a key…','Camera','Hold','Toggle','Invert Y','Off','On','Reset to default','Hold: the camera turns while you hold the button. Toggle: press once to turn freely, again to stop.','That key is used by an emote','That key can\'t be used','Keyboard key or mouse wheel / side button'],
+  fr:['Réglages','Contrôles','Clique une touche, puis appuie sur la nouvelle. Les flèches bougent aussi.','Appuie sur une touche…','Caméra','Maintenir','Bascule','Inverser Y','Non','Oui','Par défaut','Maintenir : la caméra tourne tant que tu tiens le bouton. Bascule : un appui pour tourner librement, un autre pour arrêter.','Cette touche sert à un emote','Cette touche ne peut pas servir','Touche du clavier ou molette / bouton latéral'],
+  ar:['الإعدادات','الأزرار','كليكي على زر، و من بعد ورك على الجديد. الفليشات ديما كيحركو.','ورك على شي زر…','الكاميرا','شد','ضغطة وحدة','قلب Y','لا','آه','رجع الأصل','شد: الكاميرا كتدور ملي شاد الزر. ضغطة وحدة: ورك مرة باش تدور بحرية و مرة باش توقف.','هاد الزر مستعمل فإيموت','هاد الزر ما يمكنش','زر الكلافيي ولا الروضة / زر الجنب']}[lang]?.[i]??''}
+function kbGet(a){return a==='ptt'?VC.key:KB[a]}
+function renderKeys(){const card=$('#card'),li=lang==='fr'?2:lang==='ar'?3:1;
+  card.innerHTML=`<button class="x" id="pX" aria-label="${esc(t('close'))}">×</button><p class="kick">⚙️ ${esc(kbT(0))}</p><h2>⌨️ ${esc(kbT(1))}</h2>
+  <div class="kb-cam"><b>🎥 ${esc(kbT(4))}</b><div class="kb-seg"><button data-kbc="hold" class="${CAMO.toggle?'':'on'}">${esc(kbT(5))}</button><button data-kbc="toggle" class="${CAMO.toggle?'on':''}">${esc(kbT(6))}</button></div>
+    <b>↕️ ${esc(kbT(7))}</b><div class="kb-seg"><button data-kbc="inv0" class="${CAMO.inv?'':'on'}">${esc(kbT(8))}</button><button data-kbc="inv1" class="${CAMO.inv?'on':''}">${esc(kbT(9))}</button></div></div>
+  <p class="kb-note">${esc(kbT(11))}</p><p class="kb-note">${esc(kbT(2))}</p>
+  <div class="kb-list">${KB_ACTS.map(r=>{const a=r[0],on=KBB.act===a,def=a==='ptt'?'KeyV':KB_DEF[a],cur=kbGet(a);return`<div class="kb-row${on?' bind':''}"><span>${esc(r[li])}${a==='cam'?`<small>${esc(kbT(14))}</small>`:''}</span><button data-kb="${a}" class="kb-key${cur!==def?' chg':''}">${on?esc(kbT(3)):esc(a==='ptt'?(VC.keyLabel||kbLabel(cur)):kbLabel(cur))}</button></div>`}).join('')}</div>
+  <div class="kb-foot"><button class="kb-reset" data-kbc="reset">↺ ${esc(kbT(10))}</button></div>`;
+  $('#pX').onclick=()=>{KBB.act=null;closePanel()}}
+function kbAssign(code,label){const a=KBB.act;if(!a)return;KBB.act=null;
+  if(['Escape','Enter','NumpadEnter','F5','F11','F12','MetaLeft','MetaRight','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(code)){toast(kbT(13));return renderKeys()}
+  if(a!=='cam'&&code.startsWith('Mouse')&&a!=='ptt'){toast(kbT(13));return renderKeys()}
+  if(typeof EM!=='undefined'&&EM.keys.includes(code)){toast(kbT(12));return renderKeys()}
+  const old=kbGet(a);
+  if(a!=='ptt'&&VC.key===code)pttSet(old,kbLabel(old));                     // swap with push-to-talk
+  for(const k in KB)if(k!==a&&KB[k]===code)KB[k]=old;                         // swap with the other action
+  if(a==='ptt')pttSet(code,label||kbLabel(code));else KB[a]=code;
+  kbSave();sfx('collect');renderKeys()}
+addEventListener('keydown',e=>{if(!KBB.act||panelOpen!=='keys')return;e.preventDefault();e.stopImmediatePropagation();if(e.code==='Escape'){KBB.act=null;return renderKeys()}kbAssign(e.code,e.key&&e.key.length===1?e.key.toUpperCase():kbLabel(e.code))},true);
+addEventListener('mousedown',e=>{if(!KBB.act||panelOpen!=='keys'||!(KBB.act==='cam'||KBB.act==='ptt'))return;if(e.button!==1&&e.button<3)return;e.preventDefault();e.stopImmediatePropagation();kbAssign('Mouse'+(e.button+1),kbLabel('Mouse'+(e.button+1)))},true);
+$('#card').addEventListener('click',e=>{if(panelOpen!=='keys')return;const b=e.target.closest('[data-kb],[data-kbc]');if(!b)return;
+  if(b.dataset.kb){KBB.act=KBB.act===b.dataset.kb?null:b.dataset.kb;sfx('click');return renderKeys()}
+  const c=b.dataset.kbc;if(c==='hold'||c==='toggle'){CAMO.toggle=c==='toggle';camoSave()}else if(c==='inv0'||c==='inv1'){CAMO.inv=c==='inv1';camoSave()}
+  else if(c==='reset'){Object.assign(KB,KB_DEF);pttSet('KeyV','V');kbSave()}sfx('click');renderKeys()});
 // ---- updates: the live server tells open pages when a new build is uploaded; the page reloads itself when the player is free ----
 const BUILD='20261212000220';
 function gnBuildCheck(b){if(!b||b===BUILD||BUILD==='dev')return;let tried='';try{tried=sessionStorage.getItem('gnReloadFor')||''}catch(e){}if(tried===b)return;gnCountdown(b)}

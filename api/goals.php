@@ -16,7 +16,7 @@ function fb_goals_table(): void {
 }
 
 $dir = gn_data_dir(); if (!is_dir($dir)) @mkdir($dir, 0775, true);
-$cache = $dir . '/goals-board.json';
+$cache = $dir . '/goals-board2.json';   // arena-only board
 
 // collect new goals from the live server at most every 4 s (one request does it, the others wait or skip)
 $lk = @fopen($dir . '/goals.lock', 'c');
@@ -47,7 +47,7 @@ fb_goals_table();
 $tz = new DateTimeZone('Africa/Casablanca');
 $wk = (new DateTimeImmutable('monday this week', $tz))->setTime(0, 0)->getTimestamp();
 $top = function (int $from): array {
-    $q = gp_db()->prepare('SELECT g.uid, COUNT(*) AS n, MAX(u.name) AS name FROM fb_goals g LEFT JOIN users u ON u.id=g.uid WHERE g.at>=? GROUP BY g.uid ORDER BY n DESC, MAX(g.at) ASC LIMIT 10');
+    $q = gp_db()->prepare('SELECT g.uid, COUNT(*) AS n, MAX(u.name) AS name FROM fb_goals g LEFT JOIN users u ON u.id=g.uid WHERE g.at>=? AND g.pitch=\'pro\' GROUP BY g.uid ORDER BY n DESC, MAX(g.at) ASC LIMIT 10');
     $q->execute([$from]); $o = [];
     foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) $o[] = [mb_substr((string)($r['name'] ?: 'Player'), 0, 20), (int)$r['n']];
     return $o;

@@ -194,10 +194,11 @@ function goalCheck(k, P, B, now) {
   }
 }
 
-// goals for the scorers leaderboard: signed-in scorer only; on free pitches it needs 2+ players there
+// goals for the scorers leaderboard: GN ARENA only, signed-in scorer only; outside a match it needs 2+ players there
 // (nobody farms an empty pitch), in a 3v3 match an own goal never counts. The PHP API collects them via /_agoals.
 const goalLog = [];
 function goalCredit(k, P, team, B, now) {
+  if (k !== 'pro') return;   // only the GN ARENA counts for the board, never the derb pitch
   const c = B.touch && clients.get(B.touch); if (!c || !c.voice) return;
   if (k === 'pro' && match && match.st === 'play') { const p = match.players.find(q => q.c && q.c.id === c.id); if (!p || p.team !== team) return; }
   else { let n = 0; for (const o of clients.values()) if (onPitch(o, P, 3)) n++; if (n < 2) return; }
