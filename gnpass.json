@@ -542,6 +542,16 @@
    },
    "rarity": "legend"
   },
+  "top_argentina": {
+   "slot": "top",
+   "price": 1000,
+   "rarity": "epic",
+   "n": {
+    "en": "Argentina #10 Messi Kit",
+    "fr": "Maillot Argentine n°10 Messi",
+    "ar": "قميص الأرجنتين 10 ميسي"
+   }
+  },
   "bottom_base": {
    "slot": "bottom",
    "price": 0,
