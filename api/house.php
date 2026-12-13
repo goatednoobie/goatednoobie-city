@@ -28,22 +28,30 @@ function gh_backfill(int $uid): void {
     foreach ($q->fetchAll(PDO::FETCH_COLUMN) as $k) { $n = (int)substr($k, 5); $it = $c['tiers'][$n - 1]['item'] ?? '';
         if ($it !== '' && (($c['items'][$it]['slot'] ?? '') === 'furn') && gp_ignore_insert('gp_once', ['uid', 'k', 'at'], [$uid, 'tf:' . $n, time()])) gh_furn_add($uid, $it); }
 }
-function gh_owner_uid(): int { $f = gn_data_dir() . '/owner.json'; $o = is_file($f) ? json_decode((string)@file_get_contents($f), true) : null; return (int)($o['uid'] ?? 0); }
-// the GN house always belongs to the owner: whoever had it is refunded; a house the owner bought before moves in here (with its decoration)
-function gh_special(): void {
-    $own = gh_owner_uid(); if (!$own) return; $row = gh_row(GH_GN); if ($row && (int)$row['uid'] === $own) return;
+// the GN house belongs to the streamer's Kick account (goatednoobie), the broadcaster
+function gh_gn_uid(?array $u): int {
+    if ($u && gp_role($u) === 'broadcaster') return (int)$u['id'];   // the broadcaster account itself is asking
+    $q = gp_db()->prepare("SELECT id FROM users WHERE provider='kick' AND LOWER(name)='goatednoobie' ORDER BY last DESC, id DESC LIMIT 1"); $q->execute(); return (int)($q->fetchColumn() ?: 0); }
+function gh_paid(int $uid, string $hid): bool { $q = gp_db()->prepare('SELECT COUNT(*) FROM gp_ledger WHERE uid=? AND reason=? AND amount<0'); $q->execute([$uid, 'house ' . $hid]); return (int)$q->fetchColumn() > 0; }
+// whoever paid for the GN house is refunded; a house the broadcaster bought before is refunded too and its decoration moves in if the GN house is still empty
+function gh_special(?array $u = null): void {
+    $own = gh_gn_uid($u); if (!$own) return; if (!$u || gp_role($u) !== 'broadcaster') { $row0 = gh_row(GH_GN); if ($row0) { $cur = ['id' => (int)$row0['uid'], 'provider' => '', 'name' => '']; $q0 = gp_db()->prepare('SELECT provider, name FROM users WHERE id=?'); $q0->execute([$cur['id']]); $r0 = $q0->fetch(PDO::FETCH_ASSOC); if ($r0 && gp_role(['id' => $cur['id'], 'provider' => $r0['provider'], 'name' => $r0['name']]) === 'broadcaster') return; } } $row = gh_row(GH_GN); if ($row && (int)$row['uid'] === $own) return;
     $H = gh_list(); $db = gh_db(); gn_tx_begin();
     try {
-        $data = json_encode(gh_default());
-        if ($row) { gp_add((int)$row['uid'], (int)($H[GH_GN]['p'] ?? 3000), 'house refund: the GN house is not for sale', false); $db->prepare('DELETE FROM gh_house WHERE hid=?')->execute([GH_GN]); }
+        $data = $row && $row['data'] ? (string)$row['data'] : json_encode(gh_default());
+        if ($row) { $prev = (int)$row['uid']; if (gh_paid($prev, GH_GN)) gp_add($prev, (int)($H[GH_GN]['p'] ?? 3000), 'house refund: the GN house is not for sale', false); $db->prepare('DELETE FROM gh_house WHERE hid=?')->execute([GH_GN]); }
         $q = $db->prepare('SELECT hid, data FROM gh_house WHERE uid=?'); $q->execute([$own]);
-        foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $o) { if ($o['data']) $data = (string)$o['data']; gp_add($own, (int)($H[$o['hid']]['p'] ?? 0), 'house refund: moved to the GN house', false); $db->prepare('DELETE FROM gh_house WHERE hid=?')->execute([$o['hid']]); }
+        foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $o) {
+            $d = json_decode($data, true); if ($o['data'] && empty($d['it'])) $data = (string)$o['data'];
+            if (gh_paid($own, (string)$o['hid'])) gp_add($own, (int)($H[$o['hid']]['p'] ?? 0), 'house refund: moved to the GN house', false);
+            $db->prepare('DELETE FROM gh_house WHERE hid=?')->execute([$o['hid']]);
+        }
         gp_ignore_insert('gh_house', ['hid', 'uid', 'data', 'at', 'upd'], [GH_GN, $own, $data, time(), time()]); gn_tx_commit();
     } catch (Throwable $e) { gn_tx_rollback(); error_log('gn house special: ' . $e->getMessage()); }
 }
 // the owner gets furniture to try everything (once): two of each piece, four chairs
 function gh_owner_kit(array $u): void {
-    if (!gp_is_dev($u) || !gp_ignore_insert('gp_once', ['uid', 'k', 'at'], [(int)$u['id'], 'gnhouse_kit', time()])) return;
+    if (!(gp_is_dev($u) || gp_role($u) === 'broadcaster') || !gp_ignore_insert('gp_once', ['uid', 'k', 'at'], [(int)$u['id'], 'gnhouse_kit', time()])) return;
     foreach (gh_furn_items() as $id => $it) gh_furn_add((int)$u['id'], $id, $id === 'furn_chair' ? 4 : 2);
 }
 function gh_row(string $hid): ?array { $q = gh_db()->prepare('SELECT h.uid, h.data, u.name FROM gh_house h LEFT JOIN users u ON u.id=h.uid WHERE h.hid=?'); $q->execute([$hid]); $r = $q->fetch(PDO::FETCH_ASSOC); return $r ?: null; }
@@ -76,7 +84,7 @@ function gh_tell(string $hid, array $data, string $owner, bool $own = false): vo
 
 $u = gn_user();
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-gh_db(); gh_special();
+gh_db(); gh_special($u);
 if ($method === 'GET') {
     $a = (string)($_GET['a'] ?? '');
     if ($a === 'list') gn_json(['ok' => true, 'owners' => gh_owners()]);
