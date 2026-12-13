@@ -72,13 +72,15 @@ server.on('upgrade', (req, sock, head) => {
         const v = typeof m.v === 'string' && /^[a-z]{0,12}$|^ps[a-z0-9]{1,14}$/.test(m.v) ? m.v : '';   /* ps<id>: sitting next to that driver */
         const now = cTime(c, m.q, Date.now()); if (c.st && now > c.st[5]) { const dt = Math.max(.05, (now - c.st[5]) / 1000); c.vx = Math.max(-14, Math.min(14, (x - c.st[0]) / dt)); c.vz = Math.max(-14, Math.min(14, (z - c.st[2]) / dt)); }
         const u = v && Array.isArray(m.u) && m.u.length === 2 ? m.u.map(n => num(n, 80)) : null;   // vehicle velocity, for smooth curves on other screens
-        const bldNow = typeof m.b === 'string' && /^[a-z0-9_-]{0,16}$/.test(m.b) ? m.b : ''; if (bldNow === 'live' && c.bld !== 'live' && chatLog.length) chatToRoom(chatLog.slice(-30), c); if (bldNow === 'studio' && c.bld !== 'studio' && VY.id) vyTo(c);
+        const bldNow = typeof m.b === 'string' && /^[a-z0-9_-]{0,16}$/.test(m.b) ? m.b : ''; if (bldNow === 'live' && c.bld !== 'live' && chatLog.length) chatToRoom(chatLog.slice(-30), c); if (bldNow === 'studio' && c.bld !== 'studio' && VY.id) vyTo(c); if (bldNow === 'snack' && c.bld !== 'snack') { c.bld = 'snack'; if (c.ws.readyState === 1) c.ws.send(kitMsg()); } if (bldNow !== 'snack' && c.bld === 'snack' && KIT.H.has(c.id)) { KIT.H.delete(c.id); KIT.dirty = true; }
         c.st = u && u[0] !== null && u[1] !== null ? [x, y || 0, z, r || 0, m.h ? 1 : 0, now, v, u[0], u[1]] : [x, y || 0, z, r || 0, m.h ? 1 : 0, now, v]; c.dirty = true; c.bld = typeof m.b === 'string' && /^[a-z0-9_-]{0,16}$/.test(m.b) ? m.b : '';
         if (c.voice) observe(c, x, z, v, Date.now());
       } else if (m.t === 'vy') {   // a record put on / taken off the deck in the studio
       const now = Date.now(); if (c.bld !== 'studio' || now - (c.vyAt || 0) < 1200) return; c.vyAt = now;
       const id = typeof m.id === 'string' && /^(s:[^<>]{1,80}|u:\/?music\/[A-Za-z0-9 _\-.()]{1,80}|y:[A-Za-z0-9_-]{11})$/.test(m.id) ? m.id : '';
       VY = { id, n: id ? String(m.n || '').replace(/[<>]/g, '').slice(0, 80) : '', by: id ? String(c.name || '').slice(0, 24) : '', at: now }; vyTo(); return;
+      } else if (m.t === 'kx') {   // the kitchen: grab / put / use / start
+        const now2 = Date.now(); if (now2 - (c.kxAt || 0) < 70) return; c.kxAt = now2; kitAct(c, m);
       } else if (m.t === 'em') {
         // emote: an index into the emote list (-1 = stop); at most ~3 a second per visitor
         const e = Number.isInteger(m.e) ? m.e : NaN; if (!(e >= -1 && e < 16) || !c.named) return;
@@ -92,7 +94,7 @@ server.on('upgrade', (req, sock, head) => {
     });
     ws.on('binary', buf => voiceFrame(c, buf));
     ws.on('close', () => {
-      clients.delete(id); queueGone(c); const n = (perIp.get(ip) || 1) - 1; if (n > 0) perIp.set(ip, n); else perIp.delete(ip);
+      clients.delete(id); queueGone(c); if (KIT.H.delete(id)) KIT.dirty = true; const n = (perIp.get(ip) || 1) - 1; if (n > 0) perIp.set(ip, n); else perIp.delete(ip);
       broadcast({ t: 'x', id });
     });
   }
@@ -128,6 +130,87 @@ setInterval(() => {
   }
 }, TICK_MS);
 
+
+
+// ================= GN Kitchen: a co-op cooking rush (the server runs the clock, the stations and the score) =================
+const KB = [3400, 1000];   // where the kitchen is (same as the game)
+const KST = { cb: ['crate', -8, -6.4, 'bread'], ck: ['crate', -6.4, -6.4, 'kefta'], cc: ['crate', -4.8, -6.4, 'chicken'], cp: ['crate', -3.2, -6.4, 'potato'],
+  g1: ['grill', -.8, -6.4], g2: ['grill', .8, -6.4], g3: ['grill', 2.4, -6.4], f1: ['fryer', 4.4, -6.4], f2: ['fryer', 6, -6.4], t1: ['tea', 8, -6.4],
+  b1: ['board', -8.6, -3.4], b2: ['board', -8.6, -1.6], k1: ['counter', -3, -.6], k2: ['counter', -1.5, -.6], k3: ['counter', 0, -.6], k4: ['counter', 1.5, -.6], k5: ['counter', 3, -.6],
+  w1: ['window', -3, 6.2], x1: ['bin', 8.6, 1.8] };
+const KREC = { kefta: [20, 62], chicken: [22, 62], special: [34, 80], fries: [12, 52], tea: [10, 46] };   // points, patience (s)
+const KCOOK = { grill: 7, fryer: 6, tea: 6 };   // seconds to cook; burns at twice that
+let KIT = null; KIT = kitNew();
+function kitNew() { const S = {}; for (const id in KST) S[id] = { item: null, prog: 0 }; return { st: 'idle', at: 0, end: 0, score: 0, served: 0, missed: 0, orders: [], S, H: new Map(), next: 0, oid: 0, who: new Map(), dirty: true, best: 0 }; }
+function kitHere() { return [...clients.values()].filter(c => c.bld === 'snack' && c.named); }
+function kitRecipe(it) { if (!it) return null; if (it.k === 'tea') return 'tea'; if (it.k === 'fries' && it.d === 1) return 'fries';
+  if (it.k === 'sand') { const p = it.p.slice().sort().join(','); return p === 'kefta' ? 'kefta' : p === 'chicken' ? 'chicken' : p === 'fries,kefta' ? 'special' : null; } return null; }
+function kitFilling(it) { return it && ((it.k === 'kefta' || it.k === 'chicken' || it.k === 'fries') && it.d === 1) ? it.k : null; }
+// put a cooked filling into bread (or a sandwich): kefta or chicken, plus fries; nothing twice
+function kitCombine(a, b) {
+  const base = a && (a.k === 'bread' || a.k === 'sand') ? a : b && (b.k === 'bread' || b.k === 'sand') ? b : null, oth = base === a ? b : a, f = kitFilling(oth);
+  if (!base || !f) return null; const p = base.k === 'sand' ? base.p.slice() : [];
+  if (p.includes(f) || (f !== 'fries' && p.some(x => x !== 'fries')) || p.length >= 2) return null; p.push(f); return { k: 'sand', p };
+}
+function kitScale() { return Math.max(1, kitHere().length); }
+function kitMsg(c) { const now = Date.now(), K = KIT, S = {}; for (const id in K.S) { const x = K.S[id]; if (x.item || x.prog) S[id] = [x.item, Math.round(x.prog * 100) / 100]; }
+  const H = {}; for (const [cid, it] of K.H) if (it) H[cid] = it;
+  return JSON.stringify({ t: 'ks', st: K.st, now, left: K.st === 'play' ? Math.max(0, K.end - now) : K.st === 'count' ? Math.max(0, K.at - now) : 0, score: K.score, served: K.served, missed: K.missed, best: K.best,
+    orders: K.orders.map(o => [o.id, o.r, Math.max(0, o.pat * 1000 - (now - o.born)) / (o.pat * 1000), o.pat]), S, H, n: kitScale(), res: K.res || null, last: K.last || null }); }
+function kitSend(force) { if (!force && !KIT.dirty) return; KIT.dirty = false; const m = kitMsg(); for (const c of kitHere()) if (c.ws.readyState === 1) c.ws.send(m); }
+function kitOrder(now) { const n = kitScale(), el = (now - (KIT.end - KIT.len)) / 1000, pool = el < 35 ? ['kefta', 'fries', 'tea'] : el < 70 ? ['kefta', 'fries', 'tea', 'chicken'] : ['kefta', 'fries', 'tea', 'chicken', 'special', 'special'];
+  const r = pool[Math.floor(Math.random() * pool.length)]; KIT.orders.push({ id: ++KIT.oid, r, born: now, pat: KREC[r][1] * (n > 2 ? 1 : 1.1) }); KIT.next = now + (13000 - Math.min(6000, el * 40)) / (1 + .45 * (n - 1)); KIT.dirty = true; }
+function kitStart(c) { if (KIT.st !== 'idle' && KIT.st !== 'end') return; const best = KIT.best; KIT = kitNew(); KIT.best = best; const now = Date.now(); KIT.st = 'count'; KIT.at = now + 3500; KIT.len = process.env.DEV && +process.env.KIT_LEN ? +process.env.KIT_LEN : 150000; KIT.dirty = true; }
+function kitTick() {
+  const now = Date.now(), K = KIT;
+  if (K.st === 'count' && now >= K.at) { K.st = 'play'; K.end = now + K.len; K.next = now + 800; K.dirty = true; }
+  if (K.st === 'play') {
+    for (const c of kitHere()) if (c.voice) K.who.set(c.voice, c.name);
+    const dt = .1;
+    for (const id in K.S) { const x = K.S[id], kind = KST[id][0];
+      if ((kind === 'grill' && x.item && (x.item.k === 'kefta' || x.item.k === 'chicken')) || (kind === 'fryer' && x.item && (x.item.k === 'chips' || x.item.k === 'fries'))) {
+        x.prog = Math.min(2.2, x.prog + dt / KCOOK[kind]); const d = x.prog >= 2 ? 2 : x.prog >= 1 ? 1 : 0;
+        if (kind === 'fryer' && d >= 1 && x.item.k === 'chips') { x.item = { k: 'fries', d }; K.dirty = true; } else if (x.item.d !== d && x.item.k !== 'chips') { x.item.d = d; K.dirty = true; } }
+      if (kind === 'tea' && x.prog > 0 && !x.item) { x.prog = Math.min(1, x.prog + dt / KCOOK.tea); if (x.prog >= 1) { x.item = { k: 'tea' }; x.prog = 0; K.dirty = true; } }
+    }
+    for (let i = K.orders.length - 1; i >= 0; i--) { const o = K.orders[i]; if (now - o.born > o.pat * 1000) { K.orders.splice(i, 1); K.missed++; K.score = Math.max(0, K.score - 8); K.dirty = true; } }
+    if (now >= K.next && K.orders.length < 3 + kitScale()) kitOrder(now);
+    if (now >= K.end) kitFinish(now);
+  }
+  if (K.st === 'end' && now > K.at) { const best = K.best; KIT = kitNew(); KIT.best = best; }
+  kitSend(K.st === 'play' && (now / 100 | 0) % 3 === 0);
+}
+function kitFinish(now) { const K = KIT, n = Math.max(1, K.who.size, kitScale()), f = 1 + .5 * (n - 1), stars = K.score >= 200 * f ? 3 : K.score >= 120 * f ? 2 : K.score >= 60 * f ? 1 : 0;
+  K.st = 'end'; K.at = now + 12000; K.best = Math.max(K.best, K.score); K.res = { score: K.score, stars, served: K.served, missed: K.missed, n };
+  for (const [uid] of K.who) { const S = seen(uid); (S.kit || (S.kit = [])).push({ at: now, score: K.score, stars, n }); if (S.kit.length > 20) S.kit.shift(); }
+  K.orders = []; K.dirty = true; kitSend(true); }
+function kitNear(c, id) { const P = KST[id]; if (!P || !c.st || c.bld !== 'snack') return false; return Math.hypot(c.st[0] - KB[0] - P[1], c.st[2] - KB[1] - P[2]) < 3; }
+function kitAct(c, m) {
+  const K = KIT, a = String(m.a || '');
+  if (a === 'start') { if (c.bld === 'snack') kitStart(c); return; }
+  if (K.st !== 'play') return; const id = String(m.s || ''); if (!kitNear(c, id)) return;
+  const [kind, , , src] = KST[id], X = K.S[id], hand = K.H.get(c.id) || null;
+  if (a === 'use') {
+    if (kind === 'board' && X.item && X.item.k === 'potato') { X.prog = Math.min(1, X.prog + .34); if (X.prog >= 1) { X.item = { k: 'chips' }; X.prog = 0; } K.dirty = true; }
+    if (kind === 'tea' && !X.item && X.prog === 0) { X.prog = .01; K.dirty = true; }
+    return;
+  }
+  if (a !== 'act') return; let put = null, take = false;
+  if (kind === 'crate') { if (!hand) K.H.set(c.id, { k: src }); else if (src === 'bread' && kitFilling(hand)) K.H.set(c.id, kitCombine({ k: 'bread' }, hand)); }
+  else if (kind === 'bin') { if (hand) K.H.delete(c.id); }
+  else if (kind === 'window') {
+    const r = kitRecipe(hand); if (!r) return; const os = K.orders.filter(o => o.r === r).sort((x, y) => (x.born + x.pat * 1000) - (y.born + y.pat * 1000)); if (!os.length) return;
+    const o = os[0], left = Math.max(0, o.pat * 1000 - (Date.now() - o.born)) / (o.pat * 1000), pts = KREC[r][0] + Math.round(KREC[r][0] * .6 * left);
+    K.orders.splice(K.orders.indexOf(o), 1); K.score += pts; K.served++; K.H.delete(c.id); K.last = { r, pts, by: c.name, at: Date.now() }; }
+  else if (!hand) { if (X.item) { K.H.set(c.id, X.item); X.item = null; X.prog = kind === 'grill' || kind === 'fryer' ? 0 : X.prog; if (kind === 'board') X.prog = 0; } }
+  else if (!X.item) {
+    if (kind === 'grill' && (hand.k === 'kefta' || hand.k === 'chicken')) { X.item = hand; X.prog = hand.d === 1 ? 1 : hand.d === 2 ? 2 : 0; K.H.delete(c.id); }
+    else if (kind === 'fryer' && (hand.k === 'chips' || hand.k === 'fries')) { X.item = hand; X.prog = hand.k === 'fries' ? (hand.d === 2 ? 2 : 1) : 0; K.H.delete(c.id); }
+    else if (kind === 'counter' || kind === 'board') { X.item = hand; X.prog = 0; K.H.delete(c.id); }
+  } else { const mix = kitCombine(hand, X.item); if (mix) { if (kind === 'counter') { X.item = mix; K.H.delete(c.id); } else { K.H.set(c.id, mix); X.item = null; X.prog = 0; } } }
+  K.dirty = true;
+}
+setInterval(kitTick, 100);
 
 // ================= football =================
 // Two pitches in the sports area: the free derb pitch (anyone who walks in plays) and the fenced
@@ -395,7 +478,7 @@ const seenBy = new Map();   // uid -> { live, veh:Set, sea, trail:[[t,x,z]], lap
 function seen(uid) { let S = seenBy.get(uid); if (!S) { S = { live: 0, veh: new Set(), sea: 0, trail: [], laps: [] }; seenBy.set(uid, S); } return S; }
 function observe(c, x, z, v, now) {
   const S = seen(c.voice); S.live = now;
-  if (v) S.veh.add(v);
+  if (v && !v.startsWith('ps')) S.veh.add(v);
   if (!v && inSea(x, z)) S.sea = now;
   const last = S.trail[S.trail.length - 1];
   if (!last || now - last[0] > 400) { S.trail.push([now, x, z]); while (S.trail.length && now - S.trail[0][0] > 300000) S.trail.shift(); }
@@ -473,6 +556,7 @@ function accountLocal(req, res) {
       out({ ok: true }); });
     return;
   }
+  if (u.pathname === '/_akit') { const since = +u.searchParams.get('since') || 0; return out({ kit: S && S.kit ? S.kit.filter(k => k.at > since) : [] }); }
   if (u.pathname === '/_alaps') { const since = +u.searchParams.get('since') || 0; return out({ laps: S ? S.laps.filter(l => l.at > since) : [] }); }
   if (u.pathname === '/_anear') {
     const x = +u.searchParams.get('x'), z = +u.searchParams.get('z'), r = Math.min(30, +u.searchParams.get('r') || 5), secs = Math.min(300, +u.searchParams.get('s') || 30);

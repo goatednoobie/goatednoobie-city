@@ -42,6 +42,15 @@
   },
   "visit": {
    "coins": 20
+  },
+  "kitchen": {
+   "coins": [
+    5,
+    15,
+    30,
+    50
+   ],
+   "perDay": 8
   }
  },
  "achievements": [
@@ -129,9 +138,9 @@
     "need": 1,
     "reward": 40,
     "t": {
-     "en": "Finish a day in the snack shop",
-     "fr": "Termine une journée au snack",
-     "ar": "كمّل نهار فالسناك"
+     "en": "Finish a shift in GN Kitchen",
+     "fr": "Termine un service à la GN Kitchen",
+     "ar": "كمّل سيرفيس فـ GN Kitchen"
     }
    },
    {
@@ -186,9 +195,9 @@
     "need": 5,
     "reward": 150,
     "t": {
-     "en": "Finish 5 snack shop days this week",
-     "fr": "Termine 5 journées au snack cette semaine",
-     "ar": "كمّل 5 أيام فالسناك هاد السيمانة"
+     "en": "Finish 5 GN Kitchen shifts this week",
+     "fr": "Termine 5 services à la GN Kitchen cette semaine",
+     "ar": "كمّل 5 سيرفيسات فـ GN Kitchen هاد السيمانة"
     }
    }
   ]

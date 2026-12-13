@@ -764,6 +764,19 @@ body.hedit #joy,body.hedit #tbtns,body.hedit #prompt{display:none!important}
 @media (max-width:900px){#hEd{width:98vw;padding:6px}.he-it{flex-basis:88px}.fth{width:58px;height:58px}#hSel button{width:46px;height:46px}}
 @media (max-height:520px){#hEd{zoom:.62;width:min(820px,150vw)}#hHud{zoom:.75}#hSel{zoom:.85}.he-body{max-height:34vh}}
 #hSel{z-index:42}
+
+#kHud{position:fixed;z-index:31;color:#fff;font-family:Cairo,sans-serif}
+#kHud.k-play{left:50%;top:max(58px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;width:min(900px,96vw)}
+.k-top{display:flex;gap:12px;align-items:center;padding:5px 14px;border-radius:999px;background:#140b26e0;border:1.5px solid #53fc18}.k-top b{font-size:17px;font-weight:900}.k-tm{min-width:52px;text-align:center;color:#ffc21a}.k-top small{opacity:.75;font-weight:800}
+.k-orders{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}.kt{width:118px;padding:6px 8px 8px;border-radius:12px;background:#fff8ecf2;color:#2b1546;box-shadow:0 4px 14px #0005;display:flex;flex-direction:column;align-items:center;gap:1px}
+.kt span{font-size:22px;line-height:1.1}.kt b{font-size:11.5px;font-weight:900;text-align:center;line-height:1.1}.kt-bar{width:100%;height:6px;border-radius:4px;background:#2b154622;overflow:hidden;margin-top:3px}.kt-bar i{display:block;height:100%;background:linear-gradient(90deg,#ff3b3b,#ffc21a 35%,#53fc18 70%);transition:width .25s linear}
+.k-count{padding:8px 18px;border-radius:14px;background:#ffc21a;color:#2a1a00;font-weight:900;font-size:20px}
+#kHud.k-card{left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,92vw);max-height:84vh;overflow:auto;padding:16px 18px;border-radius:20px;background:#140b26f2;border:2px solid #ff8a1c;box-shadow:0 14px 40px #000a}
+#kHud.k-card h2{margin:2px 0 6px}#kHud.k-card h4{margin:10px 0 4px}.k-how{margin:0;padding-left:18px;font-size:13px;line-height:1.45}.k-how li{margin:3px 0}#kHud.k-card .pri{width:100%;margin-top:10px;font-size:16px}
+.k-stars{font-size:38px;text-align:center;letter-spacing:6px}.k-res{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.k-res div{text-align:center;padding:6px;border-radius:10px;background:#ffffff12}.k-res small{display:block;opacity:.7;font-size:11px}.k-res b{font-size:20px}.k-wait{display:block;text-align:center;opacity:.6;margin-top:6px}
+#kBtns{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(110px,env(safe-area-inset-bottom));z-index:33;display:flex;flex-direction:column;gap:10px}#kBtns button{width:118px;height:56px;border-radius:16px;border:2px solid #fff6;background:#53fc18e6;color:#0b2a00;font:900 15px Cairo,sans-serif}#kBtns button+button{background:#4aa3ffe6;color:#06203a}
+body.stickR #kBtns{right:auto;left:max(14px,env(safe-area-inset-left))}
+@media (max-height:520px){#kHud{zoom:.72}#kBtns{zoom:.85}}
 #rechud{position:fixed;left:50%;top:max(64px,env(safe-area-inset-top));transform:translateX(-50%);z-index:31;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 10px;border-radius:999px;background:#140b26e6;border:2px solid var(--c,#b14cff);box-shadow:0 0 18px color-mix(in srgb,var(--c,#b14cff) 50%,transparent);color:#fff;font-family:Cairo,sans-serif;pointer-events:none}
 #rechud i{font-style:normal;font-size:26px;animation:upSpin 2.2s linear infinite}#rechud small{display:block;font-size:11px;opacity:.7;font-weight:700}#rechud b{display:block;font-size:16px;font-weight:900;max-width:60vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
@@ -894,7 +907,7 @@ const DISHES=[
 {s:0,sh:'glass',n:{en:'Mint tea',fr:'Thé à la menthe',ar:'أتاي بالنعناع'},h:{en:'Poured from high, extra sugar, extra foam',fr:'Versé de haut, bien sucré, bien mousseux',ar:'يُسكب من الأعلى، سكر زائد ورغوة زائدة'}},
 {s:0,sh:'tagine',pine:1,n:{en:'Pineapple tagine',fr:"Tajine à l'ananas",ar:'طاجين بالأناناس'},h:{en:'A tourist café special. Trust issues.',fr:'Spécialité de café touristique. Méfiance.',ar:'طبق خاص في مقهى سياحي. لا ثقة.'}}];
 
-const ZC={exit:{color:'#c9d3ea',plat:'Exit'},house:{color:'#ffc21a',plat:'Dar'},fstore:{color:'#ff9b3d',plat:'GN HOME'},fshop:{color:'#ffc21a',plat:'Shop'},studio:{color:'#b14cff',plat:'GN Records'},crate:{color:'#ffc21a',plat:'Records'},deck:{color:'#25f4ee',plat:'DJ deck'},vitrine:{color:'#7fdcff',plat:'Vitrine'},hanout:{color:'#ffc21a',plat:'Hanout'},riad:{color:'#e8a85a',plat:'Riad'},insta:{color:'#ff4f8b',link:'instagram',plat:'Instagram',handle:'@goatednoobie'},yt:{color:'#ff4040',link:'youtube',plat:'YouTube',handle:'@GOATEDNOOBIE'},tt:{color:'#25f4ee',link:'tiktok',plat:'TikTok',handle:'@goated.noobie'},live:{color:'#53fc18',link:'kick',plat:'Kick',handle:'goatednoobie'},rate:{color:'#f5b52e',plat:'Mini-game'},race:{color:'#ff3b3b',plat:'GOATED GP'},snack:{color:'#ff8a1c',plat:'GOATED Snack'},wheel:{color:'#ffc21a',plat:'Lucky Wheel'},crusty:{color:'#e3262b',plat:'Crusty',handle:'Collab'},panda:{color:'#f2f2f2',plat:'Panda Sushi & Wok',handle:'Collab'},jamila:{color:'#ff2d8a',plat:'Jamila',handle:'Collab'},album:{color:'#ffc21a',plat:'Nostalgia'},brick:{color:'#dfe3ea',plat:'Brick Game'},seeds:{color:'#7ac943',plat:'Seeds · زريعة'},souk:{color:'#e0a040',plat:'Souk chaabi'},plot:{color:'#9ccc4a',plat:'GN Farm'},foot:{color:'#53fc18',plat:'Football'}};
+const ZC={exit:{color:'#c9d3ea',plat:'Exit'},house:{color:'#ffc21a',plat:'Dar'},fstore:{color:'#ff9b3d',plat:'GN HOME'},fshop:{color:'#ffc21a',plat:'Shop'},studio:{color:'#b14cff',plat:'GN Records'},crate:{color:'#ffc21a',plat:'Records'},deck:{color:'#25f4ee',plat:'DJ deck'},vitrine:{color:'#7fdcff',plat:'Vitrine'},hanout:{color:'#ffc21a',plat:'Hanout'},riad:{color:'#e8a85a',plat:'Riad'},insta:{color:'#ff4f8b',link:'instagram',plat:'Instagram',handle:'@goatednoobie'},yt:{color:'#ff4040',link:'youtube',plat:'YouTube',handle:'@GOATEDNOOBIE'},tt:{color:'#25f4ee',link:'tiktok',plat:'TikTok',handle:'@goated.noobie'},live:{color:'#53fc18',link:'kick',plat:'Kick',handle:'goatednoobie'},rate:{color:'#f5b52e',plat:'Mini-game'},race:{color:'#ff3b3b',plat:'GOATED GP'},snack:{color:'#ff8a1c',plat:'GN Kitchen'},wheel:{color:'#ffc21a',plat:'Lucky Wheel'},crusty:{color:'#e3262b',plat:'Crusty',handle:'Collab'},panda:{color:'#f2f2f2',plat:'Panda Sushi & Wok',handle:'Collab'},jamila:{color:'#ff2d8a',plat:'Jamila',handle:'Collab'},album:{color:'#ffc21a',plat:'Nostalgia'},brick:{color:'#dfe3ea',plat:'Brick Game'},seeds:{color:'#7ac943',plat:'Seeds · زريعة'},souk:{color:'#e0a040',plat:'Souk chaabi'},plot:{color:'#9ccc4a',plat:'GN Farm'},foot:{color:'#53fc18',plat:'Football'}};
 const ACH=['lid','ride','drive','air','crash','boom','sea','socials','eggs','goat','critic','night','lap','chef'];
 
 /* ================= state + helpers ================= */
@@ -1459,7 +1472,7 @@ function buildLandmarks(){
     for(let i=0;i<8;i++)bx(L,.44,.06,1.1,-1.54+i*.44,2.62,1.62,i%2?'#f4f0e8':'#e23b3b');bx(L,4.4,.3,2.3,0,.35,0,'#3a3346');
     [[-1.4,1.17],[1.4,1.17],[-1.4,-1.17],[1.4,-1.17]].forEach(w=>cy(L,.38,.38,.3,12,w[0],.38,w[1],'#1d1b24',0,0));
     const geo=mergeGeometries(L);geo.rotateY(face);geo.translate(x,0,z);const m=new THREE.Mesh(geo,vcMat());m.castShadow=m.receiveShadow=true;scene.add(m);addCircle(x,z,2.4,3.1);
-    const sg=sign('GOATED Snack','#ff8a1c',3.4,1,'',1.8);sg.position.set(x,3.7,z);sg.rotation.y=Math.PI/4;scene.add(sg);
+    const sg=sign('GN Kitchen','#ff8a1c',3.4,1,'🍢 🍟 🍵',1.8);sg.position.set(x,3.7,z);sg.rotation.y=Math.PI/4;scene.add(sg);
     for(let k=0;k<3;k++)anim.push(()=>{if(introDone&&!reduce&&Math.random()<.5)emit(x+(Math.random()-.5)*1.2,3.2,z+(Math.random()-.5)*.6,0,.7,0,'#f2ecf8',.16,2,-.12,.3,2.2)});
     const za=-55*Math.PI/180;zone('snack',Math.cos(za)*15.4,Math.sin(za)*15.4)}
   const so=null;buildWheel(8,8);const ss=stall(-8,-8,'#7ac943','زريعة · Seeds','#9ccc4a');zone('seeds',-8+ss.fx*3.6,-8+ss.fz*3.6);
@@ -2126,6 +2139,7 @@ function bindInput(){
     if(e.repeat)return;
     if(player.cart!=null&&(e.code===KB.use||e.code===KB.jump)){leaveCart();return}
     if(player.seat!=null&&(e.code===KB.use||e.code===KB.jump)){standUp();return}
+    if(INSIDE==='snack'&&!e.repeat&&!panelOpen){if(e.code===KB.use&&kAct())return;if((e.code===KB.shoot||e.code===KB.kick)&&kUse())return}
     if(e.code===KB.shoot&&!fbChargeT){fbChargeT=performance.now()}
     if(e.code===KB.kick&&!e.repeat&&fbNearBall()){fbKick(.3,true);return}
     if(e.code===VC.key&&!e.repeat){vcDown();return}
@@ -2285,12 +2299,12 @@ function updateDay(dt){if(timeMode==='auto'&&introDone)dayP=(dayP+dt/240)%1;let 
 function camRadius(){const asp=innerWidth/innerHeight;return lerp(15,44,1-camFx.zoomS)*(1+Math.max(0,1.3-asp)*.5)}
 const _inT=new THREE.Vector3();
 function updateCamera(dt){updateCameraBase(dt);if(!GM.on)cwCam(dt)}
-function updateCameraBase(dt){if(GM.on){mapCamUpdate(dt);return}const v=player.vehicle;let tgt=v?v.pos:player.pos;if(INSIDE){const B=IBASE[INSIDE];_inT.set(lerp(player.pos.x,B[0],.42),0,lerp(player.pos.z,B[1]-1,.42));if(HED.on)_inT.set(B[0],0,B[1]-.5);tgt=_inT}
+function updateCameraBase(dt){if(GM.on){mapCamUpdate(dt);return}const v=player.vehicle;let tgt=v?v.pos:player.pos;if(INSIDE){const B=IBASE[INSIDE];_inT.set(lerp(player.pos.x,B[0],.42),0,lerp(player.pos.z,B[1]-1,.42));if(HED.on)_inT.set(B[0],0,B[1]-.5);if(INSIDE==='snack')_inT.set(lerp(B[0],player.pos.x,.3),0,lerp(B[1]-.3,player.pos.z,.3));tgt=_inT}
   if(!camFx.tracking){const i=inputVec();if(i.l>.1)camFx.tracking=true}
   const camLk=document.pointerLockElement&&document.pointerLockElement===R.domElement;if(camLk)camFx.tracking=true   // toggle camera: always centred on the player
   if(camFx.tracking)camFx.offset.multiplyScalar(1-Math.min(1,dt*(camLk?9:2.2)));
   _v.set(tgt.x+camFx.offset.x,Math.max(0,tgt.y)*.6,tgt.z+camFx.offset.z);camFx.focus.lerp(_v,Math.min(1,dt*7));
-  const spd=v?Math.hypot(v.vel.x,v.vel.z):0;const zt=(introDone?camFx.zoom-.36*smooth(6,28,spd):(started?.75:.85))*(INSIDE?(HED.on?.27:1.32):1);camFx.zoomS=lerp(camFx.zoomS,zt,Math.min(1,dt*(introDone?2:1.2)));
+  const spd=v?Math.hypot(v.vel.x,v.vel.z):0;const zt=(introDone?camFx.zoom-.36*smooth(6,28,spd):(started?.75:.85))*(INSIDE?(HED.on?.27:INSIDE==='snack'?.62:1.32):1);camFx.zoomS=lerp(camFx.zoomS,zt,Math.min(1,dt*(introDone?2:1.2)));
   const r=camRadius();_v.setFromSphericalCoords(r,camFx.phi,camFx.theta);cam.position.copy(camFx.focus).add(_v);cam.lookAt(camFx.focus);
   camFx.rollV+=(-camFx.roll*40-camFx.rollV*7)*dt;camFx.roll+=camFx.rollV*dt;cam.rotation.z+=camFx.roll;
   if(camFx.shake>.001&&!reduce){cam.position.x+=(Math.random()-.5)*camFx.shake;cam.position.y+=(Math.random()-.5)*camFx.shake;camFx.shake*=1-Math.min(1,dt*5)}
@@ -3074,12 +3088,12 @@ function buildBrickConsole(px,pz){const g=new THREE.Group();g.position.set(px,0,
   addCircle(px,pz,1.3,3.6)}
 
 /* ================= enterable buildings: each one is its own world ================= */
-const ENTER={insta:1,yt:1,tt:1,live:1,crusty:1,panda:1,jamila:1,hanout:1,riad:1,studio:1,fstore:1};const INT={};let inBusy=false,inRet=null,inHidden=[],inRev=null;
-const IBASE={yt:[1000,1000],tt:[1200,1000],insta:[1400,1000],live:[1600,1000],crusty:[1800,1000],panda:[2000,1000],jamila:[2200,1000],hanout:[2400,1000],riad:[2600,1000],studio:[2800,1000],house:[3000,1000],fstore:[3200,1000]};
-const INAME={yt:'GoatedNoobie Cinema',tt:'GoatedNoobie Neon Club',insta:'GoatedNoobie Studio',live:'GoatedNoobie Stream Room',crusty:'Crusty × GoatedNoobie',panda:'Panda Sushi & Wok',jamila:'Jamila Juice Bar',hanout:'Hanout ZMAN ZWIN',riad:'Moroccan Riad',studio:'GN Records · Studio',house:'Dar',fstore:'GN HOME · Furniture'};
+const ENTER={insta:1,yt:1,tt:1,live:1,crusty:1,panda:1,jamila:1,hanout:1,riad:1,studio:1,fstore:1,snack:1};const INT={};let inBusy=false,inRet=null,inHidden=[],inRev=null;
+const IBASE={yt:[1000,1000],tt:[1200,1000],insta:[1400,1000],live:[1600,1000],crusty:[1800,1000],panda:[2000,1000],jamila:[2200,1000],hanout:[2400,1000],riad:[2600,1000],studio:[2800,1000],house:[3000,1000],fstore:[3200,1000],snack:[3400,1000]};
+const INAME={yt:'GoatedNoobie Cinema',tt:'GoatedNoobie Neon Club',insta:'GoatedNoobie Studio',live:'GoatedNoobie Stream Room',crusty:'Crusty × GoatedNoobie',panda:'Panda Sushi & Wok',jamila:'Jamila Juice Bar',hanout:'Hanout ZMAN ZWIN',riad:'Moroccan Riad',studio:'GN Records · Studio',house:'Dar',fstore:'GN HOME · Furniture',snack:'GN Kitchen'};
 const ILIGHT={yt:{l:['#ffd9c0',.8],s:'#2a0610',fa:'#1a0408',fb:'#3d0b16'},tt:{l:['#c9b8ff',.75],s:'#1c0636',fa:'#05030c',fb:'#1d0733'},
   insta:{l:['#fff3ec',1.12],s:'#c69ad4',fa:'#ffd6e7',fb:'#ffe6cc'},live:{l:['#c4d2ff',.85],s:'#04120a',fa:'#06080c',fb:'#0b1d10'},crusty:{l:['#ffe2c8',.9],s:'#1a0606',fa:'#0e0e12',fb:'#2a0a0a'},panda:{l:['#ffe8cc',1],s:'#5a2a1a',fa:'#2a1410',fb:'#5a1a14'},
-  jamila:{l:['#fff1f6',1.12],s:'#d48aa8',fa:'#ffd1e4',fb:'#d6fff6'},hanout:{l:['#fff0d6',1.05],s:'#8a5a3a',fa:'#f1d9a8',fb:'#ffcf8a'},riad:{l:['#fff4e0',1.15],s:'#a86a4a',fa:'#8fd3ff',fb:'#ffd9a8'},studio:{l:['#e3d2ff',.8],s:'#1a0830',fa:'#07040e',fb:'#1c0a33'},house:{l:['#fff4e0',.9],s:'#8a6a5a',fa:'#ffe9c8',fb:'#ffd9a8'},fstore:{l:['#fff4e0',.95],s:'#a86a4a',fa:'#ffe9c8',fb:'#ffd9a8'}};
+  jamila:{l:['#fff1f6',1.12],s:'#d48aa8',fa:'#ffd1e4',fb:'#d6fff6'},hanout:{l:['#fff0d6',1.05],s:'#8a5a3a',fa:'#f1d9a8',fb:'#ffcf8a'},riad:{l:['#fff4e0',1.15],s:'#a86a4a',fa:'#8fd3ff',fb:'#ffd9a8'},studio:{l:['#e3d2ff',.8],s:'#1a0830',fa:'#07040e',fb:'#1c0a33'},house:{l:['#fff4e0',.9],s:'#8a6a5a',fa:'#ffe9c8',fb:'#ffd9a8'},snack:{l:['#fff8ec',1],s:'#8a7a6a',fa:'#fff1dc',fb:'#ffe0b8'},fstore:{l:['#fff4e0',.95],s:'#a86a4a',fa:'#ffe9c8',fb:'#ffd9a8'}};
 function inLight(){const L=ILIGHT[INSIDE];if(!L)return;const B=IBASE[INSIDE];U.uRevealC.value.set(B[0],B[1]);U.uRevealR.value=Math.max(U.uRevealR.value,40);U.uLightColor.value.set(L.l[0]).multiplyScalar(L.l[1]);U.uShadowColor.value.set(L.s);U.uFogA.value.set(L.fa);U.uFogB.value.set(L.fb);U.uFogNear.value=400;U.uFogFar.value=900}
 // animated canvas that only redraws while you are inside that building
 function liveTex(id,w,h,draw){const tx=canvasTex(w,h,(g,W,H)=>draw(g,W,H),true);anim.push(()=>{if(INSIDE!==id||frame%2)return;draw(tx.userData.g,w,h);tx.needsUpdate=true});return tx}
@@ -3102,7 +3116,7 @@ function iZone(I,id,x,z){const zo=zone(id,I.bx+x,I.bz+z);zo.inside=true;I.g.atta
 function iPoster(G,draw,w,h,x,y,z,ry){const tx=canvasTex(Math.round(256*w/h),256,draw,true);const p=iPlane(G,tx,w,h,x,y,z,ry,1.05);const L=[];bx(L,w+.2,h+.2,.08,0,0,-.05,'#1b1410');const f=iMesh(G,L,false);f.position.set(x,y,z);f.rotation.y=ry||0;return p}
 
 function buildInterior(id){const [BX,BZ]=IBASE[id];const g=new THREE.Group();g.position.set(BX,0,BZ);g.userData.interior=true;scene.add(g);
-  const I={id,g,bx:BX,bz:BZ,name:INAME[id]};({yt:inCinema,tt:inClub,insta:inStudio,live:inStream,crusty:inCrusty,panda:inPanda,jamila:inJamila,hanout:inHanout,riad:inRiad,studio:inRec,house:inHouse,fstore:inFStore})[id](I);
+  const I={id,g,bx:BX,bz:BZ,name:INAME[id]};({yt:inCinema,tt:inClub,insta:inStudio,live:inStream,crusty:inCrusty,panda:inPanda,jamila:inJamila,hanout:inHanout,riad:inRiad,studio:inRec,house:inHouse,fstore:inFStore,snack:inKitchen})[id](I);
   iZone(I,'exit',I.door[0]-BX,I.door[1]-BZ);return I}
 
 /* ---------- YouTube: the cinema ---------- */
@@ -3831,7 +3845,7 @@ function enterBuilding(id){if(inBusy||INSIDE)return;dynHold(4000);gpVisit(id);if
   setTimeout(()=>{const I=INT[id]||(INT[id]=buildInterior(id));inRet={x:player.pos.x,z:player.pos.z,rot:player.rot};inRev=[U.uRevealC.value.clone(),U.uRevealR.value];hideWorld(true);for(const k in INT)INT[k].g.visible=k===id;
     INSIDE=id;document.body.classList.add('inside');if(id==='yt')setTimeout(()=>{if(INSIDE==='yt')toast('🎬 '+cwT(1),'',3500)},1400);player.pos.set(I.spawn[0],0,I.spawn[1]);player.vel.set(0,0,0);player.vy=0;player.rot=Math.PI;player.safe.copy(player.pos);snapCam();inLight();
     setTimeout(()=>{f.classList.remove('on');inBusy=false},60);toast(I.name,t('vHint'),3600)},380)}
-function exitBuilding(){if(inBusy||!INSIDE)return;dynHold(4000);cwStop(true);if(INSIDE==='house')hLeave();if(INSIDE==='studio'){recDrop();setTimeout(recPlay,500)}inBusy=true;sfx('open');const f=$('#fade');f.classList.add('on');
+function exitBuilding(){if(inBusy||!INSIDE)return;dynHold(4000);cwStop(true);if(INSIDE==='house')hLeave();if(INSIDE==='snack'){for(const E of KIT.hold.values())scene.remove(E.m);KIT.hold.clear();KIT.s=null;setTimeout(kHud,500)}if(INSIDE==='studio'){recDrop();setTimeout(recPlay,500)}inBusy=true;sfx('open');const f=$('#fade');f.classList.add('on');
   setTimeout(()=>{INT[INSIDE].g.visible=false;INSIDE=null;if(inRev){U.uRevealC.value.copy(inRev[0]);U.uRevealR.value=inRev[1]}document.body.classList.remove('inside');hideWorld(false);const r=inRet||{x:0,z:4.4,rot:0};player.pos.set(r.x,0,r.z);player.vel.set(0,0,0);player.vy=0;player.rot=r.rot+Math.PI;player.safe.copy(player.pos);snapCam();
     setTimeout(()=>{f.classList.remove('on');inBusy=false},60)},380)}
 
@@ -3900,7 +3914,7 @@ function mpInit(){if(MP.ws||!SRV||!/^https?:$/.test(location.protocol))return;le
     else if(m.t==='g')fbGoal(m)
     else if(m.t==='mQ')mqMsg(m)
     else if(m.t==='vok'){VC.ok=true;vcUi()}
-    else if(m.t==='build')gnBuildCheck(m.build);else if(m.t==='em')emRecv(m);else if(m.t==='cv')cvSet(m);else if(m.t==='kc')kcRecv(m);else if(m.t==='vy')recSet(m);else if(m.t==='hs')hRecv(m);else if(m.t==='b')(m.g||[]).forEach(g=>{if(g==='farm')return fmFetchSoon();if(g==='sub')return sbQueue(m.sub);if(g==='fame')return m.fame?fameSet(m.fame):fameLoad();if(boardCache[g])boardCache[g].t=-1e9;if(g==='race'||(panelOpen==='race'&&lbTab===g))setTimeout(()=>loadBoard(g,true),Math.random()*1200)})};   // a leaderboard changed somewhere: refresh it
+    else if(m.t==='build')gnBuildCheck(m.build);else if(m.t==='em')emRecv(m);else if(m.t==='cv')cvSet(m);else if(m.t==='kc')kcRecv(m);else if(m.t==='vy')recSet(m);else if(m.t==='hs')hRecv(m);else if(m.t==='ks')kRecv(m);else if(m.t==='b')(m.g||[]).forEach(g=>{if(g==='farm')return fmFetchSoon();if(g==='sub')return sbQueue(m.sub);if(g==='fame')return m.fame?fameSet(m.fame):fameLoad();if(boardCache[g])boardCache[g].t=-1e9;if(g==='race'||(panelOpen==='race'&&lbTab===g))setTimeout(()=>loadBoard(g,true),Math.random()*1200)})};   // a leaderboard changed somewhere: refresh it
   ws.onclose=()=>{const was=MP.on;MP.on=false;MP.ws=null;for(const id of [...MP.peers.keys()])mpDrop(id);mpHud();if(++MP.tries<=(was?30:3)){clearTimeout(MP.timer);MP.timer=setTimeout(mpInit,Math.min(30000,1500*MP.tries))}};
   ws.onerror=()=>{}}
 function mpRetrack(){if(MP.on&&MP.ws&&MP.ws.readyState===1)MP.ws.send(JSON.stringify({t:'n',n:mpName(),l:myLook}))}
@@ -3982,7 +3996,7 @@ const GPT={
   en:{pass:'Pass',missions:'Missions',shop:'Shop',locker:'Locker',bank:'GNBANK',ideas:'Ideas',review:'Review',join:'Join to collect GNCOINS',joinSub:'Guests can look around. Join with Kick, Google or Facebook to earn GNCOINS, unlock items and keep them.',
     tier:'Tier',claim:'Claim',claimed:'Claimed',locked:'Locked',free:'Free',owned:'Owned',buy:'Buy',equip:'Wear',equipped:'Wearing',passOnly:'GNPASS tier',award:'👑 #1 chatter of the week',poor:'Not enough GNCOINS',
     balance:'Balance',earned:'Earned in total',spent:'Spent',today:'Earned today',history:'History',daily:'Daily missions',weekly:'Weekly missions',how:'How to earn GNCOINS',
-    hLap:'Finish a lap',hPb:'Beat your best lap',hTetris:'Tetris game (by score)',hRacing:'Brick Game race (by score)',hDish:'Rate a dish right',hSnack:'Finish a snack shop day',hEgg:'Find a golden tagine',hAch:'Unlock a trophy',hVisit:'Visit a place for the first time',hIdea:'Idea approved by the mods',
+    hLap:'Finish a lap',hPb:'Beat your best lap',hTetris:'Tetris game (by score)',hRacing:'Brick Game race (by score)',hDish:'Rate a dish right',hSnack:'Finish a GN Kitchen shift (by stars)',hEgg:'Find a golden tagine',hAch:'Unlock a trophy',hVisit:'Visit a place for the first time',hIdea:'Idea approved by the mods',
     ideaT:'Share an idea for GoatedNoobie City. If the mods approve it, you get GNCOINS.',ideaPh:'Your idea (a new building, a game, an item…)',send:'Send',pending:'Waiting for the mods',approved:'Approved',declined:'Not this time',
     approve:'Approve',decline:'Decline',reward:'Reward',noIdeas:'No ideas waiting.',short:'Write a bit more (10 letters at least).',limit:'3 ideas a day max.',
     myCar:'My car',noCar:'Equip a super car in the Locker first',walkFirst:'Get out of the vehicle first',carHere:'Your super car is here',carHereSub:'Press E next to it to drive',
@@ -3990,7 +4004,7 @@ const GPT={
   fr:{pass:'Pass',missions:'Missions',shop:'Boutique',locker:'Casier',bank:'GNBANK',ideas:'Idées',review:'Modération',join:'Rejoins pour gagner des GNCOINS',joinSub:'Les invités peuvent regarder. Rejoins avec Kick, Google ou Facebook pour gagner des GNCOINS, débloquer et garder les objets.',
     tier:'Palier',claim:'Récupérer',claimed:'Récupéré',locked:'Verrouillé',free:'Gratuit',owned:'Possédé',buy:'Acheter',equip:'Porter',equipped:'Porté',passOnly:'Palier GNPASS',award:'👑 N°1 du chat de la semaine',poor:'Pas assez de GNCOINS',
     balance:'Solde',earned:'Gagné au total',spent:'Dépensé',today:"Gagné aujourd'hui",history:'Historique',daily:'Missions du jour',weekly:'Missions de la semaine',how:'Comment gagner des GNCOINS',
-    hLap:'Finir un tour',hPb:'Battre ton meilleur tour',hTetris:'Partie de Tetris (selon le score)',hRacing:'Course Brick Game (selon le score)',hDish:'Bien noter un plat',hSnack:'Finir une journée au snack',hEgg:'Trouver un tajine doré',hAch:'Débloquer un trophée',hVisit:'Visiter un lieu la 1re fois',hIdea:'Idée validée par les modos',
+    hLap:'Finir un tour',hPb:'Battre ton meilleur tour',hTetris:'Partie de Tetris (selon le score)',hRacing:'Course Brick Game (selon le score)',hDish:'Bien noter un plat',hSnack:'Finir un service GN Kitchen (selon les étoiles)',hEgg:'Trouver un tajine doré',hAch:'Débloquer un trophée',hVisit:'Visiter un lieu la 1re fois',hIdea:'Idée validée par les modos',
     ideaT:"Propose une idée pour GoatedNoobie City. Si les modos la valident, tu gagnes des GNCOINS.",ideaPh:'Ton idée (un bâtiment, un jeu, un objet…)',send:'Envoyer',pending:'En attente des modos',approved:'Validée',declined:'Pas cette fois',
     approve:'Valider',decline:'Refuser',reward:'Récompense',noIdeas:'Aucune idée en attente.',short:'Écris un peu plus (10 lettres minimum).',limit:'3 idées par jour max.',
     myCar:'Ma voiture',noCar:"Équipe d'abord une super voiture dans le casier",walkFirst:"Descends d'abord du véhicule",carHere:'Ta super voiture est là',carHereSub:'Appuie sur E à côté pour conduire',
@@ -3998,7 +4012,7 @@ const GPT={
   ar:{pass:'الباس',missions:'المهام',shop:'المتجر',locker:'الخزانة',bank:'GNBANK',ideas:'أفكار',review:'المراجعة',join:'دخل باش تجمع GNCOINS',joinSub:'الضيوف يقدرو يتفرجو. دخل بـ Kick ولا Google ولا Facebook باش تربح GNCOINS وتحل الحوايج وتحتافظ بيهم.',
     tier:'المستوى',claim:'خود',claimed:'خديتيها',locked:'مسدود',free:'فابور',owned:'عندك',buy:'شري',equip:'لبس',equipped:'لابسو',passOnly:'مستوى GNPASS',award:'👑 الأول فالشات ديال السيمانة',poor:'ما عندكش GNCOINS كافيين',
     balance:'الرصيد',earned:'ربحتي فالمجموع',spent:'صرفتي',today:'ربحتي اليوم',history:'السجل',daily:'مهام اليوم',weekly:'مهام السيمانة',how:'كيفاش تربح GNCOINS',
-    hLap:'كمّل دورة',hPb:'طيّح أحسن وقت ديالك',hTetris:'طرح ديال التتريس (على حساب السكور)',hRacing:'سباق البريك غيم (على حساب السكور)',hDish:'قيّم طبق صحيح',hSnack:'كمّل نهار فالسناك',hEgg:'لقا طاجين ذهبي',hAch:'حل كأس',hVisit:'زور بلاصة أول مرة',hIdea:'فكرة قبلوها المودز',
+    hLap:'كمّل دورة',hPb:'طيّح أحسن وقت ديالك',hTetris:'طرح ديال التتريس (على حساب السكور)',hRacing:'سباق البريك غيم (على حساب السكور)',hDish:'قيّم طبق صحيح',hSnack:'كمّل سيرفيس فـ GN Kitchen (على حساب النجوم)',hEgg:'لقا طاجين ذهبي',hAch:'حل كأس',hVisit:'زور بلاصة أول مرة',hIdea:'فكرة قبلوها المودز',
     ideaT:'عطينا فكرة لـ GoatedNoobie City. إلا قبلوها المودز كتربح GNCOINS.',ideaPh:'الفكرة ديالك (بني جديدة، لعبة، حاجة…)',send:'صيفط',pending:'كتسنى المودز',approved:'تقبلات',declined:'ماشي هاد المرة',
     approve:'قبل',decline:'رفض',reward:'المكافأة',noIdeas:'ما كاين حتى فكرة.',short:'كتب شوية كثر (10 حروف على الأقل).',limit:'3 أفكار فالنهار ماكسيموم.',
     myCar:'الطوموبيل ديالي',noCar:'لبس طوموبيل فالخزانة الأول',walkFirst:'نزل من الطوموبيل الأول',carHere:'الطوموبيل ديالك جات',carHereSub:'ضغط E حداها باش تسوق',
@@ -4048,7 +4062,7 @@ function gpRender(){const el=$('#gpBody');if(!el)return;if(!CAT){el.innerHTML='<
     h+='<div class="gpgridT">'+CAT.tiers.map((r,i)=>{const n=i+1,got=GP&&GP.claimed.includes(n),can=GP&&!got&&tier>=n;
       return `<div class="gptier${got?' got':can?' can':n>tier+1?' far':''}${n===tier+1?' cur':''}" style="--r:${rRar(r)}"><span class="gpn">${n}</span><div class="gpic">${rIcon(r)}</div><b>${esc(r.item?gpName(r.item)+(r.coins?' +'+gpFmt(r.coins):''):'+'+gpFmt(r.coins))}</b>${got?`<span class="gpok">✓ ${esc(gt('claimed'))}</span>`:can?`<button class="gpb" data-gpclaim="${n}">${esc(gt('claim'))}</button>`:`<span class="gpdim">🔒 ${gpFmt(n*per)} ${esc(gt('xp'))}</span>`}</div>`}).join('')+'</div>'}
   else if(gpTab==='missions'){const ms=GP?GP.missions:[],row=m=>`<div class="gpm${m.have>=m.need?' done':''}"><span class="gpme">${m.have>=m.need?'✅':m.kind==='weekly'?'📅':'⚡'}</span><div><b>${esc(m.t[lang]||m.t.en)}</b><i><em style="width:${m.have/m.need*100}%"></em></i><small>${m.have}/${m.need}</small></div><span class="${m.have>=m.need?'gpok':'gpb0'}">${m.have>=m.need?'✓':'<span class="gnc"></span> '+m.reward}</span></div>`;
-    const E=CAT.earn,rows=[['hLap',E.lap.coins],['hPb',E.pb.coins],['hTetris','≤'+E.tetris.max],['hRacing','≤'+E.racing.max],['hDish',E.dish.coins],['hSnack',E.snack.coins],['hEgg',E.egg.coins],['hAch',E.ach.coins],['hVisit',E.visit.coins],['hIdea','10–1000']];
+    const E=CAT.earn,rows=[['hLap',E.lap.coins],['hPb',E.pb.coins],['hTetris','≤'+E.tetris.max],['hRacing','≤'+E.racing.max],['hDish',E.dish.coins],['hSnack','≤'+((E.kitchen||{}).coins||[0,0,0,10])[3]],['hEgg',E.egg.coins],['hAch',E.ach.coins],['hVisit',E.visit.coins],['hIdea','10–1000']];
     h=(GP?`<h4>${esc(gt('daily'))}</h4>${ms.filter(m=>m.kind==='daily').map(row).join('')}<h4>${esc(gt('weekly'))}</h4>${ms.filter(m=>m.kind==='weekly').map(row).join('')}`:'')+`<h4>${esc(gt('how'))}</h4><div class="gphow">${rows.map(r=>`<div><span>${esc(gt(r[0]))}</span><b><span class="gnc"></span> ${r[1]}</b></div>`).join('')}</div>`}
   else if(gpTab==='shop'||gpTab==='locker'){const ids=Object.keys(CAT.items).filter(id=>gpTab==='shop'?CAT.items[id].price!==0:(GP?GP.owned.includes(id):CAT.items[id].price===0));
     h=CAT.slots.map(sl=>{const list=ids.filter(id=>CAT.items[id].slot===sl);return list.length?`<h4>${esc(gt('slot_'+sl))}</h4><div class="gpgrid">${list.map(id=>gpItemCard(id,gpTab)).join('')}</div>`:''}).join('')}
@@ -5291,7 +5305,7 @@ function kcTick(dt){if(INSIDE!=='live'||!KC.tex)return;
   if(KC.newN){const g=KC.tex.userData.g;let h=0;for(let i=KC.list.length-KC.newN;i<KC.list.length;i++)if(KC.list[i])h+=kcLines(g,KC.list[i],640-64).lines.length*31+8;KC.off+=h;KC.newN=0}   // new lines slide in from below
   const anim=KC.off>.5;if(anim)KC.off*=Math.exp(-dt*7);else KC.off=0;
   KC.blink=(KC.blink||0)+dt;if(!KC.dirty&&!anim&&KC.blink<.25)return;KC.blink=0;KC.dirty=false;drawKC(KC.tex.userData.g,640,500);KC.tex.needsUpdate=true}
-if(location.hash==='#debug'){window.__gnKC=m=>kcRecv(m);window.__gnHD=()=>HDOORS;window.__gnMQ=m=>mqMsg(m);window.__gnPSG=()=>({on:PSG.on,drv:PSG.drv,x:player.pos.x,z:player.pos.z,veh:player.vehicle&&player.vehicle.type,id:MP.id,peers:[...MP.peers.values()].map(p=>[p.id,p.vehT,p.psg])});window.__gnHero=()=>({look:myLook,st:makeHero.st,pet:myPetOwner.pet&&myPetOwner.pet.type,id:MP.id,kids:hero.children.length})}
+if(location.hash==='#debug'){window.__gnKC=m=>kcRecv(m);window.__gnHD=()=>HDOORS;window.__gnMQ=m=>mqMsg(m);window.__gnKS=()=>KIT.s;window.__gnPSG=()=>({on:PSG.on,drv:PSG.drv,x:player.pos.x,z:player.pos.z,veh:player.vehicle&&player.vehicle.type,id:MP.id,peers:[...MP.peers.values()].map(p=>[p.id,p.vehT,p.psg])});window.__gnHero=()=>({look:myLook,st:makeHero.st,pet:myPetOwner.pet&&myPetOwner.pet.type,id:MP.id,kids:hero.children.length})}
 
 /* ---------- GN Records: a rap / music studio (vocal booth behind glass, vinyl shelf, DJ deck) ----------
    Take a record from the shelf, carry it (its full name shows), put it on the turntable: it plays for everyone in the studio.
@@ -5714,6 +5728,127 @@ function psgOn(id){if(psgTaken(id)){toast(pT('full'));return}if(player.seat!=nul
 function psgOff(){if(!PSG.on)return;const p=MP.peers.get(PSG.drv);PSG.on=false;PSG.drv=null;if(p&&p.veh){const r=p.veh.rotation.y;player.pos.set(p.veh.position.x+Math.sin(r)*1.9,0,p.veh.position.z+Math.cos(r)*1.9)}collide(player.pos,.35,0);player.vy=3;player.grounded=false;hero.visible=true;sfx('click')}
 function psgRide(dt){const p=MP.peers.get(PSG.drv);if(!p||p.hid||!p.veh||!p.veh.visible||!LOCKER_CARS.includes(p.vehT)||!MP.on){psgOff();return}const v=p.veh.position,r=p.veh.rotation.y,S=psgSeat(v.x,v.z,r);
   player.pos.set(S.x,v.y,S.z);player.rot=r;player.vel.set(0,0,0);player.vy=0;player.grounded=true;hero.position.copy(player.pos);hero.visible=false}
+
+/* ================= GN Kitchen: a 3D co-op cooking rush (replaces GOATED Snack) ================= */
+// the same stations as the live server (local coordinates inside the kitchen)
+const KST={cb:['crate',-8,-6.4,'bread'],ck:['crate',-6.4,-6.4,'kefta'],cc:['crate',-4.8,-6.4,'chicken'],cp:['crate',-3.2,-6.4,'potato'],
+  g1:['grill',-.8,-6.4],g2:['grill',.8,-6.4],g3:['grill',2.4,-6.4],f1:['fryer',4.4,-6.4],f2:['fryer',6,-6.4],t1:['tea',8,-6.4],
+  b1:['board',-8.6,-3.4],b2:['board',-8.6,-1.6],k1:['counter',-3,-.6],k2:['counter',-1.5,-.6],k3:['counter',0,-.6],k4:['counter',1.5,-.6],k5:['counter',3,-.6],
+  w1:['window',-3,6.2],x1:['bin',8.6,1.8]};
+const KREC={kefta:'🥖🍢',chicken:'🥖🍗',special:'🥖🍢🍟',fries:'🍟',tea:'🍵'};
+const KTX={
+  en:{title:'GN Kitchen',sub:'Cook with your friends: everyone in the kitchen plays the same shift.',start:'▶ Start the shift',how:'How to play',keys:'E grab / put down · F chop / brew',keysT:'✋ grab / put · 🔪 chop / brew',
+    r_kefta:'Kefta sandwich',r_chicken:'Chicken sandwich',r_special:'GN Special',r_fries:'Fries',r_tea:'Mint tea',
+    h1:'Meat from the crates → on the grill → take it when it’s brown (not black!)',h2:'Bread on a counter + the grilled meat = sandwich. GN Special = kefta + fries in the bread',h3:'Potato → board (F ×3) → fryer → fries',h4:'F at the teapot = mint tea',h5:'Serve at the PICK UP window before the ticket runs out',
+    count:'Get ready!',left:'left',score:'Score',best:'Best',over:'Shift over',served:'Served',missed:'Missed',again:'▶ Play again',coins:'GNCOINS are added to your account',guest:'Sign in to earn GNCOINS',
+    waitT:'The next shift is about to start…',cooks:'cooks',orders:'Orders',grab:'✋ Grab / put',use:'🔪 Use'},
+  fr:{title:'GN Kitchen',sub:'Cuisine avec tes amis : tout le monde dans la cuisine joue le même service.',start:'▶ Lancer le service',how:'Comment jouer',keys:'E prendre / poser · F couper / infuser',keysT:'✋ prendre / poser · 🔪 couper / infuser',
+    r_kefta:'Sandwich kefta',r_chicken:'Sandwich poulet',r_special:'GN Special',r_fries:'Frites',r_tea:'Thé à la menthe',
+    h1:'Viande des caisses → sur le grill → prends-la quand elle est dorée (pas noire !)',h2:'Pain sur un comptoir + viande grillée = sandwich. GN Special = kefta + frites dans le pain',h3:'Patate → planche (F ×3) → friteuse → frites',h4:'F à la théière = thé à la menthe',h5:'Sers au guichet PICK UP avant la fin du ticket',
+    count:'Prépare-toi !',left:'restant',score:'Score',best:'Record',over:'Service terminé',served:'Servis',missed:'Ratés',again:'▶ Rejouer',coins:'Les GNCOINS sont ajoutés à ton compte',guest:'Connecte-toi pour gagner des GNCOINS',
+    waitT:'Le prochain service va commencer…',cooks:'cuisiniers',orders:'Commandes',grab:'✋ Prendre / poser',use:'🔪 Utiliser'},
+  ar:{title:'GN Kitchen',sub:'طيب مع صحابك: كاع اللي فالكوزينة كيلعبو نفس السيرفيس.',start:'▶ بدا السيرفيس',how:'كيفاش تلعب',keys:'E شد / حط · F قطع / طيب أتاي',keysT:'✋ شد / حط · 🔪 قطع / طيب',
+    r_kefta:'كاسكروط كفتة',r_chicken:'كاسكروط دجاج',r_special:'GN Special',r_fries:'فريت',r_tea:'أتاي بالنعناع',
+    h1:'اللحم من الصناديق → فوق الشوايا → خودو ملي يحمار (ماشي يكحال!)',h2:'خبز فوق الكونطوار + اللحم المشوي = كاسكروط. GN Special = كفتة + فريت فالخبز',h3:'البطاطا → اللوحة (F ×3) → المقلاة → فريت',h4:'F عند البراد = أتاي بالنعناع',h5:'سرفي فالشرجم PICK UP قبل ما يسالي التيكي',
+    count:'وجد راسك!',left:'باقي',score:'السكور',best:'أحسن سكور',over:'سالا السيرفيس',served:'تسرفاو',missed:'ضاعو',again:'▶ عاود',coins:'الـ GNCOINS تزادو فالحساب ديالك',guest:'دخل باش تربح GNCOINS',
+    waitT:'السيرفيس الجاي غيبدا…',cooks:'طباخين',orders:'الكوموندات',grab:'✋ شد / حط',use:'🔪 خدم'}};
+function kT(k){return (KTX[lang]||KTX.en)[k]||KTX.en[k]||k}
+const KIT={s:null,rx:0,I:null,items:{},bars:{},hold:new Map(),near:null,hl:null,lastAt:0,res:0,cust:[]};
+// ---- food ----
+const KCOL={kefta:['#d9707a','#7a3d1e','#1c1410'],chicken:['#f2c3b0','#d98a3a','#1c1410'],fries:['#f2e3a0','#f5c242','#3a2a14']};
+function kItemMesh(it){const L=[],G=new THREE.Group();if(!it)return G;const d=it.d|0;
+  const bread=(y,cut)=>{cy(L,.24,.24,.09,16,0,y,0,'#d9a35a');cy(L,.2,.24,.04,16,0,y+.06,0,'#e8bd78');if(cut)bx(L,.44,.02,.06,0,y+.02,0,'#f3dfb2')};
+  const kefta=(y,col)=>{cy(L,.008,.008,.6,5,0,y,0,'#c8ccd4',0,Math.PI/2);for(let i=0;i<3;i++){const g=new THREE.SphereGeometry(.07,8,6);g.scale(1.5,1,1);g.translate(-.16+i*.16,y,0);L.push(colorize(g,col))}};
+  const chick=(y,col)=>{bx(L,.13,.08,.12,-.12,y,.02,col,.3);bx(L,.12,.08,.13,.06,y,-.04,col,-.4);bx(L,.11,.07,.11,.14,y+.02,.07,col,.8)};
+  const frs=(y,col,n)=>{for(let i=0;i<(n||9);i++)bx(L,.035,.2,.035,-.08+(i%3)*.08,y+.06+((i*7)%3)*.02,-.05+Math.floor(i/3)*.05,col,i*.4)};
+  if(it.k==='bread')bread(.05);
+  else if(it.k==='kefta')kefta(.06,KCOL.kefta[d]);
+  else if(it.k==='chicken')chick(.05,KCOL.chicken[d]);
+  else if(it.k==='potato'){sp(L,.1,-.06,.08,0,'#b0783a',10,8);sp(L,.09,.08,.07,.05,'#a06a30',10,8)}
+  else if(it.k==='chips'){bx(L,.3,.02,.24,0,.01,0,'#f3e3c3');frs(-.02,'#f2e3a0',6)}
+  else if(it.k==='fries'){cy(L,.09,.05,.22,10,0,.11,0,'#d92637');frs(.12,KCOL.fries[d])}
+  else if(it.k==='tea'){const m=new THREE.Mesh(new THREE.CylinderGeometry(.06,.05,.16,12),new THREE.MeshBasicMaterial({color:'#e9f6ff',transparent:true,opacity:.45,depthWrite:false}));m.position.y=.08;G.add(m);cy(L,.052,.045,.12,12,0,.07,0,'#c9892a');sp(L,.035,.02,.16,0,'#3f9a5a',6,5)}
+  else if(it.k==='sand'){bread(.05,true);(it.p||[]).forEach((p,i)=>{const y=.12+i*.05;if(p==='kefta'){for(let k=0;k<3;k++){const g=new THREE.SphereGeometry(.055,8,6);g.scale(1.6,.8,1);g.translate(-.13+k*.13,y,0);L.push(colorize(g,KCOL.kefta[1]))}}
+    else if(p==='chicken')chick(y,KCOL.chicken[1]);else frs(y-.08,KCOL.fries[1],6)});bx(L,.46,.05,.3,0,.2+(it.p||[]).length*.03,0,'#e8bd78')}
+  if(L.length){const m=new THREE.Mesh(mergeGeometries(L),vcMat());m.castShadow=true;G.add(m)}return G}
+const kKey=it=>it?JSON.stringify(it):'';
+// ---- the kitchen ----
+function inKitchen(I){const G=I.g;iShell(I,{w:20,d:16,h:6.5,floor:'#d8d2c8',wall:'#f3efe6',wall2:'#ece6da',trim:'#53fc18',door:6});KIT.I=I;
+  {const tx=canvasTex(128,128,(g,W,H)=>{for(let j=0;j<2;j++)for(let i=0;i<2;i++){g.fillStyle=(i+j)%2?'#f6f2ea':'#2a2a30';g.fillRect(i*64,j*64,64,64)}},true,true);tx.repeat.set(10,8);const f=new THREE.Mesh(new THREE.PlaneGeometry(19.6,15.6),toon(new THREE.MeshLambertMaterial({map:tx,color:'#e8e2d8'}),{key:'hf'}));f.rotation.x=-Math.PI/2;f.position.y=.01;f.receiveShadow=true;G.add(f)}
+  const L=[],ST='#c8ccd4',CAB='#1f7a64',TOP=.95;
+  // back counter, left counter, island, pick-up window
+  bx(L,19,.85,1.1,0,.43,-6.4,CAB);bx(L,19.1,.1,1.2,0,.9,-6.4,ST);bx(L,1.1,.85,4.6,-8.6,.43,-2.5,CAB);bx(L,1.2,.1,4.7,-8.6,.9,-2.5,ST);bx(L,7.8,.85,1.1,0,.43,-.6,CAB);bx(L,7.9,.1,1.2,0,.9,-.6,'#e8e2d8');
+  bx(L,3.4,.95,.9,-3,.47,6.2,'#ff9b3d');bx(L,3.5,.08,1,-3,.98,6.2,'#f3e3c3');I.col(0,-6.4,19,1.1,1);I.col(-8.6,-2.5,1.1,4.6,1);I.col(0,-.6,7.8,1.1,1);I.col(-3,6.2,3.4,.9,1);
+  // zellige band on the back wall, hood over the grills
+  for(let i=0;i<24;i++)bx(L,.78,.78,.05,-9.2+i*.8,1.8,-7.96,['#1f7a64','#2f6fd6','#f5b52e','#f3efe6'][i%4]);bx(L,5.4,.7,1.4,.8,3.6,-6.6,ST);bx(L,5.2,1.3,.12,.8,2.8,-7.2,'#b8bec8');
+  // crates with what's inside
+  for(const id of['cb','ck','cc','cp']){const [,x,z,k]=KST[id];bx(L,1.3,.42,.9,x,TOP+.21,z,'#a8743a');bx(L,1.34,.06,.94,x,TOP+.42,z,'#8a5a2c');
+    for(let n=0;n<3;n++){const m=kItemMesh(k==='kefta'?{k,d:0}:k==='chicken'?{k,d:0}:{k});m.position.set(I.bx+x-.35+n*.35,TOP+.44,I.bz+z+(n%2?.12:-.1));m.rotation.y=n;scene.add(m);m.userData.int='snack';G.attach(m)}}
+  // grills, fryers, teapot, boards, bin
+  for(const id of['g1','g2','g3']){const [,x,z]=KST[id];bx(L,1.3,.12,.9,x,TOP+.06,z,'#1a1a22');for(let i=0;i<7;i++)bx(L,1.2,.03,.03,x,TOP+.14,z-.33+i*.11,'#3a3a46');iGlow(G,1.1,.02,.7,x,TOP+.1,z,'#ff4a1c',1.6)}
+  for(const id of['f1','f2']){const [,x,z]=KST[id];bx(L,1.3,.32,.9,x,TOP+.16,z,'#b8bec8');bx(L,1.1,.04,.7,x,TOP+.3,z,'#e8b53a');cy(L,.02,.02,.5,6,x+.4,TOP+.5,z+.2,'#2a2a30',.7)}
+  {const [,x,z]=KST.t1;cy(L,.32,.38,.12,16,x,TOP+.06,z,'#c99a3a');sp(L,.26,x,TOP+.36,z,'#d9b04a',16,12);cy(L,.05,.12,.2,10,x,TOP+.66,z,'#c99a3a');cy(L,.03,.05,.32,8,x+.3,TOP+.42,z,'#c99a3a',0,-1)}
+  for(const id of['b1','b2']){const [,x,z]=KST[id];bx(L,.8,.05,1.2,x,TOP+.03,z,'#c99a6a');cy(L,.02,.02,.32,6,x-.2,TOP+.1,z+.45,'#8a96a0',0,Math.PI/2);bx(L,.05,.03,.24,x-.2,TOP+.08,z+.25,'#d8dce2')}
+  {const [,x,z]=KST.x1;cy(L,.38,.33,.9,14,x,.45,z,'#1f7a64');cy(L,.4,.4,.05,14,x,.92,z,'#2a2230');I.col(x,z,.8,.8,1)}
+  // the pick-up window: sign, bell
+  sp(L,.09,-2,TOP+.12,6.1,'#e8b53a');cy(L,.1,.12,.03,12,-2,TOP+.04,6.1,'#e8b53a');iMesh(G,L);
+  {const s=sign('PICK UP','#ffc21a',2.4,.6,'',1.8);s.position.set(-3,2.3,6.75);G.add(s)}{const s=sign('GN KITCHEN','#53fc18',5,1.2,'🍢 🍗 🍟 🍵',1.8);s.position.set(0,5.2,-7.9);G.add(s)}
+  // menu board on the left wall
+  {const tx=canvasTex(512,640,(g,W,H)=>{g.fillStyle='#1d1b24';g.fillRect(0,0,W,H);g.strokeStyle='#53fc18';g.lineWidth=8;g.strokeRect(8,8,W-16,H-16);g.fillStyle='#53fc18';g.font='900 44px Lalezar, Cairo, sans-serif';g.textAlign='center';g.fillText('MENU',W/2,74);
+    g.textAlign='left';g.font='800 30px Cairo, sans-serif';['kefta','chicken','special','fries','tea'].forEach((r,i)=>{g.fillStyle='#ffffff';g.fillText(KREC[r]+'  '+kT('r_'+r),34,150+i*96);g.fillStyle='#ffffff88';g.font='700 20px Cairo, sans-serif';
+      g.fillText(r==='special'?'bread + kefta + fries':r==='kefta'?'bread + grilled kefta':r==='chicken'?'bread + grilled chicken':r==='fries'?'potato → chop → fry':'teapot → brew',34,182+i*96);g.font='800 30px Cairo, sans-serif'})},true);
+    iPlane(G,tx,2.6,3.25,-9.94,3.1,2.6,Math.PI/2,1.15)}
+  // highlight of the station you're looking at
+  KIT.hl=new THREE.Mesh(new THREE.BoxGeometry(1.35,.05,1),glow('#53fc18',2.4));KIT.hl.visible=false;G.add(KIT.hl);
+  // customers waiting outside the window
+  for(let i=0;i<5;i++){const a=buildAvatar({top:['top_base','top_maroc','top_jellaba'][i%3]});a.hero.position.set(-5.2+i*1.15,0,8.6+(i%2)*.4);a.hero.rotation.y=Math.PI;a.hero.visible=false;G.add(a.hero);KIT.cust.push(a.hero)}
+  anim.push(()=>{if(INSIDE!=='snack')return;kFrame()})}
+// ---- the state from the server ----
+function kRecv(m){const prev=KIT.s;KIT.s=m;KIT.rx=performance.now();
+  if(m.last&&m.last.at!==KIT.lastAt){if(KIT.lastAt)toast('+'+m.last.pts+' · '+kT('r_'+m.last.r),m.last.by,1600);KIT.lastAt=m.last.at;sfx('collect')}
+  if(m.st==='end'&&m.res&&(!prev||prev.st!=='end')){if(ME&&SRV)setTimeout(()=>gpEvent('kitchen'),900);sfx('bell')}
+  if(m.st==='play'&&prev&&prev.st==='count')sfx('honk');kSync();kHud()}
+function kSync(){const I=KIT.I;if(!I||!KIT.s)return;const S=KIT.s.S||{};
+  for(const id in KST){const kind=KST[id][0];if(kind==='crate'||kind==='window'||kind==='bin')continue;const v=S[id]||[null,0],it=v[0],key=kKey(it);let E=KIT.items[id];
+    if(!E||E.key!==key){if(E&&E.m)E.m.parent&&E.m.parent.remove(E.m);E={key,m:null};if(it){E.m=kItemMesh(it);E.m.scale.setScalar(1.4);const [,x,z]=KST[id];E.m.position.set(x,kind==='grill'?1.12:kind==='fryer'?1.22:kind==='tea'?1.6:1.02,z+(kind==='tea'?.4:0));I.g.add(E.m)}KIT.items[id]=E}
+    kBar(id,kind,it,v[1]||0)}
+  const H=KIT.s.H||{},seen=new Set();for(const cid in H){seen.add(cid);const key=kKey(H[cid]);let E=KIT.hold.get(cid);if(!E||E.key!==key){if(E&&E.m)scene.remove(E.m);E={key,m:kItemMesh(H[cid])};E.m.scale.setScalar(1.7);scene.add(E.m);KIT.hold.set(cid,E)}}
+  for(const [cid,E] of KIT.hold)if(!seen.has(cid)){scene.remove(E.m);KIT.hold.delete(cid)}}
+function kBar(id,kind,it,prog){let B=KIT.bars[id];const show=(kind==='grill'&&it&&(it.k==='kefta'||it.k==='chicken'))||(kind==='fryer'&&it)||(kind==='board'&&prog>0)||(kind==='tea'&&!it&&prog>0);
+  if(!B){if(!show)return;const g=new THREE.Group(),bg=new THREE.Mesh(new THREE.BoxGeometry(1,.1,.04),new THREE.MeshBasicMaterial({color:'#14141a'})),fg=new THREE.Mesh(new THREE.BoxGeometry(1,.1,.05),new THREE.MeshBasicMaterial({color:'#53fc18'}));fg.geometry.translate(.5,0,0);fg.position.x=-.5;g.add(bg);g.add(fg);
+    const [,x,z]=KST[id];g.position.set(x,kind==='tea'?2.3:1.85,z+.2);KIT.I.g.add(g);B=KIT.bars[id]={g,fg}}
+  B.g.visible=show;if(!show)return;let p=prog,col='#53fc18';if(kind==='grill'||kind==='fryer'){if(prog>=1.6){col='#ff3b3b';p=1}else if(prog>=1){col='#ffc21a';p=1}else p=prog}else col=kind==='tea'?'#25f4ee':'#4aa3ff';
+  B.fg.scale.x=Math.max(.02,Math.min(1,p));B.fg.material.color.set(col);B.want=col}
+// every frame: what you hold, what's held by others, the station in front of you, the customers
+function kFrame(){const I=KIT.I;if(!I)return;const H=(KIT.s&&KIT.s.H)||{};
+  for(const [cid,E] of KIT.hold){let x,z,r,y;if(cid===MP.id){x=hero.position.x;z=hero.position.z;r=hero.rotation.y;y=hero.position.y}else{const p=MP.peers.get(cid);if(!p||!p.g.visible){E.m.visible=false;continue}x=p.g.position.x;z=p.g.position.z;r=p.g.rotation.y;y=p.g.position.y}
+    E.m.visible=true;E.m.position.set(x+Math.sin(r)*.5,y+1.18,z+Math.cos(r)*.5);E.m.rotation.y=r}
+  for(const id in KIT.bars){const B=KIT.bars[id];if(B.g.visible&&B.want==='#ff3b3b')B.fg.material.color.set(Math.sin(time*14)>0?'#ff3b3b':'#ffe0e0')}
+  for(const id in KIT.items){const E=KIT.items[id];if(E.m&&KST[id][0]==='grill'&&E.key.includes('"d":2'))E.m.position.y=1.12+Math.sin(time*20)*.01}
+  // the station you face
+  let best=null,bd=1.9;const lx=player.pos.x-I.bx,lz=player.pos.z-I.bz,fx=Math.sin(hero.rotation.y),fz=Math.cos(hero.rotation.y);
+  for(const id in KST){const [,x,z]=KST[id],dx=x-lx,dz=z-lz,d=Math.hypot(dx,dz);if(d>2.4)continue;const s=d-((dx*fx+dz*fz)/(d||1))*.6;if(s<bd){bd=s;best=id}}
+  KIT.near=KIT.s&&KIT.s.st==='play'?best:null;const hl=KIT.hl;if(KIT.near){const [kind,x,z]=KST[KIT.near];hl.visible=true;hl.position.set(x,kind==='bin'?.98:1.02,z);hl.scale.set(kind==='bin'?.7:1,1,kind==='bin'?.8:1);hl.material.color.setScalar(1.6+Math.sin(time*6)*.6).multiply(new THREE.Color('#53fc18'))}else hl.visible=false;
+  const n=KIT.s&&KIT.s.st==='play'?(KIT.s.orders||[]).length:0;KIT.cust.forEach((c,i)=>{c.visible=i<n;if(c.visible)c.position.y=Math.abs(Math.sin(time*2+i))*.05});
+  const t=$('#kTime');if(t&&KIT.s){const left=Math.max(0,KIT.s.left-(performance.now()-KIT.rx));t.textContent=KIT.s.st==='count'?Math.ceil(left/1000)+'…':Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0')}
+  document.querySelectorAll('#kHud .kt-bar i').forEach(el=>{const r0=+el.dataset.p,dtm=(performance.now()-KIT.rx)/1000,o=(KIT.s.orders||[]).find(q=>q[0]==+el.dataset.id);if(!o)return;el.style.width=Math.max(0,(r0-dtm/(o[3]||60))*100)+'%'})}
+function kSend(a,s){if(MP.on&&MP.ws&&MP.ws.readyState===1)MP.ws.send(JSON.stringify({t:'kx',a,s:s||''}))}
+function kAct(){if(KIT.near){kSend('act',KIT.near);sfx('click');return true}return false}
+function kUse(){if(KIT.near){kSend('use',KIT.near);sfx('click');return true}return false}
+// ---- the screen ----
+function kHud(){let e=$('#kHud');if(INSIDE!=='snack'){if(e)e.hidden=true;const b=$('#kBtns');if(b)b.hidden=true;return}
+  if(!e){e=document.createElement('div');e.id='kHud';document.body.appendChild(e);e.addEventListener('click',ev=>{const b=ev.target.closest('[data-k]');if(!b)return;sfx('click');if(b.dataset.k==='start')kSend('start')})}
+  e.hidden=false;const s=KIT.s||{st:'idle'},R=s.res;e.classList.toggle('k-wide',false);
+  if(s.st==='play'||s.st==='count'){e.className='k-play';e.innerHTML=`<div class="k-top"><b class="k-sc">⭐ ${s.score||0}</b><b id="kTime" class="k-tm"></b><small>👨‍🍳 ${s.n||1} ${esc(kT('cooks'))}</small></div>
+    <div class="k-orders">${s.st==='count'?`<div class="k-count">${esc(kT('count'))}</div>`:(s.orders||[]).map(o=>`<div class="kt"><span>${KREC[o[1]]}</span><b>${esc(kT('r_'+o[1]))}</b><div class="kt-bar"><i data-id="${o[0]}" data-p="${o[2]}" style="width:${o[2]*100}%"></i></div></div>`).join('')}</div>`}
+  else if(s.st==='end'&&R){e.className='k-card';e.innerHTML=`<p class="kick">🍳 ${esc(kT('title'))}</p><h2>${esc(kT('over'))}</h2><div class="k-stars">${[1,2,3].map(i=>i<=R.stars?'⭐':'☆').join('')}</div>
+    <div class="k-res"><div><small>${esc(kT('score'))}</small><b>${R.score}</b></div><div><small>${esc(kT('served'))}</small><b>${R.served}</b></div><div><small>${esc(kT('missed'))}</small><b>${R.missed}</b></div><div><small>${esc(kT('best'))}</small><b>${s.best||R.score}</b></div></div>
+    <p class="kb-note">${esc(ME&&SRV?kT('coins'):kT('guest'))}</p><small class="k-wait">${esc(kT('waitT'))}</small>`}
+  else{e.className='k-card';e.innerHTML=`<p class="kick">🍳 ${esc(kT('title'))}</p><h2>${esc(kT('title'))}</h2><p>${esc(kT('sub'))}</p><h4>${esc(kT('how'))}</h4><ul class="k-how">${['h1','h2','h3','h4','h5'].map(k=>`<li>${esc(kT(k))}</li>`).join('')}</ul>
+    <p class="kb-note">⌨️ ${esc(kT(isTouch?'keysT':'keys'))}${s.best?` · 🏆 ${esc(kT('best'))} ${s.best}`:''}</p><button class="pri" data-k="start">${esc(kT('start'))}</button>`}
+  let b=$('#kBtns');if(isTouch){if(!b){b=document.createElement('div');b.id='kBtns';b.innerHTML=`<button id="kBA"></button><button id="kBU"></button>`;document.body.appendChild(b);
+      $('#kBA').addEventListener('pointerdown',ev=>{ev.preventDefault();if(!kAct())interact()});$('#kBU').addEventListener('pointerdown',ev=>{ev.preventDefault();kUse()})}
+    b.hidden=!(s.st==='play');$('#kBA').textContent=kT('grab');$('#kBU').textContent=kT('use')}}
 // ---- updates: the live server tells open pages when a new build is uploaded; the page reloads itself when the player is free ----
 const BUILD='20261212000220';
 function gnBuildCheck(b){if(!b||b===BUILD||BUILD==='dev')return;let tried='';try{tried=sessionStorage.getItem('gnReloadFor')||''}catch(e){}if(tried===b)return;gnCountdown(b)}

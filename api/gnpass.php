@@ -32,6 +32,9 @@ if ($a === 'event' && $t === 'lap') {
         if ($laps || $j === null) break; usleep(300000);
     }
 }
+// GN Kitchen: shifts the live server saw this account play (the browser's score is never used)
+$kit = [];
+if ($a === 'event' && $t === 'kitchen') { $j = gn_live('/_akit?uid=' . $uid . '&since=' . ((time() - 3600) * 1000)); $kit = array_values(array_filter($j['kit'] ?? [], fn($k) => is_array($k) && isset($k['at'], $k['score'], $k['stars']))); }
 $near = null;
 if ($a === 'event' && $t === 'egg') { $i = $b['i'] ?? -1; if (is_int($i) && $i >= 0 && $i < 5) $near = gp_was_near($uid, GP_EGGS[$i][0], GP_EGGS[$i][1], 4.5, 30); }
 if ($a === 'event' && $t === 'visit') { $id = (string)($b['id'] ?? ''); if (isset(GP_DOORS[$id])) $near = gp_was_near($uid, GP_DOORS[$id][0], GP_DOORS[$id][1], 9, 120); elseif (in_array($id, $c['buildings'], true)) $near = (time() * 1000 - (int)(gp_seen($uid)['live'] ?? 0)) < 600000; }
@@ -64,6 +67,15 @@ try {
                 gp_mission_progress($uid, $t);
                 gn_score_better($uid, $t, $score);
             }
+        } elseif ($t === 'kitchen') {
+            $K = $E['kitchen'] ?? ['coins' => [5, 15, 30, 50], 'perDay' => 8];
+            foreach ($kit as $k) {
+                if (!gp_ignore_insert('gp_once', ['uid', 'k', 'at'], [$uid, 'kit:' . (int)$k['at'], time()])) continue;
+                $stars = max(0, min(3, (int)$k['stars'])); if ((int)$k['score'] <= 0) continue;   // nothing served, nothing paid
+                if (gp_count_add($uid, 'snack', gp_today()) <= (int)$K['perDay']) $got += gp_earn($uid, (int)$K['coins'][$stars], 'GN Kitchen shift (' . $stars . '★)');
+                $days = gp_count_add($uid, 'snack_days', 'all'); gp_mission_progress($uid, 'snack'); gn_score_better($uid, 'snack', $days);
+            }
+            if (!$kit) $msg = 'unverified';
         } elseif ($t === 'snack') {
             $el = gp_game_take('snack');
             if ($el === null || $el < 30 || $el > 10800) $msg = 'unverified';
