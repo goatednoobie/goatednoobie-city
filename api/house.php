@@ -5,10 +5,11 @@ declare(strict_types=1);
 require_once __DIR__ . '/_gp.php';
 
 const GH_FLOORS = ['zellige', 'wood', 'marble', 'tiles', 'carpet', 'concrete'];
-const GH_W = 11.7;      // half size of the room inside (the room is 24 x 20)
-const GH_D = 9.7;
+const GH_W = 11.95;      // half size of the room inside (the room is 24 x 20)
+const GH_D = 9.95;
 const GH_MAX = 150;     // furniture pieces in one house
 const GH_GN = '165_181'; // the GN house: GoatedNoobie's own, never for sale
+const GH_MK = '241_121'; // Cety Mokoko: the developer's house (Kick cety01), never for sale
 
 function gh_list(): array {
     static $h = null;
@@ -50,6 +51,31 @@ function gh_special(?array $u = null): void {
     } catch (Throwable $e) { gn_tx_rollback(); error_log('gn house special: ' . $e->getMessage()); }
 }
 // the owner gets furniture to try everything (once): two of each piece, four chairs
+// Cety Mokoko belongs to the Kick account cety01: whoever paid for it is refunded; a house cety01 bought before is refunded and its decoration moves in if this one is still empty
+function gh_mk_uid(): int { $q = gp_db()->prepare("SELECT id FROM users WHERE provider='kick' AND LOWER(name)='cety01' ORDER BY last DESC, id DESC LIMIT 1"); $q->execute(); return (int)($q->fetchColumn() ?: 0); }
+function gh_special_mk(): void {
+    $own = gh_mk_uid(); if (!$own) return; $row = gh_row(GH_MK); if ($row && (int)$row['uid'] === $own) return;
+    $H = gh_list(); $db = gh_db(); gn_tx_begin();
+    try {
+        $data = json_encode(gh_default());
+        if ($row) { $prev = (int)$row['uid']; if (gh_paid($prev, GH_MK)) gp_add($prev, (int)($H[GH_MK]['p'] ?? 3000), 'house refund: Cety Mokoko is not for sale', false); $db->prepare('DELETE FROM gh_house WHERE hid=?')->execute([GH_MK]); }
+        $q = $db->prepare('SELECT hid, data FROM gh_house WHERE uid=?'); $q->execute([$own]);
+        foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $o) { if ($o['data']) $data = (string)$o['data']; if (gh_paid($own, (string)$o['hid'])) gp_add($own, (int)($H[$o['hid']]['p'] ?? 0), 'house refund: moved to Cety Mokoko', false); $db->prepare('DELETE FROM gh_house WHERE hid=?')->execute([$o['hid']]); }
+        gp_ignore_insert('gh_house', ['hid', 'uid', 'data', 'at', 'upd'], [GH_MK, $own, $data, time(), time()]); gn_tx_commit();
+    } catch (Throwable $e) { gn_tx_rollback(); error_log('gn house mk: ' . $e->getMessage()); }
+}
+// the Mokoko pieces (nobody else can get them) and a starting layout, once
+function gh_mk_kit(array $u): void {
+    $uid = (int)$u['id']; if (gh_mine($uid) !== GH_MK || !gp_ignore_insert('gp_once', ['uid', 'k', 'at'], [$uid, 'mkhouse_kit', time()])) return;
+    foreach (['furn_mk_logo', 'furn_mk_rug', 'furn_mk_desk', 'furn_mk_banana', 'furn_mk_swing', 'furn_mk_palm', 'furn_mk_poster', 'furn_mk_crate'] as $id) gh_furn_add($uid, $id, $id === 'furn_mk_palm' || $id === 'furn_mk_crate' ? 2 : 1);
+    foreach (['furn_gchair', 'furn_speaker', 'furn_plant', 'furn_arcade', 'furn_neon'] as $id) gh_furn_add($uid, $id, $id === 'furn_speaker' || $id === 'furn_plant' ? 2 : 1);
+    $d = gh_data(gh_row(GH_MK));
+    if (empty($d['it'])) { $d = array_merge($d, ['f' => 'wood', 'fc' => '#6b3fa0', 'wc' => '#2a1446', 'cc' => '#b14cff', 'it' => [
+        ['furn_mk_logo', 0, -9.93, 0, 3.7], ['furn_mk_poster', -11.94, -2, 2, 2.6], ['furn_mk_rug', 0, 0.5, 0, 0], ['furn_mk_banana', 0, 3.4, 4, 0], ['furn_mk_desk', -7.5, -8.6, 0, 0], ['furn_gchair', -7.5, -7.2, 4, 0],
+        ['furn_mk_swing', 7, -2, 0, 0], ['furn_mk_palm', -11, -9, 0, 0], ['furn_mk_palm', 11, -9, 0, 0], ['furn_mk_crate', 9.5, 4, 1, 0], ['furn_mk_crate', 10.6, 5, 3, 0], ['furn_arcade', 4, -8.9, 0, 0],
+        ['furn_speaker', -3.2, -9.2, 0, 0], ['furn_speaker', 3.2, -9.2, 0, 0], ['furn_plant', -11, 5, 0, 0]]]); }
+    $d = gh_clean($d, gh_inv($uid)); gh_db()->prepare('UPDATE gh_house SET data=?, upd=? WHERE hid=?')->execute([json_encode($d), time(), GH_MK]);
+}
 function gh_owner_kit(array $u): void {
     if (!(gp_is_dev($u) || gp_role($u) === 'broadcaster') || !gp_ignore_insert('gp_once', ['uid', 'k', 'at'], [(int)$u['id'], 'gnhouse_kit', time()])) return;
     foreach (gh_furn_items() as $id => $it) gh_furn_add((int)$u['id'], $id, $id === 'furn_chair' ? 4 : 2);
@@ -95,7 +121,7 @@ function gh_tell(string $hid, array $data, string $owner, bool $own = false): vo
 
 $u = gn_user();
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-gh_db(); gh_special($u);
+gh_db(); gh_special($u); gh_special_mk();
 if ($method === 'GET') {
     $a = (string)($_GET['a'] ?? '');
     if ($a === 'list') gn_json(['ok' => true, 'owners' => gh_owners()]);
@@ -105,7 +131,7 @@ if ($method === 'GET') {
         gn_json(['ok' => true, 'h' => $hid, 'price' => (int)$H[$hid]['p'], 'owner' => $row ? mb_substr((string)($row['name'] ?? '?'), 0, 24) : null, 'mine' => $mine, 'd' => gh_data($row)]);
     }
     if (!$u) gn_json(['ok' => true, 'guest' => true]);
-    gh_db(); gn_tx_begin(); try { gh_backfill((int)$u['id']); gh_owner_kit($u); gh_gn_kit($u); gn_tx_commit(); } catch (Throwable $e) { gn_tx_rollback(); }
+    gh_db(); gn_tx_begin(); try { gh_backfill((int)$u['id']); gh_owner_kit($u); gh_gn_kit($u); gh_mk_kit($u); gn_tx_commit(); } catch (Throwable $e) { gn_tx_rollback(); }
     gn_json(['ok' => true, 'house' => gh_mine((int)$u['id']), 'inv' => gh_inv((int)$u['id']), 'coins' => gp_wallet((int)$u['id'])['coins']]);
 }
 $b = gn_require_post();
@@ -116,7 +142,7 @@ try {
     gh_db(); gn_tx_begin(); gp_wallet_lock($uid);
     if ($a === 'buy_house') {
         $hid = (string)($b['h'] ?? ''); $H = gh_list();
-        if (!isset($H[$hid]) || $hid === GH_GN) $msg = 'no_house';
+        if (!isset($H[$hid]) || $hid === GH_GN || $hid === GH_MK) $msg = 'no_house';
         elseif (gh_mine($uid) !== null) $msg = 'have_one';
         elseif (gh_row($hid)) $msg = 'taken';
         elseif (!gp_spend($uid, (int)$H[$hid]['p'], 'house ' . $hid)) $msg = 'poor';

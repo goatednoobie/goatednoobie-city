@@ -5562,7 +5562,7 @@ const HTX={
     live:'الديور كيتشراو ف goatednoobie.live',saved:'تسجل',type:'النوع',color:'اللون',custom:'لون من عندك',gone:'هاد الدار ماشي للبيع'}};
 function hT(k,o){let s=(HTX[lang]||HTX.en)[k]||HTX.en[k]||k;if(o)for(const x in o)s=s.split('{'+x+'}').join(o[x]);return s}
 const hidOf=d=>Math.round(d[0]*10)+'_'+Math.round(d[1]*10);
-async function hLoad(){try{await gpLoadCat()}catch(e){}try{const j=await fetch('houses.json',{cache:'no-cache'}).then(r=>r.json());for(const h of j.list||[])HOUSE.list[h.id]=h}catch(e){}hGNExt();await hOwners();hMe()}
+async function hLoad(){try{await gpLoadCat()}catch(e){}try{const j=await fetch('houses.json',{cache:'no-cache'}).then(r=>r.json());for(const h of j.list||[])HOUSE.list[h.id]=h}catch(e){}hGNExt();hMKExt();await hOwners();hMe()}
 function hGNExt(){const d=HDOORS.find(q=>(HOUSE.list[hidOf(q)]||{}).gn);if(!d||hGNExt.done)return;hGNExt.done=true;const [dx,dz,cx,cz,w,dd,h,face]=d,fz=face==='s';
   const g=new THREE.Group();g.position.set(fz?cx:cx+w/2,0,fz?cz+dd/2:cz);g.rotation.y=fz?0:Math.PI/2;scene.add(g);const W=fz?w:dd,DP=fz?dd:w,doorX=fz?dx-cx:-(dz-cz),tx=fLogo();
   const led=(size,col,m,add)=>{const mt=unlit(new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,side:THREE.DoubleSide,color:new THREE.Color(col).multiplyScalar(m)}),{key:'s'});if(add)mt.blending=THREE.AdditiveBlending;return new THREE.Mesh(new THREE.PlaneGeometry(size,size),mt)};
@@ -5601,15 +5601,15 @@ async function hOwners(){if(SRV)try{const r=await api('house.php?a=list');if(r.o
 async function hMe(){if(!SRV||!ME)return;try{const r=await api('house.php');if(r.ok&&r.j&&r.j.ok&&!r.j.guest){HOUSE.my=r.j.house;HOUSE.inv=Array.isArray(r.j.inv)?{}:r.j.inv||{}}}catch(e){}}
 async function hPost(body){if(!SRV||!ME)return null;try{const r=await api('house.php',body);if(r.ok&&r.j&&r.j.ok){HOUSE.my=r.j.house;HOUSE.inv=Array.isArray(r.j.inv)?{}:r.j.inv||{};if(GP&&typeof r.j.coins==='number'){GP.coins=r.j.coins;gpHud()}return r.j}if(r.status===429)toast('⏳');}catch(e){}return null}
 // signs over the doors: who lives there, or FOR SALE and the price
-function hSigns(){for(const d of HDOORS){const hid=hidOf(d),h=HOUSE.list[hid];if(!h)continue;const o=HOUSE.owners[hid],txt=h.gn?'👑 GN HOUSE':o?'🏠 '+hT('dar',{n:o.n}):'🏷️ '+hT('sale')+' · '+h.p,key=txt;let S=HOUSE.signs.get(hid);
+function hSigns(){for(const d of HDOORS){const hid=hidOf(d),h=HOUSE.list[hid];if(!h)continue;const o=HOUSE.owners[hid],txt=h.mk?'🐒 Cety Mokoko':h.gn?'👑 GN HOUSE':o?'🏠 '+hT('dar',{n:o.n}):'🏷️ '+hT('sale')+' · '+h.p,key=txt;let S=HOUSE.signs.get(hid);
     if(S&&S.key===key)continue;if(!S){const sp=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthWrite:false}));sp.scale.set(3,.6,1);sp.position.set(d[0],h.gn?d[6]+.55+1.1+Math.min(3.6,(d[7]==='s'?d[4]:d[5])*.85)+4:Math.min(d[6]+.55,4.4),h.gn?d[1]-.75-(d[7]==='s'?d[5]/2:0)*0:d[1]);sp.renderOrder=6;scene.add(sp);S={sp};HOUSE.signs.set(hid,S)}
-    S.key=key;const col=h.gn?'#ffffff':o?'#53fc18':'#ffc21a',tx=canvasTex(512,104,(g,W,H)=>{g.clearRect(0,0,W,H);g.font='800 46px Cairo, sans-serif';const w=Math.min(W-8,g.measureText(txt).width+60);g.fillStyle='#140b26d9';rrect(g,(W-w)/2,10,w,H-20,40);g.fill();g.strokeStyle=col;g.lineWidth=5;rrect(g,(W-w)/2+3,13,w-6,H-26,37);g.stroke();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,W/2,H/2+3,W-60)},true);
+    S.key=key;const col=h.mk?'#b14cff':h.gn?'#ffffff':o?'#53fc18':'#ffc21a',tx=canvasTex(512,104,(g,W,H)=>{g.clearRect(0,0,W,H);g.font='800 46px Cairo, sans-serif';const w=Math.min(W-8,g.measureText(txt).width+60);g.fillStyle='#140b26d9';rrect(g,(W-w)/2,10,w,H-20,40);g.fill();g.strokeStyle=col;g.lineWidth=5;rrect(g,(W-w)/2+3,13,w-6,H-26,37);g.stroke();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,W/2,H/2+3,W-60)},true);
     if(S.sp.material.map)S.sp.material.map.dispose();S.sp.material.map=tx;S.sp.material.needsUpdate=true}}
-function hPrompt(){const hid=houseZ.hid,h=HOUSE.list[hid],o=HOUSE.owners[hid],k=isTouch?'':'E · ';if(!h)return k+t('goIn');return k+(h.gn?'👑 GN HOUSE':o?hT('dar',{n:o.n}):'🏷️ '+hT('sale')+' · '+h.p+' GNCOINS')}
+function hPrompt(){const hid=houseZ.hid,h=HOUSE.list[hid],o=HOUSE.owners[hid],k=isTouch?'':'E · ';if(!h)return k+t('goIn');return k+(h.mk?'🐒 Cety Mokoko':h.gn?'👑 GN HOUSE':o?hT('dar',{n:o.n}):'🏷️ '+hT('sale')+' · '+h.p+' GNCOINS')}
 async function hDoor(){const hid=houseZ.hid,h=HOUSE.list[hid];if(!h){toast(hT('gone'));return}const o=HOUSE.owners[hid];if(o&&SRV&&HOUSE.my!==hid)try{const r=await api('house.php?a=get&h='+encodeURIComponent(hid));if(r.ok&&r.j&&r.j.d)o.l=!!r.j.d.lock;if(r.j&&r.j.mine)HOUSE.my=hid}catch(e){}
-  if(o||h.gn){if(o&&o.l&&HOUSE.my!==hid){toast('🔒 '+hT('locked',{n:h.gn?'GoatedNoobie':o.n}));return}return hEnter(hid)}HOUSE.sel=hid;openPanel('hbuy')}
+  if(o||h.gn||h.mk){if(o&&o.l&&HOUSE.my!==hid){toast('🔒 '+hT('locked',{n:h.gn?'GoatedNoobie':h.mk?'cety01':o.n}));return}return hEnter(hid)}HOUSE.sel=hid;openPanel('hbuy')}
 async function hEnter(hid){HOUSE.hid=hid;HOUSE.d=null;HOUSE.owner=HOUSE.owners[hid]?HOUSE.owners[hid].n:null;HOUSE.mine=HOUSE.my===hid;HOUSE.price=(HOUSE.list[hid]||{}).p||0;HOUSE.ver++;
-  const nm=(HOUSE.list[hid]||{}).gn?'👑 GN HOUSE':HOUSE.owner?hT('dar',{n:HOUSE.owner}):hT('sale');INAME.house=nm;if(INT.house)INT.house.name=nm;closePanel();enterBuilding('house');
+  const nm=(HOUSE.list[hid]||{}).mk?'🐒 Cety Mokoko':(HOUSE.list[hid]||{}).gn?'👑 GN HOUSE':HOUSE.owner?hT('dar',{n:HOUSE.owner}):hT('sale');INAME.house=nm;if(INT.house)INT.house.name=nm;closePanel();enterBuilding('house');
   if(SRV)try{const r=await api('house.php?a=get&h='+encodeURIComponent(hid));if(r.ok&&r.j&&r.j.ok&&HOUSE.hid===hid){HOUSE.d=r.j.d;HOUSE.owner=r.j.owner;HOUSE.mine=!!r.j.mine;HOUSE.price=r.j.price;HOUSE.ver++}}catch(e){}}
 function hLeave(){if(HED.on)hEditOff();if(HOUSE.mine&&(HOUSE.list[HOUSE.hid]||{}).gn&&HOUSE.d&&!HOUSE.d.lock){const d=hLayout();d.lock=true;hPost({a:'save',d})}hClear();HOUSE.hid=null;const e=$('#hHud');if(e)e.hidden=true}
 function hD(){return HOUSE.d||(HOUSE.d={f:'zellige',fc:'#f3e6cf',wc:'#f0cfa0',cc:'#1f7a64',lock:false,it:[]})}
@@ -5661,17 +5661,17 @@ function hMoveTo(p,lx,lz){const f=FD[p.id],W=HS.W,D=HS.D;
   hPose(p)}
 // ---- the HUD inside a house ----
 function hHud(){let e=$('#hHud');if(INSIDE!=='house'||HED.on){if(e)e.hidden=true;return}if(!e){e=document.createElement('div');e.id='hHud';document.body.appendChild(e);e.addEventListener('click',hHudClick)}e.hidden=false;const d=hD();
-  e.innerHTML=HOUSE.mine?`<b>${(HOUSE.list[HOUSE.hid]||{}).gn?'👑 GN HOUSE':'🏠 '+esc(hT('mine'))}</b><button data-h="deco" class="hh-pri">${esc(hT('deco'))}</button><button data-h="lock">${esc((HOUSE.list[HOUSE.hid]||{}).gn?(d.lock?hT('gnShut'):hT('gnOpen')):d.lock?hT('priv'):hT('pub'))}</button>`:
-    (HOUSE.list[HOUSE.hid]||{}).gn?`<b>👑 GN HOUSE</b>`:HOUSE.owner?`<b>🏠 ${esc(hT('dar',{n:HOUSE.owner}))}</b>`:`<b>🏷️ ${esc(hT('sale'))} · <span class="gnc"></span> ${gpFmt(HOUSE.price)}</b><button data-h="buy" class="hh-pri">${esc(hT('buy',{p:gpFmt(HOUSE.price)}))}</button>`}
+  e.innerHTML=HOUSE.mine?`<b>${(HOUSE.list[HOUSE.hid]||{}).mk?'🐒 Cety Mokoko':(HOUSE.list[HOUSE.hid]||{}).gn?'👑 GN HOUSE':'🏠 '+esc(hT('mine'))}</b><button data-h="deco" class="hh-pri">${esc(hT('deco'))}</button><button data-h="lock">${esc((HOUSE.list[HOUSE.hid]||{}).gn?(d.lock?hT('gnShut'):hT('gnOpen')):d.lock?hT('priv'):hT('pub'))}</button>`:
+    (HOUSE.list[HOUSE.hid]||{}).mk?`<b>🐒 Cety Mokoko</b>`:(HOUSE.list[HOUSE.hid]||{}).gn?`<b>👑 GN HOUSE</b>`:HOUSE.owner?`<b>🏠 ${esc(hT('dar',{n:HOUSE.owner}))}</b>`:`<b>🏷️ ${esc(hT('sale'))} · <span class="gnc"></span> ${gpFmt(HOUSE.price)}</b><button data-h="buy" class="hh-pri">${esc(hT('buy',{p:gpFmt(HOUSE.price)}))}</button>`}
 function hHudClick(e){const b=e.target.closest('[data-h]');if(!b)return;const a=b.dataset.h;sfx('click');if(a==='deco')hEditOn();else if(a==='lock'){const d=hD();d.lock=!d.lock;hHud();hSave(true)}else if(a==='buy'){HOUSE.sel=HOUSE.hid;openPanel('hbuy')}}
 // ---- panels: buying a house, the furniture shop ----
 function renderHBuy(){const card=$('#card'),hid=HOUSE.sel,h=HOUSE.list[hid]||{p:0},o=HOUSE.owners[hid];card.style.setProperty('--c','#ffc21a');
-  const btn=h.gn?'':!SRV?`<small class="fmh">${esc(hT('live'))}</small>`:!ME?`<button class="pri" data-hb="join">${esc(hT('join'))}</button>`:o?'':HOUSE.my?`<small class="fmh">${esc(hT('have'))}</small>`:`<button class="pri" data-hb="buy"><span class="gnc"></span> ${esc(hT('buy',{p:gpFmt(h.p)}))}</button>`;
+  const btn=h.gn||h.mk?'':!SRV?`<small class="fmh">${esc(hT('live'))}</small>`:!ME?`<button class="pri" data-hb="join">${esc(hT('join'))}</button>`:o?'':HOUSE.my?`<small class="fmh">${esc(hT('have'))}</small>`:`<button class="pri" data-hb="buy"><span class="gnc"></span> ${esc(hT('buy',{p:gpFmt(h.p)}))}</button>`;
   card.innerHTML=`<button class="x" id="pX" aria-label="${esc(t('close'))}">×</button><p class="kick">🏠 ${esc(o?hT('dar',{n:o.n}):hT('sale'))}</p><h2><span class="gnc"></span> ${gpFmt(h.p)} GNCOINS</h2><p>${esc(hT('buyQ'))}</p><div class="hb-row">${btn}<button class="ghost" data-hb="visit">${esc(hT('visit'))}</button></div>`;
   $('#pX').onclick=closePanel;card.querySelectorAll('[data-hb]').forEach(b=>b.onclick=async()=>{const a=b.dataset.hb;if(a==='join')return openPanel('join');if(a==='visit')return hEnter(hid);
     b.disabled=true;const r=await hPost({a:'buy_house',h:hid});b.disabled=false;if(!r)return;if(r.msg){toast(hT(r.msg==='have_one'?'have':r.msg==='poor'?'poor':r.msg==='taken'?'taken':'gone'));await hOwners();return renderHBuy()}
     sfx('collect');HOUSE.owners[hid]={n:ME.name||'?',l:false};hSigns();toast(hT('bought'),'',4200);hEnter(hid)})}
-function renderFShop(){const card=$('#card');card.style.setProperty('--c','#ff9b3d');const ids=Object.keys(CAT&&CAT.items||{}).filter(id=>CAT.items[id].slot==='furn'&&FD[id]&&!FD[id].gn);
+function renderFShop(){const card=$('#card');card.style.setProperty('--c','#ff9b3d');const ids=Object.keys(CAT&&CAT.items||{}).filter(id=>CAT.items[id].slot==='furn'&&FD[id]&&!FD[id].gn&&!FD[id].mk);
   card.innerHTML=`<button class="x" id="pX" aria-label="${esc(t('close'))}">×</button><p class="kick">🛋️ GN HOME</p><h2>${esc(hT('shopT'))}</h2><p class="kb-note">${esc(hT('shopS'))}${GP?` · <b><span class="gnc"></span> ${gpFmt(GP.coins)}</b>`:''}</p>${SRV&&ME&&!HOUSE.my?`<p class="kb-note fmwarn">${esc(hT('noHouse'))}</p>`:''}
   <div class="fs-grid">${ids.map(id=>{const it=CAT.items[id],n=HOUSE.inv[id]||0,rar=GP_RAR[it.rarity]||'#9fb4c8',pass=!(it.price>0);return `<div class="fs-card" style="--r:${rar}">${fThumbHTML(id)}<b>${esc(gpName(id))}</b><small>${n?esc(hT('owned',{n})):'&nbsp;'}</small>
     ${pass?`<span class="fs-pass">🎟️ ${esc(hT('pass'))}</span>`:`<button class="pri" data-fs="${id}" ${!SRV||!ME?'disabled':''}><span class="gnc"></span> ${gpFmt(it.price)}</button>`}</div>`}).join('')}</div>${!SRV?`<p class="kb-note">${esc(hT('live'))}</p>`:!ME?`<button class="pri" data-fsj="1">${esc(hT('join'))}</button>`:''}`;
@@ -5734,7 +5734,7 @@ function buildHomeExt(){const sh=CAT_HOUSE_SHOP;let bi=-1,bd=3;HDOORS.forEach((d
 const CAT_HOUSE_SHOP=[-17.24,14.16];
 function inFStore(I){const G=I.g;iShell(I,{w:24,d:20,h:7,floor:'#e9dcc6',wall:'#f6efe2',wall2:'#efe4d2',trim:'#ff9b3d',door:6});
   {const tx=hFloorTex('wood'),f=new THREE.Mesh(new THREE.PlaneGeometry(23.4,19.4),toon(new THREE.MeshLambertMaterial({map:tx,color:'#c99a6a'}),{key:'hf'}));f.rotation.x=-Math.PI/2;f.position.y=.01;f.receiveShadow=true;G.add(f)}
-  const ids=Object.keys(FD).filter(id=>!FD[id].gn),L=[];const sg=sign('GN HOME','#ff9b3d',6,1.5,'Furniture · Meubles · الفورنيتور',1.8);sg.position.set(0,5.6,-9.7);G.add(sg);
+  const ids=Object.keys(FD).filter(id=>!FD[id].gn&&!FD[id].mk),L=[];const sg=sign('GN HOME','#ff9b3d',6,1.5,'Furniture · Meubles · الفورنيتور',1.8);sg.position.set(0,5.6,-9.7);G.add(sg);
   ids.forEach((id,i)=>{const col=i%8,row=Math.floor(i/8),x=-10.5+col*3,z=-8+row*2.9,f=FD[id];bx(L,2.3,.16,2.1,x,.08,z,'#f3e3c3');bx(L,2.34,.03,2.14,x,.17,z,'#ff9b3d');I.col(x,z,2.3,2.1,f.wall?1.5:Math.min(1.6,f.h));
     const o=buildFurn(id),k=Math.min(1,2/Math.max(f.w,f.d),1.9/f.h);o.scale.setScalar(k);o.position.set(x,.18+(f.wall?f.h*k/2+.25:0),z-(f.wall?.3:0));o.rotation.y=f.wall?0:-.45;G.add(o);if(f.wall){bx(L,.12,f.h*k+.3,.12,x-.6,.18+(f.h*k+.3)/2,z-.4,'#8a5a3a');bx(L,.12,f.h*k+.3,.12,x+.6,.18+(f.h*k+.3)/2,z-.4,'#8a5a3a')}
     const it=CAT&&CAT.items[id],tag=canvasTex(256,64,(g,W,H)=>{g.fillStyle='#140b26e6';rrect(g,2,2,W-4,H-4,14);g.fill();g.fillStyle='#fff';g.font='800 22px Cairo, sans-serif';g.textAlign='center';g.fillText(it?(it.n[lang]||it.n.en):id,W/2,26,W-16);g.fillStyle=it&&it.price>0?'#ffc21a':'#b14cff';g.font='900 22px Cairo, sans-serif';g.fillText(it&&it.price>0?'● '+it.price:'GNPASS',W/2,52)},true);
@@ -5965,8 +5965,62 @@ function stormyIn(I){const g=buildStormy(),X=-3.6,Z=-4;g.scale.setScalar(1.5);g.
   anim.push(()=>{if(INSIDE!=='jamila')return;g.scale.y=1.5*(1+Math.sin(time*1.7)*.004);g.rotation.z=Math.sin(time*.9)*.012;
     const dx=player.pos.x-I.bx-X,dz=player.pos.z-I.bz-Z,d=Math.hypot(dx,dz);let a=Math.atan2(dx,dz)-g.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));const want=Math.max(-1,Math.min(1,a)),nod=d<3?.08:0;
     hd.rotation.y+=(want-hd.rotation.y)*.06;hd.rotation.x+=(nod+Math.sin(time*2.1)*.015-hd.rotation.x)*.06})}
+// ---- Cety Mokoko: the developer's purple jungle house ----
+function fMk(k){const key='mk_'+k;if(!FTX[key]){FTX[key]=new THREE.TextureLoader().load(k==='full'?'mokoko-full.png':'mokoko-logo.png',()=>{for(const id in FTH.cache)if(FD[id]&&FD[id].mk){delete FTH.cache[id];fThumb(id)}});FTX[key].colorSpace=THREE.SRGBColorSpace}return FTX[key]}
+function fMkCode(){if(FTX.mkcode)return FTX.mkcode;return FTX.mkcode=canvasTex(256,150,(g,W,H)=>{g.fillStyle='#120a22';g.fillRect(0,0,W,H);g.font='700 11px monospace';const C=['#b14cff','#53fc18','#ffd23f','#25f4ee','#ff7ad9','#d6c9ff'];
+  const L=['const mokoko = new Monkey()','mokoko.jump(\'banana\')','if (bugs) fix(bugs)','// cety01 was here 🐒','function deploy() {','  push(\'main\')','}','await coffee.refill()','return 🍌 * 1000','git commit -m "monke"','npm run goated'];
+  L.forEach((l,i)=>{g.fillStyle='#ffffff40';g.fillText(String(i+1).padStart(2,' '),6,16+i*12.5);g.fillStyle=C[i%C.length];g.fillText(l,26,16+i*12.5)})},true)}
+Object.assign(FD,{
+  furn_mk_logo:{w:3.1,d:.12,h:3.1,wall:true,wy:3.7,small:true,mk:true,b(L,G){bx(L,3.1,3.1,.06,0,0,0,'#120a22');for(const [w,h,x,y] of[[3.16,.06,0,1.56],[3.16,.06,0,-1.56],[.06,3.16,-1.56,0],[.06,3.16,1.56,0]])bx(L,w,h,.08,x,y,0,'#b14cff');
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(2.85,2.85),unlit(new THREE.MeshBasicMaterial({map:fMk('logo'),transparent:true,depthWrite:false,color:new THREE.Color(1.5,1.5,1.5)}),{key:'s'}));m.position.z=.04;G.add(m);fGlow(G,3.2,.05,.05,0,1.6,.05,'#b14cff',2.6);fGlow(G,3.2,.05,.05,0,-1.6,.05,'#ffd23f',2.4)}},
+  furn_mk_poster:{w:1.5,d:.1,h:1.5,wall:true,wy:2.6,small:true,mk:true,b(L,G){bx(L,1.5,1.5,.06,0,0,0,'#ffd23f');bx(L,1.38,1.38,.065,0,0,0,'#2a1446');fPlane(G,fMk('full'),1.32,1.32,0,0,.04,0,true)}},
+  furn_mk_rug:{w:3.2,d:3.2,h:.03,flat:true,mk:true,b(L,G){cy(L,1.6,1.6,.02,40,0,.01,0,'#2a1446');cy(L,1.5,1.5,.024,40,0,.012,0,'#ffd23f');cy(L,1.42,1.42,.028,40,0,.014,0,'#6b3fa0');
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(2.5,2.5),toon(new THREE.MeshLambertMaterial({map:fMk('logo'),transparent:true,depthWrite:false}),{key:'ft'}));m.rotation.x=-Math.PI/2;m.position.y=.032;G.add(m)}},
+  furn_mk_desk:{w:2.3,d:1.05,h:1.9,top:.82,mk:true,b(L,G){bx(L,2.3,.07,1.05,0,.78,0,'#1a1028');legs4(L,2.2,.95,.75,.04,'#2a1446',.08);bx(L,2.28,.02,.03,0,.81,.52,'#b14cff');
+    for(const [x,ry] of[[-.55,.22],[.55,-.22]]){bx(L,.95,.56,.05,x,1.36,-.28,'#0c0c10',ry);bx(L,.06,.3,.06,x,1,-.32,'#2a2a30');fPlane(G,fMkCode(),.88,.5,x+Math.sin(ry)*.03,1.36,-.25,ry,true)}
+    bx(L,.9,.03,.3,0,.83,.2,'#14141a');for(let i=0;i<12;i++)bx(L,.055,.012,.055,-.33+i*.06,.85,.17,i%3?'#b14cff':'#ffd23f');cy(L,.06,.05,.12,12,.85,.88,.2,'#ffd23f');sp(L,.035,.85,.96,.2,'#6b3fa0',8,6);
+    fGlow(G,2.2,.02,.02,0,.76,.53,'#b14cff',2.6);{const m=new THREE.Mesh(new THREE.PlaneGeometry(.32,.32),unlit(new THREE.MeshBasicMaterial({map:fMk('logo'),transparent:true,depthWrite:false}),{key:'s'}));m.position.set(-.85,.85,.15);m.rotation.x=-Math.PI/2;G.add(m)}}},
+  furn_mk_banana:{w:3,d:1.25,h:1.05,mk:true,b(L){const Y='#ffd23f',Yd='#e8b53a';for(let i=0;i<9;i++){const a=-1+i*.25,x=Math.sin(a)*1.25,z=-Math.cos(a)*.55+.25;const g=new THREE.CapsuleGeometry(.36,.18,6,14);g.rotateZ(Math.PI/2);g.rotateY(-a);g.scale(1,.85,1);g.translate(x,.36,z);L.push(colorize(g,i%2?Y:Yd))}
+    for(const s of[-1,1]){cy(L,.07,.12,.28,10,s*1.42,.5,.02,'#5a3a1a',0,s*-.9)}for(let i=0;i<3;i++)bx(L,.75,.14,.55,-.8+i*.8,.7,.18,'#6b3fa0',0,(i-1)*-.25);
+    for(let i=0;i<5;i++){const a=-.7+i*.35;bx(L,.55,.55,.16,Math.sin(a)*1.05,.98,-Math.cos(a)*.4+.05,i%2?'#b14cff':'#ffd23f',-.25,-a)}}},
+  furn_mk_swing:{w:2.4,d:1.5,h:2.7,mk:true,b(L){const W2='#8a5a3a';for(const s of[-1,1]){cy(L,.06,.07,2.75,8,s*1.1,1.3,.55,W2,-.2,0);cy(L,.06,.07,2.75,8,s*1.1,1.3,-.55,W2,.2,0)}cy(L,.07,.07,2.4,8,0,2.6,0,W2,0,Math.PI/2);
+    cy(L,.015,.015,1.5,5,-.18,1.85,0,'#d8c49a');cy(L,.015,.015,1.5,5,.18,1.85,0,'#d8c49a');const g=new THREE.TorusGeometry(.32,.12,10,24);g.translate(0,.82,0);L.push(colorize(g,'#1d1b24'));
+    for(let i=0;i<6;i++){const g2=new THREE.CapsuleGeometry(.03,.5,4,8);g2.rotateZ(.2*(i%2?1:-1));g2.translate(-1+i*.4,2.35,(i%2?.08:-.08));L.push(colorize(g2,'#3f9a5a'))}}},
+  furn_mk_palm:{w:.9,d:.9,h:2.6,mk:true,b(L,G){cy(L,.32,.26,.36,12,0,.18,0,'#6b3fa0');cy(L,.34,.34,.04,12,0,.36,0,'#ffd23f');for(let i=0;i<6;i++)cy(L,.09-i*.006,.1-i*.006,.32,8,Math.sin(i*.6)*.04,.52+i*.3,0,i%2?'#8a5a3a':'#6b4128');
+    for(let i=0;i<7;i++){const a=i/7*Math.PI*2,g=new THREE.ConeGeometry(.12,1.1,4);g.rotateZ(Math.PI/2+.45);g.rotateY(a);g.translate(Math.cos(a)*.5,2.2,-Math.sin(a)*.5);L.push(colorize(g,i%2?'#3f9a5a':'#4cc38a'))}
+    for(let i=0;i<3;i++){const o=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),glow(i%2?'#b14cff':'#ffd23f',2.4));o.position.set(Math.cos(i*2.1)*.15,2.2,Math.sin(i*2.1)*.15);G.add(o)}}},
+  furn_mk_crate:{w:.9,d:.7,h:.75,top:.55,mk:true,b(L){bx(L,.9,.5,.7,0,.25,0,'#a8743a');for(const y of[.12,.38])bx(L,.92,.06,.72,0,y,0,'#8a5a2c');bx(L,.4,.12,.02,0,.25,.36,'#6b3fa0');
+    for(let k=0;k<2;k++)for(let i=0;i<5;i++){const g=new THREE.CapsuleGeometry(.045,.22,4,8);g.rotateZ(Math.PI/2-.3+i*.15);g.rotateY(k*1.2);g.translate(-.18+k*.32,.56+Math.abs(i-2)*.012,-.1+i*.05);L.push(colorize(g,i%2?'#ffd23f':'#f2c230'))}}}});
+function hMKExt(){const d=HDOORS.find(q=>(HOUSE.list[hidOf(q)]||{}).mk);if(!d||hMKExt.done)return;hMKExt.done=true;const [dx,dz,cx,cz,w,dd,h,face]=d,fz=face==='s';
+  const g=new THREE.Group();g.position.set(fz?cx:cx+w/2,0,fz?cz+dd/2:cz);g.rotation.y=fz?0:Math.PI/2;scene.add(g);const W=fz?w:dd,DP=fz?dd:w,doorX=fz?dx-cx:-(dz-cz);
+  const pic=(k,sz,m,add,ds)=>{const mt=unlit(new THREE.MeshBasicMaterial({map:fMk(k),transparent:true,depthWrite:false,side:ds?THREE.DoubleSide:THREE.FrontSide,color:new THREE.Color(m,m,m)}),{key:'s'});if(add)mt.blending=THREE.AdditiveBlending;return new THREE.Mesh(new THREE.PlaneGeometry(sz,sz),mt)};
+  const L=[],P='#3a1b66',P2='#2a1446',Y='#ffd23f',o=.05;
+  // purple cladding (doorway open), a purple roof cap, banana-yellow door frame
+  const dl=doorX-.62,dr=doorX+.62;bx(L,W+o*2,h,.06,0,h/2,-DP-o,P);bx(L,.06,h,DP+o*2,-W/2-o,h/2,-DP/2,P);bx(L,.06,h,DP+o*2,W/2+o,h/2,-DP/2,P);
+  bx(L,dl+W/2+o,h,.06,(-W/2-o+dl)/2,h/2,o,P);bx(L,W/2+o-dr,h,.06,(dr+W/2+o)/2,h/2,o,P);bx(L,1.24,h-1.78,.06,doorX,1.78+(h-1.78)/2,o,P);bx(L,W+.2,.5,DP+.2,0,h+.25,-DP/2,P2);bx(L,W+.3,.08,DP+.3,0,h+.52,-DP/2,'#6b3fa0');
+  bx(L,.12,1.86,.16,dl,.93,o+.06,Y);bx(L,.12,1.86,.16,dr,.93,o+.06,Y);bx(L,1.36,.14,.16,doorX,1.86,o+.06,Y);bx(L,1.12,1.72,.04,doorX,.86,o+.03,'#14081f');
+  // jungle vines hanging over the front, leaves on the roof edge
+  for(let i=0;i<11;i++){const x=-W/2+.25+i*(W-.5)/10,len=.6+((i*37)%5)*.22;if(Math.abs(x-doorX)<.75)continue;cy(L,.025,.025,len,5,x,h-len/2,o+.08,'#2f7a3c');for(let k=0;k<3;k++)sp(L,.07,x+(k%2?.05:-.05),h-.15-k*len/3,o+.1,k%2?'#3f9a5a':'#4cc38a',6,5)}
+  for(let i=0;i<14;i++){const x=-W/2+i*W/13;const gg=new THREE.ConeGeometry(.16,.55,4);gg.rotateX(-1.1);gg.translate(x,h+.5,o+.15);L.push(colorize(gg,i%2?'#3f9a5a':'#4cc38a'))}
+  // logo panel above the door, potted palms at the corners, banana crates by the door
+  const lx=Math.abs(doorX)<.9?(doorX>0?-1:1)*Math.min(1.1,W/2-1.2):0,ls=Math.min(2.4,h-2.1,W-.4);bx(L,ls+.3,ls+.3,.08,lx,1.95+ls/2,.1,'#120a22');
+  for(const s of[-1,1]){const px=s*(W/2+.5);cy(L,.3,.24,.5,12,px,.25,o+.5,'#6b3fa0');cy(L,.32,.32,.04,12,px,.5,o+.5,Y);for(let i=0;i<7;i++)cy(L,.09,.1,.36,8,px,.68+i*.34,o+.5,i%2?'#8a5a3a':'#6b4128');
+    for(let i=0;i<7;i++){const a=i/7*Math.PI*2,gg=new THREE.ConeGeometry(.14,1.3,4);gg.rotateZ(Math.PI/2+.45);gg.rotateY(a);gg.translate(px+Math.cos(a)*.6,3.1,o+.5-Math.sin(a)*.6);L.push(colorize(gg,i%2?'#3f9a5a':'#4cc38a'))}}
+  for(let k=0;k<2;k++){const bx0=doorX+(k?1.1:-1.1);bx(L,.6,.42,.5,bx0,.21,o+.4,'#a8743a');for(let i=0;i<4;i++){const gg=new THREE.CapsuleGeometry(.04,.2,4,8);gg.rotateZ(Math.PI/2-.3+i*.2);gg.translate(bx0-.12+i*.08,.47,o+.4);L.push(colorize(gg,Y))}}
+  // the roof sign: posts and a big panel
+  const rs=Math.min(3.4,W*.8),ry0=h+.55;bx(L,.14,1.1,.14,-rs*.38,ry0+.55,-.6,'#1a1028');bx(L,.14,1.1,.14,rs*.38,ry0+.55,-.6,'#1a1028');bx(L,rs+.3,rs+.3,.12,0,ry0+1.1+rs/2,-.6,'#120a22');iMesh(g,L);
+  const a=pic('logo',ls,1.5);a.position.set(lx,1.95+ls/2,.16);g.add(a);const b=pic('logo',rs,1.6);b.position.set(0,ry0+1.1+rs/2,-.52);g.add(b);
+  const nm=sign('CETY MOKOKO','#b14cff',Math.min(4.4,W*.95),1,'🐒 dev · mod',1.9);nm.position.set(0,h+.95,.3);g.add(nm);
+  // the leaping monkey on the side of the roof, bouncing
+  const jump=pic('full',2.2,1.35,false,true);jump.position.set(W/2-.6,ry0+1.3,.2);jump.rotation.y=-.35;g.add(jump);
+  // pulsing purple / banana LED strips
+  const sm=glow('#b14cff',2.2);const st=(bw,bh,bd,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,bd),sm);m.position.set(x,y,z);g.add(m)};
+  st(.07,h+.5,.07,-W/2-.07,(h+.5)/2,o+.03);st(.07,h+.5,.07,W/2+.07,(h+.5)/2,o+.03);st(W+.25,.07,.07,0,h+.5,o+.08);st(ls+.36,.05,.05,lx,1.95+ls+.18,.16);st(ls+.36,.05,.05,lx,1.77,.16);st(.05,ls+.36,.05,lx-ls/2-.18,1.95+ls/2,.16);st(.05,ls+.36,.05,lx+ls/2+.18,1.95+ls/2,.16);st(1.4,.05,.05,doorX,1.96,o+.15);
+  const ca=new THREE.Color('#b14cff'),cb=new THREE.Color('#ffd23f'),cc=new THREE.Color();
+  anim.push(()=>{if(INSIDE)return;const k=(Math.sin(time*1.8)+1)/2;cc.copy(ca).lerp(cb,k).multiplyScalar(2.2);sm.color.copy(cc);jump.position.y=ry0+1.3+Math.abs(Math.sin(time*2.6))*.45;jump.rotation.z=Math.sin(time*2.6)*.08;b.material.color.setScalar(1.45+Math.sin(time*2.2)*.2);
+    if(frame%10===0&&!reduce)emit(g.position.x+(Math.random()-.5)*W,h+1.2+Math.random()*2,g.position.z+.4,0,.6,0,Math.random()<.5?'#ffd23f':'#e6d6ff',.12,1.8,-.1,.3,1.6)})}
 // ---- updates: the live server tells open pages when a new build is uploaded; the page reloads itself when the player is free ----
-const BUILD='20261213040108';
+const BUILD='20261213043346';
 function gnBuildCheck(b){if(!b||b===BUILD||BUILD==='dev')return;let tried='';try{tried=sessionStorage.getItem('gnReloadFor')||''}catch(e){}if(tried===b)return;gnCountdown(b)}
 // owner pressed Hard refresh in the mod panel: news.php's 'refresh' id changes, every open page counts down and reloads
 let RF0=null;function rfCheck(id){id=String(id||'');if(RF0===null){RF0=id;return}if(id&&id!==RF0){RF0=id;gnCountdown('r'+id)}}

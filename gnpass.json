@@ -1266,6 +1266,94 @@
     "fr": "Canapé GN",
     "ar": "كنبة GN"
    }
+  },
+  "furn_mk_logo": {
+   "slot": "furn",
+   "price": null,
+   "rarity": "legend",
+   "mk": true,
+   "n": {
+    "en": "Mokoko LED logo",
+    "fr": "Logo Mokoko en LED",
+    "ar": "لوغو موكوكو ليد"
+   }
+  },
+  "furn_mk_rug": {
+   "slot": "furn",
+   "price": null,
+   "rarity": "legend",
+   "mk": true,
+   "n": {
+    "en": "Mokoko rug",
+    "fr": "Tapis Mokoko",
+    "ar": "زربية موكوكو"
+   }
+  },
+  "furn_mk_desk": {
+   "slot": "furn",
+   "price": null,
+   "rarity": "legend",
+   "mk": true,
+   "n": {
+    "en": "Dev desk",
+    "fr": "Bureau de dev",
+    "ar": "بيرو ديال الديف"
+   }
+  },
+  "furn_mk_banana": {
+   "slot": "furn",
+   "price": null,
+   "rarity": "legend",
+   "mk": true,
+   "n": {
+    "en": "Banana sofa",
+    "fr": "Canapé banane",
+    "ar": "كنبة بنانة"
+   }
+  },
+  "furn_mk_swing": {
+   "slot": "furn",
+   "price": null,
+   "rarity": "legend",
+   "mk": true,
+   "n": {
+    "en": "Tire swing",
+    "fr": "Balançoire pneu",
+    "ar": "مرجيحة ديال الروضة"
+   }
+  },
+  "furn_mk_palm": {
+   "slot": "furn",
+   "price": null,
+   "rarity": "legend",
+   "mk": true,
+   "n": {
+    "en": "Palm lamp",
+    "fr": "Lampe palmier",
+    "ar": "لامبة نخلة"
+   }
+  },
+  "furn_mk_poster": {
+   "slot": "furn",
+   "price": null,
+   "rarity": "legend",
+   "mk": true,
+   "n": {
+    "en": "Leaping Mokoko poster",
+    "fr": "Poster Mokoko",
+    "ar": "بوستر موكوكو"
+   }
+  },
+  "furn_mk_crate": {
+   "slot": "furn",
+   "price": null,
+   "rarity": "legend",
+   "mk": true,
+   "n": {
+    "en": "Banana crate",
+    "fr": "Caisse de bananes",
+    "ar": "صندوق ديال البنان"
+   }
   }
  },
  "tiers": [
