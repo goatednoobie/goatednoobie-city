@@ -222,19 +222,26 @@ setInterval(kitTick, 100);
 
 // ================= the Dark Side: the same city upside down, criminals and PVP (the server keeps health, hits and kills) =================
 const DFREE = [[-66,-24],[-66,-18],[-66,-12],[-66,-6],[-66,0],[-66,6],[-66,12],[-66,18],[-66,30],[-60,-30],[-60,-24],[-60,-18],[-60,-12],[-60,-6],[-60,0],[-60,6],[-60,12],[-60,18],[-60,24],[-60,30],[-60,36],[-54,-36],[-54,-30],[-54,-24],[-54,-18],[-54,-12],[-54,0],[-54,24],[-54,30],[-54,36],[-54,42],[-48,-42],[-48,-36],[-48,-30],[-48,-24],[-48,-18],[-48,-12],[-48,-6],[-48,0],[-48,6],[-48,12],[-48,30],[-48,36],[-48,48],[-42,-54],[-42,-48],[-42,-42],[-42,-36],[-42,-24],[-42,-6],[-42,0],[-42,6],[-42,24],[-42,30],[-42,36],[-42,42],[-42,48],[-42,54],[-36,-60],[-36,-54],[-36,-48],[-36,-30],[-36,-18],[-36,-12],[-36,0],[-36,12],[-36,18],[-36,42],[-36,48],[-36,60],[-30,-60],[-30,-54],[-30,-30],[-30,-24],[-30,-18],[-30,0],[-30,30],[-30,36],[-30,48],[-30,54],[-30,60],[-24,-60],[-24,-54],[-24,-42],[-24,-36],[-24,-18],[-24,0],[-24,30],[-24,48],[-24,54],[-24,60],[-18,-60],[-18,-48],[-18,-42],[-18,-36],[-18,0],[-18,18],[-18,24],[-18,36],[-18,42],[-18,54],[-18,60],[-12,-60],[-12,0],[-12,48],[-12,54],[-12,60],[-6,-60],[-6,-48],[-6,-42],[-6,-36],[-6,36],[-6,42],[-6,48],[-6,54],[0,-60],[0,-54],[0,-48],[0,-42],[0,-36],[0,-30],[0,-24],[0,-18],[0,12],[0,18],[0,24],[0,30],[0,36],[0,42],[0,48],[0,54],[0,60],[6,-60],[6,-48],[6,-42],[6,-36],[6,36],[6,42],[6,48],[6,54],[6,60],[12,-60],[12,-54],[12,-48],[12,0],[12,30],[12,48],[12,54],[12,60],[18,-60],[18,-54],[18,-48],[18,-42],[18,-36],[18,0],[18,36],[18,42],[18,54],[24,-60],[24,-54],[24,-42],[24,-36],[24,-30],[24,0],[24,18],[24,36],[24,42],[24,54],[24,60],[30,-60],[30,-54],[30,-48],[30,-42],[30,-30],[30,0],[30,12],[30,18],[30,24],[30,30],[30,36],[30,54],[30,60],[36,-60],[36,-54],[36,-48],[36,-42],[36,-18],[36,-12],[36,0],[36,12],[36,18],[36,30],[36,54],[36,60],[42,-54],[42,-42],[42,-36],[42,-30],[42,-24],[42,-6],[42,0],[42,6],[42,24],[42,54],[42,60],[48,-48],[48,-42],[48,-36],[48,-30],[48,-24],[48,-18],[48,-12],[48,-6],[48,0],[48,6],[48,12],[48,18],[48,24],[48,30],[48,36],[48,48],[48,54],[48,60],[54,-42],[54,-36],[54,-30],[54,-24],[54,-18],[54,-12],[54,-6],[54,0],[54,6],[54,12],[54,18],[54,24],[54,30],[54,36],[54,42],[54,48],[54,54],[54,60],[60,-36],[60,-30],[60,-24],[60,-18],[60,-12],[60,-6],[60,0],[60,6],[60,12],[60,18],[60,24],[60,30],[60,36],[60,42],[60,48],[60,54],[60,60],[66,-30],[66,-24],[66,-18],[66,-12],[66,-6],[66,0],[66,6],[66,18],[66,24],[66,30],[66,36],[66,42],[66,54],[66,60],[72,-18],[72,-12],[72,-6],[72,0],[72,6],[72,12],[72,18],[72,24],[72,30],[72,36],[72,48],[78,-18],[78,-12],[78,-6],[78,0],[78,6],[78,12],[78,18],[78,24],[78,30],[78,36],[78,42],[78,48]];   // open ground in the city (6 m grid): criminals stay near it so they don't walk through buildings
-const DNPC_HOME = [[78,48],[60,-36],[12,60],[-36,-60],[-66,30],[36,12],[12,-48],[-60,-18],[-30,54],[78,6],[0,30],[48,60],[-30,-30],[-36,18]];
+const DNPC_HOME = [];
 const DPICK = [[36,-18,'rifle'],[0,-24,'shotgun'],[36,-60,'rifle'],[54,30,'shotgun'],[24,36,'rifle'],[-60,6,'shotgun']];
 const DRESP = [[-12,0],[12,0],[-12,-60],[60,-12],[-42,-6],[-48,-42],[-18,24],[-6,-42],[-6,48],[30,-42]];
 const DWP = { pistol: { dmg: 18, cd: 380, rng: 30 }, rifle: { dmg: 12, cd: 140, rng: 36 }, shotgun: { dmg: 42, cd: 900, rng: 12 } };
 const DNPC_HP = 60, DHP = 100;
 const DN = DNPC_HOME.map((h, i) => ({ i, hx: h[0], hz: h[1], x: h[0], z: h[1], r: 0, hp: DNPC_HP, dead: 0, cd: 0, wx: h[0], wz: h[1], wt: 0 }));
+const DLB_FILE = path.join(__dirname, 'dark_kills.json');
+let DLB = {}; try { DLB = JSON.parse(fs.readFileSync(DLB_FILE, 'utf8')) || {}; } catch { DLB = {}; }
+let dlbSave = null;
+const dlbKey = c => c.voice ? 'u' + c.voice : 'g' + String(c.name || '').slice(0, 24);
+const dlbTop = () => Object.values(DLB).sort((a, b) => b.k - a.k).slice(0, 5).map(e => [e.n, e.k]);
+function dlbAdd(c) { const k = dlbKey(c), e = DLB[k] || (DLB[k] = { n: '', k: 0 }); e.n = String(c.name || '?').slice(0, 24); e.k++;
+  dkSend({ t: 'dlb', top: dlbTop() }); clearTimeout(dlbSave); dlbSave = setTimeout(() => { fs.writeFile(DLB_FILE, JSON.stringify(DLB), () => {}); }, 3000); }
 const DP = DPICK.map(() => 0);   // when each weapon crate comes back (0 = there)
 const dkIn = () => [...clients.values()].filter(c => c.bld === 'dark' && c.named);
 function dkSend(o, only) { const s = JSON.stringify(o); for (const c of only ? [only] : dkIn()) if (c.ws.readyState === 1 && c.ws.bufferedAmount < 256 * 1024) c.ws.send(s); }
 function dkOpen(x, z) { for (const f of DFREE) if (Math.abs(f[0] - x) < 4.6 && Math.abs(f[1] - z) < 4.6) return true; return false; }
 function dkResp() { return DRESP[Math.floor(Math.random() * DRESP.length)]; }
 function dkEnter(c) { c.hp = DHP; c.wp = 'pistol'; c.kills = c.kills || 0; c.shotAt = 0; broadcast({ t: 'dk', id: c.id, on: 1 });
-  dkSend({ t: 'dme', hp: c.hp, wp: c.wp, kills: c.kills }, c); dkSend({ t: 'dpk', a: DP.map(t => t ? 0 : 1) }, c);
+  dkSend({ t: 'dme', hp: c.hp, wp: c.wp, kills: c.kills }, c); dkSend({ t: 'dpk', a: DP.map(t => t ? 0 : 1) }, c); dkSend({ t: 'dlb', top: dlbTop() }, c);
   for (const o of dkIn()) if (o !== c) dkSend({ t: 'dh', id: o.id, hp: o.hp }, c); }
 function dkLeave(c) { broadcast({ t: 'dk', id: c.id, on: 0 }); }
 // damage a player; at 0 they're taken out and sent to a respawn point
@@ -242,8 +249,8 @@ function dkHurt(v, dmg, byName, w, by) {
   if (v.bld !== 'dark' || v.hp <= 0) return; v.hp = Math.max(0, v.hp - dmg); dkSend({ t: 'dh', id: v.id, hp: v.hp });
   if (v.hp > 0) { dkSend({ t: 'dme', hp: v.hp, wp: v.wp, kills: v.kills || 0, hit: 1 }, v); return; }
   dkSend({ t: 'dme', hp: 0, dead: 1, by: byName, wp: v.wp, kills: v.kills || 0 }, v);
-  if (by) { by.kills = (by.kills || 0) + 1; dkSend({ t: 'dme', hp: by.hp, wp: by.wp, kills: by.kills }, by); }
-  dkSend({ t: 'dkill', k: byName, v: v.name, w });
+  if (by) { by.kills = (by.kills || 0) + 1; dkSend({ t: 'dme', hp: by.hp, wp: by.wp, kills: by.kills }, by); dlbAdd(by); }
+  dkSend({ t: 'dkill', k: byName, v: v.name, w, ki: by ? by.id : '', vi: v.id });
   const r = dkResp(); setTimeout(() => { if (v.bld !== 'dark') return; v.hp = DHP; v.wp = 'pistol'; dkSend({ t: 'dres', x: r[0], z: r[1], hp: v.hp, wp: v.wp, kills: v.kills || 0, by: byName }, v); dkSend({ t: 'dh', id: v.id, hp: v.hp }); }, 2500);
 }
 function dkShoot(c, m) {
@@ -274,7 +281,7 @@ setInterval(() => {
     else { n.aggro = null; if (now > n.wt || Math.hypot(gx - n.x, gz - n.z) < .5) { n.wt = now + 3000 + Math.random() * 4000; n.wx = n.hx + (Math.random() - .5) * 10; n.wz = n.hz + (Math.random() - .5) * 10; } }
     const dx = gx - n.x, dz = gz - n.z, d = Math.hypot(dx, dz); if (d > .2) { const st = Math.min(d, sp * .1), nx = n.x + dx / d * st, nz = n.z + dz / d * st; if (dkOpen(nx, nz)) { n.x = nx; n.z = nz; } if (!tgt) n.r = Math.atan2(dx, dz); }
   }
-  dkSend({ t: 'dn', n: DN.map(n => [n.i, Math.round(n.x * 100) / 100, Math.round(n.z * 100) / 100, Math.round(n.r * 100) / 100, n.dead ? 0 : n.hp]) });
+  if (DN.length) dkSend({ t: 'dn', n: DN.map(n => [n.i, Math.round(n.x * 100) / 100, Math.round(n.z * 100) / 100, Math.round(n.r * 100) / 100, n.dead ? 0 : n.hp]) });
 }, 100);
 
 // ================= football =================
