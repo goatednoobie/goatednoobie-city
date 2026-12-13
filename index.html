@@ -5462,9 +5462,25 @@ const FD={
     bx(L,.26,.36,.22,.38,1.45,0,G2,0);bx(L,.22,.16,.2,.52,1.52,0,D);cy(L,.03,.06,.3,6,.32,1.72,.08,D,0,-.6);cy(L,.03,.06,.3,6,.32,1.72,-.08,D,0,-.6);cy(L,.02,.02,.14,5,.6,1.38,0,G2);bx(L,.08,.16,.06,-.38,1.27,0,G2)}},
   furn_fountain:{w:2,d:2,h:1.35,b(L,G){cy(L,1,1.05,.45,8,0,.22,0,'#1f7a64');cy(L,1.02,1.02,.06,8,0,.47,0,'#f3e3c3');cy(L,.9,.9,.04,8,0,.42,0,'#4fc3f7');cy(L,.12,.15,.7,10,0,.8,0,'#f3e3c3');cy(L,.38,.2,.12,12,0,1.18,0,'#1f7a64');cy(L,.34,.34,.03,12,0,1.24,0,'#4fc3f7');
     for(let i=0;i<8;i++){const a=i*.785+.39;bx(L,.4,.3,.04,Math.cos(a)*.98,.22,Math.sin(a)*.98,i%2?'#2f6fd6':'#f5b52e',-a+Math.PI/2)}fGlow(G,.05,.3,.05,0,1.38,0,'#bff4ff',1.6)}},
+  furn_gn_logo:{w:3.1,d:.12,h:3.1,wall:true,wy:3.7,small:true,gn:true,b(L,G){bx(L,3.1,3.1,.06,0,0,0,'#07070a');bx(L,3.16,.06,.08,0,1.56,0,'#53fc18');bx(L,3.16,.06,.08,0,-1.56,0,'#53fc18');bx(L,.06,3.16,.08,-1.56,0,0,'#53fc18');bx(L,.06,3.16,.08,1.56,0,0,'#53fc18');
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.8),unlit(new THREE.MeshBasicMaterial({map:fLogo(),transparent:true,depthWrite:false,color:new THREE.Color(3,3,3)}),{key:'s'}));m.position.z=.04;G.add(m);fGlow(G,3.2,.05,.05,0,1.6,.05,'#53fc18',2.6);fGlow(G,3.2,.05,.05,0,-1.6,.05,'#53fc18',2.6)}},
+  furn_gn_rug:{w:3.2,d:3.2,h:.03,flat:true,gn:true,b(L,G){cy(L,1.6,1.6,.02,40,0,.01,0,'#0c0c10');cy(L,1.5,1.5,.024,40,0,.012,0,'#53fc18');cy(L,1.42,1.42,.028,40,0,.014,0,'#14141a');
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(2.3,2.3),toon(new THREE.MeshLambertMaterial({map:fLogo(),transparent:true,depthWrite:false}),{key:'ft'}));m.rotation.x=-Math.PI/2;m.position.y=.032;G.add(m)}},
+  furn_gn_stream:{w:2.4,d:1.1,h:2,top:.82,gn:true,b(L,G){bx(L,2.4,.07,1.1,0,.78,0,'#0c0c10');legs4(L,2.3,1,.75,.04,'#1a1a22',.08);bx(L,2.38,.02,.03,0,.81,.54,'#53fc18');
+    for(const [x,ry] of[[-.82,.35],[0,0],[.82,-.35]]){bx(L,.75,.46,.05,x,1.32,-.28,'#111116',ry);bx(L,.06,.3,.06,x,1,-.32,'#2a2a30');fPlane(G,fTex('screen'),.7,.4,x+Math.sin(ry)*.03,1.32,-.25+Math.cos(ry)*.0,ry,true)}
+    bx(L,.9,.03,.3,0,.83,.2,'#111116');cy(L,.02,.02,.7,6,-1,1.15,.15,'#2a2a30',0,.6);cy(L,.06,.05,.2,10,-.82,1.48,.22,'#2a2a30',Math.PI/2);
+    cy(L,.03,.03,1.2,6,1.05,1.4,-.35,'#2a2a30');const ring=new THREE.Mesh(new THREE.TorusGeometry(.34,.035,8,28),glow('#ffffff',2.2));ring.position.set(1.05,2,-.35);G.add(ring);bx(L,.14,.1,.1,1.05,2,-.33,'#111116');
+    bx(L,.4,1.7,.4,-1.4,.85,-.2,'#0c0c10');fGlow(G,.02,1.5,.02,-1.19,.85,0,'#53fc18',2.6);const live=canvasTex(128,48,(g,W,H)=>{g.fillStyle='#d92637';rrect(g,4,4,W-8,H-8,10);g.fill();g.fillStyle='#fff';g.font='900 28px Cairo, sans-serif';g.textAlign='center';g.fillText('● LIVE',W/2,34)},true);fPlane(G,live,.5,.19,.55,.93,.3,-.3,true)}},
+  furn_gn_trophy:{w:1.9,d:.55,h:2.3,gn:true,b(L,G){bx(L,1.9,.3,.55,0,.15,0,'#0c0c10');bx(L,1.9,.14,.55,0,2.23,0,'#0c0c10');bx(L,.08,1.8,.55,-.91,1.2,0,'#0c0c10');bx(L,.08,1.8,.55,.91,1.2,0,'#0c0c10');bx(L,1.8,1.8,.04,0,1.2,-.25,'#14141a');
+    const m=new THREE.Mesh(new THREE.BoxGeometry(1.74,1.78,.5),new THREE.MeshBasicMaterial({color:'#bff4ff',transparent:true,opacity:.12,depthWrite:false}));m.position.set(0,1.2,.01);m.renderOrder=4;G.add(m);
+    for(const sy of[.3,1.2]){bx(L,1.74,.04,.48,0,sy+.02,0,'#2a2230');for(const x of[-.5,0,.5]){cy(L,.13,.16,.08,10,x,sy+.08,0,FGOLD);cy(L,.04,.04,.18,8,x,sy+.21,0,FGOLD);cy(L,.16,.08,.22,12,x,sy+.41,0,FGOLD);if(x===0){sp(L,.07,x,sy+.58,0,FGOLD);cy(L,.02,.04,.12,5,x-.06,sy+.68,0,FGOLD,0,.5);cy(L,.02,.04,.12,5,x+.06,sy+.68,0,FGOLD,0,-.5)}}}
+    fGlow(G,1.7,.03,.03,0,2.1,.2,'#ffe9a8',2.4);fGlow(G,1.7,.03,.03,0,1.15,.2,'#ffe9a8',2)}},
+  furn_gn_sofa:{w:3,d:1.15,h:1.1,gn:true,b(L){const c='#14141a';bx(L,3,.38,1.1,0,.33,0,c);for(const x of[-.98,0,.98])bx(L,.94,.17,.86,x,.6,.08,'#1f1f28');bx(L,3,.74,.26,0,.86,-.42,c);bx(L,.26,.6,1.12,-1.37,.6,0,c);bx(L,.26,.6,1.12,1.37,.6,0,c);
+    bx(L,3.02,.04,.04,0,.52,.56,'#53fc18');bx(L,3.02,.04,.04,0,1.23,-.42,'#53fc18');for(const x of[-.85,.85]){bx(L,.5,.44,.14,x,.98,-.24,'#ffffff');cy(L,.13,.13,.02,16,x,.98,-.165,'#0c0c10',Math.PI/2)}legs4(L,2.9,1,.14,.04,'#53fc18')}},
   furn_throne:{w:1.25,d:1.05,h:2.3,b(L){bx(L,1.2,.5,1,0,.25,0,FGOLD);bx(L,.95,.14,.8,0,.56,.06,'#b8312f');bx(L,1.2,1.7,.18,0,1.35,-.42,FGOLD);bx(L,.9,1.3,.04,0,1.3,-.32,'#b8312f');bx(L,.16,.5,1,-.58,.7,0,FGOLD);bx(L,.16,.5,1,.58,.7,0,FGOLD);
     for(let i=0;i<3;i++)cy(L,.05,.11,.25,6,-.35+i*.35,2.3,-.42,FGOLD);sp(L,.07,0,2.05,-.32,'#ff4f8b');sp(L,.05,-.35,1.8,-.32,'#25f4ee');sp(L,.05,.35,1.8,-.32,'#25f4ee')}},
 };
+function fLogo(){if(!FTX.logo){FTX.logo=new THREE.TextureLoader().load('gn-logo-led.png',()=>{for(const id in FTH.cache)if(FD[id]&&FD[id].gn){delete FTH.cache[id];fThumb(id)}});FTX.logo.colorSpace=THREE.SRGBColorSpace}return FTX.logo}
 function buildFurn(id){const f=FD[id],G=new THREE.Group();if(!f)return G;const L=[];f.b(L,G);if(L.length){const m=new THREE.Mesh(mergeGeometries(L),vcMat());m.castShadow=!f.flat;m.receiveShadow=true;G.add(m)}G.userData.fid=id;return G}
 // small pictures of furniture for the shop, the pass and the editor
 const FTH={r:null,cache:{},q:[]};
@@ -5484,19 +5500,19 @@ const HPAL={f:['#f3e6cf','#ffffff','#d8c3a5','#c99a6a','#8a5a3a','#9aa4ad','#1d3
   w:['#f0cfa0','#f6efe2','#ffffff','#e8c18f','#d9775b','#9ad0c2','#7fb3e6','#1f7a64','#3a2d55','#1d1b24','#ffd1e4','#b14cff'],
   c:['#1f7a64','#ffffff','#f3e3c3','#8a5a3a','#1d3f72','#b8312f','#f5b52e','#2a2230','#b14cff','#25f4ee','#53fc18','#ff4f8b']};
 const HTX={
-  en:{sale:'For sale',dar:'Dar {n}',mine:'Your house',buy:'Buy for {p}',buyQ:'A big empty house, all yours. Buy furniture at GN HOME, then place it however you like, and paint the floor, the walls and the ceiling.',visit:'Look inside',
+  en:{sale:'For sale',gnOpen:'🔓 Visitors can come in',gnShut:'🔒 Only you',closed:'🔒 The owner closed the house',dar:'Dar {n}',mine:'Your house',buy:'Buy for {p}',buyQ:'A big empty house, all yours. Buy furniture at GN HOME, then place it however you like, and paint the floor, the walls and the ceiling.',visit:'Look inside',
     have:'You already have a house',join:'Sign in to buy',poor:'Not enough GNCOINS',taken:'Someone just bought it',bought:'🏠 It’s yours! Press 🛠️ Decorate inside',locked:'{n} keeps the house private',deco:'🛠️ Decorate',done:'✓ Done',
     furn:'🛋️ Furniture',floor:'🟫 Floor',walls:'🧱 Walls',ceil:'⬜ Ceiling',none:'No furniture yet. Buy some at GN HOME, the furniture store in the city.',left:'left',
     hint:'Drag a piece to move it · R / Q to turn it · Delete to put it back',hintT:'Drag a piece to move it · use the buttons to turn it',priv:'🔒 Private',pub:'🔓 Open to visitors',
     shopT:'GN HOME · Furniture',shopS:'Buy furniture, then place it in your house (🛠️ Decorate). Pieces with GNPASS come from the season pass.',owned:'You have {n}',pass:'GNPASS',buyB:'Buy',noHouse:'Tip: you don’t have a house yet. Every house in the city with a FOR SALE sign can be yours.',
     live:'Houses can be bought on goatednoobie.live',saved:'Saved',type:'Type',color:'Colour',custom:'Your colour',gone:'This house is not for sale'},
-  fr:{sale:'À vendre',dar:'Dar {n}',mine:'Ta maison',buy:'Acheter {p}',buyQ:'Une grande maison vide, rien qu’à toi. Achète des meubles chez GN HOME, place-les comme tu veux, et change le sol, les murs et le plafond.',visit:'Visiter',
+  fr:{sale:'À vendre',gnOpen:'🔓 Les visiteurs peuvent entrer',gnShut:'🔒 Toi seulement',closed:'🔒 Le propriétaire a fermé la maison',dar:'Dar {n}',mine:'Ta maison',buy:'Acheter {p}',buyQ:'Une grande maison vide, rien qu’à toi. Achète des meubles chez GN HOME, place-les comme tu veux, et change le sol, les murs et le plafond.',visit:'Visiter',
     have:'Tu as déjà une maison',join:'Connecte-toi pour acheter',poor:'Pas assez de GNCOINS',taken:'Quelqu’un vient de l’acheter',bought:'🏠 Elle est à toi ! Appuie sur 🛠️ Décorer à l’intérieur',locked:'{n} garde sa maison privée',deco:'🛠️ Décorer',done:'✓ Terminé',
     furn:'🛋️ Meubles',floor:'🟫 Sol',walls:'🧱 Murs',ceil:'⬜ Plafond',none:'Pas encore de meubles. Achète-en chez GN HOME, le magasin de meubles de la ville.',left:'restant',
     hint:'Glisse un meuble pour le déplacer · R / Q pour le tourner · Suppr pour le ranger',hintT:'Glisse un meuble pour le déplacer · les boutons pour le tourner',priv:'🔒 Privée',pub:'🔓 Ouverte aux visiteurs',
     shopT:'GN HOME · Meubles',shopS:'Achète des meubles, puis place-les chez toi (🛠️ Décorer). Les pièces GNPASS viennent du pass de saison.',owned:'Tu en as {n}',pass:'GNPASS',buyB:'Acheter',noHouse:'Astuce : tu n’as pas encore de maison. Chaque maison avec un panneau À VENDRE peut être à toi.',
     live:'Les maisons s’achètent sur goatednoobie.live',saved:'Enregistré',type:'Type',color:'Couleur',custom:'Ta couleur',gone:'Cette maison n’est pas à vendre'},
-  ar:{sale:'للبيع',dar:'دار {n}',mine:'دارك',buy:'شري ب {p}',buyQ:'دار كبيرة خاوية، ديالك بوحدك. شري الفورنيتور من GN HOME، بلاصيه كيف بغيتي، وبدل لون الأرض والحيوط والسقف.',visit:'شوف من الداخل',
+  ar:{sale:'للبيع',gnOpen:'🔓 الزوار يقدرو يدخلو',gnShut:'🔒 غير نتا',closed:'🔒 مول الدار سد الدار',dar:'دار {n}',mine:'دارك',buy:'شري ب {p}',buyQ:'دار كبيرة خاوية، ديالك بوحدك. شري الفورنيتور من GN HOME، بلاصيه كيف بغيتي، وبدل لون الأرض والحيوط والسقف.',visit:'شوف من الداخل',
     have:'عندك دار ديجا',join:'دخل باش تشري',poor:'ما عندكش GNCOINS كافيين',taken:'شي واحد شراها دابا',bought:'🏠 الدار ولات ديالك! دخل وكليكي على 🛠️ زوق',locked:'{n} مسد الدار ديالو',deco:'🛠️ زوق الدار',done:'✓ صافي',
     furn:'🛋️ الفورنيتور',floor:'🟫 الأرض',walls:'🧱 الحيوط',ceil:'⬜ السقف',none:'ما عندك حتى فورنيتور. شري من GN HOME، الحانوت ديال الفورنيتور فالمدينة.',left:'باقي',
     hint:'جر القطعة باش تحركها · R / Q باش تدورها · Delete باش ترجعها',hintT:'جر القطعة باش تحركها · البوطونات باش تدورها',priv:'🔒 مسدودة',pub:'🔓 مفتوحة للزوار',
@@ -5506,34 +5522,54 @@ function hT(k,o){let s=(HTX[lang]||HTX.en)[k]||HTX.en[k]||k;if(o)for(const x in 
 const hidOf=d=>Math.round(d[0]*10)+'_'+Math.round(d[1]*10);
 async function hLoad(){try{await gpLoadCat()}catch(e){}try{const j=await fetch('houses.json',{cache:'no-cache'}).then(r=>r.json());for(const h of j.list||[])HOUSE.list[h.id]=h}catch(e){}hGNExt();await hOwners();hMe()}
 function hGNExt(){const d=HDOORS.find(q=>(HOUSE.list[hidOf(q)]||{}).gn);if(!d||hGNExt.done)return;hGNExt.done=true;const [dx,dz,cx,cz,w,dd,h,face]=d,fz=face==='s';
-  const g=new THREE.Group();g.position.set(fz?cx:cx+w/2,0,fz?cz+dd/2:cz);g.rotation.y=fz?0:Math.PI/2;scene.add(g);const W=fz?w:dd,doorX=fz?dx-cx:-(dz-cz);
-  const tx=new THREE.TextureLoader().load('gn-logo-led.png');tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;
-  const led=(size,col,m)=>new THREE.Mesh(new THREE.PlaneGeometry(size,size),unlit(new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,color:new THREE.Color(col).multiplyScalar(m)}),{key:'s'}));
-  const L=[];const lx=Math.abs(doorX)<.9?(doorX>0?-1:1)*Math.min(1.1,W/2-1.2):0,ls=Math.min(2.5,h-2.15,W-.4);
-  bx(L,ls+.3,ls+.3,.08,lx,1.95+ls/2,.05,'#07070a');
-  // the roof sign: posts, a black panel, the logo
-  const rs=Math.min(3.6,W*.85);bx(L,.14,1.2,.14,-rs*.38,h+.6,-.6,'#1a1a22');bx(L,.14,1.2,.14,rs*.38,h+.6,-.6,'#1a1a22');bx(L,rs+.3,rs+.3,.12,0,h+1.1+rs/2,-.6,'#07070a');iMesh(g,L);
-  const a=led(ls,'#ffffff',3.1);a.position.set(lx,1.95+ls/2,.1);g.add(a);const b=led(rs,'#ffffff',2.6);b.position.set(0,h+1.1+rs/2,-.52);g.add(b);
-  const glo=led(rs*1.04,'#53fc18',.9);glo.position.set(0,h+1.1+rs/2,-.535);g.add(glo);
-  // LED strips: the corners and the roof line, slowly breathing
-  const sm=glow('#ffffff',2.2),strips=[];const st=(bw,bh,x,y)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,.08),sm);m.position.set(x,y,.06);g.add(m);strips.push(m)};
-  st(.08,h,-W/2+.04,h/2);st(.08,h,W/2-.04,h/2);st(W,.08,0,h-.04);st(ls+.34,.06,lx,1.95+ls+.17);st(ls+.34,.06,lx,1.78);
-  anim.push(()=>{if(INSIDE)return;const k=1.7+Math.sin(time*2.2)*.5;sm.color.setRGB(k,k,k);b.material.color.setScalar(2.3+Math.sin(time*2.2+1)*.35)})}
+  const g=new THREE.Group();g.position.set(fz?cx:cx+w/2,0,fz?cz+dd/2:cz);g.rotation.y=fz?0:Math.PI/2;scene.add(g);const W=fz?w:dd,DP=fz?dd:w,doorX=fz?dx-cx:-(dz-cz),tx=fLogo();
+  const led=(size,col,m,add)=>{const mt=unlit(new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,side:THREE.DoubleSide,color:new THREE.Color(col).multiplyScalar(m)}),{key:'s'});if(add)mt.blending=THREE.AdditiveBlending;return new THREE.Mesh(new THREE.PlaneGeometry(size,size),mt)};
+  const L=[],K='#0b0b0f',K2='#15151c',GOLD='#e8b53a';
+  // black cladding all around (with the doorway left open) and a black roof cap over the battlements
+  const dl=doorX-.62,dr=doorX+.62,o=.05;bx(L,W+o*2,h,.06,0,h/2,-DP-o,K);bx(L,.06,h,DP+o*2,-W/2-o,h/2,-DP/2,K);bx(L,.06,h,DP+o*2,W/2+o,h/2,-DP/2,K);
+  bx(L,dl+W/2+o,h,.06,(-W/2-o+dl)/2,h/2,o,K);bx(L,W/2+o-dr,h,.06,(dr+W/2+o)/2,h/2,o,K);bx(L,1.24,h-1.78,.06,doorX,1.78+(h-1.78)/2,o,K);
+  for(let x=-W/2+.5;x<W/2-.2;x+=.7)if(x<dl-.1||x>dr+.1)bx(L,.03,h-.2,.02,x,h/2,o+.04,K2);bx(L,W+.2,.5,DP+.2,0,h+.25,-DP/2,K);bx(L,W+.3,.08,DP+.3,0,h+.52,-DP/2,'#1f1f28');
+  // the door: black glass, gold frame, gold handles
+  bx(L,.12,1.86,.16,dl,.93,o+.06,GOLD);bx(L,.12,1.86,.16,dr,.93,o+.06,GOLD);bx(L,1.36,.14,.16,doorX,1.86,o+.06,GOLD);bx(L,1.12,1.72,.04,doorX,.86,o+.03,'#101018');bx(L,.03,1.6,.05,doorX,.86,o+.05,GOLD);
+  cy(L,.025,.025,.36,8,doorX-.1,.95,o+.09,GOLD);cy(L,.025,.025,.36,8,doorX+.1,.95,o+.09,GOLD);
+  // logo panel above the door
+  const lx=Math.abs(doorX)<.9?(doorX>0?-1:1)*Math.min(1.1,W/2-1.2):0,ls=Math.min(2.5,h-2.15,W-.4);bx(L,ls+.3,ls+.3,.08,lx,1.95+ls/2,.1,'#050507');
+  // red carpet with a gold edge to the street, VIP posts and ropes
+  const cl=2.2;bx(L,1.3,.03,cl,doorX,.015,o+cl/2,'#a3121f');bx(L,.07,.035,cl,doorX-.68,.018,o+cl/2,GOLD);bx(L,.07,.035,cl,doorX+.68,.018,o+cl/2,GOLD);
+  for(const sx of[-1,1])for(const zz of[.7,1.9]){cy(L,.05,.06,.9,10,doorX+sx*1,.45,o+zz,GOLD);sp(L,.09,doorX+sx*1,.95,o+zz,GOLD);cy(L,.14,.16,.05,12,doorX+sx*1,.025,o+zz,GOLD)}
+  for(const sx of[-1,1])cy(L,.03,.03,1.2,8,doorX+sx*1,.82,o+1.3,'#b8122a',Math.PI/2);
+  // roof sign: posts, black panel
+  const rs=Math.min(3.6,W*.85),ry0=h+.55;bx(L,.14,1.1,.14,-rs*.38,ry0+.55,-.6,'#1a1a22');bx(L,.14,1.1,.14,rs*.38,ry0+.55,-.6,'#1a1a22');bx(L,rs+.3,rs+.3,.12,0,ry0+1.1+rs/2,-.6,'#050507');iMesh(g,L);
+  const a=led(ls,'#ffffff',3.1);a.position.set(lx,1.95+ls/2,.16);g.add(a);const b=led(rs,'#ffffff',2.6);b.position.set(0,ry0+1.1+rs/2,-.52);g.add(b);const glo=led(rs*1.05,'#53fc18',.9);glo.position.set(0,ry0+1.1+rs/2,-.54);g.add(glo);
+  const em=led(1.1,'#53fc18',1.3,true);em.rotation.x=-Math.PI/2;em.position.set(doorX,.04,o+cl-.62);g.add(em);
+  // LED strips that slowly cycle colours: corners, roof line, around the logo, along the carpet
+  const sm=glow('#53fc18',2.2),strips=[];const st=(bw,bh,bd,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,bd),sm);m.position.set(x,y,z);g.add(m);strips.push(m)};
+  st(.07,h+.5,.07,-W/2-.07,(h+.5)/2,o+.03);st(.07,h+.5,.07,W/2+.07,(h+.5)/2,o+.03);st(W+.25,.07,.07,0,h+.5,o+.08);st(.07,.07,DP+.2,-W/2-.07,h+.5,-DP/2);st(.07,.07,DP+.2,W/2+.07,h+.5,-DP/2);
+  st(ls+.36,.05,.05,lx,1.95+ls+.18,.16);st(ls+.36,.05,.05,lx,1.77,.16);st(.05,ls+.36,.05,lx-ls/2-.18,1.95+ls/2,.16);st(.05,ls+.36,.05,lx+ls/2+.18,1.95+ls/2,.16);
+  st(.04,.04,cl,doorX-.74,.04,o+cl/2);st(.04,.04,cl,doorX+.74,.04,o+cl/2);st(1.4,.05,.05,doorX,1.96,o+.15);
+  // two light beams sweeping the sky
+  const beams=[];for(const sx of[-1,1]){const cone=new THREE.Mesh(new THREE.CylinderGeometry(1.3,.12,16,20,1,true),unlit(new THREE.MeshBasicMaterial({color:'#bfffd0',transparent:true,opacity:.09,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}),{key:'s'}));
+    cone.geometry.translate(0,8,0);const piv=new THREE.Group();piv.position.set(sx*(W/2+.35),.2,o+.6);piv.add(cone);g.add(piv);beams.push([piv,sx]);const Lb=[];cy(Lb,.22,.28,.35,12,0,0,0,'#1a1a22');iMesh(piv,Lb)}
+  // the hologram: your logo spinning above the roof
+  const holo=new THREE.Group(),hy=ry0+1.1+rs+2.2;holo.position.set(0,hy,-.6);g.add(holo);const h1=led(2.4,'#7dffb0',1.6,true);holo.add(h1);const ringH=new THREE.Mesh(new THREE.TorusGeometry(1.45,.03,6,48),glow('#53fc18',2.4));ringH.rotation.x=Math.PI/2;ringH.position.y=-1.35;holo.add(ringH);
+  const lightCol=new THREE.Color();
+  anim.push(()=>{if(INSIDE)return;lightCol.setHSL((time*.06)%1,.95,.55).multiplyScalar(2.2);sm.color.copy(lightCol);glo.material.color.copy(lightCol).multiplyScalar(.42);em.material.color.copy(lightCol).multiplyScalar(.6);b.material.color.setScalar(2.4+Math.sin(time*2.2)*.3);
+    beams.forEach(([p,sx],i)=>{p.rotation.z=sx*(-.28+Math.sin(time*.7+i*1.9)*.32);p.rotation.x=-.18+Math.cos(time*.55+i)*.16});holo.rotation.y=time*.9;holo.position.y=hy+Math.sin(time*1.6)*.18;ringH.material.color.copy(lightCol)})}
 async function hOwners(){if(SRV)try{const r=await api('house.php?a=list');if(r.ok&&r.j&&r.j.owners)HOUSE.owners=Array.isArray(r.j.owners)?{}:r.j.owners}catch(e){}hSigns()}
 async function hMe(){if(!SRV||!ME)return;try{const r=await api('house.php');if(r.ok&&r.j&&r.j.ok&&!r.j.guest){HOUSE.my=r.j.house;HOUSE.inv=Array.isArray(r.j.inv)?{}:r.j.inv||{}}}catch(e){}}
 async function hPost(body){if(!SRV||!ME)return null;try{const r=await api('house.php',body);if(r.ok&&r.j&&r.j.ok){HOUSE.my=r.j.house;HOUSE.inv=Array.isArray(r.j.inv)?{}:r.j.inv||{};if(GP&&typeof r.j.coins==='number'){GP.coins=r.j.coins;gpHud()}return r.j}if(r.status===429)toast('⏳');}catch(e){}return null}
 // signs over the doors: who lives there, or FOR SALE and the price
 function hSigns(){for(const d of HDOORS){const hid=hidOf(d),h=HOUSE.list[hid];if(!h)continue;const o=HOUSE.owners[hid],txt=h.gn?'👑 GN HOUSE':o?'🏠 '+hT('dar',{n:o.n}):'🏷️ '+hT('sale')+' · '+h.p,key=txt;let S=HOUSE.signs.get(hid);
-    if(S&&S.key===key)continue;if(!S){const sp=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthWrite:false}));sp.scale.set(3,.6,1);sp.position.set(d[0],h.gn?d[6]+1.1+Math.min(3.6,(d[7]==='s'?d[4]:d[5])*.85)+.6:Math.min(d[6]+.55,4.4),h.gn?d[1]-.75-(d[7]==='s'?d[5]/2:0)*0:d[1]);sp.renderOrder=6;scene.add(sp);S={sp};HOUSE.signs.set(hid,S)}
+    if(S&&S.key===key)continue;if(!S){const sp=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthWrite:false}));sp.scale.set(3,.6,1);sp.position.set(d[0],h.gn?d[6]+.55+1.1+Math.min(3.6,(d[7]==='s'?d[4]:d[5])*.85)+4:Math.min(d[6]+.55,4.4),h.gn?d[1]-.75-(d[7]==='s'?d[5]/2:0)*0:d[1]);sp.renderOrder=6;scene.add(sp);S={sp};HOUSE.signs.set(hid,S)}
     S.key=key;const col=h.gn?'#ffffff':o?'#53fc18':'#ffc21a',tx=canvasTex(512,104,(g,W,H)=>{g.clearRect(0,0,W,H);g.font='800 46px Cairo, sans-serif';const w=Math.min(W-8,g.measureText(txt).width+60);g.fillStyle='#140b26d9';rrect(g,(W-w)/2,10,w,H-20,40);g.fill();g.strokeStyle=col;g.lineWidth=5;rrect(g,(W-w)/2+3,13,w-6,H-26,37);g.stroke();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,W/2,H/2+3,W-60)},true);
     if(S.sp.material.map)S.sp.material.map.dispose();S.sp.material.map=tx;S.sp.material.needsUpdate=true}}
 function hPrompt(){const hid=houseZ.hid,h=HOUSE.list[hid],o=HOUSE.owners[hid],k=isTouch?'':'E · ';if(!h)return k+t('goIn');return k+(h.gn?'👑 GN HOUSE':o?hT('dar',{n:o.n}):'🏷️ '+hT('sale')+' · '+h.p+' GNCOINS')}
-function hDoor(){const hid=houseZ.hid,h=HOUSE.list[hid];if(!h){toast(hT('gone'));return}const o=HOUSE.owners[hid];
+async function hDoor(){const hid=houseZ.hid,h=HOUSE.list[hid];if(!h){toast(hT('gone'));return}const o=HOUSE.owners[hid];if(o&&SRV&&HOUSE.my!==hid)try{const r=await api('house.php?a=get&h='+encodeURIComponent(hid));if(r.ok&&r.j&&r.j.d)o.l=!!r.j.d.lock;if(r.j&&r.j.mine)HOUSE.my=hid}catch(e){}
   if(o||h.gn){if(o&&o.l&&HOUSE.my!==hid){toast('🔒 '+hT('locked',{n:h.gn?'GoatedNoobie':o.n}));return}return hEnter(hid)}HOUSE.sel=hid;openPanel('hbuy')}
 async function hEnter(hid){HOUSE.hid=hid;HOUSE.d=null;HOUSE.owner=HOUSE.owners[hid]?HOUSE.owners[hid].n:null;HOUSE.mine=HOUSE.my===hid;HOUSE.price=(HOUSE.list[hid]||{}).p||0;HOUSE.ver++;
   const nm=(HOUSE.list[hid]||{}).gn?'👑 GN HOUSE':HOUSE.owner?hT('dar',{n:HOUSE.owner}):hT('sale');INAME.house=nm;if(INT.house)INT.house.name=nm;closePanel();enterBuilding('house');
   if(SRV)try{const r=await api('house.php?a=get&h='+encodeURIComponent(hid));if(r.ok&&r.j&&r.j.ok&&HOUSE.hid===hid){HOUSE.d=r.j.d;HOUSE.owner=r.j.owner;HOUSE.mine=!!r.j.mine;HOUSE.price=r.j.price;HOUSE.ver++}}catch(e){}}
-function hLeave(){if(HED.on)hEditOff();hClear();HOUSE.hid=null;const e=$('#hHud');if(e)e.hidden=true}
+function hLeave(){if(HED.on)hEditOff();if(HOUSE.mine&&(HOUSE.list[HOUSE.hid]||{}).gn&&HOUSE.d&&!HOUSE.d.lock){const d=hLayout();d.lock=true;hPost({a:'save',d})}hClear();HOUSE.hid=null;const e=$('#hHud');if(e)e.hidden=true}
 function hD(){return HOUSE.d||(HOUSE.d={f:'zellige',fc:'#f3e6cf',wc:'#f0cfa0',cc:'#1f7a64',lock:false,it:[]})}
 // ---- the empty house ----
 function hFloorTex(k){if(HOUSE.ftx[k])return HOUSE.ftx[k];const tx=canvasTex(256,256,(g,W,H)=>{
@@ -5583,7 +5619,7 @@ function hMoveTo(p,lx,lz){const f=FD[p.id],W=HS.W,D=HS.D;
   hPose(p)}
 // ---- the HUD inside a house ----
 function hHud(){let e=$('#hHud');if(INSIDE!=='house'||HED.on){if(e)e.hidden=true;return}if(!e){e=document.createElement('div');e.id='hHud';document.body.appendChild(e);e.addEventListener('click',hHudClick)}e.hidden=false;const d=hD();
-  e.innerHTML=HOUSE.mine?`<b>${(HOUSE.list[HOUSE.hid]||{}).gn?'👑 GN HOUSE':'🏠 '+esc(hT('mine'))}</b><button data-h="deco" class="hh-pri">${esc(hT('deco'))}</button><button data-h="lock">${esc(d.lock?hT('priv'):hT('pub'))}</button>`:
+  e.innerHTML=HOUSE.mine?`<b>${(HOUSE.list[HOUSE.hid]||{}).gn?'👑 GN HOUSE':'🏠 '+esc(hT('mine'))}</b><button data-h="deco" class="hh-pri">${esc(hT('deco'))}</button><button data-h="lock">${esc((HOUSE.list[HOUSE.hid]||{}).gn?(d.lock?hT('gnShut'):hT('gnOpen')):d.lock?hT('priv'):hT('pub'))}</button>`:
     (HOUSE.list[HOUSE.hid]||{}).gn?`<b>👑 GN HOUSE</b>`:HOUSE.owner?`<b>🏠 ${esc(hT('dar',{n:HOUSE.owner}))}</b>`:`<b>🏷️ ${esc(hT('sale'))} · <span class="gnc"></span> ${gpFmt(HOUSE.price)}</b><button data-h="buy" class="hh-pri">${esc(hT('buy',{p:gpFmt(HOUSE.price)}))}</button>`}
 function hHudClick(e){const b=e.target.closest('[data-h]');if(!b)return;const a=b.dataset.h;sfx('click');if(a==='deco')hEditOn();else if(a==='lock'){const d=hD();d.lock=!d.lock;hHud();hSave(true)}else if(a==='buy'){HOUSE.sel=HOUSE.hid;openPanel('hbuy')}}
 // ---- panels: buying a house, the furniture shop ----
@@ -5593,7 +5629,7 @@ function renderHBuy(){const card=$('#card'),hid=HOUSE.sel,h=HOUSE.list[hid]||{p:
   $('#pX').onclick=closePanel;card.querySelectorAll('[data-hb]').forEach(b=>b.onclick=async()=>{const a=b.dataset.hb;if(a==='join')return openPanel('join');if(a==='visit')return hEnter(hid);
     b.disabled=true;const r=await hPost({a:'buy_house',h:hid});b.disabled=false;if(!r)return;if(r.msg){toast(hT(r.msg==='have_one'?'have':r.msg==='poor'?'poor':r.msg==='taken'?'taken':'gone'));await hOwners();return renderHBuy()}
     sfx('collect');HOUSE.owners[hid]={n:ME.name||'?',l:false};hSigns();toast(hT('bought'),'',4200);hEnter(hid)})}
-function renderFShop(){const card=$('#card');card.style.setProperty('--c','#ff9b3d');const ids=Object.keys(CAT&&CAT.items||{}).filter(id=>CAT.items[id].slot==='furn'&&FD[id]);
+function renderFShop(){const card=$('#card');card.style.setProperty('--c','#ff9b3d');const ids=Object.keys(CAT&&CAT.items||{}).filter(id=>CAT.items[id].slot==='furn'&&FD[id]&&!FD[id].gn);
   card.innerHTML=`<button class="x" id="pX" aria-label="${esc(t('close'))}">×</button><p class="kick">🛋️ GN HOME</p><h2>${esc(hT('shopT'))}</h2><p class="kb-note">${esc(hT('shopS'))}${GP?` · <b><span class="gnc"></span> ${gpFmt(GP.coins)}</b>`:''}</p>${SRV&&ME&&!HOUSE.my?`<p class="kb-note fmwarn">${esc(hT('noHouse'))}</p>`:''}
   <div class="fs-grid">${ids.map(id=>{const it=CAT.items[id],n=HOUSE.inv[id]||0,rar=GP_RAR[it.rarity]||'#9fb4c8',pass=!(it.price>0);return `<div class="fs-card" style="--r:${rar}">${fThumbHTML(id)}<b>${esc(gpName(id))}</b><small>${n?esc(hT('owned',{n})):'&nbsp;'}</small>
     ${pass?`<span class="fs-pass">🎟️ ${esc(hT('pass'))}</span>`:`<button class="pri" data-fs="${id}" ${!SRV||!ME?'disabled':''}><span class="gnc"></span> ${gpFmt(it.price)}</button>`}</div>`}).join('')}</div>${!SRV?`<p class="kb-note">${esc(hT('live'))}</p>`:!ME?`<button class="pri" data-fsj="1">${esc(hT('join'))}</button>`:''}`;
@@ -5646,7 +5682,7 @@ addEventListener('keydown',e=>{if(!HED.on)return;const tg=e.target;if(tg&&(tg.ta
 function hLayout(){const d=hD();d.it=HOUSE.pieces.map(p=>[p.id,+p.x.toFixed(2),+p.z.toFixed(2),p.r,+(p.y||0).toFixed(2)]);return d}
 function hSave(now){clearTimeout(HED.saveT);HED.saveT=setTimeout(hSaveNow,now?10:800)}
 async function hSaveNow(){clearTimeout(HED.saveT);if(!HOUSE.mine)return;const r=await hPost({a:'save',d:hLayout()});if(r&&r.d&&!HED.on&&INSIDE==='house'){HOUSE.d=r.d;HOUSE.ver++}}
-function hRecv(m){if(m.h&&m.o&&!HOUSE.owners[m.h]){HOUSE.owners[m.h]={n:m.o,l:false};hSigns()}if(m.h&&HOUSE.owners[m.h]&&m.d)HOUSE.owners[m.h].l=!!m.d.lock;
+function hRecv(m){if(INSIDE==='house'&&HOUSE.hid===m.h&&m.d&&m.d.lock&&!HOUSE.mine){toast(hT('closed'));setTimeout(()=>{if(INSIDE==='house')exitBuilding()},600);return}if(m.h&&m.o&&!HOUSE.owners[m.h]){HOUSE.owners[m.h]={n:m.o,l:false};hSigns()}if(m.h&&HOUSE.owners[m.h]&&m.d)HOUSE.owners[m.h].l=!!m.d.lock;
   if(INSIDE==='house'&&HOUSE.hid===m.h&&m.d&&!(HOUSE.mine&&HED.on)){if(HOUSE.mine)return;HOUSE.d=m.d;if(m.o)HOUSE.owner=m.o;HOUSE.ver++}}
 // ---- GN HOME: the furniture store in the city ----
 function buildHomeExt(){const sh=CAT_HOUSE_SHOP;let bi=-1,bd=3;HDOORS.forEach((d,i)=>{const q=Math.hypot(d[0]-sh[0],d[1]-sh[1]);if(q<bd){bd=q;bi=i}});if(bi<0)return;const D=HDOORS.splice(bi,1)[0];
@@ -5656,7 +5692,7 @@ function buildHomeExt(){const sh=CAT_HOUSE_SHOP;let bi=-1,bd=3;HDOORS.forEach((d
 const CAT_HOUSE_SHOP=[-17.24,14.16];
 function inFStore(I){const G=I.g;iShell(I,{w:24,d:20,h:7,floor:'#e9dcc6',wall:'#f6efe2',wall2:'#efe4d2',trim:'#ff9b3d',door:6});
   {const tx=hFloorTex('wood'),f=new THREE.Mesh(new THREE.PlaneGeometry(23.4,19.4),toon(new THREE.MeshLambertMaterial({map:tx,color:'#c99a6a'}),{key:'hf'}));f.rotation.x=-Math.PI/2;f.position.y=.01;f.receiveShadow=true;G.add(f)}
-  const ids=Object.keys(FD),L=[];const sg=sign('GN HOME','#ff9b3d',6,1.5,'Furniture · Meubles · الفورنيتور',1.8);sg.position.set(0,5.6,-9.7);G.add(sg);
+  const ids=Object.keys(FD).filter(id=>!FD[id].gn),L=[];const sg=sign('GN HOME','#ff9b3d',6,1.5,'Furniture · Meubles · الفورنيتور',1.8);sg.position.set(0,5.6,-9.7);G.add(sg);
   ids.forEach((id,i)=>{const col=i%8,row=Math.floor(i/8),x=-10.5+col*3,z=-8+row*2.9,f=FD[id];bx(L,2.3,.16,2.1,x,.08,z,'#f3e3c3');bx(L,2.34,.03,2.14,x,.17,z,'#ff9b3d');I.col(x,z,2.3,2.1,f.wall?1.5:Math.min(1.6,f.h));
     const o=buildFurn(id),k=Math.min(1,2/Math.max(f.w,f.d),1.9/f.h);o.scale.setScalar(k);o.position.set(x,.18+(f.wall?f.h*k/2+.25:0),z-(f.wall?.3:0));o.rotation.y=f.wall?0:-.45;G.add(o);if(f.wall){bx(L,.12,f.h*k+.3,.12,x-.6,.18+(f.h*k+.3)/2,z-.4,'#8a5a3a');bx(L,.12,f.h*k+.3,.12,x+.6,.18+(f.h*k+.3)/2,z-.4,'#8a5a3a')}
     const it=CAT&&CAT.items[id],tag=canvasTex(256,64,(g,W,H)=>{g.fillStyle='#140b26e6';rrect(g,2,2,W-4,H-4,14);g.fill();g.fillStyle='#fff';g.font='800 22px Cairo, sans-serif';g.textAlign='center';g.fillText(it?(it.n[lang]||it.n.en):id,W/2,26,W-16);g.fillStyle=it&&it.price>0?'#ffc21a':'#b14cff';g.font='900 22px Cairo, sans-serif';g.fillText(it&&it.price>0?'● '+it.price:'GNPASS',W/2,52)},true);

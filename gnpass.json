@@ -1202,6 +1202,61 @@
     "ar": "كرسي ديال الملك"
    },
    "pass": true
+  },
+  "furn_gn_logo": {
+   "slot": "furn",
+   "price": null,
+   "rarity": "legend",
+   "gn": true,
+   "n": {
+    "en": "GN LED logo",
+    "fr": "Logo GN en LED",
+    "ar": "لوغو GN ليد"
+   }
+  },
+  "furn_gn_rug": {
+   "slot": "furn",
+   "price": null,
+   "rarity": "legend",
+   "gn": true,
+   "n": {
+    "en": "GN rug",
+    "fr": "Tapis GN",
+    "ar": "زربية GN"
+   }
+  },
+  "furn_gn_stream": {
+   "slot": "furn",
+   "price": null,
+   "rarity": "legend",
+   "gn": true,
+   "n": {
+    "en": "GN stream setup",
+    "fr": "Setup de stream GN",
+    "ar": "سيتاب ديال الستريم GN"
+   }
+  },
+  "furn_gn_trophy": {
+   "slot": "furn",
+   "price": null,
+   "rarity": "legend",
+   "gn": true,
+   "n": {
+    "en": "GN trophy case",
+    "fr": "Vitrine à trophées GN",
+    "ar": "فيترينة ديال الطروفيات GN"
+   }
+  },
+  "furn_gn_sofa": {
+   "slot": "furn",
+   "price": null,
+   "rarity": "legend",
+   "gn": true,
+   "n": {
+    "en": "GN sofa",
+    "fr": "Canapé GN",
+    "ar": "كنبة GN"
+   }
   }
  },
  "tiers": [

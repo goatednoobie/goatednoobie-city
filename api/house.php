@@ -38,7 +38,7 @@ function gh_special(?array $u = null): void {
     $own = gh_gn_uid($u); if (!$own) return; if (!$u || gp_role($u) !== 'broadcaster') { $row0 = gh_row(GH_GN); if ($row0) { $cur = ['id' => (int)$row0['uid'], 'provider' => '', 'name' => '']; $q0 = gp_db()->prepare('SELECT provider, name FROM users WHERE id=?'); $q0->execute([$cur['id']]); $r0 = $q0->fetch(PDO::FETCH_ASSOC); if ($r0 && gp_role(['id' => $cur['id'], 'provider' => $r0['provider'], 'name' => $r0['name']]) === 'broadcaster') return; } } $row = gh_row(GH_GN); if ($row && (int)$row['uid'] === $own) return;
     $H = gh_list(); $db = gh_db(); gn_tx_begin();
     try {
-        $data = $row && $row['data'] ? (string)$row['data'] : json_encode(gh_default());
+        $data = $row && $row['data'] ? (string)$row['data'] : json_encode(array_merge(gh_default(), ['lock' => true]));
         if ($row) { $prev = (int)$row['uid']; if (gh_paid($prev, GH_GN)) gp_add($prev, (int)($H[GH_GN]['p'] ?? 3000), 'house refund: the GN house is not for sale', false); $db->prepare('DELETE FROM gh_house WHERE hid=?')->execute([GH_GN]); }
         $q = $db->prepare('SELECT hid, data FROM gh_house WHERE uid=?'); $q->execute([$own]);
         foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $o) {
@@ -53,6 +53,17 @@ function gh_special(?array $u = null): void {
 function gh_owner_kit(array $u): void {
     if (!(gp_is_dev($u) || gp_role($u) === 'broadcaster') || !gp_ignore_insert('gp_once', ['uid', 'k', 'at'], [(int)$u['id'], 'gnhouse_kit', time()])) return;
     foreach (gh_furn_items() as $id => $it) gh_furn_add((int)$u['id'], $id, $id === 'furn_chair' ? 4 : 2);
+}
+// the GN house's own pieces (nobody else can get them), its starting layout, and it starts closed to visitors (once)
+function gh_gn_kit(array $u): void {
+    $uid = (int)$u['id']; if (gh_mine($uid) !== GH_GN || !gp_ignore_insert('gp_once', ['uid', 'k', 'at'], [$uid, 'gnhouse_kit2', time()])) return;
+    foreach (['furn_gn_logo', 'furn_gn_rug', 'furn_gn_stream', 'furn_gn_trophy', 'furn_gn_sofa'] as $id) gh_furn_add($uid, $id, 1);
+    $d = gh_data(gh_row(GH_GN)); $d['lock'] = true;
+    if (empty($d['it'])) { $d = array_merge($d, ['f' => 'marble', 'fc' => '#2a2230', 'wc' => '#1d1b24', 'cc' => '#53fc18', 'it' => [
+        ['furn_gn_logo', 0, -9.93, 0, 3.7], ['furn_gn_rug', 0, 0.5, 0, 0], ['furn_gn_sofa', 0, 3.2, 4, 0], ['furn_coffee', 0, 1.2, 0, 0],
+        ['furn_gn_stream', -7.5, -8.4, 0, 0], ['furn_gchair', -7.5, -7.1, 4, 0], ['furn_gn_trophy', 7, -9.4, 0, 0], ['furn_goatstatue', 10.2, -8.2, 0, 0],
+        ['furn_plant', -11, -9, 0, 0], ['furn_plant', 11, 4, 0, 0], ['furn_speaker', -3.2, -9.2, 0, 0], ['furn_speaker', 3.2, -9.2, 0, 0], ['furn_lamp', -2.4, 3.4, 0, 0]]]); }
+    $d = gh_clean($d, gh_inv($uid)); gh_db()->prepare('UPDATE gh_house SET data=?, upd=? WHERE hid=?')->execute([json_encode($d), time(), GH_GN]);
 }
 function gh_row(string $hid): ?array { $q = gh_db()->prepare('SELECT h.uid, h.data, u.name FROM gh_house h LEFT JOIN users u ON u.id=h.uid WHERE h.hid=?'); $q->execute([$hid]); $r = $q->fetch(PDO::FETCH_ASSOC); return $r ?: null; }
 function gh_mine(int $uid): ?string { $q = gh_db()->prepare('SELECT hid FROM gh_house WHERE uid=?'); $q->execute([$uid]); $h = $q->fetchColumn(); return $h === false ? null : (string)$h; }
@@ -94,7 +105,7 @@ if ($method === 'GET') {
         gn_json(['ok' => true, 'h' => $hid, 'price' => (int)$H[$hid]['p'], 'owner' => $row ? mb_substr((string)($row['name'] ?? '?'), 0, 24) : null, 'mine' => $mine, 'd' => gh_data($row)]);
     }
     if (!$u) gn_json(['ok' => true, 'guest' => true]);
-    gh_db(); gn_tx_begin(); try { gh_backfill((int)$u['id']); gh_owner_kit($u); gn_tx_commit(); } catch (Throwable $e) { gn_tx_rollback(); }
+    gh_db(); gn_tx_begin(); try { gh_backfill((int)$u['id']); gh_owner_kit($u); gh_gn_kit($u); gn_tx_commit(); } catch (Throwable $e) { gn_tx_rollback(); }
     gn_json(['ok' => true, 'house' => gh_mine((int)$u['id']), 'inv' => gh_inv((int)$u['id']), 'coins' => gp_wallet((int)$u['id'])['coins']]);
 }
 $b = gn_require_post();
