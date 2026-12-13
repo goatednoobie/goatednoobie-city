@@ -8,6 +8,7 @@ const GH_FLOORS = ['zellige', 'wood', 'marble', 'tiles', 'carpet', 'concrete'];
 const GH_W = 11.7;      // half size of the room inside (the room is 24 x 20)
 const GH_D = 9.7;
 const GH_MAX = 150;     // furniture pieces in one house
+const GH_GN = '165_181'; // the GN house: GoatedNoobie's own, never for sale
 
 function gh_list(): array {
     static $h = null;
@@ -26,6 +27,24 @@ function gh_backfill(int $uid): void {
     $c = gp_cat(); $q = gp_db()->prepare('SELECT k FROM gp_once WHERE uid=? AND k LIKE ?'); $q->execute([$uid, 'tier:%']);
     foreach ($q->fetchAll(PDO::FETCH_COLUMN) as $k) { $n = (int)substr($k, 5); $it = $c['tiers'][$n - 1]['item'] ?? '';
         if ($it !== '' && (($c['items'][$it]['slot'] ?? '') === 'furn') && gp_ignore_insert('gp_once', ['uid', 'k', 'at'], [$uid, 'tf:' . $n, time()])) gh_furn_add($uid, $it); }
+}
+function gh_owner_uid(): int { $f = gn_data_dir() . '/owner.json'; $o = is_file($f) ? json_decode((string)@file_get_contents($f), true) : null; return (int)($o['uid'] ?? 0); }
+// the GN house always belongs to the owner: whoever had it is refunded; a house the owner bought before moves in here (with its decoration)
+function gh_special(): void {
+    $own = gh_owner_uid(); if (!$own) return; $row = gh_row(GH_GN); if ($row && (int)$row['uid'] === $own) return;
+    $H = gh_list(); $db = gh_db(); gn_tx_begin();
+    try {
+        $data = json_encode(gh_default());
+        if ($row) { gp_add((int)$row['uid'], (int)($H[GH_GN]['p'] ?? 3000), 'house refund: the GN house is not for sale', false); $db->prepare('DELETE FROM gh_house WHERE hid=?')->execute([GH_GN]); }
+        $q = $db->prepare('SELECT hid, data FROM gh_house WHERE uid=?'); $q->execute([$own]);
+        foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $o) { if ($o['data']) $data = (string)$o['data']; gp_add($own, (int)($H[$o['hid']]['p'] ?? 0), 'house refund: moved to the GN house', false); $db->prepare('DELETE FROM gh_house WHERE hid=?')->execute([$o['hid']]); }
+        gp_ignore_insert('gh_house', ['hid', 'uid', 'data', 'at', 'upd'], [GH_GN, $own, $data, time(), time()]); gn_tx_commit();
+    } catch (Throwable $e) { gn_tx_rollback(); error_log('gn house special: ' . $e->getMessage()); }
+}
+// the owner gets furniture to try everything (once): two of each piece, four chairs
+function gh_owner_kit(array $u): void {
+    if (!gp_is_dev($u) || !gp_ignore_insert('gp_once', ['uid', 'k', 'at'], [(int)$u['id'], 'gnhouse_kit', time()])) return;
+    foreach (gh_furn_items() as $id => $it) gh_furn_add((int)$u['id'], $id, $id === 'furn_chair' ? 4 : 2);
 }
 function gh_row(string $hid): ?array { $q = gh_db()->prepare('SELECT h.uid, h.data, u.name FROM gh_house h LEFT JOIN users u ON u.id=h.uid WHERE h.hid=?'); $q->execute([$hid]); $r = $q->fetch(PDO::FETCH_ASSOC); return $r ?: null; }
 function gh_mine(int $uid): ?string { $q = gh_db()->prepare('SELECT hid FROM gh_house WHERE uid=?'); $q->execute([$uid]); $h = $q->fetchColumn(); return $h === false ? null : (string)$h; }
@@ -57,6 +76,7 @@ function gh_tell(string $hid, array $data, string $owner, bool $own = false): vo
 
 $u = gn_user();
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+gh_db(); gh_special();
 if ($method === 'GET') {
     $a = (string)($_GET['a'] ?? '');
     if ($a === 'list') gn_json(['ok' => true, 'owners' => gh_owners()]);
@@ -66,7 +86,7 @@ if ($method === 'GET') {
         gn_json(['ok' => true, 'h' => $hid, 'price' => (int)$H[$hid]['p'], 'owner' => $row ? mb_substr((string)($row['name'] ?? '?'), 0, 24) : null, 'mine' => $mine, 'd' => gh_data($row)]);
     }
     if (!$u) gn_json(['ok' => true, 'guest' => true]);
-    gh_db(); gn_tx_begin(); try { gh_backfill((int)$u['id']); gn_tx_commit(); } catch (Throwable $e) { gn_tx_rollback(); }
+    gh_db(); gn_tx_begin(); try { gh_backfill((int)$u['id']); gh_owner_kit($u); gn_tx_commit(); } catch (Throwable $e) { gn_tx_rollback(); }
     gn_json(['ok' => true, 'house' => gh_mine((int)$u['id']), 'inv' => gh_inv((int)$u['id']), 'coins' => gp_wallet((int)$u['id'])['coins']]);
 }
 $b = gn_require_post();
@@ -77,7 +97,7 @@ try {
     gh_db(); gn_tx_begin(); gp_wallet_lock($uid);
     if ($a === 'buy_house') {
         $hid = (string)($b['h'] ?? ''); $H = gh_list();
-        if (!isset($H[$hid])) $msg = 'no_house';
+        if (!isset($H[$hid]) || $hid === GH_GN) $msg = 'no_house';
         elseif (gh_mine($uid) !== null) $msg = 'have_one';
         elseif (gh_row($hid)) $msg = 'taken';
         elseif (!gp_spend($uid, (int)$H[$hid]['p'], 'house ' . $hid)) $msg = 'poor';

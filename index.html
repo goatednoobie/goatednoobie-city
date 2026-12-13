@@ -5504,20 +5504,34 @@ const HTX={
     live:'الديور كيتشراو ف goatednoobie.live',saved:'تسجل',type:'النوع',color:'اللون',custom:'لون من عندك',gone:'هاد الدار ماشي للبيع'}};
 function hT(k,o){let s=(HTX[lang]||HTX.en)[k]||HTX.en[k]||k;if(o)for(const x in o)s=s.split('{'+x+'}').join(o[x]);return s}
 const hidOf=d=>Math.round(d[0]*10)+'_'+Math.round(d[1]*10);
-async function hLoad(){try{await gpLoadCat()}catch(e){}try{const j=await fetch('houses.json',{cache:'no-cache'}).then(r=>r.json());for(const h of j.list||[])HOUSE.list[h.id]=h}catch(e){}await hOwners();hMe()}
+async function hLoad(){try{await gpLoadCat()}catch(e){}try{const j=await fetch('houses.json',{cache:'no-cache'}).then(r=>r.json());for(const h of j.list||[])HOUSE.list[h.id]=h}catch(e){}hGNExt();await hOwners();hMe()}
+function hGNExt(){const d=HDOORS.find(q=>(HOUSE.list[hidOf(q)]||{}).gn);if(!d||hGNExt.done)return;hGNExt.done=true;const [dx,dz,cx,cz,w,dd,h,face]=d,fz=face==='s';
+  const g=new THREE.Group();g.position.set(fz?cx:cx+w/2,0,fz?cz+dd/2:cz);g.rotation.y=fz?0:Math.PI/2;scene.add(g);const W=fz?w:dd,doorX=fz?dx-cx:-(dz-cz);
+  const tx=new THREE.TextureLoader().load('gn-logo-led.png');tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;
+  const led=(size,col,m)=>new THREE.Mesh(new THREE.PlaneGeometry(size,size),unlit(new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,color:new THREE.Color(col).multiplyScalar(m)}),{key:'s'}));
+  const L=[];const lx=Math.abs(doorX)<.9?(doorX>0?-1:1)*Math.min(1.1,W/2-1.2):0,ls=Math.min(2.5,h-2.15,W-.4);
+  bx(L,ls+.3,ls+.3,.08,lx,1.95+ls/2,.05,'#07070a');
+  // the roof sign: posts, a black panel, the logo
+  const rs=Math.min(3.6,W*.85);bx(L,.14,1.2,.14,-rs*.38,h+.6,-.6,'#1a1a22');bx(L,.14,1.2,.14,rs*.38,h+.6,-.6,'#1a1a22');bx(L,rs+.3,rs+.3,.12,0,h+1.1+rs/2,-.6,'#07070a');iMesh(g,L);
+  const a=led(ls,'#ffffff',3.1);a.position.set(lx,1.95+ls/2,.1);g.add(a);const b=led(rs,'#ffffff',2.6);b.position.set(0,h+1.1+rs/2,-.52);g.add(b);
+  const glo=led(rs*1.04,'#53fc18',.9);glo.position.set(0,h+1.1+rs/2,-.535);g.add(glo);
+  // LED strips: the corners and the roof line, slowly breathing
+  const sm=glow('#ffffff',2.2),strips=[];const st=(bw,bh,x,y)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,.08),sm);m.position.set(x,y,.06);g.add(m);strips.push(m)};
+  st(.08,h,-W/2+.04,h/2);st(.08,h,W/2-.04,h/2);st(W,.08,0,h-.04);st(ls+.34,.06,lx,1.95+ls+.17);st(ls+.34,.06,lx,1.78);
+  anim.push(()=>{if(INSIDE)return;const k=1.7+Math.sin(time*2.2)*.5;sm.color.setRGB(k,k,k);b.material.color.setScalar(2.3+Math.sin(time*2.2+1)*.35)})}
 async function hOwners(){if(SRV)try{const r=await api('house.php?a=list');if(r.ok&&r.j&&r.j.owners)HOUSE.owners=Array.isArray(r.j.owners)?{}:r.j.owners}catch(e){}hSigns()}
 async function hMe(){if(!SRV||!ME)return;try{const r=await api('house.php');if(r.ok&&r.j&&r.j.ok&&!r.j.guest){HOUSE.my=r.j.house;HOUSE.inv=Array.isArray(r.j.inv)?{}:r.j.inv||{}}}catch(e){}}
 async function hPost(body){if(!SRV||!ME)return null;try{const r=await api('house.php',body);if(r.ok&&r.j&&r.j.ok){HOUSE.my=r.j.house;HOUSE.inv=Array.isArray(r.j.inv)?{}:r.j.inv||{};if(GP&&typeof r.j.coins==='number'){GP.coins=r.j.coins;gpHud()}return r.j}if(r.status===429)toast('⏳');}catch(e){}return null}
 // signs over the doors: who lives there, or FOR SALE and the price
-function hSigns(){for(const d of HDOORS){const hid=hidOf(d),h=HOUSE.list[hid];if(!h)continue;const o=HOUSE.owners[hid],txt=o?'🏠 '+hT('dar',{n:o.n}):'🏷️ '+hT('sale')+' · '+h.p,key=txt;let S=HOUSE.signs.get(hid);
-    if(S&&S.key===key)continue;if(!S){const sp=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthWrite:false}));sp.scale.set(3,.6,1);sp.position.set(d[0],Math.min(d[6]+.55,4.4),d[1]);sp.renderOrder=6;scene.add(sp);S={sp};HOUSE.signs.set(hid,S)}
-    S.key=key;const col=o?'#53fc18':'#ffc21a',tx=canvasTex(512,104,(g,W,H)=>{g.clearRect(0,0,W,H);g.font='800 46px Cairo, sans-serif';const w=Math.min(W-8,g.measureText(txt).width+60);g.fillStyle='#140b26d9';rrect(g,(W-w)/2,10,w,H-20,40);g.fill();g.strokeStyle=col;g.lineWidth=5;rrect(g,(W-w)/2+3,13,w-6,H-26,37);g.stroke();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,W/2,H/2+3,W-60)},true);
+function hSigns(){for(const d of HDOORS){const hid=hidOf(d),h=HOUSE.list[hid];if(!h)continue;const o=HOUSE.owners[hid],txt=h.gn?'👑 GN HOUSE':o?'🏠 '+hT('dar',{n:o.n}):'🏷️ '+hT('sale')+' · '+h.p,key=txt;let S=HOUSE.signs.get(hid);
+    if(S&&S.key===key)continue;if(!S){const sp=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthWrite:false}));sp.scale.set(3,.6,1);sp.position.set(d[0],h.gn?d[6]+1.1+Math.min(3.6,(d[7]==='s'?d[4]:d[5])*.85)+.6:Math.min(d[6]+.55,4.4),h.gn?d[1]-.75-(d[7]==='s'?d[5]/2:0)*0:d[1]);sp.renderOrder=6;scene.add(sp);S={sp};HOUSE.signs.set(hid,S)}
+    S.key=key;const col=h.gn?'#ffffff':o?'#53fc18':'#ffc21a',tx=canvasTex(512,104,(g,W,H)=>{g.clearRect(0,0,W,H);g.font='800 46px Cairo, sans-serif';const w=Math.min(W-8,g.measureText(txt).width+60);g.fillStyle='#140b26d9';rrect(g,(W-w)/2,10,w,H-20,40);g.fill();g.strokeStyle=col;g.lineWidth=5;rrect(g,(W-w)/2+3,13,w-6,H-26,37);g.stroke();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,W/2,H/2+3,W-60)},true);
     if(S.sp.material.map)S.sp.material.map.dispose();S.sp.material.map=tx;S.sp.material.needsUpdate=true}}
-function hPrompt(){const hid=houseZ.hid,h=HOUSE.list[hid],o=HOUSE.owners[hid],k=isTouch?'':'E · ';if(!h)return k+t('goIn');return k+(o?hT('dar',{n:o.n}):'🏷️ '+hT('sale')+' · '+h.p+' GNCOINS')}
+function hPrompt(){const hid=houseZ.hid,h=HOUSE.list[hid],o=HOUSE.owners[hid],k=isTouch?'':'E · ';if(!h)return k+t('goIn');return k+(h.gn?'👑 GN HOUSE':o?hT('dar',{n:o.n}):'🏷️ '+hT('sale')+' · '+h.p+' GNCOINS')}
 function hDoor(){const hid=houseZ.hid,h=HOUSE.list[hid];if(!h){toast(hT('gone'));return}const o=HOUSE.owners[hid];
-  if(o){if(o.l&&HOUSE.my!==hid){toast('🔒 '+hT('locked',{n:o.n}));return}return hEnter(hid)}HOUSE.sel=hid;openPanel('hbuy')}
+  if(o||h.gn){if(o&&o.l&&HOUSE.my!==hid){toast('🔒 '+hT('locked',{n:h.gn?'GoatedNoobie':o.n}));return}return hEnter(hid)}HOUSE.sel=hid;openPanel('hbuy')}
 async function hEnter(hid){HOUSE.hid=hid;HOUSE.d=null;HOUSE.owner=HOUSE.owners[hid]?HOUSE.owners[hid].n:null;HOUSE.mine=HOUSE.my===hid;HOUSE.price=(HOUSE.list[hid]||{}).p||0;HOUSE.ver++;
-  const nm=HOUSE.owner?hT('dar',{n:HOUSE.owner}):hT('sale');INAME.house=nm;if(INT.house)INT.house.name=nm;closePanel();enterBuilding('house');
+  const nm=(HOUSE.list[hid]||{}).gn?'👑 GN HOUSE':HOUSE.owner?hT('dar',{n:HOUSE.owner}):hT('sale');INAME.house=nm;if(INT.house)INT.house.name=nm;closePanel();enterBuilding('house');
   if(SRV)try{const r=await api('house.php?a=get&h='+encodeURIComponent(hid));if(r.ok&&r.j&&r.j.ok&&HOUSE.hid===hid){HOUSE.d=r.j.d;HOUSE.owner=r.j.owner;HOUSE.mine=!!r.j.mine;HOUSE.price=r.j.price;HOUSE.ver++}}catch(e){}}
 function hLeave(){if(HED.on)hEditOff();hClear();HOUSE.hid=null;const e=$('#hHud');if(e)e.hidden=true}
 function hD(){return HOUSE.d||(HOUSE.d={f:'zellige',fc:'#f3e6cf',wc:'#f0cfa0',cc:'#1f7a64',lock:false,it:[]})}
@@ -5569,12 +5583,12 @@ function hMoveTo(p,lx,lz){const f=FD[p.id],W=HS.W,D=HS.D;
   hPose(p)}
 // ---- the HUD inside a house ----
 function hHud(){let e=$('#hHud');if(INSIDE!=='house'||HED.on){if(e)e.hidden=true;return}if(!e){e=document.createElement('div');e.id='hHud';document.body.appendChild(e);e.addEventListener('click',hHudClick)}e.hidden=false;const d=hD();
-  e.innerHTML=HOUSE.mine?`<b>🏠 ${esc(hT('mine'))}</b><button data-h="deco" class="hh-pri">${esc(hT('deco'))}</button><button data-h="lock">${esc(d.lock?hT('priv'):hT('pub'))}</button>`:
-    HOUSE.owner?`<b>🏠 ${esc(hT('dar',{n:HOUSE.owner}))}</b>`:`<b>🏷️ ${esc(hT('sale'))} · <span class="gnc"></span> ${gpFmt(HOUSE.price)}</b><button data-h="buy" class="hh-pri">${esc(hT('buy',{p:gpFmt(HOUSE.price)}))}</button>`}
+  e.innerHTML=HOUSE.mine?`<b>${(HOUSE.list[HOUSE.hid]||{}).gn?'👑 GN HOUSE':'🏠 '+esc(hT('mine'))}</b><button data-h="deco" class="hh-pri">${esc(hT('deco'))}</button><button data-h="lock">${esc(d.lock?hT('priv'):hT('pub'))}</button>`:
+    (HOUSE.list[HOUSE.hid]||{}).gn?`<b>👑 GN HOUSE</b>`:HOUSE.owner?`<b>🏠 ${esc(hT('dar',{n:HOUSE.owner}))}</b>`:`<b>🏷️ ${esc(hT('sale'))} · <span class="gnc"></span> ${gpFmt(HOUSE.price)}</b><button data-h="buy" class="hh-pri">${esc(hT('buy',{p:gpFmt(HOUSE.price)}))}</button>`}
 function hHudClick(e){const b=e.target.closest('[data-h]');if(!b)return;const a=b.dataset.h;sfx('click');if(a==='deco')hEditOn();else if(a==='lock'){const d=hD();d.lock=!d.lock;hHud();hSave(true)}else if(a==='buy'){HOUSE.sel=HOUSE.hid;openPanel('hbuy')}}
 // ---- panels: buying a house, the furniture shop ----
 function renderHBuy(){const card=$('#card'),hid=HOUSE.sel,h=HOUSE.list[hid]||{p:0},o=HOUSE.owners[hid];card.style.setProperty('--c','#ffc21a');
-  const btn=!SRV?`<small class="fmh">${esc(hT('live'))}</small>`:!ME?`<button class="pri" data-hb="join">${esc(hT('join'))}</button>`:o?'':HOUSE.my?`<small class="fmh">${esc(hT('have'))}</small>`:`<button class="pri" data-hb="buy"><span class="gnc"></span> ${esc(hT('buy',{p:gpFmt(h.p)}))}</button>`;
+  const btn=h.gn?'':!SRV?`<small class="fmh">${esc(hT('live'))}</small>`:!ME?`<button class="pri" data-hb="join">${esc(hT('join'))}</button>`:o?'':HOUSE.my?`<small class="fmh">${esc(hT('have'))}</small>`:`<button class="pri" data-hb="buy"><span class="gnc"></span> ${esc(hT('buy',{p:gpFmt(h.p)}))}</button>`;
   card.innerHTML=`<button class="x" id="pX" aria-label="${esc(t('close'))}">×</button><p class="kick">🏠 ${esc(o?hT('dar',{n:o.n}):hT('sale'))}</p><h2><span class="gnc"></span> ${gpFmt(h.p)} GNCOINS</h2><p>${esc(hT('buyQ'))}</p><div class="hb-row">${btn}<button class="ghost" data-hb="visit">${esc(hT('visit'))}</button></div>`;
   $('#pX').onclick=closePanel;card.querySelectorAll('[data-hb]').forEach(b=>b.onclick=async()=>{const a=b.dataset.hb;if(a==='join')return openPanel('join');if(a==='visit')return hEnter(hid);
     b.disabled=true;const r=await hPost({a:'buy_house',h:hid});b.disabled=false;if(!r)return;if(r.msg){toast(hT(r.msg==='have_one'?'have':r.msg==='poor'?'poor':r.msg==='taken'?'taken':'gone'));await hOwners();return renderHBuy()}
