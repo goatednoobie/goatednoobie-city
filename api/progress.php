@@ -18,6 +18,6 @@ $merged['lap'] = $sc['race'] ?? 0;
 $merged['dish'] = $sc['dish'] ?? 0;
 $merged['brick'] = [$sc['tetris'] ?? 0, $sc['racing'] ?? 0];
 $q = gp_db()->prepare('SELECT k FROM gp_once WHERE uid=? AND k LIKE ?'); $q->execute([$uid, 'egg:%']);
-$merged['eggs'] = array_values(array_filter(array_map(fn($k) => (int)substr($k, 4), $q->fetchAll(PDO::FETCH_COLUMN)), fn($e) => $e >= 0 && $e < 5));
+$merged['eggs'] = array_values(array_filter(array_map(fn($k) => (int)substr($k, 4), $q->fetchAll(PDO::FETCH_COLUMN)), fn($e) => $e >= 0 && $e < 10));
 gn_save_progress($uid, $merged);
 gn_json(['ok' => true, 'progress' => $merged]);

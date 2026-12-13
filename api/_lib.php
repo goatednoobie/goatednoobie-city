@@ -218,7 +218,7 @@ function gn_clean_progress($p): array {
     $known = gn_achievement_ids();
     foreach ((array)($p['ach'] ?? []) as $k => $v) { if (is_string($k) && in_array($k, $known, true) && $v) $ach[$k] = 1; }
     $eggs = [];
-    foreach ((array)($p['eggs'] ?? []) as $e) { $e = (int)$e; if ($e >= 0 && $e < 5) $eggs[$e] = $e; }
+    foreach ((array)($p['eggs'] ?? []) as $e) { $e = (int)$e; if ($e >= 0 && $e < 10) $eggs[$e] = $e; }
     $brick = (array)($p['brick'] ?? []);
     $sn = is_array($p['snack'] ?? null) ? $p['snack'] : [];
     $ups = [];

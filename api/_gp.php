@@ -195,7 +195,7 @@ function gp_state(array $u): array {
 
 // ---------- what the server can check for itself ----------
 // Golden tagine spots and building doors, copied from the game's map (x, z).
-const GP_EGGS = [[-30, -15], [-27, -31], [52, -32], [30, 8], [-47.84, 43.82]];
+const GP_EGGS = [[-30, -15], [-27, -31], [52, -32], [30, 8], [-47.84, 43.82], [66, -12], [-70, -10], [0, -62], [20, 55], [-45, -45]];
 const GP_DOORS = ['race' => [34.08, -37.67], 'crusty' => [-2.9, 24.5], 'panda' => [24.5, -2.3], 'jamila' => [-3.4, -23.2], 'hanout' => [39.18, 41.72],
     'yt' => [20, 32.4], 'tt' => [-26, 26.6], 'live' => [32.4, -21], 'insta' => [5.45, -5.45], 'rate' => [-5.45, 5.45], 'snack' => [8.83, -12.61]];
 // was this player (live connection tied to their account) within r metres of (x, z) in the last few seconds?
@@ -213,7 +213,7 @@ function gp_ach_ok(int $uid, string $id): bool {
         case 'drive': foreach (gp_seen($uid)['veh'] ?? [] as $v) if ($v !== 'bike' && !str_starts_with((string)$v, 'kar')) return true; return false;
         case 'sea': return !empty(gp_seen($uid)['sea']);
         case 'lap': return gp_count_get($uid, 'vlaps', 'all') > 0;
-        case 'eggs': for ($i = 0; $i < 5; $i++) if (!$once('egg:' . $i)) return false; return true;
+        case 'eggs': for ($i = 0; $i < 10; $i++) if (!$once('egg:' . $i)) return false; return true;
         case 'socials': foreach (['insta', 'yt', 'tt', 'live'] as $b) if (!$once('visit:' . $b)) return false; return true;
         case 'critic': return $once('critic_ok');
         default: return false;   // air, crash, boom, goat, night, chef: nothing the server can observe

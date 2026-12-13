@@ -36,7 +36,7 @@ if ($a === 'event' && $t === 'lap') {
 $kit = [];
 if ($a === 'event' && $t === 'kitchen') { $j = gn_live('/_akit?uid=' . $uid . '&since=' . ((time() - 3600) * 1000)); $kit = array_values(array_filter($j['kit'] ?? [], fn($k) => is_array($k) && isset($k['at'], $k['score'], $k['stars']))); }
 $near = null;
-if ($a === 'event' && $t === 'egg') { $i = $b['i'] ?? -1; if (is_int($i) && $i >= 0 && $i < 5) $near = gp_was_near($uid, GP_EGGS[$i][0], GP_EGGS[$i][1], 4.5, 30); }
+if ($a === 'event' && $t === 'egg') { $i = $b['i'] ?? -1; if (is_int($i) && $i >= 0 && $i < count(GP_EGGS)) $near = gp_was_near($uid, GP_EGGS[$i][0], GP_EGGS[$i][1], 4.5, 30); }
 if ($a === 'event' && $t === 'visit') { $id = (string)($b['id'] ?? ''); if (isset(GP_DOORS[$id])) $near = gp_was_near($uid, GP_DOORS[$id][0], GP_DOORS[$id][1], 9, 120); elseif (in_array($id, $c['buildings'], true)) $near = (time() * 1000 - (int)(gp_seen($uid)['live'] ?? 0)) < 600000; }
 $achOk = ($a === 'event' && $t === 'ach') ? gp_ach_ok($uid, (string)($b['id'] ?? '')) : false;
 gh_db();   // tables exist before the transaction (MySQL commits on CREATE TABLE)
