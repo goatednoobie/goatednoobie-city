@@ -18,9 +18,16 @@ function gh_list(): array {
     return $h;
 }
 function gh_furn_items(): array { $o = []; foreach (gp_cat()['items'] as $id => $it) if (($it['slot'] ?? '') === 'furn') $o[$id] = $it; return $o; }
-function gh_inv(int $uid): array {
+function gh_inv_raw(int $uid): array {
     $q = gh_db()->prepare('SELECT item, qty FROM gh_furn WHERE uid=? AND qty>0'); $q->execute([$uid]); $o = [];
     foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) $o[$r['item']] = (int)$r['qty'];
+    return $o;
+}
+// the owner of the GN house / Cety Mokoko has unlimited pieces of their own special furniture
+const GH_INF = 99;
+function gh_inv(int $uid): array {
+    $o = gh_inv_raw($uid); $mine = gh_mine($uid); $flag = $mine === GH_GN ? 'gn' : ($mine === GH_MK ? 'mk' : '');
+    if ($flag) foreach (gp_cat()['items'] as $id => $it) if (!empty($it[$flag]) && ($it['slot'] ?? '') === 'furn') $o[$id] = GH_INF;
     return $o;
 }
 // furniture from pass tiers claimed before furniture existed: given once

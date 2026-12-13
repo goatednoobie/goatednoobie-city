@@ -5684,7 +5684,7 @@ function hEditOff(){hSelect(null);HED.on=false;document.body.classList.remove('h
 function hAvail(id){return(HOUSE.inv[id]||0)-HOUSE.pieces.filter(p=>p.id===id).length}
 function hEdRender(){let e=$('#hEd');if(!e){e=document.createElement('div');e.id='hEd';document.body.appendChild(e);e.addEventListener('click',hEdClick);e.addEventListener('input',hEdInput)}e.hidden=false;const d=hD(),tab=HED.tab;
   const sw=(k,cur)=>HPAL[k].map(c=>`<button class="he-sw${c===cur?' on':''}" data-sw="${k}" data-c="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')+`<label class="he-cus" title="${esc(hT('custom'))}">🎨<input type="color" data-cc="${k}" value="${cur}"></label>`;
-  let body='';if(tab==='furn'){const ids=Object.keys(HOUSE.inv).filter(id=>FD[id]&&(HOUSE.inv[id]||0)>0);body=ids.length?ids.map(id=>{const n=hAvail(id);return `<button class="he-it${n>0?'':' none'}" data-add="${id}">${fThumbHTML(id)}<b>${esc(gpName(id))}</b><small>×${n} ${esc(hT('left'))}</small></button>`}).join(''):`<p class="he-none">${esc(hT('none'))}</p>`}
+  let body='';if(tab==='furn'){const ids=Object.keys(HOUSE.inv).filter(id=>FD[id]&&(HOUSE.inv[id]||0)>0);body=ids.length?ids.map(id=>{const n=hAvail(id);return `<button class="he-it${n>0?'':' none'}" data-add="${id}">${fThumbHTML(id)}<b>${esc(gpName(id))}</b><small>${(HOUSE.inv[id]||0)>=99&&(FD[id].gn||FD[id].mk)?'∞':'×'+n+' '+esc(hT('left'))}</small></button>`}).join(''):`<p class="he-none">${esc(hT('none'))}</p>`}
   else if(tab==='floor')body=`<div class="he-col"><small>${esc(hT('type'))}</small><div class="he-fl">${HFLOORS.map(f=>`<button class="he-ft${d.f===f?' on':''}" data-fl="${f}" style="--bg:url(${hFloorTex(f).image.toDataURL()})"></button>`).join('')}</div><small>${esc(hT('color'))}</small><div class="he-sws">${sw('f',d.fc)}</div></div>`;
   else body=`<div class="he-sws">${sw(tab==='walls'?'w':'c',tab==='walls'?d.wc:d.cc)}</div>`;
   e.innerHTML=`<div class="he-top"><div class="he-tabs">${['furn','floor','walls','ceil'].map(k=>`<button data-tab="${k}" class="${tab===k?'on':''}">${esc(hT(k))}</button>`).join('')}</div><button class="he-done" data-done="1">${esc(hT('done'))}</button></div><div class="he-body${tab==='furn'?' he-row':''}">${body}</div><div class="he-hint">${esc(hT(isTouch?'hintT':'hint'))}</div>`}
@@ -6020,7 +6020,7 @@ function hMKExt(){const d=HDOORS.find(q=>(HOUSE.list[hidOf(q)]||{}).mk);if(!d||h
   anim.push(()=>{if(INSIDE)return;const k=(Math.sin(time*1.8)+1)/2;cc.copy(ca).lerp(cb,k).multiplyScalar(2.2);sm.color.copy(cc);jump.position.y=ry0+1.3+Math.abs(Math.sin(time*2.6))*.45;jump.rotation.z=Math.sin(time*2.6)*.08;b.material.color.setScalar(1.45+Math.sin(time*2.2)*.2);
     if(frame%10===0&&!reduce)emit(g.position.x+(Math.random()-.5)*W,h+1.2+Math.random()*2,g.position.z+.4,0,.6,0,Math.random()<.5?'#ffd23f':'#e6d6ff',.12,1.8,-.1,.3,1.6)})}
 // ---- updates: the live server tells open pages when a new build is uploaded; the page reloads itself when the player is free ----
-const BUILD='20261213043453';
+const BUILD='20261213044022';
 function gnBuildCheck(b){if(!b||b===BUILD||BUILD==='dev')return;let tried='';try{tried=sessionStorage.getItem('gnReloadFor')||''}catch(e){}if(tried===b)return;gnCountdown(b)}
 // owner pressed Hard refresh in the mod panel: news.php's 'refresh' id changes, every open page counts down and reloads
 let RF0=null;function rfCheck(id){id=String(id||'');if(RF0===null){RF0=id;return}if(id&&id!==RF0){RF0=id;gnCountdown('r'+id)}}
