@@ -3929,7 +3929,7 @@ function mpInit(){if(MP.ws||!SRV||!/^https?:$/.test(location.protocol))return;le
     else if(m.t==='g')fbGoal(m)
     else if(m.t==='mQ')mqMsg(m)
     else if(m.t==='vok'){VC.ok=true;vcUi()}
-    else if(m.t==='build')gnBuildCheck(m.build);else if(m.t==='em')emRecv(m);else if(m.t==='cv')cvSet(m);else if(m.t==='kc')kcRecv(m);else if(m.t==='vy')recSet(m);else if(m.t==='hs')hRecv(m);else if(m.t==='ks')kRecv(m);else if(m.t==='b')(m.g||[]).forEach(g=>{if(g==='farm')return fmFetchSoon();if(g==='sub')return sbQueue(m.sub);if(g==='fame')return m.fame?fameSet(m.fame):fameLoad();if(boardCache[g])boardCache[g].t=-1e9;if(g==='race'||(panelOpen==='race'&&lbTab===g))setTimeout(()=>loadBoard(g,true),Math.random()*1200)})};   // a leaderboard changed somewhere: refresh it
+    else if(m.t==='build')gnBuildCheck(m.build);else if(m.t==='em')emRecv(m);else if(m.t==='cv')cvSet(m);else if(m.t==='kc')kcRecv(m);else if(m.t==='vy')recSet(m);else if(m.t==='vh')recPeer(m);else if(m.t==='hs')hRecv(m);else if(m.t==='ks')kRecv(m);else if(m.t==='b')(m.g||[]).forEach(g=>{if(g==='farm')return fmFetchSoon();if(g==='sub')return sbQueue(m.sub);if(g==='fame')return m.fame?fameSet(m.fame):fameLoad();if(boardCache[g])boardCache[g].t=-1e9;if(g==='race'||(panelOpen==='race'&&lbTab===g))setTimeout(()=>loadBoard(g,true),Math.random()*1200)})};   // a leaderboard changed somewhere: refresh it
   ws.onclose=()=>{const was=MP.on;MP.on=false;MP.ws=null;for(const id of [...MP.peers.keys()])mpDrop(id);mpHud();if(++MP.tries<=(was?30:3)){clearTimeout(MP.timer);MP.timer=setTimeout(mpInit,Math.min(30000,1500*MP.tries))}};
   ws.onerror=()=>{}}
 function mpRetrack(){if(MP.on&&MP.ws&&MP.ws.readyState===1)MP.ws.send(JSON.stringify({t:'n',n:mpName(),l:myLook}))}
@@ -5320,7 +5320,7 @@ function kcTick(dt){if(INSIDE!=='live'||!KC.tex)return;
   if(KC.newN){const g=KC.tex.userData.g;let h=0;for(let i=KC.list.length-KC.newN;i<KC.list.length;i++)if(KC.list[i])h+=kcLines(g,KC.list[i],640-64).lines.length*31+8;KC.off+=h;KC.newN=0}   // new lines slide in from below
   const anim=KC.off>.5;if(anim)KC.off*=Math.exp(-dt*7);else KC.off=0;
   KC.blink=(KC.blink||0)+dt;if(!KC.dirty&&!anim&&KC.blink<.25)return;KC.blink=0;KC.dirty=false;drawKC(KC.tex.userData.g,640,500);KC.tex.needsUpdate=true}
-if(location.hash==='#debug'){window.__gnKC=m=>kcRecv(m);window.__gnHD=()=>HDOORS;window.__gnMQ=m=>mqMsg(m);window.__gnShot2=(ry,zoom)=>{if(!FTH.r)fThumbRun();const T=FTH.r;T.r.setSize(420,560);T.c.aspect=.75;T.c.updateProjectionMatrix();const o=buildStormy();lkPlain(o);o.rotation.y=ry||0;T.sc.add(o);if(zoom){T.c.position.set(.25,1.72,.95);T.c.lookAt(0,1.66,0)}else{T.c.position.set(0,1.1,4.1);T.c.lookAt(0,.92,0)}T.r.render(T.sc,T.c);const u=T.r.domElement.toDataURL('image/png');T.sc.remove(o);T.r.setSize(160,160);T.c.aspect=1;T.c.updateProjectionMatrix();return u};window.__gnShot=(look,ry)=>{if(!FTH.r)fThumbRun();const T=FTH.r;T.r.setSize(420,420);const o=buildAvatar(look).hero;lkPlain(o);o.rotation.y=ry||0;T.sc.add(o);T.c.position.set(0,1.25,5.2);T.c.lookAt(0,.95,0);T.r.render(T.sc,T.c);const u=T.r.domElement.toDataURL('image/png');T.sc.remove(o);T.r.setSize(160,160);return u};window.__gnKS=()=>KIT.s;window.__gnPSG=()=>({on:PSG.on,drv:PSG.drv,x:player.pos.x,z:player.pos.z,veh:player.vehicle&&player.vehicle.type,id:MP.id,peers:[...MP.peers.values()].map(p=>[p.id,p.vehT,p.psg])});window.__gnHero=()=>({look:myLook,st:makeHero.st,pet:myPetOwner.pet&&myPetOwner.pet.type,id:MP.id,kids:hero.children.length})}
+if(location.hash==='#debug'){window.__gnKC=m=>kcRecv(m);window.__gnHD=()=>HDOORS;window.__gnMQ=m=>mqMsg(m);window.__gnRECP=()=>[...RECP.keys()];window.__gnShot2=(ry,zoom)=>{if(!FTH.r)fThumbRun();const T=FTH.r;T.r.setSize(420,560);T.c.aspect=.75;T.c.updateProjectionMatrix();const o=buildStormy();lkPlain(o);o.rotation.y=ry||0;T.sc.add(o);if(zoom){T.c.position.set(.25,1.72,.95);T.c.lookAt(0,1.66,0)}else{T.c.position.set(0,1.1,4.1);T.c.lookAt(0,.92,0)}T.r.render(T.sc,T.c);const u=T.r.domElement.toDataURL('image/png');T.sc.remove(o);T.r.setSize(160,160);T.c.aspect=1;T.c.updateProjectionMatrix();return u};window.__gnShot=(look,ry)=>{if(!FTH.r)fThumbRun();const T=FTH.r;T.r.setSize(420,420);const o=buildAvatar(look).hero;lkPlain(o);o.rotation.y=ry||0;T.sc.add(o);T.c.position.set(0,1.25,5.2);T.c.lookAt(0,.95,0);T.r.render(T.sc,T.c);const u=T.r.domElement.toDataURL('image/png');T.sc.remove(o);T.r.setSize(160,160);return u};window.__gnKS=()=>KIT.s;window.__gnPSG=()=>({on:PSG.on,drv:PSG.drv,x:player.pos.x,z:player.pos.z,veh:player.vehicle&&player.vehicle.type,id:MP.id,peers:[...MP.peers.values()].map(p=>[p.id,p.vehT,p.psg])});window.__gnHero=()=>({look:myLook,st:makeHero.st,pet:myPetOwner.pet&&myPetOwner.pet.type,id:MP.id,kids:hero.children.length})}
 
 /* ---------- GN Records: a rap / music studio (vocal booth behind glass, vinyl shelf, DJ deck) ----------
    Take a record from the shelf, carry it (its full name shows), put it on the turntable: it plays for everyone in the studio.
@@ -5339,8 +5339,15 @@ function vinylMesh(col,r){const g=new THREE.Group();const d=new THREE.Mesh(new T
 function recLabel(text,col){const t=canvasTex(512,96,(g,W,H)=>{g.clearRect(0,0,W,H);g.fillStyle='#120a22e6';rrect(g,4,8,W-8,H-16,40);g.fill();g.strokeStyle=col;g.lineWidth=5;rrect(g,6,10,W-12,H-20,38);g.stroke();g.fillStyle='#fff';g.font='800 40px Cairo, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('💿 '+text,W/2,H/2+2,W-40)},true);
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));sp.scale.set(2.9,.55,1);sp.renderOrder=998;return sp}
 function recHold(r){recDrop();REC.hold=r;const d=vinylMesh(r.c,.32);d.rotation.x=Math.PI/2.4;if(heroP&&heroP.armR){d.position.set(.05,-.62,.22);heroP.armR.add(d)}else{d.position.set(.4,1,.3);hero.add(d)}REC.disc=d;
-  const lab=recLabel(r.n,r.c);lab.position.set(0,2.95,0);hero.add(lab);REC.tag=lab;recHud();sfx('collect')}
-function recDrop(){if(REC.disc){REC.disc.parent&&REC.disc.parent.remove(REC.disc);REC.disc=null}if(REC.tag){REC.tag.parent&&REC.tag.parent.remove(REC.tag);REC.tag=null}REC.hold=null;recHud()}
+  const lab=recLabel(r.n,r.c);lab.position.set(0,2.95,0);hero.add(lab);REC.tag=lab;recHud();sfx('collect');recTell()}
+function recTell(){if(MP.on&&MP.ws&&MP.ws.readyState===1)MP.ws.send(JSON.stringify({t:'vh',id:REC.hold?REC.hold.id:'',n:REC.hold?REC.hold.n:''}))}
+// records the other players carry: the disc in their hand and the track name over their head
+const RECP=new Map();
+function recPeer(m){const cid=String(m.c||''),old=RECP.get(cid);if(old){scene.remove(old.d);scene.remove(old.t);RECP.delete(cid)}if(!m.id||cid===MP.id)return;const r=recList().find(x=>x.id===m.id)||{c:'#b14cff'},n=String(m.n||'').slice(0,80);
+  const d=vinylMesh(r.c,.32);d.rotation.x=Math.PI/2.4;const t=recLabel(n,r.c);scene.add(d);scene.add(t);RECP.set(cid,{d,t});sfx('click')}
+function recPeersTick(){for(const [cid,E] of RECP){const p=MP.peers.get(cid),on=INSIDE==='studio'&&p&&p.g.visible;E.d.visible=E.t.visible=!!on;if(!on){if(!p||INSIDE!=='studio'){scene.remove(E.d);scene.remove(E.t);RECP.delete(cid)}continue}
+    const x=p.g.position.x,y=p.g.position.y,z=p.g.position.z,r=p.g.rotation.y;E.d.position.set(x+Math.sin(r)*.45+Math.cos(r)*.3,y+.95,z+Math.cos(r)*.45-Math.sin(r)*.3);E.d.rotation.y=r;E.t.position.set(x,y+2.95,z)}}
+function recDrop(){const had=!!REC.hold;if(REC.disc){REC.disc.parent&&REC.disc.parent.remove(REC.disc);REC.disc=null}if(REC.tag){REC.tag.parent&&REC.tag.parent.remove(REC.tag);REC.tag=null}REC.hold=null;recHud();if(had)recTell()}
 function recHud(){let el=$('#rechud');if(!REC.hold){if(el)el.hidden=true;return}if(!el){el=document.createElement('div');el.id='rechud';document.body.appendChild(el)}el.hidden=false;el.innerHTML=`<i>💿</i><span><small>${esc(rect(3))}</small><b>${esc(REC.hold.n)}</b></span>`;el.style.setProperty('--c',REC.hold.c)}
 function recPrompt(id){const k=isTouch?'':'E · ';if(id==='crate')return k+rect(0);if(REC.hold)return k+rect(4)+' · '+REC.hold.n;if(REC.cur&&REC.cur.id)return k+rect(5);return rect(6)}
 function recDeck(){if(REC.hold){const r=REC.hold;recDrop();recSend(r);return}if(REC.cur&&REC.cur.id){const r=recList().find(x=>x.id===REC.cur.id)||{id:REC.cur.id,n:REC.cur.n,c:'#b14cff'};recSend(null);recHold(r);return}toast(rect(6))}
@@ -5422,7 +5429,7 @@ function inRec(I){const G=I.g;iShell(I,{w:20,d:18,h:7.5,floor:'#1a1424',wall:'#2
   [[4.6,-2.3],[6.6,-2.3]].forEach(([x,z])=>{bx(L,1,.1,.9,x,1.13,z,'#1c1828');cy(L,.4,.4,.03,24,x,1.2,z,'#2a2a33')});bx(L,.6,.12,.8,5.6,1.14,-2.3,'#1c1828');
   for(let i=0;i<4;i++)bx(L,.05,.03,.3,5.45+i*.1,1.21,-2.3,'#ffd23f');
   I.col(5.6,-2.3,3.5,1.4,1.2);
-  const dd=vinylMesh('#b14cff',.38);dd.position.set(4.6,1.23,-2.3);dd.visible=false;G.add(dd);REC.deckDisc=dd;anim.push(()=>{if(dd.visible&&INSIDE==='studio')dd.rotation.y-=.06});
+  const dd=vinylMesh('#b14cff',.38);dd.position.set(4.6,1.23,-2.3);dd.visible=false;G.add(dd);REC.deckDisc=dd;anim.push(()=>{if(dd.visible&&INSIDE==='studio')dd.rotation.y-=.06;if(RECP.size)recPeersTick()});
   REC.np=canvasTex(768,192,()=>{},true);iPlane(G,REC.np,3.4,.85,5.6,2.6,-2.95,0,1.2);recNP();
   // big speakers by the deck
   [3.3,7.9].forEach(x=>{bx(L,.9,1.8,.8,x,.9,-2.6,'#101018');cy(L,.28,.28,.05,16,x,.65,-2.18,'#2a2a33',Math.PI/2);cy(L,.16,.16,.05,14,x,1.35,-2.18,'#2a2a33',Math.PI/2);I.col(x,-2.6,1,.9,1.8)});
@@ -5959,7 +5966,7 @@ function stormyIn(I){const g=buildStormy(),X=-3.6,Z=-4;g.scale.setScalar(1.5);g.
     const dx=player.pos.x-I.bx-X,dz=player.pos.z-I.bz-Z,d=Math.hypot(dx,dz);let a=Math.atan2(dx,dz)-g.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));const want=Math.max(-1,Math.min(1,a)),nod=d<3?.08:0;
     hd.rotation.y+=(want-hd.rotation.y)*.06;hd.rotation.x+=(nod+Math.sin(time*2.1)*.015-hd.rotation.x)*.06})}
 // ---- updates: the live server tells open pages when a new build is uploaded; the page reloads itself when the player is free ----
-const BUILD='20261213035342';
+const BUILD='20261213040108';
 function gnBuildCheck(b){if(!b||b===BUILD||BUILD==='dev')return;let tried='';try{tried=sessionStorage.getItem('gnReloadFor')||''}catch(e){}if(tried===b)return;gnCountdown(b)}
 // owner pressed Hard refresh in the mod panel: news.php's 'refresh' id changes, every open page counts down and reloads
 let RF0=null;function rfCheck(id){id=String(id||'');if(RF0===null){RF0=id;return}if(id&&id!==RF0){RF0=id;gnCountdown('r'+id)}}

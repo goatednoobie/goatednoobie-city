@@ -72,9 +72,12 @@ server.on('upgrade', (req, sock, head) => {
         const v = typeof m.v === 'string' && /^[a-z]{0,12}$|^ps[a-z0-9]{1,14}$/.test(m.v) ? m.v : '';   /* ps<id>: sitting next to that driver */
         const now = cTime(c, m.q, Date.now()); if (c.st && now > c.st[5]) { const dt = Math.max(.05, (now - c.st[5]) / 1000); c.vx = Math.max(-14, Math.min(14, (x - c.st[0]) / dt)); c.vz = Math.max(-14, Math.min(14, (z - c.st[2]) / dt)); }
         const u = v && Array.isArray(m.u) && m.u.length === 2 ? m.u.map(n => num(n, 80)) : null;   // vehicle velocity, for smooth curves on other screens
-        const bldNow = typeof m.b === 'string' && /^[a-z0-9_-]{0,16}$/.test(m.b) ? m.b : ''; if (bldNow === 'live' && c.bld !== 'live' && chatLog.length) chatToRoom(chatLog.slice(-30), c); if (bldNow === 'studio' && c.bld !== 'studio' && VY.id) vyTo(c); if (bldNow === 'snack' && c.bld !== 'snack') { c.bld = 'snack'; if (c.ws.readyState === 1) c.ws.send(kitMsg()); } if (bldNow !== 'snack' && c.bld === 'snack' && KIT.H.has(c.id)) { KIT.H.delete(c.id); KIT.dirty = true; }
+        const bldNow = typeof m.b === 'string' && /^[a-z0-9_-]{0,16}$/.test(m.b) ? m.b : ''; if (bldNow === 'live' && c.bld !== 'live' && chatLog.length) chatToRoom(chatLog.slice(-30), c); if (bldNow === 'studio' && c.bld !== 'studio') { if (VY.id) vyTo(c); for (const cid of VH.keys()) vhSend(cid, c); } if (bldNow !== 'studio' && c.bld === 'studio') vhDrop(c.id); if (bldNow === 'snack' && c.bld !== 'snack') { c.bld = 'snack'; if (c.ws.readyState === 1) c.ws.send(kitMsg()); } if (bldNow !== 'snack' && c.bld === 'snack' && KIT.H.has(c.id)) { KIT.H.delete(c.id); KIT.dirty = true; }
         c.st = u && u[0] !== null && u[1] !== null ? [x, y || 0, z, r || 0, m.h ? 1 : 0, now, v, u[0], u[1]] : [x, y || 0, z, r || 0, m.h ? 1 : 0, now, v]; c.dirty = true; c.bld = typeof m.b === 'string' && /^[a-z0-9_-]{0,16}$/.test(m.b) ? m.b : '';
         if (c.voice) observe(c, x, z, v, Date.now());
+      } else if (m.t === 'vh') {   // took a record off the shelf / put it away: everyone in the studio sees it in your hand
+        if (c.bld !== 'studio') return; const id = typeof m.id === 'string' && /^(s:[^<>]{1,80}|u:\/?music\/[A-Za-z0-9 _\-.()]{1,80}|y:[A-Za-z0-9_-]{11})$/.test(m.id) ? m.id : '';
+        if (id) VH.set(c.id, { id, n: String(m.n || '').replace(/[<>]/g, '').slice(0, 80) }); else VH.delete(c.id); vhSend(c.id);
       } else if (m.t === 'vy') {   // a record put on / taken off the deck in the studio
       const now = Date.now(); if (c.bld !== 'studio' || now - (c.vyAt || 0) < 1200) return; c.vyAt = now;
       const id = typeof m.id === 'string' && /^(s:[^<>]{1,80}|u:\/?music\/[A-Za-z0-9 _\-.()]{1,80}|y:[A-Za-z0-9_-]{11})$/.test(m.id) ? m.id : '';
@@ -94,7 +97,7 @@ server.on('upgrade', (req, sock, head) => {
     });
     ws.on('binary', buf => voiceFrame(c, buf));
     ws.on('close', () => {
-      clients.delete(id); queueGone(c); if (KIT.H.delete(id)) KIT.dirty = true; const n = (perIp.get(ip) || 1) - 1; if (n > 0) perIp.set(ip, n); else perIp.delete(ip);
+      clients.delete(id); queueGone(c); vhDrop(id); if (KIT.H.delete(id)) KIT.dirty = true; const n = (perIp.get(ip) || 1) - 1; if (n > 0) perIp.set(ip, n); else perIp.delete(ip);
       broadcast({ t: 'x', id });
     });
   }
@@ -308,6 +311,9 @@ let CV = { id: '', st: 0, paused: false, pos: 0, vol: 70, by: '', at: 0 };
 // it goes only to visitors inside that building, and the last 30 are sent to anyone who walks in
 // GN Records studio: the record on the DJ deck, heard by everyone inside the studio
 let VY = { id: '', n: '', by: '', at: 0 };
+const VH = new Map();   // who carries which record in the studio (client id -> { id, n })
+function vhSend(cid, to) { const h = VH.get(cid), s = JSON.stringify({ t: 'vh', c: cid, id: h ? h.id : '', n: h ? h.n : '' }); if (to) { if (to.ws.readyState === 1) to.ws.send(s); return; } for (const o of clients.values()) if (o.bld === 'studio' && o.id !== cid && o.ws.readyState === 1) o.ws.send(s); }
+function vhDrop(cid) { if (VH.delete(cid)) vhSend(cid); }
 function vyTo(c) { const s = JSON.stringify({ t: 'vy', ...VY, el: VY.id ? Date.now() - VY.at : 0 }); /* el: how far into the record it is */ if (c) { if (c.ws.readyState === 1) c.ws.send(s); return; } for (const o of clients.values()) if (o.bld === 'studio' && o.ws.readyState === 1) o.ws.send(s); }
 const chatLog = [];
 function chatToRoom(list, c) { const s = JSON.stringify({ t: 'kc', l: list, all: !!c }); if (c) { if (c.ws.readyState === 1) c.ws.send(s); return; } for (const o of clients.values()) if (o.bld === 'live' && o.ws.readyState === 1 && o.ws.bufferedAmount < 256 * 1024) o.ws.send(s); }
