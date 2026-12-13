@@ -1581,9 +1581,9 @@ const AV={
     top_cyber:{suit:'cyber',tee:'#c9d2dc',stripe:'#2a2f3a',glove:'#2a2f3a',boot:'#8a95a3',glowC:'#2ee6ff',long:1,noStripe:1,visor:1},
     top_djinn:{suit:'djinn',tee:'#2a1446',stripe:'#e8b93a',glove:'#e8b93a',boot:'#1a0d2e',glowC:'#c77dff',long:1,noStripe:1,hood:1},
     top_titan:{suit:'titan',tee:'#2b2624',stripe:'#ff6a1a',glove:'#2b2624',boot:'#1c1816',glowC:'#ff7a1a',long:1,noStripe:1,bulk:1},
-    top_argentina:{tee:'#ffffff',stripe:'#75aadb',topPat:'albiceleste',kit10:1}},
+    top_argentina:{tee:'#ffffff',stripe:'#75aadb',topPat:'albiceleste',kit10:1},top_leather:{tee:'#5e1f2c',stripe:'#14141a',long:1,noStripe:1,jacket:1}},
   bottom:{bottom_base:{short:'#e2e0dc',shortS:'#1d1b24'},bottom_red:{short:'#d92637',shortS:'#ffffff'},bottom_denim:{short:'#1f4fa8',shortS:'#cfe0ff'},bottom_camo:{short:'#5d6234',shortS:'#2f3220'},
-    bottom_sarouel:{short:'#2b2d6e',shortS:'#e8b93a',pants:'baggy'},bottom_cargo:{short:'#8a7a52',shortS:'#5d5236',pockets:1},bottom_gold:{short:'#151218',shortS:'#e8b93a',pants:'track'},bottom_zellige:{short:'#f4efe4',shortS:'#1f6fb2',botPat:'zellige'}},
+    bottom_sarouel:{short:'#2b2d6e',shortS:'#e8b93a',pants:'baggy'},bottom_cargo:{short:'#8a7a52',shortS:'#5d5236',pockets:1},bottom_gold:{short:'#151218',shortS:'#e8b93a',pants:'track'},bottom_zellige:{short:'#f4efe4',shortS:'#1f6fb2',botPat:'zellige'},bottom_black:{short:'#14141a',shortS:'#14141a',pants:'track'}},
   shoes:{shoes_clog:{clog:'#efe4d4',blue:'#2f5fd6',red:'#d92637',dot:'#ffffff',strap:'#9a9aa8'},shoes_halouma:{clog:'#2456ff',blue:'#3a72ff',red:'#5b8cff',dot:'#9fc0ff',strap:'#2456ff'},
     shoes_babouche:{clog:'#f2c230',blue:'#f2c230',red:'#e0a81e',dot:'#f7d566',strap:'#f2c230'},shoes_white:{clog:'#f4f4f4',blue:'#ffffff',red:'#d6d6d6',dot:'#ffffff',strap:'#cfcfcf'},
     shoes_neon:{kind:'runner',clog:'#141019',red:'#ff4fd8',blue:'#25f4ee',dot:'#ffffff'},shoes_belgha:{kind:'belgha',clog:'#e8b93a',red:'#c0392b',blue:'#0e6b50',dot:'#fff3c4'},
@@ -1805,15 +1805,20 @@ function buildAvatar(look){look=look||{};const P={};
   if(look.top==='top_black')T.push(B(.2,.05,.02,C.stripe,.15,1.0,.35,-.25,.35));
   if(look.top==='top_sunset')T.push(S(.07,'#ffe066',1,1,.3,.17,1.0,.36),S(.045,'#ff8a3d',1,1,.3,.17,1.0,.37));
   if(look.top==='top_base'||!look.top)T.push(geo(new THREE.CircleGeometry(.045,12),'#1d1b24',1,1,1,.17,1.0,.355,-.25,.35));   // small chest badge
+  const PED=look.ped||'';
+  if(C.jacket){   // open leather jacket over a black tee, collar, zip, silver chain with a pendant
+    T.push(B(.24,.62,.05,'#121216',0,.86,.485,-.06),B(.1,.34,.035,'#4a1722',-.15,1.0,.47,-.2,.25,.22),B(.1,.34,.035,'#4a1722',.15,1.0,.47,-.2,-.25,-.22),B(.02,.5,.02,'#c8ccd4',-.125,.72,.5,-.04),B(.02,.5,.02,'#c8ccd4',.125,.72,.5,-.04),To(.43,.03,'#4a1722',0,.5,0),
+      geo(new THREE.TorusGeometry(.17,.014,6,24),'#dfe3ea',1,1,1,0,1.1,.2,1.1),S(.045,'#dfe3ea',1,1.2,.5,0,.93,.5,10,8))}
   const headFrom=T.length;
   // ---- head: big chibi head, round cheeks, ears
   T.push(S(.37,C.skin,1.04,1,1,0,1.45,0),S(.15,C.skin,1,.9,.9,-.18,1.36,.22),S(.15,C.skin,1,.9,.9,.18,1.36,.22));
   [-1,1].forEach(s2=>{T.push(S(.09,C.skin,.55,1,.7,s2*.37,1.43,-.02),S(.05,C.skinD,.4,.75,.5,s2*.385,1.43,0),S(.07,C.cheek,1,.7,.5,s2*.2,1.38,.31))});
   // short dark hair on the back and sides, under the cap
-  T.push(geo(new THREE.SphereGeometry(.382,24,10,Math.PI/2+.85,Math.PI*2-1.7,Math.PI*.36,Math.PI*.26),C.beard,1.04,1,1,0,1.45,0,0,0,0,{bump:.025}));
+  if(!PED)T.push(geo(new THREE.SphereGeometry(.382,24,10,Math.PI/2+.85,Math.PI*2-1.7,Math.PI*.36,Math.PI*.26),C.beard,1.04,1,1,0,1.45,0,0,0,0,{bump:.025}));
   // full curly beard from ear to ear, moustache and a confident smirk
-  T.push(geo(new THREE.SphereGeometry(.37,26,16,-.35,Math.PI+.7,Math.PI*.55,Math.PI*.45),C.beard,1.08,1.1,.98,0,1.46,.04,0,0,0,{bump:.05,speck:.35}));
-  T.push(S(.2,C.beard,1.4,1.05,1,0,1.08,.16,0,0,{bump:.06,speck:.35}),S(.2,C.beardL,1.5,.7,.9,0,1.13,.21,0,0,{bump:.04,speck:.3}));
+  if(PED)T.push(geo(new THREE.SphereGeometry(.372,26,16,-.25,Math.PI+.5,Math.PI*.6,Math.PI*.4),C.beard,1.045,1.03,.97,0,1.46,.03,0,0,0,{bump:.012,speck:.2}));
+  else T.push(geo(new THREE.SphereGeometry(.37,26,16,-.35,Math.PI+.7,Math.PI*.55,Math.PI*.45),C.beard,1.08,1.1,.98,0,1.46,.04,0,0,0,{bump:.05,speck:.35}));
+  if(!PED)T.push(S(.2,C.beard,1.4,1.05,1,0,1.08,.16,0,0,{bump:.06,speck:.35}),S(.2,C.beardL,1.5,.7,.9,0,1.13,.21,0,0,{bump:.04,speck:.3}));
   [-1,1].forEach(s2=>{T.push(Cap(.06,.14,C.beard,s2*.34,1.37,.07,0,s2*.15,{bump:.03}),S(.075,C.beard,1.6,.6,.8,s2*.07,1.31,.355,16,10,{bump:.02}))});
   T.push(geo(new THREE.TorusGeometry(.065,.016,6,16,Math.PI),'#5a2a24',1,1,1,.02,1.26,.37,Math.PI,0,-.18),S(.05,'#8a3f36',1.2,.32,.4,.03,1.25,.36,12,8));
   // nose, squinting eyes with lids, thick brows
@@ -1822,10 +1827,14 @@ function buildAvatar(look){look=look||{};const P={};
     T.push(geo(new THREE.SphereGeometry(.058,16,8,0,Math.PI*2,0,Math.PI*.42),C.skin,1.15,.8,.5,s2*.125,1.452,.335));   // heavy top lid = cheeky squint
     T.push(Cap(.026,.1,C.beard,s2*.13,1.56,.335,0,Math.PI/2-s2*.18));
     // thick rectangular glasses with arms to the ears
-    T.push(B(.23,.035,.035,'#111111',s2*.13,1.535,.37),B(.23,.032,.035,'#111111',s2*.13,1.39,.37),B(.035,.18,.035,'#111111',s2*.245,1.462,.365),B(.035,.18,.035,'#111111',s2*.015,1.462,.375),B(.026,.026,.34,'#111111',s2*.26,1.5,.2))});
-  T.push(B(.05,.025,.03,'#111111',0,1.47,.38));
+    if(!PED)T.push(B(.23,.035,.035,'#111111',s2*.13,1.535,.37),B(.23,.032,.035,'#111111',s2*.13,1.39,.37),B(.035,.18,.035,'#111111',s2*.245,1.462,.365),B(.035,.18,.035,'#111111',s2*.015,1.462,.375),B(.026,.026,.34,'#111111',s2*.26,1.5,.2))});
+  if(!PED)T.push(B(.05,.025,.03,'#111111',0,1.47,.38));
+  else{   // wraparound shades with silver hinges
+    T.push(B(.5,.1,.05,'#0a0a10',0,1.465,.385),B(.1,.09,.05,'#0a0a10',-.28,1.465,.33,0,.7),B(.1,.09,.05,'#0a0a10',.28,1.465,.33,0,-.7),B(.03,.03,.3,'#0a0a10',-.33,1.48,.18),B(.03,.03,.3,'#0a0a10',.33,1.48,.18),
+      S(.022,'#dfe3ea',1,1,.5,-.25,1.49,.385,8,6),S(.022,'#dfe3ea',1,1,.5,.25,1.49,.385,8,6),B(.3,.012,.01,'#3a4a66',-.02,1.49,.412))}
   const hat=look.hat||'hat_cap';
-  if(hat==='hat_none'||hat==='hat_halo'||hat==='hat_taguia')T.push(geo(new THREE.SphereGeometry(.39,28,14,0,Math.PI*2,0,Math.PI*.42),C.beard,1.04,1,1.02,0,1.455,-.01,0,0,0,{bump:.045,speck:.35}),S(.12,C.beard,1.6,.55,1,0,1.71,.24,16,10,{bump:.04,speck:.3}));
+  if(PED&&hat==='hat_none')T.push(geo(new THREE.SphereGeometry(.384,28,12,0,Math.PI*2,0,Math.PI*.3),C.beard,1.03,1.04,1.02,0,1.46,-.02,0,0,0,{bump:.014,speck:.25}),geo(new THREE.SphereGeometry(.376,28,8,0,Math.PI*2,Math.PI*.3,Math.PI*.12),'#5a4034',1.04,1,1.02,0,1.46,-.02));   /* short fade */
+  else if(hat==='hat_none'||hat==='hat_halo'||hat==='hat_taguia')T.push(geo(new THREE.SphereGeometry(.39,28,14,0,Math.PI*2,0,Math.PI*.42),C.beard,1.04,1,1.02,0,1.455,-.01,0,0,0,{bump:.045,speck:.35}),S(.12,C.beard,1.6,.55,1,0,1.71,.24,16,10,{bump:.04,speck:.3}));
   if(hat==='hat_cap'){   // trucker cap: cream front panel and peak, black mesh back, patch and snapback
     T.push(geo(new THREE.SphereGeometry(.4,26,12,0,Math.PI,0,Math.PI/2),C.cream,1.04,.92,1.04,0,1.56,0,0,0,0,{speck:.05}),geo(new THREE.SphereGeometry(.4,26,12,Math.PI,Math.PI,0,Math.PI/2),C.capB,1.04,.92,1.04,0,1.56,0,0,0,0,{speck:.45}));
     T.push(geo(new THREE.CylinderGeometry(.3,.3,.035,28,1,false,-Math.PI/2,Math.PI),C.cream,1.05,1,1.15,0,1.58,.3,-.16),Cy(.41,.42,.04,C.cream,0,1.56,0,28));
@@ -5311,7 +5320,7 @@ function kcTick(dt){if(INSIDE!=='live'||!KC.tex)return;
   if(KC.newN){const g=KC.tex.userData.g;let h=0;for(let i=KC.list.length-KC.newN;i<KC.list.length;i++)if(KC.list[i])h+=kcLines(g,KC.list[i],640-64).lines.length*31+8;KC.off+=h;KC.newN=0}   // new lines slide in from below
   const anim=KC.off>.5;if(anim)KC.off*=Math.exp(-dt*7);else KC.off=0;
   KC.blink=(KC.blink||0)+dt;if(!KC.dirty&&!anim&&KC.blink<.25)return;KC.blink=0;KC.dirty=false;drawKC(KC.tex.userData.g,640,500);KC.tex.needsUpdate=true}
-if(location.hash==='#debug'){window.__gnKC=m=>kcRecv(m);window.__gnHD=()=>HDOORS;window.__gnMQ=m=>mqMsg(m);window.__gnKS=()=>KIT.s;window.__gnPSG=()=>({on:PSG.on,drv:PSG.drv,x:player.pos.x,z:player.pos.z,veh:player.vehicle&&player.vehicle.type,id:MP.id,peers:[...MP.peers.values()].map(p=>[p.id,p.vehT,p.psg])});window.__gnHero=()=>({look:myLook,st:makeHero.st,pet:myPetOwner.pet&&myPetOwner.pet.type,id:MP.id,kids:hero.children.length})}
+if(location.hash==='#debug'){window.__gnKC=m=>kcRecv(m);window.__gnHD=()=>HDOORS;window.__gnMQ=m=>mqMsg(m);window.__gnShot=(look,ry)=>{if(!FTH.r)fThumbRun();const T=FTH.r;T.r.setSize(420,420);const o=buildAvatar(look).hero;lkPlain(o);o.rotation.y=ry||0;T.sc.add(o);T.c.position.set(0,1.25,5.2);T.c.lookAt(0,.95,0);T.r.render(T.sc,T.c);const u=T.r.domElement.toDataURL('image/png');T.sc.remove(o);T.r.setSize(160,160);return u};window.__gnKS=()=>KIT.s;window.__gnPSG=()=>({on:PSG.on,drv:PSG.drv,x:player.pos.x,z:player.pos.z,veh:player.vehicle&&player.vehicle.type,id:MP.id,peers:[...MP.peers.values()].map(p=>[p.id,p.vehT,p.psg])});window.__gnHero=()=>({look:myLook,st:makeHero.st,pet:myPetOwner.pet&&myPetOwner.pet.type,id:MP.id,kids:hero.children.length})}
 
 /* ---------- GN Records: a rap / music studio (vocal booth behind glass, vinyl shelf, DJ deck) ----------
    Take a record from the shelf, carry it (its full name shows), put it on the turntable: it plays for everyone in the studio.
@@ -5419,6 +5428,8 @@ function inRec(I){const G=I.g;iShell(I,{w:20,d:18,h:7.5,floor:'#1a1424',wall:'#2
   for(let i=0;i<4;i++){bx(L,1.1,1.3,.06,1.5+i*1.7,4,-8.9,'#0b0b10');cy(L,.4,.4,.03,24,1.5+i*1.7,4.1,-8.85,i%2?'#d9dde6':'#ffd23f',Math.PI/2)}
   {const s2=sign('GN RECORDS','#b14cff',4.6,1.2,'Rap · Rai · Chaabi',1.8);s2.position.set(4.5,5.9,-8.8);G.add(s2)}
   iMesh(G,L);
+  {const a=buildAvatar({ped:'f1',hat:'hat_none',top:'top_leather',bottom:'bottom_black',shoes:'shoes_white'});a.hero.scale.copy(hero.scale);a.hero.position.set(-6.6,0,-7.5);G.add(a.hero);const P2=a.P;
+    anim.push(()=>{if(INSIDE!=='studio')return;const on=!!REC.cur,b=on?Math.sin(time*7):Math.sin(time*1.6)*.3;P2.body.position.y=Math.abs(b)*(on?.05:.012);if(P2.armR)P2.armR.rotation.x=on?-1.1+Math.sin(time*3.5)*.25:0;a.hero.rotation.y=Math.sin(time*.8)*(on?.25:.08)})}
   iZone(I,'crate',-8.2,3);iZone(I,'deck',5.6,-.9)}
 if(location.hash==='#debug')window.__gnRec=()=>REC;
 
@@ -5902,7 +5913,7 @@ function kHud(){let e=$('#kHud');if(INSIDE!=='snack'){if(e)e.hidden=true;const b
       $('#kBA').addEventListener('pointerdown',ev=>{ev.preventDefault();if(!kAct())interact()})}
     b.hidden=!(s.st==='play');$('#kBA').textContent=kT('grab')}}
 // ---- updates: the live server tells open pages when a new build is uploaded; the page reloads itself when the player is free ----
-const BUILD='20261213032354';
+const BUILD='20261213033715';
 function gnBuildCheck(b){if(!b||b===BUILD||BUILD==='dev')return;let tried='';try{tried=sessionStorage.getItem('gnReloadFor')||''}catch(e){}if(tried===b)return;gnCountdown(b)}
 // owner pressed Hard refresh in the mod panel: news.php's 'refresh' id changes, every open page counts down and reloads
 let RF0=null;function rfCheck(id){id=String(id||'');if(RF0===null){RF0=id;return}if(id&&id!==RF0){RF0=id;gnCountdown('r'+id)}}
