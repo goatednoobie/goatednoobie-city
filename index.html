@@ -765,6 +765,12 @@ body.hedit #joy,body.hedit #tbtns,body.hedit #prompt{display:none!important}
 @media (max-height:520px){#hEd{zoom:.62;width:min(820px,150vw)}#hHud{zoom:.75}#hSel{zoom:.85}.he-body{max-height:34vh}}
 #hSel{z-index:42}
 
+
+.kt img{width:58px;height:58px;object-fit:contain;margin:-4px 0 -2px}.kt small{font-size:10px;opacity:.65;font-weight:700;text-align:center;line-height:1.1}.kt.kt-hurry{animation:ktHurry .5s ease-in-out infinite alternate;box-shadow:0 0 0 3px #ff3b3b}@keyframes ktHurry{to{transform:scale(1.06)}}
+.k-menu{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}.k-menu div{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 3px;border-radius:12px;background:#ffffff10}.k-menu img{width:58px;height:58px;object-fit:contain}.k-menu b{font-size:11.5px;line-height:1.1}.k-menu small{font-size:9.5px;opacity:.65;line-height:1.15}
+#kHint{position:fixed;left:50%;bottom:max(54px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:31;display:flex;align-items:center;gap:10px;padding:6px 16px 6px 8px;border-radius:999px;background:#140b26ec;border:2px solid #ffc21a;color:#fff;font:800 14px Cairo,sans-serif;max-width:92vw;pointer-events:none;box-shadow:0 6px 20px #0006}
+#kHint img{width:44px;height:44px;object-fit:contain}#kHint span{font-size:26px;width:44px;text-align:center}
+#kHud.k-card{width:min(560px,94vw)}
 #kHud{position:fixed;z-index:31;color:#fff;font-family:Cairo,sans-serif}
 #kHud.k-play{left:50%;top:max(58px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;width:min(900px,96vw)}
 .k-top{display:flex;gap:12px;align-items:center;padding:5px 14px;border-radius:999px;background:#140b26e0;border:1.5px solid #53fc18}.k-top b{font-size:17px;font-weight:900}.k-tm{min-width:52px;text-align:center;color:#ffc21a}.k-top small{opacity:.75;font-weight:800}
@@ -774,7 +780,7 @@ body.hedit #joy,body.hedit #tbtns,body.hedit #prompt{display:none!important}
 #kHud.k-card{left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,92vw);max-height:84vh;overflow:auto;padding:16px 18px;border-radius:20px;background:#140b26f2;border:2px solid #ff8a1c;box-shadow:0 14px 40px #000a}
 #kHud .pri{display:block;border:0;border-radius:14px;padding:12px 16px;background:linear-gradient(180deg,#ffc21a,#ff8a1c);color:#2a1a00;font:900 17px Cairo,sans-serif;cursor:pointer;box-shadow:0 6px 18px #ff8a1c55}#kHud .pri:hover{filter:brightness(1.08)}#kHud .kick{color:#ff9b3d;font-weight:800;margin:0}#kHud.k-card h2{margin:2px 0 6px}#kHud.k-card h4{margin:10px 0 4px}.k-how{margin:0;padding-left:18px;font-size:13px;line-height:1.45}.k-how li{margin:3px 0}#kHud.k-card .pri{width:100%;margin-top:10px;font-size:16px}
 .k-stars{font-size:38px;text-align:center;letter-spacing:6px}.k-res{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.k-res div{text-align:center;padding:6px;border-radius:10px;background:#ffffff12}.k-res small{display:block;opacity:.7;font-size:11px}.k-res b{font-size:20px}.k-wait{display:block;text-align:center;opacity:.6;margin-top:6px}
-#kBtns{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(110px,env(safe-area-inset-bottom));z-index:33;display:flex;flex-direction:column;gap:10px}#kBtns button{width:118px;height:56px;border-radius:16px;border:2px solid #fff6;background:#53fc18e6;color:#0b2a00;font:900 15px Cairo,sans-serif}#kBtns button+button{background:#4aa3ffe6;color:#06203a}
+#kBtns{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(110px,env(safe-area-inset-bottom));z-index:33;display:flex;flex-direction:column;gap:10px}#kBtns button{width:96px;height:96px;font-size:22px!important;border-radius:50%!important;border-radius:16px;border:2px solid #fff6;background:#53fc18e6;color:#0b2a00;font:900 15px Cairo,sans-serif}#kBtns button+button{background:#4aa3ffe6;color:#06203a}
 body.stickR #kBtns{right:auto;left:max(14px,env(safe-area-inset-left))}
 @media (max-height:520px){#kHud{zoom:.72}#kBtns{zoom:.85}}
 #rechud{position:fixed;left:50%;top:max(64px,env(safe-area-inset-top));transform:translateX(-50%);z-index:31;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 10px;border-radius:999px;background:#140b26e6;border:2px solid var(--c,#b14cff);box-shadow:0 0 18px color-mix(in srgb,var(--c,#b14cff) 50%,transparent);color:#fff;font-family:Cairo,sans-serif;pointer-events:none}
@@ -5735,122 +5741,168 @@ const KST={cb:['crate',-8,-6.4,'bread'],ck:['crate',-6.4,-6.4,'kefta'],cc:['crat
   g1:['grill',-.8,-6.4],g2:['grill',.8,-6.4],g3:['grill',2.4,-6.4],f1:['fryer',4.4,-6.4],f2:['fryer',6,-6.4],t1:['tea',8,-6.4],
   b1:['board',-8.6,-3.4],b2:['board',-8.6,-1.6],k1:['counter',-3,-.6],k2:['counter',-1.5,-.6],k3:['counter',0,-.6],k4:['counter',1.5,-.6],k5:['counter',3,-.6],
   w1:['window',-3,6.2],x1:['bin',8.6,1.8]};
-const KREC={kefta:'🥖🍢',chicken:'🥖🍗',special:'🥖🍢🍟',fries:'🍟',tea:'🍵'};
+// what each order looks like: the same 3D food you cook
+const KDISH={kefta:{k:'sand',p:['kefta']},chicken:{k:'sand',p:['chicken']},special:{k:'sand',p:['kefta','fries']},fries:{k:'fries',d:1},tea:{k:'tea'}};
 const KTX={
-  en:{title:'GN Kitchen',sub:'Cook with your friends: everyone in the kitchen plays the same shift.',start:'▶ Start the shift',how:'How to play',keys:'E grab / put down · F chop / brew',keysT:'✋ grab / put · 🔪 chop / brew',
+  en:{title:'GN Kitchen',sub:'Cook with your friends: everyone in the kitchen plays the same shift.',start:'▶ Start the shift',how:'How to play',keys:'E (or click a station) does everything · walk with WASD',keysT:'✋ button does everything',
     r_kefta:'Kefta sandwich',r_chicken:'Chicken sandwich',r_special:'GN Special',r_fries:'Fries',r_tea:'Mint tea',
-    h1:'Meat from the crates → on the grill → take it when it’s brown (not black!)',h2:'Bread on a counter + the grilled meat = sandwich. GN Special = kefta + fries in the bread',h3:'Potato → board (F ×3) → fryer → fries',h4:'F at the teapot = mint tea',h5:'Serve at the PICK UP window before the ticket runs out',
-    count:'Get ready!',left:'left',score:'Score',best:'Best',over:'Shift over',served:'Served',missed:'Missed',again:'▶ Play again',coins:'GNCOINS are added to your account',guest:'Sign in to earn GNCOINS',
-    waitT:'The next shift is about to start…',cooks:'cooks',orders:'Orders',grab:'✋ Grab / put',use:'🔪 Use'},
-  fr:{title:'GN Kitchen',sub:'Cuisine avec tes amis : tout le monde dans la cuisine joue le même service.',start:'▶ Lancer le service',how:'Comment jouer',keys:'E prendre / poser · F couper / infuser',keysT:'✋ prendre / poser · 🔪 couper / infuser',
+    d_kefta:'bread + grilled kefta',d_chicken:'bread + grilled chicken',d_special:'bread + kefta + fries',d_fries:'potato → chop → fry',d_tea:'brew at the teapot',
+    h1:'🥩 Meat from a crate → on a grill 🔥 → take it when ✅ (not black!)',h2:'🥖 Bread on a counter + the grilled meat = sandwich',h3:'🥔 Potato → chopping board → press E 3× → fryer 🍟',h4:'🍵 E at the teapot = tea, E again to take the glass',h5:'🛎️ Bring the order to PICK UP before its ticket runs out',
+    count:'Get ready!',score:'Score',best:'Best',over:'Shift over',served:'Served',missed:'Missed',coins:'GNCOINS are added to your account',guest:'Sign in to earn GNCOINS',
+    waitT:'The next shift is about to start…',cooks:'cooks',grab:'✋ E',use:'🔪',
+    n_none:'Grab an ingredient from a crate',n_bread:'Put the bread on a counter, then add grilled meat',n_raw:'Put it on a grill 🔥',n_cooked:'Add it to bread on a counter 🥖',n_burnt:'Burnt! Throw it in the bin 🗑️',
+    n_potato:'Put it on the chopping board 🔪 and press E to chop',n_chips:'Put the chips in a fryer 🍟',n_fries:'Serve at PICK UP, or put in a kefta sandwich for the GN Special',n_sand:'Take it to the PICK UP window 🛎️',n_tea:'Take it to the PICK UP window 🛎️',n_bad:'Nobody ordered this: put it down or throw it away',
+    l_cb:'🥖 Bread',l_ck:'🍢 Kefta',l_cc:'🍗 Chicken',l_cp:'🥔 Potatoes',l_grill:'🔥 Grill',l_fryer:'🍟 Fryer',l_tea:'🍵 Tea',l_board:'🔪 Board',l_w1:'🛎️ PICK UP',l_x1:'🗑️ Bin',far:'Walk closer'},
+  fr:{title:'GN Kitchen',sub:'Cuisine avec tes amis : tout le monde dans la cuisine joue le même service.',start:'▶ Lancer le service',how:'Comment jouer',keys:'E (ou clic sur un poste) fait tout · avance avec ZQSD/WASD',keysT:'le bouton ✋ fait tout',
     r_kefta:'Sandwich kefta',r_chicken:'Sandwich poulet',r_special:'GN Special',r_fries:'Frites',r_tea:'Thé à la menthe',
-    h1:'Viande des caisses → sur le grill → prends-la quand elle est dorée (pas noire !)',h2:'Pain sur un comptoir + viande grillée = sandwich. GN Special = kefta + frites dans le pain',h3:'Patate → planche (F ×3) → friteuse → frites',h4:'F à la théière = thé à la menthe',h5:'Sers au guichet PICK UP avant la fin du ticket',
-    count:'Prépare-toi !',left:'restant',score:'Score',best:'Record',over:'Service terminé',served:'Servis',missed:'Ratés',again:'▶ Rejouer',coins:'Les GNCOINS sont ajoutés à ton compte',guest:'Connecte-toi pour gagner des GNCOINS',
-    waitT:'Le prochain service va commencer…',cooks:'cuisiniers',orders:'Commandes',grab:'✋ Prendre / poser',use:'🔪 Utiliser'},
-  ar:{title:'GN Kitchen',sub:'طيب مع صحابك: كاع اللي فالكوزينة كيلعبو نفس السيرفيس.',start:'▶ بدا السيرفيس',how:'كيفاش تلعب',keys:'E شد / حط · F قطع / طيب أتاي',keysT:'✋ شد / حط · 🔪 قطع / طيب',
+    d_kefta:'pain + kefta grillée',d_chicken:'pain + poulet grillé',d_special:'pain + kefta + frites',d_fries:'patate → couper → frire',d_tea:'infuser à la théière',
+    h1:'🥩 Viande d’une caisse → sur un grill 🔥 → prends-la quand ✅ (pas noire !)',h2:'🥖 Pain sur un comptoir + viande grillée = sandwich',h3:'🥔 Patate → planche → E 3× → friteuse 🍟',h4:'🍵 E à la théière = thé, E encore pour prendre le verre',h5:'🛎️ Apporte la commande au PICK UP avant la fin du ticket',
+    count:'Prépare-toi !',score:'Score',best:'Record',over:'Service terminé',served:'Servis',missed:'Ratés',coins:'Les GNCOINS sont ajoutés à ton compte',guest:'Connecte-toi pour gagner des GNCOINS',
+    waitT:'Le prochain service va commencer…',cooks:'cuisiniers',grab:'✋ E',use:'🔪',
+    n_none:'Prends un ingrédient dans une caisse',n_bread:'Pose le pain sur un comptoir, puis ajoute la viande grillée',n_raw:'Mets-la sur un grill 🔥',n_cooked:'Ajoute-la au pain sur un comptoir 🥖',n_burnt:'Brûlé ! Jette-le à la poubelle 🗑️',
+    n_potato:'Pose-la sur la planche 🔪 et appuie sur E pour couper',n_chips:'Mets les frites dans une friteuse 🍟',n_fries:'Sers au PICK UP, ou mets-les dans un sandwich kefta pour le GN Special',n_sand:'Apporte-le au guichet PICK UP 🛎️',n_tea:'Apporte-le au guichet PICK UP 🛎️',n_bad:'Personne n’a commandé ça : pose-le ou jette-le',
+    l_cb:'🥖 Pain',l_ck:'🍢 Kefta',l_cc:'🍗 Poulet',l_cp:'🥔 Patates',l_grill:'🔥 Grill',l_fryer:'🍟 Friteuse',l_tea:'🍵 Thé',l_board:'🔪 Planche',l_w1:'🛎️ PICK UP',l_x1:'🗑️ Poubelle',far:'Approche-toi'},
+  ar:{title:'GN Kitchen',sub:'طيب مع صحابك: كاع اللي فالكوزينة كيلعبو نفس السيرفيس.',start:'▶ بدا السيرفيس',how:'كيفاش تلعب',keys:'E (ولا كليكي على البلاصة) كيدير كلشي · تحرك بـ WASD',keysT:'البوطون ✋ كيدير كلشي',
     r_kefta:'كاسكروط كفتة',r_chicken:'كاسكروط دجاج',r_special:'GN Special',r_fries:'فريت',r_tea:'أتاي بالنعناع',
-    h1:'اللحم من الصناديق → فوق الشوايا → خودو ملي يحمار (ماشي يكحال!)',h2:'خبز فوق الكونطوار + اللحم المشوي = كاسكروط. GN Special = كفتة + فريت فالخبز',h3:'البطاطا → اللوحة (F ×3) → المقلاة → فريت',h4:'F عند البراد = أتاي بالنعناع',h5:'سرفي فالشرجم PICK UP قبل ما يسالي التيكي',
-    count:'وجد راسك!',left:'باقي',score:'السكور',best:'أحسن سكور',over:'سالا السيرفيس',served:'تسرفاو',missed:'ضاعو',again:'▶ عاود',coins:'الـ GNCOINS تزادو فالحساب ديالك',guest:'دخل باش تربح GNCOINS',
-    waitT:'السيرفيس الجاي غيبدا…',cooks:'طباخين',orders:'الكوموندات',grab:'✋ شد / حط',use:'🔪 خدم'}};
+    d_kefta:'خبز + كفتة مشوية',d_chicken:'خبز + دجاج مشوي',d_special:'خبز + كفتة + فريت',d_fries:'بطاطا → قطع → قلي',d_tea:'طيب فالبراد',
+    h1:'🥩 اللحم من الصندوق → فوق الشوايا 🔥 → خودو ملي يبان ✅ (ماشي كحل!)',h2:'🥖 خبز فوق الكونطوار + اللحم المشوي = كاسكروط',h3:'🥔 بطاطا → اللوحة → E 3 مرات → المقلاة 🍟',h4:'🍵 E عند البراد = أتاي، E عاوتاني باش تشد الكاس',h5:'🛎️ دي الكوموند لـ PICK UP قبل ما يسالي التيكي',
+    count:'وجد راسك!',score:'السكور',best:'أحسن سكور',over:'سالا السيرفيس',served:'تسرفاو',missed:'ضاعو',coins:'الـ GNCOINS تزادو فالحساب ديالك',guest:'دخل باش تربح GNCOINS',
+    waitT:'السيرفيس الجاي غيبدا…',cooks:'طباخين',grab:'✋ E',use:'🔪',
+    n_none:'شد شي حاجة من الصناديق',n_bread:'حط الخبز فوق الكونطوار، ومن بعد زيد اللحم المشوي',n_raw:'حطو فوق الشوايا 🔥',n_cooked:'زيدو للخبز اللي فوق الكونطوار 🥖',n_burnt:'تحرق! لوحو فالزبل 🗑️',
+    n_potato:'حطها فوق اللوحة 🔪 وورك E باش تقطع',n_chips:'حط البطاطا فالمقلاة 🍟',n_fries:'سرفيها فـ PICK UP، ولا زيدها لكاسكروط الكفتة = GN Special',n_sand:'ديه لـ PICK UP 🛎️',n_tea:'ديه لـ PICK UP 🛎️',n_bad:'حتى واحد ما طلب هادي: حطها ولا لوحها',
+    l_cb:'🥖 خبز',l_ck:'🍢 كفتة',l_cc:'🍗 دجاج',l_cp:'🥔 بطاطا',l_grill:'🔥 شوايا',l_fryer:'🍟 مقلاة',l_tea:'🍵 أتاي',l_board:'🔪 لوحة',l_w1:'🛎️ PICK UP',l_x1:'🗑️ زبل',far:'قرب شوية'}};
 function kT(k){return (KTX[lang]||KTX.en)[k]||KTX.en[k]||k}
-const KIT={s:null,rx:0,I:null,items:{},bars:{},hold:new Map(),near:null,hl:null,lastAt:0,res:0,cust:[]};
-// ---- food ----
-const KCOL={kefta:['#d9707a','#7a3d1e','#1c1410'],chicken:['#f2c3b0','#d98a3a','#1c1410'],fries:['#f2e3a0','#f5c242','#3a2a14']};
+const KIT={s:null,rx:0,I:null,items:{},bars:{},marks:{},hold:new Map(),near:null,hl:null,lastAt:0,cust:[],glow:{},thumbs:{}};
+// ---- food: big, simple and easy to recognise ----
+const KCOL={kefta:['#e07a86','#8a4a24','#1c1410'],chicken:['#f4c9b6','#e0963e','#1c1410'],fries:['#f6eab0','#f7c948','#3a2a14']};
 function kItemMesh(it){const L=[],G=new THREE.Group();if(!it)return G;const d=it.d|0;
-  const bread=(y,cut)=>{cy(L,.24,.24,.09,16,0,y,0,'#d9a35a');cy(L,.2,.24,.04,16,0,y+.06,0,'#e8bd78');if(cut)bx(L,.44,.02,.06,0,y+.02,0,'#f3dfb2')};
-  const kefta=(y,col)=>{cy(L,.008,.008,.6,5,0,y,0,'#c8ccd4',0,Math.PI/2);for(let i=0;i<3;i++){const g=new THREE.SphereGeometry(.07,8,6);g.scale(1.5,1,1);g.translate(-.16+i*.16,y,0);L.push(colorize(g,col))}};
-  const chick=(y,col)=>{bx(L,.13,.08,.12,-.12,y,.02,col,.3);bx(L,.12,.08,.13,.06,y,-.04,col,-.4);bx(L,.11,.07,.11,.14,y+.02,.07,col,.8)};
-  const frs=(y,col,n)=>{for(let i=0;i<(n||9);i++)bx(L,.035,.2,.035,-.08+(i%3)*.08,y+.06+((i*7)%3)*.02,-.05+Math.floor(i/3)*.05,col,i*.4)};
-  if(it.k==='bread')bread(.05);
-  else if(it.k==='kefta')kefta(.06,KCOL.kefta[d]);
-  else if(it.k==='chicken')chick(.05,KCOL.chicken[d]);
-  else if(it.k==='potato'){sp(L,.1,-.06,.08,0,'#b0783a',10,8);sp(L,.09,.08,.07,.05,'#a06a30',10,8)}
-  else if(it.k==='chips'){bx(L,.3,.02,.24,0,.01,0,'#f3e3c3');frs(-.02,'#f2e3a0',6)}
-  else if(it.k==='fries'){cy(L,.09,.05,.22,10,0,.11,0,'#d92637');frs(.12,KCOL.fries[d])}
-  else if(it.k==='tea'){const m=new THREE.Mesh(new THREE.CylinderGeometry(.06,.05,.16,12),new THREE.MeshBasicMaterial({color:'#e9f6ff',transparent:true,opacity:.45,depthWrite:false}));m.position.y=.08;G.add(m);cy(L,.052,.045,.12,12,0,.07,0,'#c9892a');sp(L,.035,.02,.16,0,'#3f9a5a',6,5)}
-  else if(it.k==='sand'){bread(.05,true);(it.p||[]).forEach((p,i)=>{const y=.12+i*.05;if(p==='kefta'){for(let k=0;k<3;k++){const g=new THREE.SphereGeometry(.055,8,6);g.scale(1.6,.8,1);g.translate(-.13+k*.13,y,0);L.push(colorize(g,KCOL.kefta[1]))}}
-    else if(p==='chicken')chick(y,KCOL.chicken[1]);else frs(y-.08,KCOL.fries[1],6)});bx(L,.46,.05,.3,0,.2+(it.p||[]).length*.03,0,'#e8bd78')}
+  const khobz=(y,s)=>{s=s||1;cy(L,.27*s,.29*s,.1*s,20,0,y,0,'#d9a35a');cy(L,.22*s,.27*s,.05*s,20,0,y+.07*s,0,'#ecc27e');for(let i=-1;i<=1;i++)bx(L,.3*s,.012,.025,i*.08*s,y+.1*s,0,'#b98340',.5)};
+  const sausage=(x,y,z,col,grill)=>{const g=new THREE.CapsuleGeometry(.05,.16,4,8);g.rotateZ(Math.PI/2);g.translate(x,y,z);L.push(colorize(g,col));if(grill)for(let i=-1;i<=1;i++)bx(L,.012,.012,.1,x+i*.06,y+.05,z,'#3a1f10')};
+  const drum=(x,y,z,col,r)=>{const g=new THREE.SphereGeometry(.09,10,8);g.scale(1.35,.9,1);g.rotateY(r||0);g.translate(x,y,z);L.push(colorize(g,col));cy(L,.018,.018,.12,6,x+Math.cos(r||0)*.16,y,z-Math.sin(r||0)*.16,'#f6efe2',0,Math.PI/2);sp(L,.03,x+Math.cos(r||0)*.22,y,z-Math.sin(r||0)*.22,'#f6efe2',6,5)};
+  const stick=(x,y,z,col,h,tl)=>bx(L,.045,h||.22,.045,x,y,z,col,tl||0);
+  if(it.k==='bread')khobz(.05);
+  else if(it.k==='kefta'){cy(L,.008,.008,.62,5,0,.08,0,'#c8ccd4',0,Math.PI/2);sausage(-.16,.08,0,KCOL.kefta[d],d===1);sausage(0,.08,0,KCOL.kefta[d],d===1);sausage(.16,.08,0,KCOL.kefta[d],d===1)}
+  else if(it.k==='chicken'){drum(-.07,.08,-.05,KCOL.chicken[d],.3);drum(.08,.08,.07,KCOL.chicken[d],-2.6)}
+  else if(it.k==='potato'){sp(L,.12,-.08,.1,0,'#b98a4a',10,8);sp(L,.1,.1,.09,.06,'#a8783a',10,8);sp(L,.02,-.12,.19,.04,'#7a5228',5,4);sp(L,.02,.13,.16,.08,'#7a5228',5,4)}
+  else if(it.k==='chips'){bx(L,.36,.03,.28,0,.015,0,'#ffffff');for(let i=0;i<10;i++)stick(-.13+(i%5)*.065,.05,-.06+Math.floor(i/5)*.11,'#f6eab0',.04,Math.PI/2+i*.3)}
+  else if(it.k==='fries'){cy(L,.13,.07,.24,12,0,.12,0,d===2?'#5a1a1a':'#d92637');cy(L,.135,.135,.03,12,0,.23,0,'#ffffff');for(let i=0;i<11;i++){const a=i*.57,r=(i%3)*.04;stick(Math.cos(a)*r,.3+((i*5)%3)*.03,Math.sin(a)*r,KCOL.fries[d],.2,(i%2?.15:-.15))}}
+  else if(it.k==='tea'){const m=new THREE.Mesh(new THREE.CylinderGeometry(.075,.06,.2,14),new THREE.MeshBasicMaterial({color:'#e9f6ff',transparent:true,opacity:.35,depthWrite:false}));m.position.y=.1;G.add(m);cy(L,.068,.055,.15,14,0,.085,0,'#c9802a');cy(L,.078,.078,.025,14,0,.2,0,'#e8b53a');
+    for(let i=0;i<3;i++){const g=new THREE.SphereGeometry(.035,6,4);g.scale(1.6,.5,1);g.rotateY(i*2.1);g.translate(Math.cos(i*2.1)*.03,.22,Math.sin(i*2.1)*.03);L.push(colorize(g,'#3f9a5a'))}}
+  else if(it.k==='sand'){const P=it.p||[];khobz(.05,1.05);let y=.15;bx(L,.4,.03,.24,0,y,0,'#7ac74f');y+=.03;
+    if(P.includes('kefta')){sausage(-.12,y+.04,-.04,KCOL.kefta[1],true);sausage(.06,y+.04,.03,KCOL.kefta[1],true);y+=.08}
+    if(P.includes('chicken')){for(let i=0;i<3;i++)bx(L,.13,.07,.12,-.12+i*.12,y+.03,(i%2?.04:-.04),KCOL.chicken[1],i*.6);y+=.07}
+    if(P.includes('fries')){for(let i=0;i<8;i++)stick(-.15+i*.045,y+.05,(i%2?.05:-.05),KCOL.fries[1],.26,Math.PI/2.4);y+=.05}
+    sp(L,.04,.12,y,.08,'#e2453a',8,6);const g=new THREE.CylinderGeometry(.26,.27,.08,20,1,false,0,Math.PI);g.rotateX(-.5);g.translate(0,y+.12,-.04);L.push(colorize(g,'#ecc27e'))}
   if(L.length){const m=new THREE.Mesh(mergeGeometries(L),vcMat());m.castShadow=true;G.add(m)}return G}
 const kKey=it=>it?JSON.stringify(it):'';
+// pictures of the food, made from the same 3D models (for the order tickets and the hint)
+function kThumb(it){const key=kKey(it);if(KIT.thumbs[key])return KIT.thumbs[key];if(!FTH.r){fThumbRun();if(!FTH.r)return ''}const T=FTH.r,o=kItemMesh(it);lkPlain(o);o.rotation.y=-.5;T.sc.add(o);
+  const bb=new THREE.Box3().setFromObject(o),c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3()),r=Math.max(sz.x,sz.y,sz.z)*.75;T.c.position.set(c.x+r*.5,c.y+r*1.5,c.z+r*2);T.c.lookAt(c);T.r.render(T.sc,T.c);
+  const u=T.r.domElement.toDataURL('image/png');T.sc.remove(o);o.traverse(m=>{if(m.geometry)m.geometry.dispose()});return KIT.thumbs[key]=u}
+function kLabel(text,col,w){const tx=canvasTex(320,80,(g,W,H)=>{g.clearRect(0,0,W,H);g.font='800 34px Cairo, sans-serif';const tw=Math.min(W-6,g.measureText(text).width+36);g.fillStyle='#140b26e0';rrect(g,(W-tw)/2,8,tw,H-16,28);g.fill();g.strokeStyle=col||'#ffffff55';g.lineWidth=3;rrect(g,(W-tw)/2+2,10,tw-4,H-20,26);g.stroke();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(text,W/2,H/2+2)},true);
+  const sp2=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthWrite:false}));sp2.scale.set(w||1.6,(w||1.6)/4,1);sp2.renderOrder=7;return sp2}
 // ---- the kitchen ----
 function inKitchen(I){const G=I.g;iShell(I,{w:20,d:16,h:6.5,floor:'#d8d2c8',wall:'#f3efe6',wall2:'#ece6da',trim:'#53fc18',door:6});KIT.I=I;
   {const tx=canvasTex(128,128,(g,W,H)=>{for(let j=0;j<2;j++)for(let i=0;i<2;i++){g.fillStyle=(i+j)%2?'#f6f2ea':'#2a2a30';g.fillRect(i*64,j*64,64,64)}},true,true);tx.repeat.set(10,8);const f=new THREE.Mesh(new THREE.PlaneGeometry(19.6,15.6),toon(new THREE.MeshLambertMaterial({map:tx,color:'#e8e2d8'}),{key:'hf'}));f.rotation.x=-Math.PI/2;f.position.y=.01;f.receiveShadow=true;G.add(f)}
   const L=[],ST='#c8ccd4',CAB='#1f7a64',TOP=.95;
-  // back counter, left counter, island, pick-up window
   bx(L,19,.85,1.1,0,.43,-6.4,CAB);bx(L,19.1,.1,1.2,0,.9,-6.4,ST);bx(L,1.1,.85,4.6,-8.6,.43,-2.5,CAB);bx(L,1.2,.1,4.7,-8.6,.9,-2.5,ST);bx(L,7.8,.85,1.1,0,.43,-.6,CAB);bx(L,7.9,.1,1.2,0,.9,-.6,'#e8e2d8');
+  for(let i=0;i<5;i++)bx(L,1.3,.012,.95,-3+i*1.5,.955,-.6,i%2?'#f3efe6':'#e2dccf');
   bx(L,3.4,.95,.9,-3,.47,6.2,'#ff9b3d');bx(L,3.5,.08,1,-3,.98,6.2,'#f3e3c3');I.col(0,-6.4,19,1.1,1);I.col(-8.6,-2.5,1.1,4.6,1);I.col(0,-.6,7.8,1.1,1);I.col(-3,6.2,3.4,.9,1);
-  // zellige band on the back wall, hood over the grills
   for(let i=0;i<24;i++)bx(L,.78,.78,.05,-9.2+i*.8,1.8,-7.96,['#1f7a64','#2f6fd6','#f5b52e','#f3efe6'][i%4]);bx(L,5.4,.7,1.4,.8,3.6,-6.6,ST);bx(L,5.2,1.3,.12,.8,2.8,-7.2,'#b8bec8');
-  // crates with what's inside
-  for(const id of['cb','ck','cc','cp']){const [,x,z,k]=KST[id];bx(L,1.3,.42,.9,x,TOP+.21,z,'#a8743a');bx(L,1.34,.06,.94,x,TOP+.42,z,'#8a5a2c');
-    for(let n=0;n<3;n++){const m=kItemMesh(k==='kefta'?{k,d:0}:k==='chicken'?{k,d:0}:{k});m.position.set(I.bx+x-.35+n*.35,TOP+.44,I.bz+z+(n%2?.12:-.1));m.rotation.y=n;scene.add(m);m.userData.int='snack';G.attach(m)}}
-  // grills, fryers, teapot, boards, bin
+  for(const id of['cb','ck','cc','cp']){const [,x,z,k]=KST[id];bx(L,1.3,.42,.9,x,TOP+.21,z,'#a8743a');bx(L,1.34,.06,.94,x,TOP+.42,z,'#8a5a2c');bx(L,1.3,.03,.9,x,TOP+.25,z+.46,'#8a5a2c');
+    for(let n=0;n<3;n++){const m=kItemMesh(k==='kefta'||k==='chicken'?{k,d:0}:{k});m.scale.setScalar(1.25);m.position.set(I.bx+x-.36+n*.36,TOP+.44,I.bz+z+(n%2?.12:-.1));m.rotation.y=n*.7;scene.add(m);G.attach(m)}}
   for(const id of['g1','g2','g3']){const [,x,z]=KST[id];bx(L,1.3,.12,.9,x,TOP+.06,z,'#1a1a22');for(let i=0;i<7;i++)bx(L,1.2,.03,.03,x,TOP+.14,z-.33+i*.11,'#3a3a46');iGlow(G,1.1,.02,.7,x,TOP+.1,z,'#ff4a1c',1.6)}
   for(const id of['f1','f2']){const [,x,z]=KST[id];bx(L,1.3,.32,.9,x,TOP+.16,z,'#b8bec8');bx(L,1.1,.04,.7,x,TOP+.3,z,'#e8b53a');cy(L,.02,.02,.5,6,x+.4,TOP+.5,z+.2,'#2a2a30',.7)}
   {const [,x,z]=KST.t1;cy(L,.32,.38,.12,16,x,TOP+.06,z,'#c99a3a');sp(L,.26,x,TOP+.36,z,'#d9b04a',16,12);cy(L,.05,.12,.2,10,x,TOP+.66,z,'#c99a3a');cy(L,.03,.05,.32,8,x+.3,TOP+.42,z,'#c99a3a',0,-1)}
   for(const id of['b1','b2']){const [,x,z]=KST[id];bx(L,.8,.05,1.2,x,TOP+.03,z,'#c99a6a');cy(L,.02,.02,.32,6,x-.2,TOP+.1,z+.45,'#8a96a0',0,Math.PI/2);bx(L,.05,.03,.24,x-.2,TOP+.08,z+.25,'#d8dce2')}
   {const [,x,z]=KST.x1;cy(L,.38,.33,.9,14,x,.45,z,'#1f7a64');cy(L,.4,.4,.05,14,x,.92,z,'#2a2230');I.col(x,z,.8,.8,1)}
-  // the pick-up window: sign, bell
   sp(L,.09,-2,TOP+.12,6.1,'#e8b53a');cy(L,.1,.12,.03,12,-2,TOP+.04,6.1,'#e8b53a');iMesh(G,L);
   {const s=sign('PICK UP','#ffc21a',2.4,.6,'',1.8);s.position.set(-3,2.3,6.75);G.add(s)}{const s=sign('GN KITCHEN','#53fc18',5,1.2,'🍢 🍗 🍟 🍵',1.8);s.position.set(0,5.2,-7.9);G.add(s)}
-  // menu board on the left wall
-  {const tx=canvasTex(512,640,(g,W,H)=>{g.fillStyle='#1d1b24';g.fillRect(0,0,W,H);g.strokeStyle='#53fc18';g.lineWidth=8;g.strokeRect(8,8,W-16,H-16);g.fillStyle='#53fc18';g.font='900 44px Lalezar, Cairo, sans-serif';g.textAlign='center';g.fillText('MENU',W/2,74);
-    g.textAlign='left';g.font='800 30px Cairo, sans-serif';['kefta','chicken','special','fries','tea'].forEach((r,i)=>{g.fillStyle='#ffffff';g.fillText(KREC[r]+'  '+kT('r_'+r),34,150+i*96);g.fillStyle='#ffffff88';g.font='700 20px Cairo, sans-serif';
-      g.fillText(r==='special'?'bread + kefta + fries':r==='kefta'?'bread + grilled kefta':r==='chicken'?'bread + grilled chicken':r==='fries'?'potato → chop → fry':'teapot → brew',34,182+i*96);g.font='800 30px Cairo, sans-serif'})},true);
-    iPlane(G,tx,2.6,3.25,-9.94,3.1,2.6,Math.PI/2,1.15)}
-  // highlight of the station you're looking at
+  // a label over every station
+  for(const id in KST){const [kind,x,z]=KST[id];if(kind==='counter')continue;const lab=kLabel(kT(KTX.en['l_'+id]?'l_'+id:'l_'+kind),kind==='window'?'#ffc21a':kind==='bin'?'#9aa4ad':'#53fc18',kind==='window'?2:1.5);lab.position.set(x,kind==='window'?2.0:kind==='bin'?1.75:kind==='board'?1.95:2.2,z+(kind==='board'||kind==='window'?0:.3));G.add(lab)}
+  // menu board on the left wall: the dishes as they really look
+  KIT.menu=canvasTex(512,640,()=>{},true);iPlane(G,KIT.menu,2.6,3.25,-9.94,3.1,2.6,Math.PI/2,1.15);setTimeout(kMenu,300);
   KIT.hl=new THREE.Mesh(new THREE.BoxGeometry(1.35,.05,1),glow('#53fc18',2.4));KIT.hl.visible=false;G.add(KIT.hl);
-  // customers waiting outside the window
-  for(let i=0;i<5;i++){const a=buildAvatar({top:['top_base','top_maroc','top_jellaba'][i%3]});a.hero.position.set(-5.2+i*1.15,0,8.6+(i%2)*.4);a.hero.rotation.y=Math.PI;a.hero.visible=false;G.add(a.hero);KIT.cust.push(a.hero)}
+  for(let i=0;i<5;i++){const a=buildAvatar({top:['top_base','top_maroc','top_jellaba'][i%3]});a.hero.position.set(-5.2+i*1.15,0,8.6+(i%2)*.4);a.hero.rotation.y=Math.PI;a.hero.visible=false;G.add(a.hero);const b=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthWrite:false}));b.scale.set(.9,.9,1);b.position.set(0,3.1,0);b.renderOrder=8;a.hero.add(b);KIT.cust.push({h:a.hero,b,key:''})}
   anim.push(()=>{if(INSIDE!=='snack')return;kFrame()})}
+function kMenu(){const g=KIT.menu.userData.g,W=512,H=640;g.fillStyle='#1d1b24';g.fillRect(0,0,W,H);g.strokeStyle='#53fc18';g.lineWidth=8;g.strokeRect(8,8,W-16,H-16);g.fillStyle='#53fc18';g.font='900 46px Lalezar, Cairo, sans-serif';g.textAlign='center';g.fillText('MENU',W/2,70);
+  ['kefta','chicken','special','fries','tea'].forEach((r,i)=>{const y=96+i*106;g.fillStyle='#ffffff10';rrect(g,24,y,W-48,94,16);g.fill();g.textAlign='left';g.fillStyle='#fff';g.font='800 30px Cairo, sans-serif';g.fillText(kT('r_'+r),130,y+42);g.fillStyle='#ffffffaa';g.font='700 21px Cairo, sans-serif';g.fillText(kT('d_'+r),130,y+74);
+    const u=kThumb(KDISH[r]);if(u){const im=new Image();im.onload=()=>{g.drawImage(im,32,y+4,86,86);KIT.menu.needsUpdate=true};im.src=u}});KIT.menu.needsUpdate=true}
 // ---- the state from the server ----
 function kRecv(m){const prev=KIT.s;KIT.s=m;KIT.rx=performance.now();
   if(m.last&&m.last.at!==KIT.lastAt){if(KIT.lastAt)toast('+'+m.last.pts+' · '+kT('r_'+m.last.r),m.last.by,1600);KIT.lastAt=m.last.at;sfx('collect')}
   if(m.st==='end'&&m.res&&(!prev||prev.st!=='end')){if(ME&&SRV)setTimeout(()=>gpEvent('kitchen'),900);sfx('bell')}
+  if(prev&&m.st==='play'&&(m.orders||[]).length>(prev.orders||[]).length&&prev.st==='play')sfx('bell');
   if(m.st==='play'&&prev&&prev.st==='count')sfx('honk');kSync();kHud()}
 function kSync(){const I=KIT.I;if(!I||!KIT.s)return;const S=KIT.s.S||{};
   for(const id in KST){const kind=KST[id][0];if(kind==='crate'||kind==='window'||kind==='bin')continue;const v=S[id]||[null,0],it=v[0],key=kKey(it);let E=KIT.items[id];
-    if(!E||E.key!==key){if(E&&E.m)E.m.parent&&E.m.parent.remove(E.m);E={key,m:null};if(it){E.m=kItemMesh(it);E.m.scale.setScalar(1.4);const [,x,z]=KST[id];E.m.position.set(x,kind==='grill'?1.12:kind==='fryer'?1.22:kind==='tea'?1.6:1.02,z+(kind==='tea'?.4:0));I.g.add(E.m)}KIT.items[id]=E}
-    kBar(id,kind,it,v[1]||0)}
-  const H=KIT.s.H||{},seen=new Set();for(const cid in H){seen.add(cid);const key=kKey(H[cid]);let E=KIT.hold.get(cid);if(!E||E.key!==key){if(E&&E.m)scene.remove(E.m);E={key,m:kItemMesh(H[cid])};E.m.scale.setScalar(1.7);scene.add(E.m);KIT.hold.set(cid,E)}}
+    if(!E||E.key!==key){if(E&&E.m)E.m.parent&&E.m.parent.remove(E.m);E={key,m:null};if(it){E.m=kItemMesh(it);E.m.scale.setScalar(1.5);const [,x,z]=KST[id];E.m.position.set(x,kind==='grill'?1.12:kind==='fryer'?1.2:kind==='tea'?1.02:1.0,z+(kind==='tea'?.45:0));I.g.add(E.m)}KIT.items[id]=E}
+    kBar(id,kind,it,v[1]||0);kMark(id,kind,it,v[1]||0)}
+  const H=KIT.s.H||{},seen=new Set();for(const cid in H){seen.add(cid);const key=kKey(H[cid]);let E=KIT.hold.get(cid);if(!E||E.key!==key){if(E&&E.m)scene.remove(E.m);E={key,m:kItemMesh(H[cid])};E.m.scale.setScalar(1.8);scene.add(E.m);KIT.hold.set(cid,E)}}
   for(const [cid,E] of KIT.hold)if(!seen.has(cid)){scene.remove(E.m);KIT.hold.delete(cid)}}
 function kBar(id,kind,it,prog){let B=KIT.bars[id];const show=(kind==='grill'&&it&&(it.k==='kefta'||it.k==='chicken'))||(kind==='fryer'&&it)||(kind==='board'&&prog>0)||(kind==='tea'&&!it&&prog>0);
-  if(!B){if(!show)return;const g=new THREE.Group(),bg=new THREE.Mesh(new THREE.BoxGeometry(1,.1,.04),new THREE.MeshBasicMaterial({color:'#14141a'})),fg=new THREE.Mesh(new THREE.BoxGeometry(1,.1,.05),new THREE.MeshBasicMaterial({color:'#53fc18'}));fg.geometry.translate(.5,0,0);fg.position.x=-.5;g.add(bg);g.add(fg);
-    const [,x,z]=KST[id];g.position.set(x,kind==='tea'?2.3:1.85,z+.2);KIT.I.g.add(g);B=KIT.bars[id]={g,fg}}
+  if(!B){if(!show)return;const g=new THREE.Group(),bg=new THREE.Mesh(new THREE.BoxGeometry(1,.12,.04),new THREE.MeshBasicMaterial({color:'#14141a'})),fg=new THREE.Mesh(new THREE.BoxGeometry(1,.12,.05),new THREE.MeshBasicMaterial({color:'#53fc18'}));fg.geometry.translate(.5,0,0);fg.position.x=-.5;g.add(bg);g.add(fg);
+    const [,x,z]=KST[id];g.position.set(x,kind==='tea'?1.9:1.7,z+.5);KIT.I.g.add(g);B=KIT.bars[id]={g,fg}}
   B.g.visible=show;if(!show)return;let p=prog,col='#53fc18';if(kind==='grill'||kind==='fryer'){if(prog>=1.6){col='#ff3b3b';p=1}else if(prog>=1){col='#ffc21a';p=1}else p=prog}else col=kind==='tea'?'#25f4ee':'#4aa3ff';
   B.fg.scale.x=Math.max(.02,Math.min(1,p));B.fg.material.color.set(col);B.want=col}
-// every frame: what you hold, what's held by others, the station in front of you, the customers
-function kFrame(){const I=KIT.I;if(!I)return;const H=(KIT.s&&KIT.s.H)||{};
+// ✅ ready / 🔥 burning signs over the grills and fryers, a puff of smoke when it burns
+function kMark(id,kind,it,prog){if(kind!=='grill'&&kind!=='fryer'&&kind!=='tea'&&kind!=='board')return;const st=!it?'':it.d===2?'burn':(kind==='tea'&&it.k==='tea')||(kind==='board'&&it.k==='chips')||it.d===1?'ok':'';let M=KIT.marks[id];
+  if(!M){M=KIT.marks[id]={s:'',sp:new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthWrite:false}))};M.sp.scale.set(.55,.55,1);M.sp.renderOrder=8;M.sp.visible=false;const [,x,z]=KST[id];M.sp.position.set(x,2.25,z+.5);KIT.I.g.add(M.sp)}
+  if(M.s===st)return;M.s=st;M.sp.visible=!!st;if(!st)return;if(M.sp.material.map)M.sp.material.map.dispose();M.sp.material.map=canvasTex(96,96,(g,W,H)=>{g.font='70px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(st==='ok'?'✅':'🔥',W/2,H/2+4)},true);M.sp.material.needsUpdate=true}
+// what you can do with what you hold
+function kCan(h,id){const [kind,,,src]=KST[id],S=(KIT.s&&KIT.s.S)||{},X=(S[id]||[null])[0],fill=x=>x&&(x.k==='kefta'||x.k==='chicken'||x.k==='fries')&&x.d===1,base=x=>x&&(x.k==='bread'||x.k==='sand');
+  if(kind==='bin')return !!h;if(kind==='window')return !!kRec(h);
+  if(!h){if(kind==='crate')return true;if(kind==='tea')return !X||X.k==='tea';return !!X}
+  if(kind==='crate')return src==='bread'&&fill(h);
+  if(kind==='grill')return !X?(h.k==='kefta'||h.k==='chicken'):(base(h)&&fill(X));if(kind==='fryer')return !X?(h.k==='chips'):(base(h)&&fill(X));
+  if(kind==='board')return !X;if(kind==='counter')return !X||(base(X)&&fill(h))||(base(h)&&fill(X));return false}
+function kRec(it){if(!it)return null;if(it.k==='tea')return 'tea';if(it.k==='fries'&&it.d===1)return 'fries';if(it.k==='sand'){const p=(it.p||[]).slice().sort().join(',');return p==='kefta'?'kefta':p==='chicken'?'chicken':p==='fries,kefta'?'special':null}return null}
+function kHint(h){if(!h)return 'n_none';if(h.k==='bread')return 'n_bread';if((h.k==='kefta'||h.k==='chicken')){return h.d===2?'n_burnt':h.d===1?'n_cooked':'n_raw'}if(h.k==='potato')return 'n_potato';if(h.k==='chips')return 'n_chips';if(h.k==='fries')return h.d===2?'n_burnt':'n_fries';
+  if(h.k==='tea')return 'n_tea';if(h.k==='sand')return kRec(h)?'n_sand':'n_bread';return 'n_bad'}
+// every frame: held food, the station in front of you, glowing stations you can use, customers
+function kFrame(){const I=KIT.I;if(!I)return;const play=KIT.s&&KIT.s.st==='play',mine=play&&KIT.s.H?KIT.s.H[MP.id]||null:null;
   for(const [cid,E] of KIT.hold){let x,z,r,y;if(cid===MP.id){x=hero.position.x;z=hero.position.z;r=hero.rotation.y;y=hero.position.y}else{const p=MP.peers.get(cid);if(!p||!p.g.visible){E.m.visible=false;continue}x=p.g.position.x;z=p.g.position.z;r=p.g.rotation.y;y=p.g.position.y}
-    E.m.visible=true;E.m.position.set(x+Math.sin(r)*.5,y+1.18,z+Math.cos(r)*.5);E.m.rotation.y=r}
+    E.m.visible=true;E.m.position.set(x+Math.sin(r)*.55,y+1.15+Math.sin(time*4)*.02,z+Math.cos(r)*.55);E.m.rotation.y=r}
   for(const id in KIT.bars){const B=KIT.bars[id];if(B.g.visible&&B.want==='#ff3b3b')B.fg.material.color.set(Math.sin(time*14)>0?'#ff3b3b':'#ffe0e0')}
-  for(const id in KIT.items){const E=KIT.items[id];if(E.m&&KST[id][0]==='grill'&&E.key.includes('"d":2'))E.m.position.y=1.12+Math.sin(time*20)*.01}
-  // the station you face
+  for(const id in KIT.marks){const M=KIT.marks[id];if(M.sp.visible){M.sp.position.y=2.25+Math.sin(time*3+id.length)*.06;if(M.s==='burn'&&frame%5===0){const [,x,z]=KST[id];emit(I.bx+x+(Math.random()-.5)*.4,1.3,I.bz+z,(Math.random()-.5)*.3,1.2,0,'#3a3a3a',.18,2.4,-.05,.4,1.6)}}}
+  for(const id in KIT.items){const E=KIT.items[id],k=KST[id][0];if(E.m&&(k==='grill'||k==='fryer')&&frame%9===0&&!E.key.includes('"d":2'))emit(I.bx+KST[id][1],1.3,I.bz+KST[id][2],(Math.random()-.5)*.2,.9,0,'#f2ecf8',.1,1.6,-.05,.3,1.2)}
   let best=null,bd=1.9;const lx=player.pos.x-I.bx,lz=player.pos.z-I.bz,fx=Math.sin(hero.rotation.y),fz=Math.cos(hero.rotation.y);
-  for(const id in KST){const [,x,z]=KST[id],dx=x-lx,dz=z-lz,d=Math.hypot(dx,dz);if(d>2.4)continue;const s=d-((dx*fx+dz*fz)/(d||1))*.6;if(s<bd){bd=s;best=id}}
-  KIT.near=KIT.s&&KIT.s.st==='play'?best:null;const hl=KIT.hl;if(KIT.near){const [kind,x,z]=KST[KIT.near];hl.visible=true;hl.position.set(x,kind==='bin'?.98:1.02,z);hl.scale.set(kind==='bin'?.7:1,1,kind==='bin'?.8:1);hl.material.color.setScalar(1.6+Math.sin(time*6)*.6).multiply(new THREE.Color('#53fc18'))}else hl.visible=false;
-  const n=KIT.s&&KIT.s.st==='play'?(KIT.s.orders||[]).length:0;KIT.cust.forEach((c,i)=>{c.visible=i<n;if(c.visible)c.position.y=Math.abs(Math.sin(time*2+i))*.05});
+  for(const id in KST){const [,x,z]=KST[id],dx=x-lx,dz=z-lz,d=Math.hypot(dx,dz);if(d>2.4)continue;const s=d-((dx*fx+dz*fz)/(d||1))*.6-(play&&kCan(mine,id)?.35:0);if(s<bd){bd=s;best=id}}
+  KIT.near=play?best:null;const hl=KIT.hl;if(KIT.near){const [kind,x,z]=KST[KIT.near];hl.visible=true;hl.position.set(x,kind==='bin'?.98:1.02,z);hl.scale.set(kind==='bin'?.7:1,1,kind==='bin'?.8:1);hl.material.color.setScalar(1.6+Math.sin(time*6)*.6).multiply(new THREE.Color(kCan(mine,KIT.near)?'#53fc18':'#ff8a8a'))}else hl.visible=false;
+  // the stations you can use with what you hold glow softly
+  for(const id in KST){let g=KIT.glow[id];const on=play&&id!==KIT.near&&kCan(mine,id)&&!(KST[id][0]==='crate'&&!mine);if(!g){if(!on)continue;const [kind,x,z]=KST[id];g=KIT.glow[id]=new THREE.Mesh(new THREE.BoxGeometry(kind==='bin'?.85:1.3,.03,kind==='bin'?.85:.95),glow('#ffc21a',1.6));g.position.set(x,kind==='bin'?.97:1.0,z);I.g.add(g)}g.visible=on;if(on)g.material.color.setScalar(.55+Math.sin(time*4)*.3).multiply(new THREE.Color('#ffc21a'))}
+  const os=play?(KIT.s.orders||[]):[];KIT.cust.forEach((c,i)=>{const o=os[i];c.h.visible=!!o;if(!o)return;c.h.position.y=Math.abs(Math.sin(time*2+i))*.05;if(c.key!==o[1]){c.key=o[1];const u=kThumb(KDISH[o[1]]);if(u)new THREE.TextureLoader().load(u,tx=>{tx.colorSpace=THREE.SRGBColorSpace;if(c.b.material.map)c.b.material.map.dispose();c.b.material.map=tx;c.b.material.needsUpdate=true})}});
   const t=$('#kTime');if(t&&KIT.s){const left=Math.max(0,KIT.s.left-(performance.now()-KIT.rx));t.textContent=KIT.s.st==='count'?Math.ceil(left/1000)+'…':Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0')}
-  document.querySelectorAll('#kHud .kt-bar i').forEach(el=>{const r0=+el.dataset.p,dtm=(performance.now()-KIT.rx)/1000,o=(KIT.s.orders||[]).find(q=>q[0]==+el.dataset.id);if(!o)return;el.style.width=Math.max(0,(r0-dtm/(o[3]||60))*100)+'%'})}
+  document.querySelectorAll('#kHud .kt-bar i').forEach(el=>{const o=(KIT.s.orders||[]).find(q=>q[0]==+el.dataset.id);if(!o)return;const w=Math.max(0,(o[2]-(performance.now()-KIT.rx)/1000/(o[3]||100)));el.style.width=w*100+'%';el.parentNode.parentNode.classList.toggle('kt-hurry',w<.25)});
+  const hk=play?kHint(mine)+(mine?kKey(mine):''):'';if(KIT.hk!==hk){KIT.hk=hk;const e=$('#kHint');if(e){e.hidden=!play;if(play){const u=mine?kThumb(mine):'';e.innerHTML=(u?`<img alt="" src="${u}">`:'<span>✋</span>')+`<b>${esc(kT(kHint(mine)))}</b>`}}}}
 function kSend(a,s){if(MP.on&&MP.ws&&MP.ws.readyState===1)MP.ws.send(JSON.stringify({t:'kx',a,s:s||''}))}
 function kAct(){if(KIT.near){kSend('act',KIT.near);sfx('click');return true}return false}
 function kUse(){if(KIT.near){kSend('use',KIT.near);sfx('click');return true}return false}
+// click (or tap) a station to use it
+const kRay=new THREE.Raycaster(),kNdc=new THREE.Vector2(),kBoxes=[];
+addEventListener('pointerdown',e=>{if(INSIDE!=='snack'||!KIT.s||KIT.s.st!=='play'||e.target!==R.domElement||HED.on)return;const I=KIT.I;if(!I)return;
+  if(!kBoxes.length)for(const id in KST){const [kind,x,z]=KST[id];const m=new THREE.Mesh(new THREE.BoxGeometry(kind==='window'?3.4:1.4,1.4,kind==='board'?1.3:1),new THREE.MeshBasicMaterial({visible:false}));m.position.set(x,.8,z);m.userData.kid=id;I.g.add(m);kBoxes.push(m)}
+  const r=R.domElement.getBoundingClientRect();kNdc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);kRay.setFromCamera(kNdc,cam);const h=kRay.intersectObjects(kBoxes,false)[0];if(!h)return;
+  const id=h.object.userData.kid,[,x,z]=KST[id];e.stopImmediatePropagation();if(Math.hypot(player.pos.x-I.bx-x,player.pos.z-I.bz-z)>2.6){toast(kT('far'),'',1000);return}kSend('act',id);sfx('click')},true);
 // ---- the screen ----
-function kHud(){let e=$('#kHud');if(INSIDE!=='snack'){if(e)e.hidden=true;const b=$('#kBtns');if(b)b.hidden=true;return}
+function kHud(){let e=$('#kHud');if(INSIDE!=='snack'){if(e)e.hidden=true;const b=$('#kBtns');if(b)b.hidden=true;const h=$('#kHint');if(h)h.hidden=true;return}
   if(!e){e=document.createElement('div');e.id='kHud';document.body.appendChild(e);e.addEventListener('click',ev=>{const b=ev.target.closest('[data-k]');if(!b)return;sfx('click');if(b.dataset.k==='start')kSend('start')})}
-  e.hidden=false;const s=KIT.s||{st:'idle'},R=s.res;e.classList.toggle('k-wide',false);
+  if(!$('#kHint')){const h=document.createElement('div');h.id='kHint';h.hidden=true;document.body.appendChild(h);KIT.hk=null}
+  e.hidden=false;const s=KIT.s||{st:'idle'},R=s.res;
   if(s.st==='play'||s.st==='count'){e.className='k-play';e.innerHTML=`<div class="k-top"><b class="k-sc">⭐ ${s.score||0}</b><b id="kTime" class="k-tm"></b><small>👨‍🍳 ${s.n||1} ${esc(kT('cooks'))}</small></div>
-    <div class="k-orders">${s.st==='count'?`<div class="k-count">${esc(kT('count'))}</div>`:(s.orders||[]).map(o=>`<div class="kt"><span>${KREC[o[1]]}</span><b>${esc(kT('r_'+o[1]))}</b><div class="kt-bar"><i data-id="${o[0]}" data-p="${o[2]}" style="width:${o[2]*100}%"></i></div></div>`).join('')}</div>`}
+    <div class="k-orders">${s.st==='count'?`<div class="k-count">${esc(kT('count'))}</div>`:(s.orders||[]).map(o=>{const u=kThumb(KDISH[o[1]]);return `<div class="kt">${u?`<img alt="" src="${u}">`:''}<b>${esc(kT('r_'+o[1]))}</b><small>${esc(kT('d_'+o[1]))}</small><div class="kt-bar"><i data-id="${o[0]}" style="width:${o[2]*100}%"></i></div></div>`}).join('')}</div>`}
   else if(s.st==='end'&&R){e.className='k-card';e.innerHTML=`<p class="kick">🍳 ${esc(kT('title'))}</p><h2>${esc(kT('over'))}</h2><div class="k-stars">${[1,2,3].map(i=>i<=R.stars?'⭐':'☆').join('')}</div>
     <div class="k-res"><div><small>${esc(kT('score'))}</small><b>${R.score}</b></div><div><small>${esc(kT('served'))}</small><b>${R.served}</b></div><div><small>${esc(kT('missed'))}</small><b>${R.missed}</b></div><div><small>${esc(kT('best'))}</small><b>${s.best||R.score}</b></div></div>
     <p class="kb-note">${esc(ME&&SRV?kT('coins'):kT('guest'))}</p><small class="k-wait">${esc(kT('waitT'))}</small>`}
-  else{e.className='k-card';e.innerHTML=`<p class="kick">🍳 ${esc(kT('title'))}</p><h2>${esc(kT('title'))}</h2><p>${esc(kT('sub'))}</p><h4>${esc(kT('how'))}</h4><ul class="k-how">${['h1','h2','h3','h4','h5'].map(k=>`<li>${esc(kT(k))}</li>`).join('')}</ul>
+  else{e.className='k-card';e.innerHTML=`<p class="kick">🍳 ${esc(kT('title'))}</p><h2>${esc(kT('title'))}</h2><p>${esc(kT('sub'))}</p><div class="k-menu">${['kefta','chicken','special','fries','tea'].map(r=>{const u=kThumb(KDISH[r]);return `<div>${u?`<img alt="" src="${u}">`:''}<b>${esc(kT('r_'+r))}</b><small>${esc(kT('d_'+r))}</small></div>`}).join('')}</div>
+    <h4>${esc(kT('how'))}</h4><ul class="k-how">${['h1','h2','h3','h4','h5'].map(k=>`<li>${esc(kT(k))}</li>`).join('')}</ul>
     <p class="kb-note">⌨️ ${esc(kT(isTouch?'keysT':'keys'))}${s.best?` · 🏆 ${esc(kT('best'))} ${s.best}`:''}</p><button class="pri" data-k="start">${esc(kT('start'))}</button>`}
-  let b=$('#kBtns');if(isTouch){if(!b){b=document.createElement('div');b.id='kBtns';b.innerHTML=`<button id="kBA"></button><button id="kBU"></button>`;document.body.appendChild(b);
-      $('#kBA').addEventListener('pointerdown',ev=>{ev.preventDefault();if(!kAct())interact()});$('#kBU').addEventListener('pointerdown',ev=>{ev.preventDefault();kUse()})}
-    b.hidden=!(s.st==='play');$('#kBA').textContent=kT('grab');$('#kBU').textContent=kT('use')}}
+  const hn=$('#kHint');if(hn&&s.st!=='play')hn.hidden=true;else KIT.hk=null;
+  let b=$('#kBtns');if(isTouch){if(!b){b=document.createElement('div');b.id='kBtns';b.innerHTML=`<button id="kBA"></button>`;document.body.appendChild(b);
+      $('#kBA').addEventListener('pointerdown',ev=>{ev.preventDefault();if(!kAct())interact()})}
+    b.hidden=!(s.st==='play');$('#kBA').textContent=kT('grab')}}
 // ---- updates: the live server tells open pages when a new build is uploaded; the page reloads itself when the player is free ----
-const BUILD='20261213031010';
+const BUILD='20261213032354';
 function gnBuildCheck(b){if(!b||b===BUILD||BUILD==='dev')return;let tried='';try{tried=sessionStorage.getItem('gnReloadFor')||''}catch(e){}if(tried===b)return;gnCountdown(b)}
 // owner pressed Hard refresh in the mod panel: news.php's 'refresh' id changes, every open page counts down and reloads
 let RF0=null;function rfCheck(id){id=String(id||'');if(RF0===null){RF0=id;return}if(id&&id!==RF0){RF0=id;gnCountdown('r'+id)}}

@@ -138,7 +138,7 @@ const KST = { cb: ['crate', -8, -6.4, 'bread'], ck: ['crate', -6.4, -6.4, 'kefta
   g1: ['grill', -.8, -6.4], g2: ['grill', .8, -6.4], g3: ['grill', 2.4, -6.4], f1: ['fryer', 4.4, -6.4], f2: ['fryer', 6, -6.4], t1: ['tea', 8, -6.4],
   b1: ['board', -8.6, -3.4], b2: ['board', -8.6, -1.6], k1: ['counter', -3, -.6], k2: ['counter', -1.5, -.6], k3: ['counter', 0, -.6], k4: ['counter', 1.5, -.6], k5: ['counter', 3, -.6],
   w1: ['window', -3, 6.2], x1: ['bin', 8.6, 1.8] };
-const KREC = { kefta: [20, 62], chicken: [22, 62], special: [34, 80], fries: [12, 52], tea: [10, 46] };   // points, patience (s)
+const KREC = { kefta: [20, 115], chicken: [22, 120], special: [36, 150], fries: [14, 100], tea: [10, 90] };   // points, patience (s)
 const KCOOK = { grill: 7, fryer: 6, tea: 6 };   // seconds to cook; burns at twice that
 let KIT = null; KIT = kitNew();
 function kitNew() { const S = {}; for (const id in KST) S[id] = { item: null, prog: 0 }; return { st: 'idle', at: 0, end: 0, score: 0, served: 0, missed: 0, orders: [], S, H: new Map(), next: 0, oid: 0, who: new Map(), dirty: true, best: 0 }; }
@@ -158,12 +158,12 @@ function kitMsg(c) { const now = Date.now(), K = KIT, S = {}; for (const id in K
   return JSON.stringify({ t: 'ks', st: K.st, now, left: K.st === 'play' ? Math.max(0, K.end - now) : K.st === 'count' ? Math.max(0, K.at - now) : 0, score: K.score, served: K.served, missed: K.missed, best: K.best,
     orders: K.orders.map(o => [o.id, o.r, Math.max(0, o.pat * 1000 - (now - o.born)) / (o.pat * 1000), o.pat]), S, H, n: kitScale(), res: K.res || null, last: K.last || null }); }
 function kitSend(force) { if (!force && !KIT.dirty) return; KIT.dirty = false; const m = kitMsg(); for (const c of kitHere()) if (c.ws.readyState === 1) c.ws.send(m); }
-function kitOrder(now) { const n = kitScale(), el = (now - (KIT.end - KIT.len)) / 1000, pool = el < 35 ? ['kefta', 'fries', 'tea'] : el < 70 ? ['kefta', 'fries', 'tea', 'chicken'] : ['kefta', 'fries', 'tea', 'chicken', 'special', 'special'];
-  const r = pool[Math.floor(Math.random() * pool.length)]; KIT.orders.push({ id: ++KIT.oid, r, born: now, pat: KREC[r][1] * (n > 2 ? 1 : 1.1) }); KIT.next = now + (13000 - Math.min(6000, el * 40)) / (1 + .45 * (n - 1)); KIT.dirty = true; }
-function kitStart(c) { if (KIT.st !== 'idle' && KIT.st !== 'end') return; const best = KIT.best; KIT = kitNew(); KIT.best = best; const now = Date.now(); KIT.st = 'count'; KIT.at = now + 3500; KIT.len = process.env.DEV && +process.env.KIT_LEN ? +process.env.KIT_LEN : 150000; KIT.dirty = true; }
+function kitOrder(now) { const n = kitScale(), el = (now - (KIT.end - KIT.len)) / 1000, pool = el < 40 ? ['kefta', 'fries', 'tea'] : el < 90 ? ['kefta', 'fries', 'tea', 'chicken'] : ['kefta', 'fries', 'tea', 'chicken', 'special', 'special'];
+  const r = pool[Math.floor(Math.random() * pool.length)]; KIT.orders.push({ id: ++KIT.oid, r, born: now, pat: KREC[r][1] }); KIT.next = now + (24000 - Math.min(8000, el * 60)) / (1 + .5 * (n - 1)); KIT.dirty = true; }
+function kitStart(c) { if (KIT.st !== 'idle' && KIT.st !== 'end') return; const best = KIT.best; KIT = kitNew(); KIT.best = best; const now = Date.now(); KIT.st = 'count'; KIT.at = now + 3500; KIT.len = process.env.DEV && +process.env.KIT_LEN ? +process.env.KIT_LEN : 180000; KIT.dirty = true; }
 function kitTick() {
   const now = Date.now(), K = KIT;
-  if (K.st === 'count' && now >= K.at) { K.st = 'play'; K.end = now + K.len; K.next = now + 800; K.dirty = true; }
+  if (K.st === 'count' && now >= K.at) { K.st = 'play'; K.end = now + K.len; K.next = now + 1500; K.dirty = true; }
   if (K.st === 'play') {
     for (const c of kitHere()) if (c.voice) K.who.set(c.voice, c.name);
     const dt = .1;
@@ -174,13 +174,13 @@ function kitTick() {
       if (kind === 'tea' && x.prog > 0 && !x.item) { x.prog = Math.min(1, x.prog + dt / KCOOK.tea); if (x.prog >= 1) { x.item = { k: 'tea' }; x.prog = 0; K.dirty = true; } }
     }
     for (let i = K.orders.length - 1; i >= 0; i--) { const o = K.orders[i]; if (now - o.born > o.pat * 1000) { K.orders.splice(i, 1); K.missed++; K.score = Math.max(0, K.score - 8); K.dirty = true; } }
-    if (now >= K.next && K.orders.length < 3 + kitScale()) kitOrder(now);
+    if (now >= K.next && K.orders.length < 2 + kitScale()) kitOrder(now);
     if (now >= K.end) kitFinish(now);
   }
   if (K.st === 'end' && now > K.at) { const best = K.best; KIT = kitNew(); KIT.best = best; }
   kitSend(K.st === 'play' && (now / 100 | 0) % 3 === 0);
 }
-function kitFinish(now) { const K = KIT, n = Math.max(1, K.who.size, kitScale()), f = 1 + .5 * (n - 1), stars = K.score >= 200 * f ? 3 : K.score >= 120 * f ? 2 : K.score >= 60 * f ? 1 : 0;
+function kitFinish(now) { const K = KIT, n = Math.max(1, K.who.size, kitScale()), f = 1 + .5 * (n - 1), stars = K.score >= 170 * f ? 3 : K.score >= 100 * f ? 2 : K.score >= 40 * f ? 1 : 0;
   K.st = 'end'; K.at = now + 12000; K.best = Math.max(K.best, K.score); K.res = { score: K.score, stars, served: K.served, missed: K.missed, n };
   for (const [uid] of K.who) { const S = seen(uid); (S.kit || (S.kit = [])).push({ at: now, score: K.score, stars, n }); if (S.kit.length > 20) S.kit.shift(); }
   K.orders = []; K.dirty = true; kitSend(true); }
@@ -202,6 +202,8 @@ function kitAct(c, m) {
     const r = kitRecipe(hand); if (!r) return; const os = K.orders.filter(o => o.r === r).sort((x, y) => (x.born + x.pat * 1000) - (y.born + y.pat * 1000)); if (!os.length) return;
     const o = os[0], left = Math.max(0, o.pat * 1000 - (Date.now() - o.born)) / (o.pat * 1000), pts = KREC[r][0] + Math.round(KREC[r][0] * .6 * left);
     K.orders.splice(K.orders.indexOf(o), 1); K.score += pts; K.served++; K.H.delete(c.id); K.last = { r, pts, by: c.name, at: Date.now() }; }
+  else if (!hand && kind === 'board' && X.item && X.item.k === 'potato') { X.prog = Math.min(1, X.prog + .34); if (X.prog >= 1) { X.item = { k: 'chips' }; X.prog = 0; } }
+  else if (!hand && kind === 'tea' && !X.item) { if (X.prog === 0) X.prog = .01; }
   else if (!hand) { if (X.item) { K.H.set(c.id, X.item); X.item = null; X.prog = kind === 'grill' || kind === 'fryer' ? 0 : X.prog; if (kind === 'board') X.prog = 0; } }
   else if (!X.item) {
     if (kind === 'grill' && (hand.k === 'kefta' || hand.k === 'chicken')) { X.item = hand; X.prog = hand.d === 1 ? 1 : hand.d === 2 ? 2 : 0; K.H.delete(c.id); }
