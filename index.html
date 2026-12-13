@@ -3858,9 +3858,9 @@ function snapCam(){if(INSIDE){const B=IBASE[INSIDE];camFx.focus.set(lerp(player.
 function hideWorld(h){if(h){inHidden=[];for(const o of scene.children){if(o===cam||o===sun||o===sun.target||o===hero||o===pIM||o.userData.keep||o.userData.interior)continue;if(o.visible){o.visible=false;inHidden.push(o)}}}else{inHidden.forEach(o=>o.visible=true);inHidden=[]}}
 function enterBuilding(id){if(inBusy||INSIDE)return;dynHold(4000);gpVisit(id);if(player.vehicle){toast(t('walkIn'));return}inBusy=true;sfx('open');const f=$('#fade');f.classList.add('on');
   setTimeout(()=>{const I=INT[id]||(INT[id]=buildInterior(id));inRet={x:player.pos.x,z:player.pos.z,rot:player.rot};inRev=[U.uRevealC.value.clone(),U.uRevealR.value];hideWorld(true);for(const k in INT)INT[k].g.visible=k===id;
-    INSIDE=id;document.body.classList.add('inside');if(id==='yt')setTimeout(()=>{if(INSIDE==='yt')toast('🎬 '+cwT(1),'',3500)},1400);player.pos.set(I.spawn[0],0,I.spawn[1]);player.vel.set(0,0,0);player.vy=0;player.rot=Math.PI;player.safe.copy(player.pos);snapCam();inLight();
+    INSIDE=id;document.body.classList.add('inside');if(id==='jamila')jamOn();if(id==='yt')setTimeout(()=>{if(INSIDE==='yt')toast('🎬 '+cwT(1),'',3500)},1400);player.pos.set(I.spawn[0],0,I.spawn[1]);player.vel.set(0,0,0);player.vy=0;player.rot=Math.PI;player.safe.copy(player.pos);snapCam();inLight();
     setTimeout(()=>{f.classList.remove('on');inBusy=false},60);toast(I.name,t('vHint'),3600)},380)}
-function exitBuilding(){if(inBusy||!INSIDE)return;dynHold(4000);cwStop(true);if(INSIDE==='house')hLeave();if(INSIDE==='snack'){for(const E of KIT.hold.values())scene.remove(E.m);KIT.hold.clear();KIT.s=null;setTimeout(kHud,500)}if(INSIDE==='studio'){recDrop();setTimeout(recPlay,500)}inBusy=true;sfx('open');const f=$('#fade');f.classList.add('on');
+function exitBuilding(){if(inBusy||!INSIDE)return;dynHold(4000);cwStop(true);if(INSIDE==='jamila')jamOff();if(INSIDE==='house')hLeave();if(INSIDE==='snack'){for(const E of KIT.hold.values())scene.remove(E.m);KIT.hold.clear();KIT.s=null;setTimeout(kHud,500)}if(INSIDE==='studio'){recDrop();setTimeout(recPlay,500)}inBusy=true;sfx('open');const f=$('#fade');f.classList.add('on');
   setTimeout(()=>{INT[INSIDE].g.visible=false;INSIDE=null;if(inRev){U.uRevealC.value.copy(inRev[0]);U.uRevealR.value=inRev[1]}document.body.classList.remove('inside');hideWorld(false);const r=inRet||{x:0,z:4.4,rot:0};player.pos.set(r.x,0,r.z);player.vel.set(0,0,0);player.vy=0;player.rot=r.rot+Math.PI;player.safe.copy(player.pos);snapCam();
     setTimeout(()=>{f.classList.remove('on');inBusy=false},60)},380)}
 
@@ -5349,6 +5349,9 @@ function recSet(m){const id=typeof m.id==='string'?m.id.slice(0,160):'',was=REC.
 function recMusicOff(){if(REC.prevTrk==null)REC.prevTrk=trk;if(musicG)musicG.gain.value=0;window.__recBusy=true;if(TRACKS[trk]&&TRACKS[trk].yt&&ytReady)try{YTP.pauseVideo()}catch(e){}ytWinUI()}
 function recYtStop(){const w=$('#recYt');if(w)w.hidden=true;if(REC.yp&&REC.ypReady)try{REC.yp.stopVideo()}catch(e){}REC.ypWant=null}
 window.__recVol=()=>{recYtVol();if(REC.audio)REC.audio.volume=muted?0:Math.min(1,mvol()*2.4)};
+// the Jamila Juice Bar plays its own song (from YouTube) for everyone who walks in; your music comes back when you leave
+function jamOn(){recMusicOff();recYt('o2-Zwm-YGO8',{el:0,rt:performance.now()});const i=document.querySelector('#recYt i');if(i)i.textContent='🎵 JAMILA · YouTube'}
+function jamOff(){recYtStop();window.__recBusy=false;const i=document.querySelector('#recYt i');if(i)i.textContent='💿 GN RECORDS · YouTube';if(REC.prevTrk!=null){const p=REC.prevTrk;REC.prevTrk=null;if(musicG&&musicMuted===false)musicG.gain.value=mvol();setTrack(p)}ytWinUI()}
 function recYtVol(){if(!REC.yp||!REC.ypReady)return;try{REC.yp.setVolume(Math.round(100*Math.pow(musicVol/10,1.6)));if(muted)REC.yp.mute();else REC.yp.unMute()}catch(e){}}
 // a YouTube record: played with the official YouTube player in a small window while you're in the studio
 function recYt(vid,cur){let w=$('#recYt');if(!w){w=document.createElement('div');w.id='recYt';w.className='recyt';w.innerHTML='<div class="recyt-scr"><div id="recYtFrame"></div></div><i>💿 GN RECORDS · YouTube</i>';document.body.appendChild(w)}w.hidden=false;
@@ -5956,7 +5959,7 @@ function stormyIn(I){const g=buildStormy(),X=-3.6,Z=-4;g.scale.setScalar(1.5);g.
     const dx=player.pos.x-I.bx-X,dz=player.pos.z-I.bz-Z,d=Math.hypot(dx,dz);let a=Math.atan2(dx,dz)-g.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));const want=Math.max(-1,Math.min(1,a)),nod=d<3?.08:0;
     hd.rotation.y+=(want-hd.rotation.y)*.06;hd.rotation.x+=(nod+Math.sin(time*2.1)*.015-hd.rotation.x)*.06})}
 // ---- updates: the live server tells open pages when a new build is uploaded; the page reloads itself when the player is free ----
-const BUILD='20261213035034';
+const BUILD='20261213035342';
 function gnBuildCheck(b){if(!b||b===BUILD||BUILD==='dev')return;let tried='';try{tried=sessionStorage.getItem('gnReloadFor')||''}catch(e){}if(tried===b)return;gnCountdown(b)}
 // owner pressed Hard refresh in the mod panel: news.php's 'refresh' id changes, every open page counts down and reloads
 let RF0=null;function rfCheck(id){id=String(id||'');if(RF0===null){RF0=id;return}if(id&&id!==RF0){RF0=id;gnCountdown('r'+id)}}
