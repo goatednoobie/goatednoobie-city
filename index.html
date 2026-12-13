@@ -5850,7 +5850,7 @@ function kHud(){let e=$('#kHud');if(INSIDE!=='snack'){if(e)e.hidden=true;const b
       $('#kBA').addEventListener('pointerdown',ev=>{ev.preventDefault();if(!kAct())interact()});$('#kBU').addEventListener('pointerdown',ev=>{ev.preventDefault();kUse()})}
     b.hidden=!(s.st==='play');$('#kBA').textContent=kT('grab');$('#kBU').textContent=kT('use')}}
 // ---- updates: the live server tells open pages when a new build is uploaded; the page reloads itself when the player is free ----
-const BUILD='20261212000220';
+const BUILD='20261213031010';
 function gnBuildCheck(b){if(!b||b===BUILD||BUILD==='dev')return;let tried='';try{tried=sessionStorage.getItem('gnReloadFor')||''}catch(e){}if(tried===b)return;gnCountdown(b)}
 // owner pressed Hard refresh in the mod panel: news.php's 'refresh' id changes, every open page counts down and reloads
 let RF0=null;function rfCheck(id){id=String(id||'');if(RF0===null){RF0=id;return}if(id&&id!==RF0){RF0=id;gnCountdown('r'+id)}}
