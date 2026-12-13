@@ -4172,7 +4172,7 @@ $('#lk').addEventListener('click',async e=>{const b=e.target.closest('button');i
 const FMT={en:{
   farm:'GN Farm',plot:'Plot',free:'Free plot',freeD:'Rent it for a week and grow what you like. You can keep renewing it while it is yours.',rent:'Rent for {n} GNCOINS',
   yours:'Your plot',until:'Yours for {t}',renew:'Renew +1 week ({n})',owner:'Owner',joinF:'Join to farm',row:'Row',empty:'Empty',plant:'Plant',harvest:'Harvest',
-  ready:'Ready!',readyIn:'Ready in {t}',grace:'Protected for {t}',pinch:'Try to pinch it ({n})',pinchD:'{p}% chance. If you get caught you lose the fee.',stolenTag:'pinched',
+  ready:'Ready!',readyIn:'Ready in {t}',grace:'Protected for {t}',pinch:'Try to pinch it ({n})',pinchD:'{p}% chance to take 3/4 of the crop. If you get caught (70%) you lose the fee.',stolenTag:'pinched',
   noSeeds:'No seeds. Buy some at the Seed shop in the plaza.',seedsT:'Seed shop',seedsD:'Buy seeds here, plant them on your plot at the farm (follow the dirt road west), then sell the crop at the souk.',
   grows:'grows in {h} h',profitRow:'profit per row today',yields:'{u} per row',buy1:'Buy 1',buy5:'Buy 5',youHave:'You have',coins:'GNCOINS',
   soukT:'Souk chaabi',soukD:'Sell your harvest here. Prices change every day, so pick your moment.',today:'Today',sellAll:'Sell {n}',nothing:'Nothing to sell yet',
@@ -4185,7 +4185,7 @@ const FMT={en:{
  fr:{
   farm:'Ferme GN',plot:'Parcelle',free:'Parcelle libre',freeD:'Loue-la pour une semaine et cultive ce que tu veux. Tu peux la renouveler tant qu’elle est à toi.',rent:'Louer pour {n} GNCOINS',
   yours:'Ta parcelle',until:'À toi pendant {t}',renew:'Renouveler +1 semaine ({n})',owner:'Propriétaire',joinF:'Rejoins pour cultiver',row:'Rang',empty:'Vide',plant:'Planter',harvest:'Récolter',
-  ready:'Prêt !',readyIn:'Prêt dans {t}',grace:'Protégé encore {t}',pinch:'Tenter de chiper ({n})',pinchD:'{p} % de chances. Si tu te fais prendre, tu perds la mise.',stolenTag:'chipé',
+  ready:'Prêt !',readyIn:'Prêt dans {t}',grace:'Protégé encore {t}',pinch:'Tenter de chiper ({n})',pinchD:'{p} % de chances de prendre 3/4 de la récolte. Si tu te fais prendre (70 %), tu perds la mise.',stolenTag:'chipé',
   noSeeds:'Pas de graines. Achète-en à la boutique de graines sur la place.',seedsT:'Graines',seedsD:'Achète des graines ici, plante-les sur ta parcelle à la ferme (prends la piste vers l’ouest), puis vends la récolte au souk.',
   grows:'pousse en {h} h',profitRow:'gain par rang aujourd’hui',yields:'{u} par rang',buy1:'Acheter 1',buy5:'Acheter 5',youHave:'Tu as',coins:'GNCOINS',
   soukT:'Souk chaabi',soukD:'Vends ta récolte ici. Les prix changent chaque jour, choisis bien ton moment.',today:'Aujourd’hui',sellAll:'Vendre {n}',nothing:'Rien à vendre pour l’instant',
@@ -4376,7 +4376,7 @@ function renderFarmPanel(id){if(!FM){card.innerHTML=fmHead(ft('farm'),SRV?ft('lo
         if(!bd){st=ft('empty');if(pl.mine)btn=seeds.length?seeds.map(c=>`<button class="ghost fmseed" data-fm="plant" data-b="${b}" data-c="${c}" title="${esc(ft(c))}">${CROP_EMO[c]} ×${inv['seed:'+c]}</button>`).join(''):''}
         else{const ripe=bd.ready<=now;st=esc(ft(bd.crop))+' · '+(ripe?ft('ready'):ft('readyIn',{t:fmDur(bd.ready-now)}))+(bd.stolen?' · '+ft('stolenTag'):'');
           if(pl.mine&&ripe)btn=`<button class="pri" data-fm="harvest" data-b="${b}">${esc(ft('harvest'))} · ${bd.left}</button>`;
-          else if(!pl.mine&&ripe&&!bd.stolen){const g=bd.ready+FM.grace-now;btn=g>0?`<small>${esc(ft('grace',{t:fmDur(g)}))}</small>`:`<button class="ghost" data-fm="${FM.me?'steal':'join'}" data-b="${b}" title="${esc(ft('pinchD',{p:FM.stealOdds}))}">${esc(ft('pinch',{n:FM.stealFee}))}</button>`}}
+          else if(!pl.mine&&ripe&&!bd.stolen){const g=bd.ready+FM.grace-now;btn=g>0?`<small>${esc(ft('grace',{t:fmDur(g)}))}</small>`:`<button class="ghost" data-fm="${FM.me?'steal':'join'}" data-b="${b}" title="${esc(ft('pinchD',{p:FM.stealOdds}))}">${esc(ft('pinch',{n:(FM.stealFees&&FM.stealFees[bd.crop])||FM.stealFee}))}</button>`}}
         h+=`<div class="fmrow"><span class="fme">${bd?CROP_EMO[bd.crop]:'·'}</span><div class="fmt"><b>${esc(ft('row'))} ${b+1}</b><small>${esc(st)}</small></div><div class="fmb">${btn}</div></div>`}
       h+='</div>';if(pl.mine&&!seeds.length&&(!pl.beds||Object.keys(pl.beds).length<FM.beds))h+=`<p>${esc(ft('noSeeds'))}</p>`;
       if(!pl.mine&&FM.me)h+=`<p><small>${esc(ft('pinchD',{p:FM.stealOdds}))} ${esc(ft('stealsLeft',{n:FM.stealsLeft}))}</small></p>`}}
@@ -6020,7 +6020,7 @@ function hMKExt(){const d=HDOORS.find(q=>(HOUSE.list[hidOf(q)]||{}).mk);if(!d||h
   anim.push(()=>{if(INSIDE)return;const k=(Math.sin(time*1.8)+1)/2;cc.copy(ca).lerp(cb,k).multiplyScalar(2.2);sm.color.copy(cc);jump.position.y=ry0+1.3+Math.abs(Math.sin(time*2.6))*.45;jump.rotation.z=Math.sin(time*2.6)*.08;b.material.color.setScalar(1.45+Math.sin(time*2.2)*.2);
     if(frame%10===0&&!reduce)emit(g.position.x+(Math.random()-.5)*W,h+1.2+Math.random()*2,g.position.z+.4,0,.6,0,Math.random()<.5?'#ffd23f':'#e6d6ff',.12,1.8,-.1,.3,1.6)})}
 // ---- updates: the live server tells open pages when a new build is uploaded; the page reloads itself when the player is free ----
-const BUILD='20261213043346';
+const BUILD='20261213043453';
 function gnBuildCheck(b){if(!b||b===BUILD||BUILD==='dev')return;let tried='';try{tried=sessionStorage.getItem('gnReloadFor')||''}catch(e){}if(tried===b)return;gnCountdown(b)}
 // owner pressed Hard refresh in the mod panel: news.php's 'refresh' id changes, every open page counts down and reloads
 let RF0=null;function rfCheck(id){id=String(id||'');if(RF0===null){RF0=id;return}if(id&&id!==RF0){RF0=id;gnCountdown('r'+id)}}

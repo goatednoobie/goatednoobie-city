@@ -10,8 +10,12 @@ const FM_BEDS = 4;            // rows per plot
 const FM_RENT = 1000;         // GNCOINS per week
 const FM_WEEK = 604800;
 const FM_MAX_AHEAD = 1209600; // a plot can be paid up to two weeks ahead
-const FM_STEAL_FEE = 60;      // what a theft attempt costs
-const FM_STEAL_ODDS = 55;     // % chance it works
+const FM_STEAL_FEE = 60;      // (old flat fee, kept for old pages)
+const FM_STEAL_ODDS = 30;     // % chance it works: 30 % win, 70 % caught and the fee is lost
+const FM_STEAL_PCT = 15;      // the fee is 15 % of the crop's souk value
+const FM_STEAL_TAKE = 75;     // a successful pinch takes 75 % of the bed
+// fee for pinching a bed of this crop: worth it on average (30 % x 75 % of the value = 22.5 % back for a 15 % fee, still ahead on the worst souk day)
+function fm_steal_fee(string $crop): int { $c = FM_CROPS[$crop] ?? null; return $c ? max(5, (int)round($c['units'] * $c['price'] * FM_STEAL_PCT / 100)) : FM_STEAL_FEE; }
 const FM_STEAL_GRACE = 3600;  // owners get an hour after ripening before anyone can steal
 const FM_STEALS_PER_DAY = 5;
 
@@ -87,7 +91,7 @@ function fm_state(?array $u): array {
     }
     $crops = []; foreach (FM_CROPS as $id => $c) $crops[$id] = $c + ['today' => fm_price($id, $day), 'yday' => fm_price($id, gmdate('Y-m-d', $now - 86400))];
     $out = ['ok' => true, 'now' => $now, 'plots' => (object)$plots, 'crops' => $crops, 'nPlots' => FM_PLOTS, 'beds' => FM_BEDS, 'rent' => FM_RENT,
-        'stealFee' => FM_STEAL_FEE, 'stealOdds' => FM_STEAL_ODDS, 'grace' => FM_STEAL_GRACE, 'priceDay' => $day];
+        'stealFee' => FM_STEAL_FEE, 'stealFees' => array_map(fn($c) => fm_steal_fee($c), array_combine(array_keys(FM_CROPS), array_keys(FM_CROPS))), 'stealTake' => FM_STEAL_TAKE, 'stealOdds' => FM_STEAL_ODDS, 'grace' => FM_STEAL_GRACE, 'priceDay' => $day];
     if ($u) {
         $w = gp_wallet($u['id']);
         $q = $db->prepare('SELECT kind, crop, n, who, at FROM fm_log WHERE uid=? ORDER BY id DESC LIMIT 12'); $q->execute([$u['id']]);
@@ -162,18 +166,18 @@ try {
             elseif ($bd['ready'] + FM_STEAL_GRACE > $now) $msg = 'grace';
             elseif ($bd['stolen'] > 0) $msg = 'already';
             elseif (gp_count_get($uid, 'fm_steal', gp_today()) >= FM_STEALS_PER_DAY) $msg = 'limit';
-            elseif (gp_wallet($uid)['coins'] < FM_STEAL_FEE) $msg = 'coins';
+            elseif (gp_wallet($uid)['coins'] < fm_steal_fee($bd['crop'])) $msg = 'coins';
             elseif (!gp_ignore_insert('fm_tries', ['uid', 'plot', 'bed', 'planted'], [$uid, $plotId, $bedId, $bd['planted']])) $msg = 'tried';
-            elseif (!gp_spend($uid, FM_STEAL_FEE, 'pinch attempt')) $msg = 'coins';
+            elseif (!gp_spend($uid, fm_steal_fee($bd['crop']), 'pinch attempt')) $msg = 'coins';
             else {
                 gp_count_add($uid, 'fm_steal', gp_today());
                 if (random_int(1, 100) <= FM_STEAL_ODDS) {
-                    $n = max(1, intdiv($bd['units'], 2));
+                    $n = max(1, (int)round($bd['units'] * FM_STEAL_TAKE / 100));
                     $db->prepare('UPDATE fm_beds SET stolen=? WHERE plot=? AND bed=?')->execute([$n, $plotId, $bedId]);
                     fm_inv_add($uid, 'crop:' . $bd['crop'], $n);
                     fm_log($p['uid'], 'stolen', $bd['crop'], $n, $u['name']);
                     $res = ['stole' => $n, 'crop' => $bd['crop']];
-                } else { fm_log($p['uid'], 'caught', $bd['crop'], 0, $u['name']); $res = ['caught' => true]; }
+                } else { fm_log($p['uid'], 'caught', $bd['crop'], 0, $u['name']); $res = ['caught' => true, 'fee' => fm_steal_fee($bd['crop'])]; }
             }
         }
     } elseif ($a === 'sell') {
