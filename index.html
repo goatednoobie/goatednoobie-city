@@ -3355,7 +3355,7 @@ function inJamila(I){const G=I.g;iShell(I,{w:20,d:18,h:7.5,floor:'#fbe9f1',wall:
   // stools and round tables
   for(let i=0;i<5;i++){cy(L,.3,.3,.08,12,-4+i*2,.8,-4.4,'#ff6fa8');cy(L,.05,.05,.8,6,-4+i*2,.4,-4.4,'#ccc')}
   [[3,1.5],[5.8,3.8],[2.4,5]].forEach(p=>{cy(L,.7,.7,.06,16,p[0],1,p[1],'#ffffff');cy(L,.08,.12,1,8,p[0],.5,p[1],'#2a9a96')});
-  iMesh(G,L);I.col(0,-6.6,10.2,2,1.3);I.col(-9.3,-1.5,1.4,9.6,3.3);I.col(-5,3,2.1,2.1,4.6);[[3,1.5],[5.8,3.8],[2.4,5]].forEach(p=>I.col(p[0],p[1],1.4,1.4,1.1));
+  iMesh(G,L);I.col(0,-6.6,10.2,2,1.3);I.col(-9.3,-1.5,1.4,9.6,3.3);I.col(-5,3,2.1,2.1,4.6);[[3,1.5],[5.8,3.8],[2.4,5]].forEach(p=>I.col(p[0],p[1],1.4,1.4,1.1));stormyIn(I);
   // glowing fridge doors with bottles
   [-5,-1.5,2].forEach((z,k)=>{iGlow(G,.04,2.8,2.5,-8.68,1.7,z,'#dff6ff',1.15);const bl=[];for(let r=0;r<4;r++)for(let c=0;c<6;c++)bl.push({x:-8.95,y:.65+r*.72,z:z-1+c*.4,c:['#ff6fa8','#2a9a96','#ffb02a','#e3262b'][(r+c+k)%4]});
     const im=instanced(new THREE.CylinderGeometry(.09,.09,.5,8),glow('#ffffff',1.1),bl,false);scene.remove(im);G.attach(im)});
@@ -5949,13 +5949,14 @@ function buildStormy(){const G=new THREE.Group(),SK='#b98562',SKD='#9c6c4c',HAIR
   for(const s of[-1,1])H.push(S(.008,SIL,1,1,.6,s*.062,.126,.082,8,6),Bx(.006,.01,.1,'#07070b',s*.092,.122,.0));
   part(H,HD);
   G.userData.head=HD;return G}
-function placeStormy(){const g=buildStormy(),X=11.2,Z=-14.9;g.scale.setScalar(1.5);g.position.set(X,heightAt(X,Z),Z);g.rotation.y=-.64;scene.add(g);addCircle(X,Z,.4,2.4);
-  const lab=kLabel('STORMY','#b14cff',2.2);lab.position.set(X,heightAt(X,Z)+3.1,Z);scene.add(lab);const hd=g.userData.head;
-  anim.push(()=>{if(INSIDE)return;g.scale.y=1.5*(1+Math.sin(time*1.7)*.004);g.rotation.z=Math.sin(time*.9)*.012;
-    const dx=player.pos.x-X,dz=player.pos.z-Z,d=Math.hypot(dx,dz);let want=0,nod=0;if(d<9){let a=Math.atan2(dx,dz)-g.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));want=Math.max(-1,Math.min(1,a));nod=d<3?.08:0}
+// STORMY stands inside the Jamila Juice Bar, in front of the bar, and looks at whoever walks in
+function stormyIn(I){const g=buildStormy(),X=-3.6,Z=-4;g.scale.setScalar(1.5);g.position.set(X,0,Z);g.rotation.y=.25;I.g.add(g);I.col(X,Z,.8,.8,2.6);
+  const lab=kLabel('STORMY','#b14cff',2.2);lab.position.set(X,3.1,Z);I.g.add(lab);const hd=g.userData.head;
+  anim.push(()=>{if(INSIDE!=='jamila')return;g.scale.y=1.5*(1+Math.sin(time*1.7)*.004);g.rotation.z=Math.sin(time*.9)*.012;
+    const dx=player.pos.x-I.bx-X,dz=player.pos.z-I.bz-Z,d=Math.hypot(dx,dz);let a=Math.atan2(dx,dz)-g.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));const want=Math.max(-1,Math.min(1,a)),nod=d<3?.08:0;
     hd.rotation.y+=(want-hd.rotation.y)*.06;hd.rotation.x+=(nod+Math.sin(time*2.1)*.015-hd.rotation.x)*.06})}
 // ---- updates: the live server tells open pages when a new build is uploaded; the page reloads itself when the player is free ----
-const BUILD='20261213034615';
+const BUILD='20261213035034';
 function gnBuildCheck(b){if(!b||b===BUILD||BUILD==='dev')return;let tried='';try{tried=sessionStorage.getItem('gnReloadFor')||''}catch(e){}if(tried===b)return;gnCountdown(b)}
 // owner pressed Hard refresh in the mod panel: news.php's 'refresh' id changes, every open page counts down and reloads
 let RF0=null;function rfCheck(id){id=String(id||'');if(RF0===null){RF0=id;return}if(id&&id!==RF0){RF0=id;gnCountdown('r'+id)}}
@@ -6148,7 +6149,7 @@ function boot(){
   EGGS.forEach(p=>clears.push({x:p[0],z:p[1],r:3.2}));
   [[20,26,7.5],[-26,21,6],[26,-21,6.5],[-22,-26,4.5],[-27,-12,5],[-27,-5.6,3]].forEach(c=>clears.push({x:c[0],z:c[1],r:c[2]}));
   clears.push({x:Math.cos(-67.5*Math.PI/180)*18.4,z:Math.sin(-67.5*Math.PI/180)*18.4,r:4.6});[[20,32.4,3],[-26,26.6,3],[32.4,-21,3]].forEach(c=>clears.push({x:c[0],z:c[1],r:c[2]}));
-  clears.push({x:42.5,z:42.5,r:11.5},{x:-8.6,z:24.5,r:7.6},{x:24.5,z:-8.6,r:7.6},{x:-9.5,z:-24.5,r:8.2});TG=bigTagine();const grid=buildTrack();buildCrusty();buildPanda();buildJamila();buildNostalgia();buildObstacles();const st=buildLandmarks();buildPitch();buildArena();buildScoreBoard();buildFarm();buildCart();buildBalls();buildCity();buildRecExt();buildHomeExt();hLoad();placeStormy();buildBoats();buildLanterns();
+  clears.push({x:42.5,z:42.5,r:11.5},{x:-8.6,z:24.5,r:7.6},{x:24.5,z:-8.6,r:7.6},{x:-9.5,z:-24.5,r:8.2});TG=bigTagine();const grid=buildTrack();buildCrusty();buildPanda();buildJamila();buildNostalgia();buildObstacles();const st=buildLandmarks();buildPitch();buildArena();buildScoreBoard();buildFarm();buildCart();buildBalls();buildCity();buildRecExt();buildHomeExt();hLoad();buildBoats();buildLanterns();
   // vegetation spots
   const palms=extraPalms.slice(),bushes=[],oranges=[],cacti=[];const free=(x,z,r)=>trackD(x,z)>TW/2+r+.8&&!boxes.some(b=>x>b.x0-r&&x<b.x1+r&&z>b.z0-r&&z<b.z1+r)&&!circles.some(c=>Math.hypot(c.x-x,c.z-z)<c.r+r)&&coastS(x,z)<-2&&!fmNoGo(x,z,r);
   for(let k=0;k<8;k++){const a=k*Math.PI/4,x=Math.cos(a)*19.5,z=Math.sin(a)*19.5;let px=x,pz=z;if(Math.abs(x)<RW+1||Math.abs(z)<RW+1){const b=a+.35;px=Math.cos(b)*19.5;pz=Math.sin(b)*19.5}if(free(px,pz,1))palms.push({x:px,z:pz})}
