@@ -36,6 +36,7 @@ $near = null;
 if ($a === 'event' && $t === 'egg') { $i = $b['i'] ?? -1; if (is_int($i) && $i >= 0 && $i < 5) $near = gp_was_near($uid, GP_EGGS[$i][0], GP_EGGS[$i][1], 4.5, 30); }
 if ($a === 'event' && $t === 'visit') { $id = (string)($b['id'] ?? ''); if (isset(GP_DOORS[$id])) $near = gp_was_near($uid, GP_DOORS[$id][0], GP_DOORS[$id][1], 9, 120); elseif (in_array($id, $c['buildings'], true)) $near = (time() * 1000 - (int)(gp_seen($uid)['live'] ?? 0)) < 600000; }
 $achOk = ($a === 'event' && $t === 'ach') ? gp_ach_ok($uid, (string)($b['id'] ?? '')) : false;
+gh_db();   // tables exist before the transaction (MySQL commits on CREATE TABLE)
 try {
     $db = gp_db(); gn_tx_begin(); gp_wallet_lock($uid);
     if ($a === 'event') {
@@ -95,7 +96,7 @@ try {
         $n = $b['tier'] ?? 0; $n = is_int($n) ? $n : 0; $w = gp_wallet($uid);
         if ($n < 1 || $n > count($c['tiers']) || intdiv($w['xp'], (int)$c['xpPerTier']) < $n) $msg = 'locked';
         elseif (!gp_ignore_insert('gp_once', ['uid', 'k', 'at'], [$uid, 'tier:' . $n, time()])) $msg = 'claimed';
-        else { $r = $c['tiers'][$n - 1]; if (!empty($r['coins'])) gp_add($uid, (int)$r['coins'], 'pass tier ' . $n, false); if (!empty($r['item'])) gp_ignore_insert('gp_owned', ['uid', 'item', 'at'], [$uid, $r['item'], time()]); }
+        else { $r = $c['tiers'][$n - 1]; if (!empty($r['coins'])) gp_add($uid, (int)$r['coins'], 'pass tier ' . $n, false); if (!empty($r['item'])) { if (($c['items'][$r['item']]['slot'] ?? '') === 'furn') { gh_furn_add($uid, $r['item']); gp_ignore_insert('gp_once', ['uid', 'k', 'at'], [$uid, 'tf:' . $n, time()]); } else gp_ignore_insert('gp_owned', ['uid', 'item', 'at'], [$uid, $r['item'], time()]); } }
     } elseif ($a === 'spin') {
         $spin = gp_wheel_spin($uid); if (!$spin) $msg = 'spun';
     } elseif ($a === 'buy') {

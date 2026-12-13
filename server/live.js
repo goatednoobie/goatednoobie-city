@@ -52,7 +52,7 @@ server.on('upgrade', (req, sock, head) => {
     const c = { id, ws, ip, name: 'Guest', st: null, dirty: false, named: false, tokens: 60, last: Date.now(), vtok: 40, listen: true };
     clients.set(id, c); perIp.set(ip, (perIp.get(ip) || 0) + 1);
     // hello: your id, everyone's names and last positions
-    send(ws, { t: 'w', ts: Date.now(), build: BUILD, you: id, c: clients.size, cv: CV.id ? cvMsg() : null, all: [...clients.values()].filter(o => o !== c && o.named).map(o => [o.id, o.name, ...(o.st || [0, 0, 0, 0, 0, Date.now(), '']).slice(0, 7), o.look, o.role || '']) });
+    send(ws, { t: 'w', ts: Date.now(), build: BUILD, you: id, c: clients.size, cv: CV.id ? cvMsg() : null, all: [...clients.values()].filter(o => o !== c && o.named).map(o => { const st = (o.st || [0, 0, 0, 0, 0, Date.now(), '']).slice(0, 7); if (o.bld && o.bld[0] === 'h' && /\d/.test(o.bld)) st[4] = 0; return [o.id, o.name, ...st, o.look, o.role || '']; }) });
     send(ws, queueState());
     ws.on('message', raw => {
       c.last = Date.now();
@@ -72,8 +72,8 @@ server.on('upgrade', (req, sock, head) => {
         const v = typeof m.v === 'string' && /^[a-z]{0,12}$/.test(m.v) ? m.v : '';
         const now = cTime(c, m.q, Date.now()); if (c.st && now > c.st[5]) { const dt = Math.max(.05, (now - c.st[5]) / 1000); c.vx = Math.max(-14, Math.min(14, (x - c.st[0]) / dt)); c.vz = Math.max(-14, Math.min(14, (z - c.st[2]) / dt)); }
         const u = v && Array.isArray(m.u) && m.u.length === 2 ? m.u.map(n => num(n, 80)) : null;   // vehicle velocity, for smooth curves on other screens
-        const bldNow = typeof m.b === 'string' && /^[a-z]{0,12}$/.test(m.b) ? m.b : ''; if (bldNow === 'live' && c.bld !== 'live' && chatLog.length) chatToRoom(chatLog.slice(-30), c); if (bldNow === 'studio' && c.bld !== 'studio' && VY.id) vyTo(c);
-        c.st = u && u[0] !== null && u[1] !== null ? [x, y || 0, z, r || 0, m.h ? 1 : 0, now, v, u[0], u[1]] : [x, y || 0, z, r || 0, m.h ? 1 : 0, now, v]; c.dirty = true; c.bld = typeof m.b === 'string' && /^[a-z]{0,12}$/.test(m.b) ? m.b : '';
+        const bldNow = typeof m.b === 'string' && /^[a-z0-9_-]{0,16}$/.test(m.b) ? m.b : ''; if (bldNow === 'live' && c.bld !== 'live' && chatLog.length) chatToRoom(chatLog.slice(-30), c); if (bldNow === 'studio' && c.bld !== 'studio' && VY.id) vyTo(c);
+        c.st = u && u[0] !== null && u[1] !== null ? [x, y || 0, z, r || 0, m.h ? 1 : 0, now, v, u[0], u[1]] : [x, y || 0, z, r || 0, m.h ? 1 : 0, now, v]; c.dirty = true; c.bld = typeof m.b === 'string' && /^[a-z0-9_-]{0,16}$/.test(m.b) ? m.b : '';
         if (c.voice) observe(c, x, z, v, Date.now());
       } else if (m.t === 'vy') {   // a record put on / taken off the deck in the studio
       const now = Date.now(); if (c.bld !== 'studio' || now - (c.vyAt || 0) < 1200) return; c.vyAt = now;
@@ -121,7 +121,7 @@ setInterval(() => {
     const key = c.bld || ''; let s = cache.get(key);
     if (s === undefined) {
       const p = moved.filter(m => m.k === key).map(m => m.row);
-      if (slow) for (const o of clients.values()) if (o.named && o.st && (o.bld || '') !== key) p.push([o.id, ...o.st]);
+      if (slow) for (const o of clients.values()) if (o.named && o.st && (o.bld || '') !== key && !(o.bld && o.bld[0] === 'h' && /\d/.test(o.bld))) p.push([o.id, ...o.st]);
       s = p.length || slow ? JSON.stringify({ t: 's', ts: now, c: clients.size, p }) : null; cache.set(key, s);
     }
     if (s) c.ws.send(s);
@@ -432,6 +432,16 @@ function accountLocal(req, res) {
   if (!local) return out({ error: 'forbidden' }, 403);
   const u = new URL(req.url, 'http://x'), uid = +u.searchParams.get('uid') || 0, S = seenBy.get(uid), now = Date.now();
   if (u.pathname === '/_agoals') return out({ g: goalLog.splice(0, goalLog.length) });
+  // a house was bought or redecorated: everyone inside it sees the change at once
+  if (u.pathname === '/_ahouse' && req.method === 'POST') {
+    let body = ''; req.on('data', d => { if (body.length < 65536) body += d; });
+    req.on('end', () => { let b = {}; try { b = JSON.parse(body); } catch {}
+      const h = String(b.h || ''); if (!/^-?\d{1,5}_-?\d{1,5}$/.test(h)) return out({ error: 'bad' }, 400);
+      const s = JSON.stringify({ t: 'hs', h, d: b.d && typeof b.d === 'object' ? b.d : null, o: String(b.o || '').slice(0, 24) });
+      for (const o of clients.values()) if (o.ws.readyState === 1 && (o.bld === 'h' + h || o.bld === '')) { if (o.bld === '' && !b.own) continue; o.ws.send(s); }
+      out({ ok: true }); });
+    return;
+  }
   if (u.pathname === '/_achat' && req.method === 'POST') {
     let body = ''; req.on('data', d => { if (body.length < 4096) body += d; });
     req.on('end', () => { let b = {}; try { b = JSON.parse(body); } catch {}

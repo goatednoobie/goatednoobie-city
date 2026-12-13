@@ -856,65 +856,421 @@
     "fr": "Neon Viper",
     "ar": "نيون فايبر"
    }
+  },
+  "furn_sofa": {
+   "slot": "furn",
+   "price": 400,
+   "rarity": "rare",
+   "n": {
+    "en": "Sofa",
+    "fr": "Canapé",
+    "ar": "كنبة"
+   }
+  },
+  "furn_armchair": {
+   "slot": "furn",
+   "price": 250,
+   "rarity": "common",
+   "n": {
+    "en": "Armchair",
+    "fr": "Fauteuil",
+    "ar": "فوطاي"
+   }
+  },
+  "furn_sedari": {
+   "slot": "furn",
+   "price": 450,
+   "rarity": "rare",
+   "n": {
+    "en": "Moroccan sedari",
+    "fr": "Sedari marocain",
+    "ar": "سداري مغربي"
+   }
+  },
+  "furn_pouf": {
+   "slot": "furn",
+   "price": 100,
+   "rarity": "common",
+   "n": {
+    "en": "Leather pouf",
+    "fr": "Pouf en cuir",
+    "ar": "بوف ديال الجلد"
+   }
+  },
+  "furn_coffee": {
+   "slot": "furn",
+   "price": 150,
+   "rarity": "common",
+   "n": {
+    "en": "Coffee table",
+    "fr": "Table basse",
+    "ar": "طبلة صغيرة"
+   }
+  },
+  "furn_siniya": {
+   "slot": "furn",
+   "price": 200,
+   "rarity": "common",
+   "n": {
+    "en": "Tea table",
+    "fr": "Table à thé",
+    "ar": "صينية ديال أتاي"
+   }
+  },
+  "furn_tv": {
+   "slot": "furn",
+   "price": 500,
+   "rarity": "rare",
+   "n": {
+    "en": "TV & stand",
+    "fr": "Télé et meuble",
+    "ar": "تلفازة"
+   }
+  },
+  "furn_rug": {
+   "slot": "furn",
+   "price": 150,
+   "rarity": "common",
+   "n": {
+    "en": "Zarbia rug",
+    "fr": "Tapis zarbia",
+    "ar": "زربية"
+   }
+  },
+  "furn_rug_round": {
+   "slot": "furn",
+   "price": 120,
+   "rarity": "common",
+   "n": {
+    "en": "Round rug",
+    "fr": "Tapis rond",
+    "ar": "زربية مدورة"
+   }
+  },
+  "furn_bookshelf": {
+   "slot": "furn",
+   "price": 300,
+   "rarity": "common",
+   "n": {
+    "en": "Bookshelf",
+    "fr": "Bibliothèque",
+    "ar": "مكتبة"
+   }
+  },
+  "furn_plant": {
+   "slot": "furn",
+   "price": 80,
+   "rarity": "common",
+   "n": {
+    "en": "Plant",
+    "fr": "Plante",
+    "ar": "غراسة"
+   }
+  },
+  "furn_lamp": {
+   "slot": "furn",
+   "price": 120,
+   "rarity": "common",
+   "n": {
+    "en": "Floor lamp",
+    "fr": "Lampadaire",
+    "ar": "لامبة"
+   }
+  },
+  "furn_lantern": {
+   "slot": "furn",
+   "price": 90,
+   "rarity": "common",
+   "n": {
+    "en": "Moroccan lantern",
+    "fr": "Lanterne marocaine",
+    "ar": "فنار مغربي"
+   }
+  },
+  "furn_bed": {
+   "slot": "furn",
+   "price": 600,
+   "rarity": "rare",
+   "n": {
+    "en": "Double bed",
+    "fr": "Lit double",
+    "ar": "ناموسية"
+   }
+  },
+  "furn_night": {
+   "slot": "furn",
+   "price": 120,
+   "rarity": "common",
+   "n": {
+    "en": "Nightstand",
+    "fr": "Table de nuit",
+    "ar": "طبلة ديال النعاس"
+   }
+  },
+  "furn_wardrobe": {
+   "slot": "furn",
+   "price": 450,
+   "rarity": "rare",
+   "n": {
+    "en": "Wardrobe",
+    "fr": "Armoire",
+    "ar": "خزانة"
+   }
+  },
+  "furn_dining": {
+   "slot": "furn",
+   "price": 350,
+   "rarity": "common",
+   "n": {
+    "en": "Dining table",
+    "fr": "Table à manger",
+    "ar": "طبلة ديال الماكلة"
+   }
+  },
+  "furn_chair": {
+   "slot": "furn",
+   "price": 90,
+   "rarity": "common",
+   "n": {
+    "en": "Chair",
+    "fr": "Chaise",
+    "ar": "كرسي"
+   }
+  },
+  "furn_fridge": {
+   "slot": "furn",
+   "price": 400,
+   "rarity": "rare",
+   "n": {
+    "en": "Fridge",
+    "fr": "Frigo",
+    "ar": "تلاجة"
+   }
+  },
+  "furn_counter": {
+   "slot": "furn",
+   "price": 300,
+   "rarity": "common",
+   "n": {
+    "en": "Kitchen counter",
+    "fr": "Plan de travail",
+    "ar": "كونطوار ديال الكوزينة"
+   }
+  },
+  "furn_stove": {
+   "slot": "furn",
+   "price": 350,
+   "rarity": "common",
+   "n": {
+    "en": "Stove",
+    "fr": "Cuisinière",
+    "ar": "بوطاجي"
+   }
+  },
+  "furn_desk": {
+   "slot": "furn",
+   "price": 700,
+   "rarity": "epic",
+   "n": {
+    "en": "Gaming desk & PC",
+    "fr": "Bureau gaming et PC",
+    "ar": "بيرو ديال الجيمينغ"
+   }
+  },
+  "furn_gchair": {
+   "slot": "furn",
+   "price": 300,
+   "rarity": "rare",
+   "n": {
+    "en": "Gaming chair",
+    "fr": "Chaise gaming",
+    "ar": "كرسي ديال الجيمينغ"
+   }
+  },
+  "furn_speaker": {
+   "slot": "furn",
+   "price": 150,
+   "rarity": "common",
+   "n": {
+    "en": "Speaker",
+    "fr": "Enceinte",
+    "ar": "بافل"
+   }
+  },
+  "furn_bath": {
+   "slot": "furn",
+   "price": 450,
+   "rarity": "rare",
+   "n": {
+    "en": "Bathtub",
+    "fr": "Baignoire",
+    "ar": "بانيو"
+   }
+  },
+  "furn_painting": {
+   "slot": "furn",
+   "price": 120,
+   "rarity": "common",
+   "n": {
+    "en": "Painting",
+    "fr": "Tableau",
+    "ar": "تابلو"
+   }
+  },
+  "furn_mirror": {
+   "slot": "furn",
+   "price": 150,
+   "rarity": "common",
+   "n": {
+    "en": "Mirror",
+    "fr": "Miroir",
+    "ar": "مراية"
+   }
+  },
+  "furn_shelf": {
+   "slot": "furn",
+   "price": 100,
+   "rarity": "common",
+   "n": {
+    "en": "Wall shelf",
+    "fr": "Étagère murale",
+    "ar": "رف ديال الحيط"
+   }
+  },
+  "furn_arcade": {
+   "slot": "furn",
+   "price": null,
+   "rarity": "epic",
+   "n": {
+    "en": "Arcade cabinet",
+    "fr": "Borne d’arcade",
+    "ar": "لعبة الأركاد"
+   },
+   "pass": true
+  },
+  "furn_aquarium": {
+   "slot": "furn",
+   "price": null,
+   "rarity": "epic",
+   "n": {
+    "en": "Aquarium",
+    "fr": "Aquarium",
+    "ar": "أكواريوم"
+   },
+   "pass": true
+  },
+  "furn_neon": {
+   "slot": "furn",
+   "price": null,
+   "rarity": "legend",
+   "n": {
+    "en": "GN neon sign",
+    "fr": "Néon GN",
+    "ar": "نيون GN"
+   },
+   "pass": true
+  },
+  "furn_goatstatue": {
+   "slot": "furn",
+   "price": null,
+   "rarity": "legend",
+   "n": {
+    "en": "Golden goat statue",
+    "fr": "Statue de chèvre en or",
+    "ar": "تمثال ديال المعزة دهب"
+   },
+   "pass": true
+  },
+  "furn_fountain": {
+   "slot": "furn",
+   "price": null,
+   "rarity": "epic",
+   "n": {
+    "en": "Zellige fountain",
+    "fr": "Fontaine en zellige",
+    "ar": "خصة ديال الزليج"
+   },
+   "pass": true
+  },
+  "furn_throne": {
+   "slot": "furn",
+   "price": null,
+   "rarity": "legend",
+   "n": {
+    "en": "Golden throne",
+    "fr": "Trône en or",
+    "ar": "كرسي ديال الملك"
+   },
+   "pass": true
   }
  },
  "tiers": [
   {
-   "coins": 50
+   "coins": 50,
+   "item": "furn_pouf"
   },
   {
    "item": "bottom_denim"
   },
   {
-   "coins": 75
+   "coins": 75,
+   "item": "furn_lantern"
   },
   {
    "item": "shoes_white"
   },
   {
-   "coins": 100
+   "coins": 100,
+   "item": "furn_arcade"
   },
   {
    "item": "hat_fez"
   },
   {
-   "coins": 100
+   "coins": 100,
+   "item": "furn_rug_round"
   },
   {
    "item": "top_jellaba"
   },
   {
-   "coins": 125
+   "coins": 125,
+   "item": "furn_aquarium"
   },
   {
    "item": "pet_camel"
   },
   {
-   "coins": 125
+   "coins": 125,
+   "item": "furn_neon"
   },
   {
    "item": "bottom_camo"
   },
   {
-   "coins": 150
+   "coins": 150,
+   "item": "furn_goatstatue"
   },
   {
    "item": "skin_neon"
   },
   {
-   "coins": 150
+   "coins": 150,
+   "item": "furn_fountain"
   },
   {
    "item": "top_maroc"
   },
   {
-   "coins": 175
+   "coins": 175,
+   "item": "furn_gchair"
   },
   {
    "item": "car_viper"
   },
   {
-   "coins": 200
+   "coins": 200,
+   "item": "furn_throne"
   },
   {
    "item": "shoes_halouma"
@@ -949,5 +1305,11 @@
   {
    "item": "car_atlas"
   }
- ]
+ ],
+ "houses": {
+  "shop": [
+   -17.24,
+   14.16
+  ]
+ }
 }

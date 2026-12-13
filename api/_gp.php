@@ -290,3 +290,17 @@ function gp_rate(int $uid, string $k, int $limit): bool {
     if (random_int(1, 200) === 1) gp_db()->prepare("DELETE FROM gp_count WHERE k IN ('rq','prog','frq') AND period < ?")->execute([gmdate('YmdHi', time() - 600)]);
     return $n <= $limit;
 }
+
+// ---------- houses: tables + furniture inventory (shared with the pass, which can give furniture) ----------
+function gh_db(): PDO {
+    static $ready = false; $db = gp_db(); if ($ready) return $db;
+    $txt = gn_is_mysql() ? 'VARCHAR(40)' : 'TEXT';
+    $db->exec("CREATE TABLE IF NOT EXISTS gh_house (hid $txt PRIMARY KEY, uid INT NOT NULL, data TEXT, at INT NOT NULL, upd INT NOT NULL DEFAULT 0)");
+    $db->exec("CREATE TABLE IF NOT EXISTS gh_furn (uid INT NOT NULL, item $txt NOT NULL, qty INT NOT NULL DEFAULT 0, PRIMARY KEY (uid, item))");
+    $ready = true; return $db;
+}
+function gh_furn_add(int $uid, string $item, int $n = 1): void {
+    $db = gh_db(); gp_ignore_insert('gh_furn', ['uid', 'item', 'qty'], [$uid, $item, 0]);
+    $db->prepare('UPDATE gh_furn SET qty=qty+? WHERE uid=? AND item=?')->execute([$n, $uid, $item]);
+}
+
