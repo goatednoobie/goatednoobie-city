@@ -625,6 +625,7 @@ function accountLocal(req, res) {
     return;
   }
   if (u.pathname === '/_acinema') return out({ cv: cvMsg() });
+  if (u.pathname === '/_agf' && req.method === 'POST') { req.resume(); req.on('end', () => { broadcast({ t: 'gf' }); out({ ok: true }); }); return; }   // the graffiti wall changed
   if (u.pathname === '/_alook' && req.method === 'POST') {      // the player changed outfit: show it to everyone
     let body = ''; req.on('data', d => { if (body.length < 2048) body += d; });
     req.on('end', () => { let b = {}; try { b = JSON.parse(body); } catch {}

@@ -797,6 +797,21 @@ body.dark canvas{cursor:crosshair}
 #dkDead{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:44;display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 28px;border-radius:18px;background:#0a0408f0;border:2px solid #ff3b4a;color:#fff;font-family:Cairo,sans-serif;pointer-events:none}#dkDead b{font-size:26px}#dkDead small{opacity:.6}
 #dkShoot{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(160px,env(safe-area-inset-bottom));z-index:33;width:92px;height:92px;border-radius:50%;border:3px solid #fff8;background:#d92637e6;font-size:40px}body.stickR #dkShoot{right:auto;left:max(18px,env(safe-area-inset-left))}
 @media (max-height:520px){#dkHud,#dkFeed,#dkBoard{zoom:.75}#dkShoot{zoom:.8}}
+
+#gfBtn{position:fixed;left:50%;bottom:max(96px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:32;padding:10px 20px;border-radius:999px;border:2px solid #ff2d55;background:#140b26ee;color:#fff;font:800 16px Cairo,sans-serif;cursor:pointer;box-shadow:0 0 18px #ff2d5566}
+#gfPanel{position:fixed;inset:max(10px,env(safe-area-inset-top)) 10px 10px;margin:auto;max-width:760px;max-height:calc(100% - 20px);overflow:auto;z-index:60;padding:14px;border-radius:20px;background:#140b26f5;border:2px solid #ff2d55;color:#fff;font-family:Cairo,sans-serif;box-shadow:0 10px 50px #000a}
+.gf-top{display:flex;align-items:center;gap:10px;font-size:19px}.gf-top b{flex:1}.gf-x,.gf-back{border:0;border-radius:12px;background:#ffffff1a;color:#fff;font:700 15px Cairo,sans-serif;padding:6px 12px;cursor:pointer}
+.gf-rules{margin:6px 0 10px;opacity:.75;font-size:13px}.gf-mod{color:#ffd23f;font-weight:800}
+.gf-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}@media (max-width:560px){.gf-grid{grid-template-columns:repeat(2,1fr)}}
+.gf-slot{position:relative;aspect-ratio:2/1;border-radius:10px;overflow:hidden;background:#b9ab93 repeating-linear-gradient(0deg,#0000 0 14px,#0002 14px 16px);border:2px solid #ffffff22}.gf-slot.mine{border-color:#53fc18}.gf-slot.empty{border-style:dashed}
+.gf-slot img{position:absolute;inset:0;width:100%;height:100%}.gf-by{position:absolute;left:4px;top:3px;font-size:11px;background:#000a;border-radius:6px;padding:0 6px}.gf-free{position:absolute;inset:0;display:grid;place-items:center;color:#3a2f22;font-weight:800;font-size:13px}
+.gf-acts{position:absolute;left:0;right:0;bottom:0;display:flex;gap:4px;justify-content:center;padding:2px;background:linear-gradient(#0000,#0009)}.gf-slot.empty .gf-acts{top:0;align-items:center;background:none}.gf-acts button{border:0;border-radius:7px;padding:0 7px;font:700 11px/20px Cairo,sans-serif;background:#ffd23f;color:#2a1a00;cursor:pointer}.gf-acts .gf-er{background:#ff3b4a;color:#fff}.gf-acts small{font-size:11px}
+.gf-confirm{position:sticky;bottom:0;margin-top:10px;padding:12px;border-radius:14px;background:#3a0610;border:1.5px solid #ff3b4a;text-align:center}.gf-confirm button{margin:4px;border:0;border-radius:10px;padding:6px 14px;font:800 14px Cairo,sans-serif;cursor:pointer}.gf-confirm button:first-of-type{background:#ff3b4a;color:#fff}
+.gf-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}.gf-tools button{border:0;border-radius:10px;padding:5px 10px;font:700 13px Cairo,sans-serif;background:#ffffff1a;color:#fff;cursor:pointer}.gf-tools button.on{background:#ff2d55}
+.gf-cols{display:flex;flex-wrap:wrap;gap:4px}.gf-tools .gf-c{width:24px;height:24px;padding:0;border-radius:50%;border:2px solid #fff4}.gf-tools .gf-c.on{border-color:#fff;transform:scale(1.15)}.gf-fonts{display:flex;gap:4px}
+.gf-canw{border-radius:12px;overflow:hidden;background:#b9ab93 repeating-linear-gradient(0deg,#0000 0 30px,#0002 30px 33px);touch-action:none}#gfCan{display:block;width:100%;aspect-ratio:2/1;cursor:crosshair;touch-action:none}
+.gf-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.gf-row input#gfTxt{flex:1;min-width:140px;border-radius:10px;border:1.5px solid #ffffff33;background:#0006;color:#fff;padding:7px 10px;font:700 15px Cairo,sans-serif}.gf-row label{font-size:13px;display:flex;align-items:center;gap:6px}
+.gf-row button{border:0;border-radius:10px;padding:7px 12px;font:700 14px Cairo,sans-serif;background:#ffffff1a;color:#fff;cursor:pointer}.gf-row .gf-send{margin-inline-start:auto;background:linear-gradient(90deg,#ff2d55,#ff7a1a);font-weight:900}
 #rechud{position:fixed;left:50%;top:max(64px,env(safe-area-inset-top));transform:translateX(-50%);z-index:31;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 10px;border-radius:999px;background:#140b26e6;border:2px solid var(--c,#b14cff);box-shadow:0 0 18px color-mix(in srgb,var(--c,#b14cff) 50%,transparent);color:#fff;font-family:Cairo,sans-serif;pointer-events:none}
 #rechud i{font-style:normal;font-size:26px;animation:upSpin 2.2s linear infinite}#rechud small{display:block;font-size:11px;opacity:.7;font-weight:700}#rechud b{display:block;font-size:16px;font-weight:900;max-width:60vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
@@ -3947,7 +3962,7 @@ function mpInit(){if(MP.ws||!SRV||!/^https?:$/.test(location.protocol))return;le
     else if(m.t==='g')fbGoal(m)
     else if(m.t==='mQ')mqMsg(m)
     else if(m.t==='vok'){VC.ok=true;vcUi()}
-    else if(m.t==='build')gnBuildCheck(m.build);else if(m.t==='em')emRecv(m);else if(m.t==='cv')cvSet(m);else if(m.t==='kc')kcRecv(m);else if(m.t==='vy')recSet(m);else if(m.t==='vh')recPeer(m);else if(m.t==='hs')hRecv(m);else if(m.t==='ks')kRecv(m);else if(m.t==='dk'||m.t==='dlb'||m.t==='dme'||m.t==='dres'||m.t==='dh'||m.t==='dpk'||m.t==='dt'||m.t==='dkill'||m.t==='dn')dkMsg(m);else if(m.t==='b')(m.g||[]).forEach(g=>{if(g==='farm')return fmFetchSoon();if(g==='sub')return sbQueue(m.sub);if(g==='fame')return m.fame?fameSet(m.fame):fameLoad();if(boardCache[g])boardCache[g].t=-1e9;if(g==='race'||(panelOpen==='race'&&lbTab===g))setTimeout(()=>loadBoard(g,true),Math.random()*1200)})};   // a leaderboard changed somewhere: refresh it
+    else if(m.t==='build')gnBuildCheck(m.build);else if(m.t==='em')emRecv(m);else if(m.t==='cv')cvSet(m);else if(m.t==='kc')kcRecv(m);else if(m.t==='vy')recSet(m);else if(m.t==='vh')recPeer(m);else if(m.t==='hs')hRecv(m);else if(m.t==='ks')kRecv(m);else if(m.t==='gf')gfLoad();else if(m.t==='dk'||m.t==='dlb'||m.t==='dme'||m.t==='dres'||m.t==='dh'||m.t==='dpk'||m.t==='dt'||m.t==='dkill'||m.t==='dn')dkMsg(m);else if(m.t==='b')(m.g||[]).forEach(g=>{if(g==='farm')return fmFetchSoon();if(g==='sub')return sbQueue(m.sub);if(g==='fame')return m.fame?fameSet(m.fame):fameLoad();if(boardCache[g])boardCache[g].t=-1e9;if(g==='race'||(panelOpen==='race'&&lbTab===g))setTimeout(()=>loadBoard(g,true),Math.random()*1200)})};   // a leaderboard changed somewhere: refresh it
   ws.onclose=()=>{const was=MP.on;MP.on=false;MP.ws=null;for(const id of [...MP.peers.keys()])mpDrop(id);mpHud();if(++MP.tries<=(was?30:3)){clearTimeout(MP.timer);MP.timer=setTimeout(mpInit,Math.min(30000,1500*MP.tries))}};
   ws.onerror=()=>{}}
 function mpRetrack(){if(MP.on&&MP.ws&&MP.ws.readyState===1)MP.ws.send(JSON.stringify({t:'n',n:mpName(),l:myLook}))}
@@ -5011,7 +5026,7 @@ function tick(){
   const rawDt=clock.getDelta(),dt=Math.min(rawDt,.05);time+=dt;frame++;U.uTime.value=time;
   updTweens(Math.min(rawDt,.25));mpTick(dt);dkTick(Math.min(rawDt,.1));if(myPetOwner.pet){const V=player.vehicle;petTick(myPetOwner.pet,V?V.pos.x:player.pos.x,V?V.pos.z:player.pos.z,V?V.heading:player.rot,dt);myPetOwner.pet.g.visible=!!(introDone&&(hero.visible||V))}
   if(TG&&TG.lid.userData.float&&!reduce){const L=TG.lid;L.position.y=4.4+Math.sin(time*1.6)*.25;L.rotation.y=time*.4;L.rotation.z=Math.sin(time*1.1)*.05;L.rotation.x=Math.cos(time*.9)*.05}
-  const paused=!!(panelOpen||gameOpen||mapOpen||achOpen||snackOpen||albumOpen||brickOpen||inspOpen||gpOpen||lkOpen);const inp=paused?{x:0,y:0,l:0}:inputVec();
+  const paused=!!(GF.open||panelOpen||gameOpen||mapOpen||achOpen||snackOpen||albumOpen||brickOpen||inspOpen||gpOpen||lkOpen);const inp=paused?{x:0,y:0,l:0}:inputVec();
   if(xrSession){vrUpdate(dt)}
   else if(introDone){if(player.vehicle){updateVehicle(player.vehicle,dt,inp);fbVehOut(player.vehicle)}else if(PSG.on)psgRide(dt);else if(player.cart!=null)rideCart(dt);else if(player.seat!=null){if(inp.l>.35&&time-player.seatT>.4)standUp();else rideSeat()}else{updateWalk(dt,inp);cartPush()}}
   else{hero.position.y=Math.max(hero.position.y,0)}
@@ -5338,7 +5353,7 @@ function kcTick(dt){if(INSIDE!=='live'||!KC.tex)return;
   if(KC.newN){const g=KC.tex.userData.g;let h=0;for(let i=KC.list.length-KC.newN;i<KC.list.length;i++)if(KC.list[i])h+=kcLines(g,KC.list[i],640-64).lines.length*31+8;KC.off+=h;KC.newN=0}   // new lines slide in from below
   const anim=KC.off>.5;if(anim)KC.off*=Math.exp(-dt*7);else KC.off=0;
   KC.blink=(KC.blink||0)+dt;if(!KC.dirty&&!anim&&KC.blink<.25)return;KC.blink=0;KC.dirty=false;drawKC(KC.tex.userData.g,640,500);KC.tex.needsUpdate=true}
-if(location.hash==='#debug'){window.__gnKC=m=>kcRecv(m);window.__gnHD=()=>HDOORS;window.__gnMQ=m=>mqMsg(m);window.__gnDK=()=>({on:DK.on,hp:DK.hp,wp:DK.wp,kills:DK.kills,dead:DK.dead,npc:DK.npc.size,ids:[...DK.ids],id:MP.id,flip:DK.flipT});window.__gnEggs=n=>{eggCount=n};window.__gnDKShoot=(x,z)=>dkShoot({x,z});window.__gnDKUI=()=>({btn:!$('#bDark').hidden,feed:$('#dkFeed')?.innerText||'',board:$('#dkBoard')?.innerText||'',gun:DK.gun?DK.gun.visible:null,peerGuns:[...MP.peers.values()].map(p=>p.dkGun?p.dkGun.visible:null)});window.__gnPeerVis=()=>[...MP.peers.values()].map(p=>[p.id,p.g.visible]);window.__gnGrid=(r)=>{const out=[];for(let x=-66;x<=78;x+=6)for(let z=-60;z<=60;z+=6){if(Math.hypot(x,z)<9)continue;const v=new THREE.Vector3(x,0,z);if(!collide(v,r,0)&&heightAt(x,z)===0)out.push([x,z])}return out};window.__gnFree=(x,z)=>{const v=new THREE.Vector3(x,0,z);const hit=collide(v,1.2,0);return {hit,h:heightAt(x,z),d:Math.hypot(v.x-x,v.z-z)}};window.__gnRECP=()=>[...RECP.keys()];window.__gnShot2=(ry,zoom)=>{if(!FTH.r)fThumbRun();const T=FTH.r;T.r.setSize(420,560);T.c.aspect=.75;T.c.updateProjectionMatrix();const o=buildStormy();lkPlain(o);o.rotation.y=ry||0;T.sc.add(o);if(zoom){T.c.position.set(.25,1.72,.95);T.c.lookAt(0,1.66,0)}else{T.c.position.set(0,1.1,4.1);T.c.lookAt(0,.92,0)}T.r.render(T.sc,T.c);const u=T.r.domElement.toDataURL('image/png');T.sc.remove(o);T.r.setSize(160,160);T.c.aspect=1;T.c.updateProjectionMatrix();return u};window.__gnShot=(look,ry)=>{if(!FTH.r)fThumbRun();const T=FTH.r;T.r.setSize(420,420);const o=buildAvatar(look).hero;lkPlain(o);o.rotation.y=ry||0;T.sc.add(o);T.c.position.set(0,1.25,5.2);T.c.lookAt(0,.95,0);T.r.render(T.sc,T.c);const u=T.r.domElement.toDataURL('image/png');T.sc.remove(o);T.r.setSize(160,160);return u};window.__gnKS=()=>KIT.s;window.__gnPSG=()=>({on:PSG.on,drv:PSG.drv,x:player.pos.x,z:player.pos.z,veh:player.vehicle&&player.vehicle.type,id:MP.id,peers:[...MP.peers.values()].map(p=>[p.id,p.vehT,p.psg])});window.__gnHero=()=>({look:myLook,st:makeHero.st,pet:myPetOwner.pet&&myPetOwner.pet.type,id:MP.id,kids:hero.children.length})}
+if(location.hash==='#debug'){window.__gnKC=m=>kcRecv(m);window.__gnHD=()=>HDOORS;window.__gnMQ=m=>mqMsg(m);window.__gnDK=()=>({on:DK.on,hp:DK.hp,wp:DK.wp,kills:DK.kills,dead:DK.dead,npc:DK.npc.size,ids:[...DK.ids],id:MP.id,flip:DK.flipT});window.__gnEggs=n=>{eggCount=n};window.__gnGF=()=>({open:GF.open,near:GF.near,wall:GF.wall,mod:GF.mod,me:GF.me});window.__gnGFOpen=()=>gfOpen();window.__gnDKShoot=(x,z)=>dkShoot({x,z});window.__gnDKUI=()=>({btn:!$('#bDark').hidden,feed:$('#dkFeed')?.innerText||'',board:$('#dkBoard')?.innerText||'',gun:DK.gun?DK.gun.visible:null,peerGuns:[...MP.peers.values()].map(p=>p.dkGun?p.dkGun.visible:null)});window.__gnPeerVis=()=>[...MP.peers.values()].map(p=>[p.id,p.g.visible]);window.__gnGrid=(r)=>{const out=[];for(let x=-66;x<=78;x+=6)for(let z=-60;z<=60;z+=6){if(Math.hypot(x,z)<9)continue;const v=new THREE.Vector3(x,0,z);if(!collide(v,r,0)&&heightAt(x,z)===0)out.push([x,z])}return out};window.__gnFree=(x,z)=>{const v=new THREE.Vector3(x,0,z);const hit=collide(v,1.2,0);return {hit,h:heightAt(x,z),d:Math.hypot(v.x-x,v.z-z)}};window.__gnRECP=()=>[...RECP.keys()];window.__gnShot2=(ry,zoom)=>{if(!FTH.r)fThumbRun();const T=FTH.r;T.r.setSize(420,560);T.c.aspect=.75;T.c.updateProjectionMatrix();const o=buildStormy();lkPlain(o);o.rotation.y=ry||0;T.sc.add(o);if(zoom){T.c.position.set(.25,1.72,.95);T.c.lookAt(0,1.66,0)}else{T.c.position.set(0,1.1,4.1);T.c.lookAt(0,.92,0)}T.r.render(T.sc,T.c);const u=T.r.domElement.toDataURL('image/png');T.sc.remove(o);T.r.setSize(160,160);T.c.aspect=1;T.c.updateProjectionMatrix();return u};window.__gnShot=(look,ry)=>{if(!FTH.r)fThumbRun();const T=FTH.r;T.r.setSize(420,420);const o=buildAvatar(look).hero;lkPlain(o);o.rotation.y=ry||0;T.sc.add(o);T.c.position.set(0,1.25,5.2);T.c.lookAt(0,.95,0);T.r.render(T.sc,T.c);const u=T.r.domElement.toDataURL('image/png');T.sc.remove(o);T.r.setSize(160,160);return u};window.__gnKS=()=>KIT.s;window.__gnPSG=()=>({on:PSG.on,drv:PSG.drv,x:player.pos.x,z:player.pos.z,veh:player.vehicle&&player.vehicle.type,id:MP.id,peers:[...MP.peers.values()].map(p=>[p.id,p.vehT,p.psg])});window.__gnHero=()=>({look:myLook,st:makeHero.st,pet:myPetOwner.pet&&myPetOwner.pet.type,id:MP.id,kids:hero.children.length})}
 
 /* ---------- GN Records: a rap / music studio (vocal booth behind glass, vinyl shelf, DJ deck) ----------
    Take a record from the shelf, carry it (its full name shows), put it on the turntable: it plays for everyone in the studio.
@@ -6140,8 +6155,101 @@ function dkTick(dt){dkFlipTick(dt);DK.f+=((DK.on?1:0)-DK.f)*Math.min(1,dt*1.8);i
   for(const [id,p] of MP.peers){if(!DK.ids.has(id))continue;if(!p.dkGun||p.dkGun.parent!==p.g){p.dkGun=dkGunMesh('pistol');p.dkGun.scale.setScalar(1.3);p.dkGun.position.set(.36,.95,.36);p.g.add(p.dkGun);p.dkBar=dkBar('#53fc18');p.dkBar.position.y=2.95;p.g.add(p.dkBar)}dkBarSet(p.dkBar,DK.hpOf[id]??100,100);p.g.rotation.x=(DK.hpOf[id]??100)<=0?-Math.PI/2:0}
   const vg=$('#dkVig');if(vg){DK.dmg=Math.max(0,DK.dmg-dt*2.2);vg.style.opacity=(.55+DK.dmg*.45).toFixed(3);vg.style.boxShadow=`inset 0 0 ${120+DK.dmg*120}px ${DK.dmg>0?'#ff1a2acc':'#2a0610cc'}`}
   if(frame%30===0){for(const f of DK.feed)if(performance.now()-f.t>8000){DK.feed=DK.feed.filter(x=>performance.now()-x.t<8000);dkFeed();break}if(frame%60===0)dkHud()}}
+
+/* ================= GN GRAFFITI WALL (above the farm): spray a piece, mods erase bad ones ================= */
+const GFX=-110,GFZ=-38.5,GFW=12,GFH=4.5,GFC=4,GFR=3;
+const GF={open:false,wall:[],me:0,mod:false,imgs:new Map(),tex:null,bg:null,near:false,slot:-1,tool:'spray',col:'#ff2d55',size:18,font:0,undo:[],down:false,pt:null,busy:false,loadT:0};
+const GFTX={
+  en:{wall:'GN Graffiti wall',btn:'Graffiti wall',open:'Open',paint:'🎨 Paint here',erase:'🧽 Erase',free:'Free spot',locked:'Free in {t}',mine:'Yours',back:'← Wall',spray:'Spray',marker:'Marker',text:'Text',rub:'Rubber',undo:'Undo',clear:'Clear',send:'Spray it on the wall!',tph:'Your text…',size:'Size',sure:'Erase this piece by {n}?',yes:'Yes, erase',no:'Cancel',erased:'Piece erased',sent:'Your piece is on the wall 🎨',join:'Sign in with Kick to paint on the wall',cool:'Wait {t} before your next piece',taken:'Someone painted here: free in {t}',big:'Too detailed: use less spray',err:'Couldn’t save, try again',rules:'Max 2 pieces each. Anything bad gets erased by the mods.',by:'by {n}',empty:'Draw something first',modOn:'🧽 Mod: you can erase any piece'},
+  fr:{wall:'Mur graffiti GN',btn:'Mur graffiti',open:'Ouvrir',paint:'🎨 Peindre ici',erase:'🧽 Effacer',free:'Place libre',locked:'Libre dans {t}',mine:'À toi',back:'← Mur',spray:'Bombe',marker:'Marqueur',text:'Texte',rub:'Gomme',undo:'Annuler',clear:'Effacer tout',send:'Pose-le sur le mur !',tph:'Ton texte…',size:'Taille',sure:'Effacer la pièce de {n} ?',yes:'Oui, effacer',no:'Annuler',erased:'Pièce effacée',sent:'Ta pièce est sur le mur 🎨',join:'Connecte-toi avec Kick pour peindre sur le mur',cool:'Attends {t} avant ta prochaine pièce',taken:'Quelqu’un a peint ici : libre dans {t}',big:'Trop chargé : mets moins de bombe',err:'Erreur, réessaie',rules:'2 pièces max par personne. Tout ce qui est mauvais est effacé par les mods.',by:'par {n}',empty:'Dessine quelque chose d’abord',modOn:'🧽 Mod : tu peux effacer n’importe quelle pièce'},
+  ar:{wall:'حيط الغرافيتي GN',btn:'حيط الغرافيتي',open:'حل',paint:'🎨 رسم هنا',erase:'🧽 مسح',free:'بلاصة خاوية',locked:'غتخوا من بعد {t}',mine:'ديالك',back:'← الحيط',spray:'بخاخ',marker:'ستيلو',text:'كتابة',rub:'گومة',undo:'رجوع',clear:'مسح كلشي',send:'لصقها فالحيط!',tph:'الكتابة ديالك…',size:'الحجم',sure:'تمسح الرسمة ديال {n}؟',yes:'إيه، مسح',no:'لا',erased:'الرسمة تمسحات',sent:'الرسمة ديالك ولات فالحيط 🎨',join:'دخل بـ Kick باش ترسم فالحيط',cool:'تسنا {t} قبل الرسمة الجاية',taken:'شي واحد رسم هنا: غتخوا من بعد {t}',big:'بزاف ديال التفاصيل: نقص من البخاخ',err:'ما تسجلاتش، عاود',rules:'جوج رسمات لكل واحد. أي حاجة خايبة كيمسحوها المودز.',by:'ديال {n}',empty:'رسم شي حاجة قبل',modOn:'🧽 مود: تقدر تمسح أي رسمة'}};
+function gT(k,o){let s=(GFTX[lang]||GFTX.en)[k]||GFTX.en[k]||k;if(o)for(const x in o)s=s.split('{'+x+'}').join(o[x]);return s}
+function gfAgo(sec){sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.ceil(sec%3600/60);return h?h+'h '+m+'m':m+' min'}
+// ---- the wall in the city ----
+function gfBuild(){GF.built=true;const g=new THREE.Group();g.position.set(GFX,0,GFZ);const L=[];
+  bx(L,GFW+.8,GFH+.5,.6,0,(GFH+.5)/2,0,'#cfc3ad');bx(L,GFW+1,.3,.8,0,GFH+.6,0,'#9c8f78');bx(L,.5,GFH+.8,.8,-(GFW+.8)/2,(GFH+.8)/2,0,'#9c8f78');bx(L,.5,GFH+.8,.8,(GFW+.8)/2,(GFH+.8)/2,0,'#9c8f78');
+  for(let i=0;i<14;i++){const a=i/14*6.283;bx(L,.18,.32,.18,(Math.random()-.5)*GFW,.16,.6+Math.random()*1.4,['#ff2d55','#25f4ee','#ffd23f','#53fc18','#b14cff'][i%5])}
+  iMesh(g,L);
+  const c=document.createElement('canvas');c.width=2048;c.height=768;const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;GF.tex=tex;GF.cv=c;
+  const p=new THREE.Mesh(new THREE.PlaneGeometry(GFW,GFH),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));p.position.set(0,GFH/2+.25,.31);g.add(p);
+  const lab=kLabel('🎨 GN GRAFFITI','#ff2d55',4.2);lab.position.set(0,GFH+1.6,.2);g.add(lab);
+  scene.add(g);addBox(GFX,GFZ,GFW+1,.8,6);
+  // brick background, drawn once
+  const b=document.createElement('canvas');b.width=2048;b.height=768;const x=b.getContext('2d');x.fillStyle='#b9ab93';x.fillRect(0,0,2048,768);
+  for(let r=0;r<24;r++)for(let k=-1;k<33;k++){const bx0=k*64+(r%2?32:0),v=180+Math.random()*30;x.fillStyle=`rgb(${v},${v-14},${v-34})`;x.fillRect(bx0+2,r*32+2,60,28)}
+  for(let i=0;i<40;i++){x.fillStyle=`rgba(${[255,37,255,83][i%4]},${[45,244,210,252][i%4]},${[85,238,63,24][i%4]},.07)`;x.beginPath();x.arc(Math.random()*2048,Math.random()*768,20+Math.random()*80,0,6.283);x.fill()}
+  GF.bg=b;gfDraw()}
+function gfDraw(){if(!GF.cv)return;const g=GF.cv.getContext('2d');g.clearRect(0,0,2048,768);g.drawImage(GF.bg,0,0);
+  for(const w of GF.wall){const im=GF.imgs.get(w.id),cx=(w.slot%GFC)*512,cy=Math.floor(w.slot/GFC)*256;if(im&&im.complete&&im.naturalWidth)g.drawImage(im,cx,cy,512,256);
+    g.font='700 17px Cairo, sans-serif';const t='✎ '+String(w.name).slice(0,20),tw=g.measureText(t).width+14;g.fillStyle='#0008';g.fillRect(cx+506-tw,cy+228,tw,24);g.fillStyle='#fff';g.textAlign='right';g.fillText(t,cx+499,cy+246);g.textAlign='left'}
+  GF.tex.needsUpdate=true}
+async function gfLoad(){GF.loadT=performance.now();try{const r=await api('graffiti.php');if(!r.ok||!r.j||!r.j.ok)return;gfSet(r.j)}catch(e){}}
+function gfSet(j){GF.wall=j.wall||[];if('me' in j)GF.me=j.me|0;if('mod' in j)GF.mod=!!j.mod;const ids=new Set(GF.wall.map(w=>w.id));for(const k of [...GF.imgs.keys()])if(!ids.has(k))GF.imgs.delete(k);
+  for(const w of GF.wall)if(!GF.imgs.has(w.id)){const im=new Image();im.onload=()=>gfDraw();im.src='/api/graffiti.php?img='+w.id;GF.imgs.set(w.id,im)}gfDraw();if(GF.open&&GF.view==='wall')gfWallView()}
+setTimeout(gfLoad,4000);
+{const w=setInterval(()=>{if(GF.built){clearInterval(w);return}if(typeof scene!=='undefined'&&scene&&introDone){clearInterval(w);gfBuild()}},300)}
+// ---- the prompt when you stand in front of it ----
+setInterval(()=>{let b=$('#gfBtn');const p=player.pos,near=introDone&&!INSIDE&&!player.vehicle&&!DK.on&&!xrSession&&Math.abs(p.x-GFX)<GFW/2+1&&p.z>GFZ+.3&&p.z<GFZ+5.5;
+  if(near&&!b){b=document.createElement('button');b.id='gfBtn';document.body.appendChild(b);b.addEventListener('click',gfOpen)}
+  if(b){b.hidden=!near||GF.open;b.textContent=(isTouch?'':'E · ')+'🎨 '+gT('btn')}GF.near=near;if(near&&performance.now()-GF.loadT>60000)gfLoad()},250);
+addEventListener('keydown',e=>{if(!GF.near||GF.open||e.repeat||e.code!==KB.use||activeZone||panelOpen)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;e.preventDefault();e.stopImmediatePropagation();gfOpen()},true);
+// ---- the panel ----
+function gfPanel(){let el=$('#gfPanel');if(el)return el;el=document.createElement('div');el.id='gfPanel';el.hidden=true;document.body.appendChild(el);
+  el.addEventListener('keydown',e=>{if(e.code==='Escape')gfClose();e.stopPropagation()});return el}
+function gfOpen(){GF.open=true;gfPanel().hidden=false;gfWallView();gfLoad()}
+function gfClose(){GF.open=false;const el=$('#gfPanel');if(el)el.hidden=true}
+function gfCan(w){const now=Date.now()/1000;if(!w)return{paint:true};const mine=w.uid===GF.me&&GF.me;return{paint:mine||GF.mod||now-w.at>=7200,wait:7200-(now-w.at),erase:mine||GF.mod,mine}}
+function gfWallView(){GF.view='wall';const el=gfPanel(),by={};for(const w of GF.wall)by[w.slot]=w;let h=`<div class="gf-top"><b>🎨 ${esc(gT('wall'))}</b><button class="gf-x" data-gf="close">✕</button></div><p class="gf-rules">${esc(gT('rules'))}${GF.mod?`<br><span class="gf-mod">${esc(gT('modOn'))}</span>`:''}</p><div class="gf-grid">`;
+  for(let s=0;s<GFC*GFR;s++){const w=by[s],c=gfCan(w);h+=`<div class="gf-slot${w?'':' empty'}${c.mine?' mine':''}">`+(w?`<img src="/api/graffiti.php?img=${w.id}" alt=""><span class="gf-by">${esc(gT('by',{n:w.name}))}</span>`:'')+
+    `<div class="gf-acts">`+(c.paint?`<button data-gf="paint" data-s="${s}">${esc(gT('paint'))}</button>`:`<small>🔒 ${esc(gT('locked',{t:gfAgo(c.wait)}))}</small>`)+(w&&c.erase?`<button class="gf-er" data-gf="erase" data-id="${w.id}" data-n="${esc(w.name)}">${esc(gT('erase'))}</button>`:'')+`</div></div>`}
+  el.innerHTML=h+'</div>';el.onclick=gfClick}
+async function gfClick(e){const b=e.target.closest('[data-gf]');if(!b)return;const a=b.dataset.gf;
+  if(a==='close')return gfClose();if(a==='wall')return gfWallView();
+  if(a==='paint'){if(!GP){toast(gT('join'));return}return gfPaintView(+b.dataset.s)}
+  if(a==='erase'){const box=document.createElement('div');box.className='gf-confirm';box.innerHTML=`<p>${esc(gT('sure',{n:b.dataset.n}))}</p><button data-gf="erase2" data-id="${b.dataset.id}">${esc(gT('yes'))}</button><button data-gf="wall">${esc(gT('no'))}</button>`;gfPanel().appendChild(box);return}
+  if(a==='erase2'){if(GF.busy)return;GF.busy=true;try{const r=await api('graffiti.php',{a:'del',id:+b.dataset.id});if(r.ok&&r.j.ok){gfSet(r.j);toast('🧽 '+gT('erased'));sfx('click')}else toast(gT('err'))}catch(x){toast(gT('err'))}GF.busy=false;gfWallView();return}
+  if(a==='tool'){GF.tool=b.dataset.t;gfTools();return}if(a==='col'){GF.col=b.dataset.c;gfTools();return}if(a==='font'){GF.font=+b.dataset.f;gfTools();return}
+  if(a==='undo'){const u=GF.undo.pop();if(u)GF.ctx.putImageData(u,0,0);return}
+  if(a==='clear'){gfSnap();GF.ctx.clearRect(0,0,512,256);return}
+  if(a==='send')return gfSend()}
+const GFCOL=['#ffffff','#111111','#ff2d55','#ff7a1a','#ffd23f','#53fc18','#25f4ee','#2f6bff','#b14cff','#ff6ad5','#8b5a2b','#c0c0c0'];
+const GFFONT=['900 {s}px Cairo, sans-serif','italic 800 {s}px Georgia, serif','700 {s}px "Courier New", monospace'];
+function gfPaintView(slot){GF.view='paint';GF.slot=slot;GF.undo=[];const el=gfPanel();
+  el.innerHTML=`<div class="gf-top"><button class="gf-back" data-gf="wall">${esc(gT('back'))}</button><b>🎨 #${slot+1}</b><button class="gf-x" data-gf="close">✕</button></div>
+  <div class="gf-tools" id="gfTools"></div><div class="gf-canw"><canvas id="gfCan" width="512" height="256"></canvas></div>
+  <div class="gf-row"><input id="gfTxt" maxlength="24" placeholder="${esc(gT('tph'))}"><label>${esc(gT('size'))} <input id="gfSize" type="range" min="4" max="60" value="${GF.size}"></label></div>
+  <div class="gf-row"><button data-gf="undo">↶ ${esc(gT('undo'))}</button><button data-gf="clear">🗑 ${esc(gT('clear'))}</button><button class="gf-send" data-gf="send">${esc(gT('send'))}</button></div>`;
+  el.onclick=gfClick;const c=$('#gfCan');GF.ctx=c.getContext('2d');
+  // start from what is there now when the piece is yours, so you can touch it up
+  const w=GF.wall.find(q=>q.slot===slot&&q.uid===GF.me),im=w&&GF.imgs.get(w.id);if(im&&im.complete)GF.ctx.drawImage(im,0,0);
+  $('#gfSize').oninput=e=>{GF.size=+e.target.value};
+  const P=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*512,y:(e.clientY-r.top)/r.height*256}};
+  c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);const p=P(e);gfSnap();
+    if(GF.tool==='text'){const t=$('#gfTxt').value.trim();if(!t)return;const g=GF.ctx,fs=Math.max(16,GF.size*1.6);g.font=GFFONT[GF.font].replace('{s}',fs);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=Math.max(3,fs/7);g.strokeStyle=GF.col==='#111111'?'#fff':'#111';g.strokeText(t,p.x,p.y);g.fillStyle=GF.col;g.fillText(t,p.x,p.y);return}
+    GF.down=true;GF.pt=p;gfStroke(p,p)};
+  c.onpointermove=e=>{if(!GF.down)return;const p=P(e);gfStroke(GF.pt,p);GF.pt=p};
+  c.onpointerup=c.onpointercancel=()=>{GF.down=false};
+  gfTools()}
+function gfSnap(){if(!GF.ctx)return;GF.undo.push(GF.ctx.getImageData(0,0,512,256));if(GF.undo.length>15)GF.undo.shift()}
+function gfStroke(a,b){const g=GF.ctx,s=GF.size;g.save();
+  if(GF.tool==='rub'){g.globalCompositeOperation='destination-out';g.lineCap='round';g.lineWidth=s;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}
+  else if(GF.tool==='marker'){g.strokeStyle=GF.col;g.lineCap='round';g.lineJoin='round';g.lineWidth=s/2;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}
+  else{g.fillStyle=GF.col;const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.max(1,Math.ceil(d/3));for(let k=0;k<=n;k++){const x=a.x+(b.x-a.x)*k/n,y=a.y+(b.y-a.y)*k/n;
+      g.globalAlpha=.85;g.beginPath();g.arc(x,y,s*.32,0,6.283);g.fill();g.globalAlpha=.5;for(let i=0;i<Math.round(s/3);i++){const r=s*.7*Math.sqrt(Math.random()),t=Math.random()*6.283;g.fillRect(x+Math.cos(t)*r,y+Math.sin(t)*r,1.6,1.6)}}}
+  g.restore()}
+function gfTools(){const t=$('#gfTools');if(!t)return;t.innerHTML=[['spray','💨'],['marker','🖊️'],['text','🔤'],['rub','🧽']].map(([k,i])=>`<button class="${GF.tool===k?'on':''}" data-gf="tool" data-t="${k}">${i} ${esc(gT(k))}</button>`).join('')+
+  `<span class="gf-cols">${GFCOL.map(c=>`<button class="gf-c${GF.col===c?' on':''}" style="background:${c}" data-gf="col" data-c="${c}" aria-label="${c}"></button>`).join('')}</span>`+
+  (GF.tool==='text'?`<span class="gf-fonts">${GFFONT.map((f,i)=>`<button class="${GF.font===i?'on':''}" style="font:${f.replace('{s}',15)}" data-gf="font" data-f="${i}">Aa</button>`).join('')}</span>`:'')}
+async function gfSend(){if(GF.busy)return;const c=$('#gfCan');if(!c)return;const d=GF.ctx.getImageData(0,0,512,256).data;let ink=0;for(let i=3;i<d.length;i+=16)if(d[i]>20)ink++;if(ink<40){toast(gT('empty'));return}
+  let url='';for(const q of [.82,.66,.5,.36]){url=c.toDataURL('image/webp',q);if(!url.startsWith('data:image/webp'))break;if(url.length<200000)break}
+  if(url.length>200000){toast(gT('big'));return}
+  GF.busy=true;const btn=$('.gf-send');if(btn)btn.disabled=true;
+  try{const r=await api('graffiti.php',{a:'put',slot:GF.slot,img:url});
+    if(r.ok&&r.j.ok){gfSet(r.j);toast(gT('sent'));sfx('fanfare');gfWallView()}
+    else{const j=r.j||{};toast(j.error==='signed_out'?gT('join'):j.error==='cooldown'?gT('cool',{t:gfAgo(j.wait)}):j.error==='taken'?gT('taken',{t:gfAgo(j.wait)}):j.error==='too_large'?gT('big'):gT('err'))}}
+  catch(x){toast(gT('err'))}GF.busy=false;if(btn)btn.disabled=false}
 // ---- updates: the live server tells open pages when a new build is uploaded; the page reloads itself when the player is free ----
-const BUILD='20261214194302';
+const BUILD='20261214203014';
 function gnBuildCheck(b){if(!b||b===BUILD||BUILD==='dev')return;let tried='';try{tried=sessionStorage.getItem('gnReloadFor')||''}catch(e){}if(tried===b)return;gnCountdown(b)}
 // owner pressed Hard refresh in the mod panel: news.php's 'refresh' id changes, every open page counts down and reloads
 let RF0=null;function rfCheck(id){id=String(id||'');if(RF0===null){RF0=id;return}if(id&&id!==RF0){RF0=id;gnCountdown('r'+id)}}
