@@ -1,13 +1,13 @@
 <?php
-// The graffiti wall above the farm. 12 spots (4 x 3). Signed-in players spray a piece (a 512x256 picture)
-// on a free spot, on one of their own, or over a piece older than 2 hours; at most 2 pieces each on the wall.
+// The graffiti wall above the farm: 100 spots (10 x 10). Signed-in players spray a piece (a 512x256 picture);
+// it goes in the first free spot in order, or over the oldest piece when the wall is full. At most 2 pieces each.
 // Mods (and the painter) can erase a piece. Erased and painted-over pieces are kept for the mods' log.
 //   GET                -> the pieces on the wall now
 //   GET ?img=<id>      -> the picture of one piece
-//   POST {a:'put', slot, img}   POST {a:'del', id}
+//   POST {a:'put', img}   POST {a:'del', id}
 declare(strict_types=1);
 require_once __DIR__ . '/_gp.php';
-const GF_SLOTS = 12, GF_MINE = 2, GF_OLD = 7200, GF_COOL = 90, GF_MAX = 210000;
+const GF_SLOTS = 100, GF_MINE = 2, GF_COOL = 90, GF_MAX = 210000;
 
 function gf_table(): void {
     static $done = false; if ($done) return; $done = true; $my = gn_is_mysql();
@@ -53,21 +53,22 @@ if ($a === 'del') {
 
 if ($a === 'put') {
     if (!gp_rate($uid, 'gf', 3)) gn_json(['error' => 'slow_down'], 429);
-    $slot = $b['slot'] ?? -1; if (!is_int($slot) || $slot < 0 || $slot >= GF_SLOTS) gn_json(['error' => 'slot'], 400);
     $img = (string)($b['img'] ?? '');
     if (!preg_match('~^data:(image/(?:webp|png));base64,([A-Za-z0-9+/=]+)$~', $img, $m)) gn_json(['error' => 'image'], 400);
     $bin = base64_decode($m[2], true); if ($bin === false || strlen($bin) > 150000) gn_json(['error' => 'too_large'], 413);
     $sz = @getimagesizefromstring($bin); if (!$sz || $sz[0] !== 512 || $sz[1] !== 256 || $sz['mime'] !== $m[1]) gn_json(['error' => 'image'], 400);
     $q = $db->prepare('SELECT MAX(at) FROM graffiti WHERE uid=?'); $q->execute([$uid]); $last = (int)$q->fetchColumn();
     if (!gp_is_mod($u) && time() - $last < GF_COOL) gn_json(['error' => 'cooldown', 'wait' => GF_COOL - (time() - $last)], 429);
-    $wall = gf_wall(); $here = null; foreach ($wall as $w) if ($w['slot'] === $slot) $here = $w;
-    if ($here && $here['uid'] !== $uid && time() - $here['at'] < GF_OLD && !gp_is_mod($u)) gn_json(['error' => 'taken', 'wait' => GF_OLD - (time() - $here['at'])], 409);
     gn_tx_begin();
-    if ($here) $db->prepare('UPDATE graffiti SET del=1, del_by=?, del_at=? WHERE id=?')->execute([$uid, time(), $here['id']]);
-    // at most 2 pieces each: the oldest of yours goes when you paint a third
-    $mine = array_values(array_filter($wall, fn($w) => $w['uid'] === $uid && $w['slot'] !== $slot));
+    $wall = gf_wall(); $mine = array_values(array_filter($wall, fn($w) => $w['uid'] === $uid));
     usort($mine, fn($x, $y) => $x['at'] <=> $y['at']);
+    // at most 2 pieces each: the oldest of yours goes when you paint a third
     while (count($mine) >= GF_MINE) { $o = array_shift($mine); $db->prepare('UPDATE graffiti SET del=1, del_by=?, del_at=? WHERE id=?')->execute([$uid, time(), $o['id']]); }
+    $wall = gf_wall(); $used = []; foreach ($wall as $w) $used[$w['slot']] = $w;
+    // the first free spot in order; when the wall is full, the oldest piece is painted over
+    $slot = -1; for ($i = 0; $i < GF_SLOTS; $i++) if (!isset($used[$i])) { $slot = $i; break; }
+    $here = null; if ($slot < 0) { $old = $wall; usort($old, fn($x, $y) => $x['at'] <=> $y['at']); $here = $old[0]; $slot = $here['slot']; }
+    if ($here) $db->prepare('UPDATE graffiti SET del=1, del_by=?, del_at=? WHERE id=?')->execute([$uid, time(), $here['id']]);
     $db->prepare('INSERT INTO graffiti (slot, uid, name, mime, data, at) VALUES (?,?,?,?,?,?)')->execute([$slot, $uid, mb_substr((string)$u['name'], 0, 64), $m[1], base64_encode($bin), time()]);
     gn_tx_commit();
     gn_live('/_agf', ['x' => 1]);

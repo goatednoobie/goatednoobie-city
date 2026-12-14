@@ -802,7 +802,7 @@ body.dark canvas{cursor:crosshair}
 #gfPanel{position:fixed;inset:max(10px,env(safe-area-inset-top)) 10px 10px;margin:auto;max-width:760px;max-height:calc(100% - 20px);overflow:auto;z-index:60;padding:14px;border-radius:20px;background:#140b26f5;border:2px solid #ff2d55;color:#fff;font-family:Cairo,sans-serif;box-shadow:0 10px 50px #000a}
 .gf-top{display:flex;align-items:center;gap:10px;font-size:19px}.gf-top b{flex:1}.gf-x,.gf-back{border:0;border-radius:12px;background:#ffffff1a;color:#fff;font:700 15px Cairo,sans-serif;padding:6px 12px;cursor:pointer}
 .gf-rules{margin:6px 0 10px;opacity:.75;font-size:13px}.gf-mod{color:#ffd23f;font-weight:800}
-.gf-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}@media (max-width:560px){.gf-grid{grid-template-columns:repeat(2,1fr)}}
+.gf-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}@media (max-width:560px){.gf-grid{grid-template-columns:repeat(2,1fr)}}.gf-n{font-size:13px;font-weight:800;color:#ffd23f;background:#ffffff14;border-radius:999px;padding:2px 10px}.gf-new{display:block;width:100%;border:0;border-radius:14px;padding:12px;font:900 18px Cairo,sans-serif;color:#fff;background:linear-gradient(90deg,#ff2d55,#ff7a1a);cursor:pointer;box-shadow:0 4px 18px #ff2d5555}.gf-emptyw{text-align:center;opacity:.7;margin:18px 0}
 .gf-slot{position:relative;aspect-ratio:2/1;border-radius:10px;overflow:hidden;background:#b9ab93 repeating-linear-gradient(0deg,#0000 0 14px,#0002 14px 16px);border:2px solid #ffffff22}.gf-slot.mine{border-color:#53fc18}.gf-slot.empty{border-style:dashed}
 .gf-slot img{position:absolute;inset:0;width:100%;height:100%}.gf-by{position:absolute;left:4px;top:3px;font-size:11px;background:#000a;border-radius:6px;padding:0 6px}.gf-free{position:absolute;inset:0;display:grid;place-items:center;color:#3a2f22;font-weight:800;font-size:13px}
 .gf-acts{position:absolute;left:0;right:0;bottom:0;display:flex;gap:4px;justify-content:center;padding:2px;background:linear-gradient(#0000,#0009)}.gf-slot.empty .gf-acts{top:0;align-items:center;background:none}.gf-acts button{border:0;border-radius:7px;padding:0 7px;font:700 11px/20px Cairo,sans-serif;background:#ffd23f;color:#2a1a00;cursor:pointer}.gf-acts .gf-er{background:#ff3b4a;color:#fff}.gf-acts small{font-size:11px}
@@ -6157,12 +6157,12 @@ function dkTick(dt){dkFlipTick(dt);DK.f+=((DK.on?1:0)-DK.f)*Math.min(1,dt*1.8);i
   if(frame%30===0){for(const f of DK.feed)if(performance.now()-f.t>8000){DK.feed=DK.feed.filter(x=>performance.now()-x.t<8000);dkFeed();break}if(frame%60===0)dkHud()}}
 
 /* ================= GN GRAFFITI WALL (above the farm): spray a piece, mods erase bad ones ================= */
-const GFX=-110,GFZ=-38.5,GFW=12,GFH=4.5,GFC=4,GFR=3;
+const GFX=-111,GFZ=-38.5,GFW=14,GFH=7,GFC=10,GFR=10,GFTW=3072,GFTH=1536;
 const GF={open:false,wall:[],me:0,mod:false,imgs:new Map(),tex:null,bg:null,near:false,slot:-1,tool:'spray',col:'#ff2d55',size:18,font:0,undo:[],down:false,pt:null,busy:false,loadT:0};
 const GFTX={
-  en:{wall:'GN Graffiti wall',btn:'Graffiti wall',open:'Open',paint:'🎨 Paint here',erase:'🧽 Erase',free:'Free spot',locked:'Free in {t}',mine:'Yours',back:'← Wall',spray:'Spray',marker:'Marker',text:'Text',rub:'Rubber',undo:'Undo',clear:'Clear',send:'Spray it on the wall!',tph:'Your text…',size:'Size',sure:'Erase this piece by {n}?',yes:'Yes, erase',no:'Cancel',erased:'Piece erased',sent:'Your piece is on the wall 🎨',join:'Sign in with Kick to paint on the wall',cool:'Wait {t} before your next piece',taken:'Someone painted here: free in {t}',big:'Too detailed: use less spray',err:'Couldn’t save, try again',rules:'Max 2 pieces each. Anything bad gets erased by the mods.',by:'by {n}',empty:'Draw something first',modOn:'🧽 Mod: you can erase any piece'},
-  fr:{wall:'Mur graffiti GN',btn:'Mur graffiti',open:'Ouvrir',paint:'🎨 Peindre ici',erase:'🧽 Effacer',free:'Place libre',locked:'Libre dans {t}',mine:'À toi',back:'← Mur',spray:'Bombe',marker:'Marqueur',text:'Texte',rub:'Gomme',undo:'Annuler',clear:'Effacer tout',send:'Pose-le sur le mur !',tph:'Ton texte…',size:'Taille',sure:'Effacer la pièce de {n} ?',yes:'Oui, effacer',no:'Annuler',erased:'Pièce effacée',sent:'Ta pièce est sur le mur 🎨',join:'Connecte-toi avec Kick pour peindre sur le mur',cool:'Attends {t} avant ta prochaine pièce',taken:'Quelqu’un a peint ici : libre dans {t}',big:'Trop chargé : mets moins de bombe',err:'Erreur, réessaie',rules:'2 pièces max par personne. Tout ce qui est mauvais est effacé par les mods.',by:'par {n}',empty:'Dessine quelque chose d’abord',modOn:'🧽 Mod : tu peux effacer n’importe quelle pièce'},
-  ar:{wall:'حيط الغرافيتي GN',btn:'حيط الغرافيتي',open:'حل',paint:'🎨 رسم هنا',erase:'🧽 مسح',free:'بلاصة خاوية',locked:'غتخوا من بعد {t}',mine:'ديالك',back:'← الحيط',spray:'بخاخ',marker:'ستيلو',text:'كتابة',rub:'گومة',undo:'رجوع',clear:'مسح كلشي',send:'لصقها فالحيط!',tph:'الكتابة ديالك…',size:'الحجم',sure:'تمسح الرسمة ديال {n}؟',yes:'إيه، مسح',no:'لا',erased:'الرسمة تمسحات',sent:'الرسمة ديالك ولات فالحيط 🎨',join:'دخل بـ Kick باش ترسم فالحيط',cool:'تسنا {t} قبل الرسمة الجاية',taken:'شي واحد رسم هنا: غتخوا من بعد {t}',big:'بزاف ديال التفاصيل: نقص من البخاخ',err:'ما تسجلاتش، عاود',rules:'جوج رسمات لكل واحد. أي حاجة خايبة كيمسحوها المودز.',by:'ديال {n}',empty:'رسم شي حاجة قبل',modOn:'🧽 مود: تقدر تمسح أي رسمة'}};
+  en:{paintNew:'🎨 Paint a piece',newP:'New piece',emptyWall:'The wall is empty: be the first to paint!',wall:'GN Graffiti wall',btn:'Graffiti wall',open:'Open',paint:'🎨 Paint here',erase:'🧽 Erase',free:'Free spot',locked:'Free in {t}',mine:'Yours',back:'← Wall',spray:'Spray',marker:'Marker',text:'Text',rub:'Rubber',undo:'Undo',clear:'Clear',send:'Spray it on the wall!',tph:'Your text…',size:'Size',sure:'Erase this piece by {n}?',yes:'Yes, erase',no:'Cancel',erased:'Piece erased',sent:'Your piece is on the wall 🎨',join:'Sign in with Kick to paint on the wall',cool:'Wait {t} before your next piece',taken:'Someone painted here: free in {t}',big:'Too detailed: use less spray',err:'Couldn’t save, try again',rules:'Paint and your piece goes on the wall in order. Max 2 pieces each; when all 100 spots are full, the oldest piece gets painted over. Anything bad gets erased by the mods.',by:'by {n}',empty:'Draw something first',modOn:'🧽 Mod: you can erase any piece'},
+  fr:{paintNew:'🎨 Peindre une pièce',newP:'Nouvelle pièce',emptyWall:'Le mur est vide : sois le premier à peindre !',wall:'Mur graffiti GN',btn:'Mur graffiti',open:'Ouvrir',paint:'🎨 Peindre ici',erase:'🧽 Effacer',free:'Place libre',locked:'Libre dans {t}',mine:'À toi',back:'← Mur',spray:'Bombe',marker:'Marqueur',text:'Texte',rub:'Gomme',undo:'Annuler',clear:'Effacer tout',send:'Pose-le sur le mur !',tph:'Ton texte…',size:'Taille',sure:'Effacer la pièce de {n} ?',yes:'Oui, effacer',no:'Annuler',erased:'Pièce effacée',sent:'Ta pièce est sur le mur 🎨',join:'Connecte-toi avec Kick pour peindre sur le mur',cool:'Attends {t} avant ta prochaine pièce',taken:'Quelqu’un a peint ici : libre dans {t}',big:'Trop chargé : mets moins de bombe',err:'Erreur, réessaie',rules:'Peins et ta pièce se place sur le mur dans l’ordre. 2 pièces max par personne ; quand les 100 places sont prises, la plus ancienne est recouverte. Tout ce qui est mauvais est effacé par les mods.',by:'par {n}',empty:'Dessine quelque chose d’abord',modOn:'🧽 Mod : tu peux effacer n’importe quelle pièce'},
+  ar:{paintNew:'🎨 رسم شي رسمة',newP:'رسمة جديدة',emptyWall:'الحيط خاوي: كون الأول اللي يرسم!',wall:'حيط الغرافيتي GN',btn:'حيط الغرافيتي',open:'حل',paint:'🎨 رسم هنا',erase:'🧽 مسح',free:'بلاصة خاوية',locked:'غتخوا من بعد {t}',mine:'ديالك',back:'← الحيط',spray:'بخاخ',marker:'ستيلو',text:'كتابة',rub:'گومة',undo:'رجوع',clear:'مسح كلشي',send:'لصقها فالحيط!',tph:'الكتابة ديالك…',size:'الحجم',sure:'تمسح الرسمة ديال {n}؟',yes:'إيه، مسح',no:'لا',erased:'الرسمة تمسحات',sent:'الرسمة ديالك ولات فالحيط 🎨',join:'دخل بـ Kick باش ترسم فالحيط',cool:'تسنا {t} قبل الرسمة الجاية',taken:'شي واحد رسم هنا: غتخوا من بعد {t}',big:'بزاف ديال التفاصيل: نقص من البخاخ',err:'ما تسجلاتش، عاود',rules:'رسم والرسمة ديالك كتمشي للحيط بالترتيب. جوج رسمات لكل واحد؛ ملي كيعمرو 100 بلاصة، الرسمة القديمة كيترسم عليها. أي حاجة خايبة كيمسحوها المودز.',by:'ديال {n}',empty:'رسم شي حاجة قبل',modOn:'🧽 مود: تقدر تمسح أي رسمة'}};
 function gT(k,o){let s=(GFTX[lang]||GFTX.en)[k]||GFTX.en[k]||k;if(o)for(const x in o)s=s.split('{'+x+'}').join(o[x]);return s}
 function gfAgo(sec){sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.ceil(sec%3600/60);return h?h+'h '+m+'m':m+' min'}
 // ---- the wall in the city ----
@@ -6170,18 +6170,18 @@ function gfBuild(){GF.built=true;const g=new THREE.Group();g.position.set(GFX,0,
   bx(L,GFW+.8,GFH+.5,.6,0,(GFH+.5)/2,0,'#cfc3ad');bx(L,GFW+1,.3,.8,0,GFH+.6,0,'#9c8f78');bx(L,.5,GFH+.8,.8,-(GFW+.8)/2,(GFH+.8)/2,0,'#9c8f78');bx(L,.5,GFH+.8,.8,(GFW+.8)/2,(GFH+.8)/2,0,'#9c8f78');
   for(let i=0;i<14;i++){const a=i/14*6.283;bx(L,.18,.32,.18,(Math.random()-.5)*GFW,.16,.6+Math.random()*1.4,['#ff2d55','#25f4ee','#ffd23f','#53fc18','#b14cff'][i%5])}
   iMesh(g,L);
-  const c=document.createElement('canvas');c.width=2048;c.height=768;const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;GF.tex=tex;GF.cv=c;
+  const c=document.createElement('canvas');c.width=GFTW;c.height=GFTH;const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;GF.tex=tex;GF.cv=c;
   const p=new THREE.Mesh(new THREE.PlaneGeometry(GFW,GFH),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));p.position.set(0,GFH/2+.25,.31);g.add(p);
   const lab=kLabel('🎨 GN GRAFFITI','#ff2d55',4.2);lab.position.set(0,GFH+1.6,.2);g.add(lab);
   scene.add(g);addBox(GFX,GFZ,GFW+1,.8,6);
   // brick background, drawn once
-  const b=document.createElement('canvas');b.width=2048;b.height=768;const x=b.getContext('2d');x.fillStyle='#b9ab93';x.fillRect(0,0,2048,768);
-  for(let r=0;r<24;r++)for(let k=-1;k<33;k++){const bx0=k*64+(r%2?32:0),v=180+Math.random()*30;x.fillStyle=`rgb(${v},${v-14},${v-34})`;x.fillRect(bx0+2,r*32+2,60,28)}
-  for(let i=0;i<40;i++){x.fillStyle=`rgba(${[255,37,255,83][i%4]},${[45,244,210,252][i%4]},${[85,238,63,24][i%4]},.07)`;x.beginPath();x.arc(Math.random()*2048,Math.random()*768,20+Math.random()*80,0,6.283);x.fill()}
+  const b=document.createElement('canvas');b.width=GFTW;b.height=GFTH;const x=b.getContext('2d');x.fillStyle='#b9ab93';x.fillRect(0,0,GFTW,GFTH);
+  for(let r=0;r<GFTH/32;r++)for(let k=-1;k<GFTW/64+1;k++){const bx0=k*64+(r%2?32:0),v=180+Math.random()*30;x.fillStyle=`rgb(${v},${v-14},${v-34})`;x.fillRect(bx0+2,r*32+2,60,28)}
+  for(let i=0;i<40;i++){x.fillStyle=`rgba(${[255,37,255,83][i%4]},${[45,244,210,252][i%4]},${[85,238,63,24][i%4]},.07)`;x.beginPath();x.arc(Math.random()*GFTW,Math.random()*GFTH,30+Math.random()*120,0,6.283);x.fill()}
   GF.bg=b;gfDraw()}
-function gfDraw(){if(!GF.cv)return;const g=GF.cv.getContext('2d');g.clearRect(0,0,2048,768);g.drawImage(GF.bg,0,0);
-  for(const w of GF.wall){const im=GF.imgs.get(w.id),cx=(w.slot%GFC)*512,cy=Math.floor(w.slot/GFC)*256;if(im&&im.complete&&im.naturalWidth)g.drawImage(im,cx,cy,512,256);
-    g.font='700 17px Cairo, sans-serif';const t='✎ '+String(w.name).slice(0,20),tw=g.measureText(t).width+14;g.fillStyle='#0008';g.fillRect(cx+506-tw,cy+228,tw,24);g.fillStyle='#fff';g.textAlign='right';g.fillText(t,cx+499,cy+246);g.textAlign='left'}
+function gfDraw(){if(!GF.cv)return;const g=GF.cv.getContext('2d'),cw=GFTW/GFC,ch=GFTH/GFR;g.clearRect(0,0,GFTW,GFTH);g.drawImage(GF.bg,0,0);
+  for(const w of GF.wall){const im=GF.imgs.get(w.id),cx=(w.slot%GFC)*cw,cy=Math.floor(w.slot/GFC)*ch;if(im&&im.complete&&im.naturalWidth)g.drawImage(im,cx,cy,cw,ch);
+    g.font='700 12px Cairo, sans-serif';const t='✎ '+String(w.name).slice(0,18),tw=g.measureText(t).width+8;g.fillStyle='#0008';g.fillRect(cx+cw-3-tw,cy+ch-17,tw,15);g.fillStyle='#fff';g.textAlign='right';g.fillText(t,cx+cw-7,cy+ch-5);g.textAlign='left'}
   GF.tex.needsUpdate=true}
 async function gfLoad(){GF.loadT=performance.now();try{const r=await api('graffiti.php');if(!r.ok||!r.j||!r.j.ok)return;gfSet(r.j)}catch(e){}}
 function gfSet(j){GF.wall=j.wall||[];if('me' in j)GF.me=j.me|0;if('mod' in j)GF.mod=!!j.mod;const ids=new Set(GF.wall.map(w=>w.id));for(const k of [...GF.imgs.keys()])if(!ids.has(k))GF.imgs.delete(k);
@@ -6198,14 +6198,15 @@ function gfPanel(){let el=$('#gfPanel');if(el)return el;el=document.createElemen
   el.addEventListener('keydown',e=>{if(e.code==='Escape')gfClose();e.stopPropagation()});return el}
 function gfOpen(){GF.open=true;gfPanel().hidden=false;gfWallView();gfLoad()}
 function gfClose(){GF.open=false;const el=$('#gfPanel');if(el)el.hidden=true}
-function gfCan(w){const now=Date.now()/1000;if(!w)return{paint:true};const mine=w.uid===GF.me&&GF.me;return{paint:mine||GF.mod||now-w.at>=7200,wait:7200-(now-w.at),erase:mine||GF.mod,mine}}
-function gfWallView(){GF.view='wall';const el=gfPanel(),by={};for(const w of GF.wall)by[w.slot]=w;let h=`<div class="gf-top"><b>🎨 ${esc(gT('wall'))}</b><button class="gf-x" data-gf="close">✕</button></div><p class="gf-rules">${esc(gT('rules'))}${GF.mod?`<br><span class="gf-mod">${esc(gT('modOn'))}</span>`:''}</p><div class="gf-grid">`;
-  for(let s=0;s<GFC*GFR;s++){const w=by[s],c=gfCan(w);h+=`<div class="gf-slot${w?'':' empty'}${c.mine?' mine':''}">`+(w?`<img src="/api/graffiti.php?img=${w.id}" alt=""><span class="gf-by">${esc(gT('by',{n:w.name}))}</span>`:'')+
-    `<div class="gf-acts">`+(c.paint?`<button data-gf="paint" data-s="${s}">${esc(gT('paint'))}</button>`:`<small>🔒 ${esc(gT('locked',{t:gfAgo(c.wait)}))}</small>`)+(w&&c.erase?`<button class="gf-er" data-gf="erase" data-id="${w.id}" data-n="${esc(w.name)}">${esc(gT('erase'))}</button>`:'')+`</div></div>`}
-  el.innerHTML=h+'</div>';el.onclick=gfClick}
+function gfCan(w){const mine=!!(GF.me&&w.uid===GF.me);return{erase:mine||GF.mod,mine}}
+function gfWallView(){GF.view='wall';const el=gfPanel(),list=[...GF.wall].sort((a,b)=>a.slot-b.slot);
+  let h=`<div class="gf-top"><b>🎨 ${esc(gT('wall'))}</b><span class="gf-n">${list.length}/100</span><button class="gf-x" data-gf="close">✕</button></div><p class="gf-rules">${esc(gT('rules'))}${GF.mod?`<br><span class="gf-mod">${esc(gT('modOn'))}</span>`:''}</p>
+  <button class="gf-new" data-gf="paint">${esc(gT('paintNew'))}</button>`;
+  h+=list.length?'<div class="gf-grid">'+list.map(w=>{const c=gfCan(w);return `<div class="gf-slot${c.mine?' mine':''}"><img src="/api/graffiti.php?img=${w.id}" alt="" loading="lazy"><span class="gf-by">#${w.slot+1} · ${esc(w.name)}</span>`+(c.erase?`<div class="gf-acts"><button class="gf-er" data-gf="erase" data-id="${w.id}" data-n="${esc(w.name)}">${esc(gT('erase'))}</button></div>`:'')+'</div>'}).join('')+'</div>':`<p class="gf-emptyw">${esc(gT('emptyWall'))}</p>`;
+  el.innerHTML=h;el.onclick=gfClick}
 async function gfClick(e){const b=e.target.closest('[data-gf]');if(!b)return;const a=b.dataset.gf;
   if(a==='close')return gfClose();if(a==='wall')return gfWallView();
-  if(a==='paint'){if(!GP){toast(gT('join'));return}return gfPaintView(+b.dataset.s)}
+  if(a==='paint'){if(!GP){toast(gT('join'));return}return gfPaintView()}
   if(a==='erase'){const box=document.createElement('div');box.className='gf-confirm';box.innerHTML=`<p>${esc(gT('sure',{n:b.dataset.n}))}</p><button data-gf="erase2" data-id="${b.dataset.id}">${esc(gT('yes'))}</button><button data-gf="wall">${esc(gT('no'))}</button>`;gfPanel().appendChild(box);return}
   if(a==='erase2'){if(GF.busy)return;GF.busy=true;try{const r=await api('graffiti.php',{a:'del',id:+b.dataset.id});if(r.ok&&r.j.ok){gfSet(r.j);toast('🧽 '+gT('erased'));sfx('click')}else toast(gT('err'))}catch(x){toast(gT('err'))}GF.busy=false;gfWallView();return}
   if(a==='tool'){GF.tool=b.dataset.t;gfTools();return}if(a==='col'){GF.col=b.dataset.c;gfTools();return}if(a==='font'){GF.font=+b.dataset.f;gfTools();return}
@@ -6214,14 +6215,12 @@ async function gfClick(e){const b=e.target.closest('[data-gf]');if(!b)return;con
   if(a==='send')return gfSend()}
 const GFCOL=['#ffffff','#111111','#ff2d55','#ff7a1a','#ffd23f','#53fc18','#25f4ee','#2f6bff','#b14cff','#ff6ad5','#8b5a2b','#c0c0c0'];
 const GFFONT=['900 {s}px Cairo, sans-serif','italic 800 {s}px Georgia, serif','700 {s}px "Courier New", monospace'];
-function gfPaintView(slot){GF.view='paint';GF.slot=slot;GF.undo=[];const el=gfPanel();
-  el.innerHTML=`<div class="gf-top"><button class="gf-back" data-gf="wall">${esc(gT('back'))}</button><b>🎨 #${slot+1}</b><button class="gf-x" data-gf="close">✕</button></div>
+function gfPaintView(){GF.view='paint';GF.undo=[];const el=gfPanel();
+  el.innerHTML=`<div class="gf-top"><button class="gf-back" data-gf="wall">${esc(gT('back'))}</button><b>🎨 ${esc(gT('newP'))}</b><button class="gf-x" data-gf="close">✕</button></div>
   <div class="gf-tools" id="gfTools"></div><div class="gf-canw"><canvas id="gfCan" width="512" height="256"></canvas></div>
   <div class="gf-row"><input id="gfTxt" maxlength="24" placeholder="${esc(gT('tph'))}"><label>${esc(gT('size'))} <input id="gfSize" type="range" min="4" max="60" value="${GF.size}"></label></div>
   <div class="gf-row"><button data-gf="undo">↶ ${esc(gT('undo'))}</button><button data-gf="clear">🗑 ${esc(gT('clear'))}</button><button class="gf-send" data-gf="send">${esc(gT('send'))}</button></div>`;
   el.onclick=gfClick;const c=$('#gfCan');GF.ctx=c.getContext('2d');
-  // start from what is there now when the piece is yours, so you can touch it up
-  const w=GF.wall.find(q=>q.slot===slot&&q.uid===GF.me),im=w&&GF.imgs.get(w.id);if(im&&im.complete)GF.ctx.drawImage(im,0,0);
   $('#gfSize').oninput=e=>{GF.size=+e.target.value};
   const P=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*512,y:(e.clientY-r.top)/r.height*256}};
   c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);const p=P(e);gfSnap();
@@ -6244,12 +6243,12 @@ async function gfSend(){if(GF.busy)return;const c=$('#gfCan');if(!c)return;const
   let url='';for(const q of [.82,.66,.5,.36]){url=c.toDataURL('image/webp',q);if(!url.startsWith('data:image/webp'))break;if(url.length<200000)break}
   if(url.length>200000){toast(gT('big'));return}
   GF.busy=true;const btn=$('.gf-send');if(btn)btn.disabled=true;
-  try{const r=await api('graffiti.php',{a:'put',slot:GF.slot,img:url});
+  try{const r=await api('graffiti.php',{a:'put',img:url});
     if(r.ok&&r.j.ok){gfSet(r.j);toast(gT('sent'));sfx('fanfare');gfWallView()}
     else{const j=r.j||{};toast(j.error==='signed_out'?gT('join'):j.error==='cooldown'?gT('cool',{t:gfAgo(j.wait)}):j.error==='taken'?gT('taken',{t:gfAgo(j.wait)}):j.error==='too_large'?gT('big'):gT('err'))}}
   catch(x){toast(gT('err'))}GF.busy=false;if(btn)btn.disabled=false}
 // ---- updates: the live server tells open pages when a new build is uploaded; the page reloads itself when the player is free ----
-const BUILD='20261214203014';
+const BUILD='20261214204454';
 function gnBuildCheck(b){if(!b||b===BUILD||BUILD==='dev')return;let tried='';try{tried=sessionStorage.getItem('gnReloadFor')||''}catch(e){}if(tried===b)return;gnCountdown(b)}
 // owner pressed Hard refresh in the mod panel: news.php's 'refresh' id changes, every open page counts down and reloads
 let RF0=null;function rfCheck(id){id=String(id||'');if(RF0===null){RF0=id;return}if(id&&id!==RF0){RF0=id;gnCountdown('r'+id)}}

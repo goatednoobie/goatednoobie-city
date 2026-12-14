@@ -45,9 +45,12 @@ try {
     if ($a === 'event') {
         $E = $c['earn'];
         if ($t === 'lap') {
-            // pays only for laps the live server timed itself (the browser's lap time is ignored)
-            foreach ($laps as $l) {
-                $ms = (int)$l['ms']; if (!gp_ignore_insert('gp_once', ['uid', 'k', 'at'], [$uid, 'lap:' . (int)$l['at'], time()])) continue;
+            // pays only for laps the live server timed itself. The time on the player's screen is used only when it
+            // agrees with the server's own timing to within 0.15 s (both time the same crossing), so the board shows what they saw.
+            $cms = $b['ms'] ?? 0; $cms = is_int($cms) ? $cms : 0; $near = -1; $nd = 151;
+            if ($cms >= 3500) foreach ($laps as $i => $l) { $d = abs((int)$l['ms'] - $cms); if ($d < $nd) { $nd = $d; $near = $i; } }
+            foreach ($laps as $i => $l) {
+                $ms = $i === $near ? $cms : (int)$l['ms']; if (!gp_ignore_insert('gp_once', ['uid', 'k', 'at'], [$uid, 'lap:' . (int)$l['at'], time()])) continue;
                 gp_count_add($uid, 'vlaps', 'all');
                 if (gp_count_add($uid, 'lap', gp_today()) <= $E['lap']['perDay']) $got += gp_earn($uid, $E['lap']['coins'], 'lap');
                 $best = gp_count_get($uid, 'vbest_lap', 'all');
