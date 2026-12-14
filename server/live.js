@@ -74,7 +74,9 @@ server.on('upgrade', (req, sock, head) => {
         const u = v && Array.isArray(m.u) && m.u.length === 2 ? m.u.map(n => num(n, 80)) : null;   // vehicle velocity, for smooth curves on other screens
         const bldNow = typeof m.b === 'string' && /^[a-z0-9_-]{0,16}$/.test(m.b) ? m.b : ''; if (bldNow === 'live' && c.bld !== 'live' && chatLog.length) chatToRoom(chatLog.slice(-30), c); if (bldNow === 'studio' && c.bld !== 'studio') { if (VY.id) vyTo(c); for (const cid of VH.keys()) vhSend(cid, c); } if (bldNow !== 'studio' && c.bld === 'studio') vhDrop(c.id); if (bldNow === 'dark' && c.bld !== 'dark') { c.bld = 'dark'; dkEnter(c); } if (bldNow !== 'dark' && c.bld === 'dark') dkLeave(c); if (bldNow === 'snack' && c.bld !== 'snack') { c.bld = 'snack'; if (c.ws.readyState === 1) c.ws.send(kitMsg()); } if (bldNow !== 'snack' && c.bld === 'snack' && KIT.H.has(c.id)) { KIT.H.delete(c.id); KIT.dirty = true; }
         c.st = u && u[0] !== null && u[1] !== null ? [x, y || 0, z, r || 0, m.h ? 1 : 0, now, v, u[0], u[1]] : [x, y || 0, z, r || 0, m.h ? 1 : 0, now, v]; c.dirty = true; c.bld = typeof m.b === 'string' && /^[a-z0-9_-]{0,16}$/.test(m.b) ? m.b : '';
-        if (c.voice) observe(c, x, z, v, Date.now());
+        if (c.voice) { const arr = Date.now(); let ct = arr; const q = +m.q;
+          if (Number.isFinite(q) && q > 0) { const off = arr - q; c.qoff = c.qoff === undefined || off < c.qoff ? off : c.qoff + Math.min(off - c.qoff, 2) ; ct = Math.min(arr, Math.max(arr - 250, q + c.qoff)); if (c.qlast && ct < c.qlast) ct = c.qlast; c.qlast = ct; }
+          observe(c, x, z, v, ct); }
       } else if (m.t === 'vh') {   // took a record off the shelf / put it away: everyone in the studio sees it in your hand
         if (c.bld !== 'studio') return; const id = typeof m.id === 'string' && /^(s:[^<>]{1,80}|u:\/?music\/[A-Za-z0-9 _\-.()]{1,80}|y:[A-Za-z0-9_-]{11})$/.test(m.id) ? m.id : '';
         if (id) VH.set(c.id, { id, n: String(m.n || '').replace(/[<>]/g, '').slice(0, 80) }); else VH.delete(c.id); vhSend(c.id);

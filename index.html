@@ -2555,18 +2555,19 @@ function drawBoard3D(g,Wd,H){g.clearRect(0,0,Wd,H);g.fillStyle='rgba(22,10,40,.9
   if(!rows.length){g.fillStyle='#d6cbe8';g.fillText(boardState==='ok'?'No times yet':RACE.best?'You: '+fmtT(RACE.best):'Set the first lap!',Wd/2,H/2+20,Wd-40);return}
   rows.forEach((r,i)=>{const y=104+i*48;g.textAlign='left';g.fillStyle='#f5b52e';g.fillText(String(i+1),36,y);g.fillStyle=r.id===myId?'#3fe0a0':'#fff';g.fillText(String(r.name||'Racer').slice(0,16),76,y,300);g.textAlign='right';g.fillStyle='#fff';g.fillText(fmtT(+r.ms),Wd-36,y)})}
 function refreshBoard3D(){if(boardTex){drawBoard3D(boardTex.userData.g,512,360);boardTex.needsUpdate=true}}
-function sectorOf(x,z){let a=Math.atan2(z,x)-RACE.a0;a=((a%(Math.PI*2))+Math.PI*2)%(Math.PI*2);return Math.floor(a/(Math.PI/2))}
+function relOf(x,z){let a=Math.atan2(z,x)-RACE.a0;return((a%(Math.PI*2))+Math.PI*2)%(Math.PI*2)}
+function sectorOf(x,z){return Math.floor(relOf(x,z)/(Math.PI/2))}
 function raceMsg(m){RACE.msg=m;RACE.msgT=2.5}
 function updateRace(dt){const v=player.vehicle,hud=$('#racehud');
   if(!v||v.type!=='race'||xrSession||!introDone){if(!hud.hidden)hud.hidden=true;RACE.on=false;RACE.prev=null;return}
-  hud.hidden=false;const sec=sectorOf(v.pos.x,v.pos.z),td=trackD(v.pos.x,v.pos.z);
+  hud.hidden=false;const now=performance.now(),rel=relOf(v.pos.x,v.pos.z),sec=Math.floor(rel/(Math.PI/2)),td=trackD(v.pos.x,v.pos.z);
   if(RACE.prev!==null&&td<TW){
-    if(RACE.prev===3&&sec===0){if(RACE.on&&RACE.exp===4&&RACE.valid)finishLap((time-RACE.t0)*1000);else if(RACE.on&&!RACE.valid)raceMsg(t('trackLimits'));RACE.on=true;RACE.t0=time;RACE.exp=1;RACE.valid=true;RACE.off=0;sfx('good')}
+    if(RACE.prev===3&&sec===0){const back=Math.PI*2-RACE.prel,tc=RACE.pt+(now-RACE.pt)*(back/Math.max(1e-6,back+rel));if(RACE.on&&RACE.exp===4&&RACE.valid)finishLap(tc-RACE.t0);else if(RACE.on&&!RACE.valid)raceMsg(t('trackLimits'));RACE.on=true;RACE.t0=tc;RACE.exp=1;RACE.valid=true;RACE.off=0;sfx('good')}
     else if(RACE.prev===0&&sec===3){RACE.on=false;raceMsg(t('wrongWay'))}}
   if(RACE.on){if(sec===RACE.exp&&RACE.exp<4)RACE.exp++;else if(sec!==RACE.exp-1&&!(RACE.exp===4&&sec===3)){if(RACE.valid){RACE.valid=false;raceMsg(t('trackLimits'))}}
     if(td>TW/2+2.6){RACE.off+=dt;if(RACE.off>1.2&&RACE.valid){RACE.valid=false;raceMsg(t('trackLimits'));sfx('bad')}}}
-  RACE.prev=sec;RACE.msgT-=dt;
-  $('#rhTime').textContent=RACE.on?fmtT((time-RACE.t0)*1000):'0:00.00';
+  RACE.prev=sec;RACE.prel=rel;RACE.pt=now;RACE.msgT-=dt;
+  $('#rhTime').textContent=RACE.on?fmtT(Math.max(0,now-RACE.t0)):'0:00.00';
   $('#rhSub').textContent=(lang==='ar'?'الأخير':lang==='fr'?'Dernier':'Last')+' '+fmtT(RACE.last)+(RACE.on?' · '+t('sector')+' '+Math.min(4,RACE.exp)+'/4':'');
   $('#rhMsg').textContent=RACE.msgT>0?RACE.msg:(RACE.on?'':t('startHint'));$('#rhTime').style.color=RACE.on&&!RACE.valid?'#ff8a8a':'#fff'}
 function finishLap(ms){ms=Math.round(ms);unlock('lap');if(ms<7000)return;gpEvent('lap',{ms});const pb=!RACE.best||ms<RACE.best;
@@ -5152,7 +5153,7 @@ function vrOpen(name,id){if(!ME&&!(GP&&GP.ok)){openPanel('join');toast(vrt('join
 // tap / click on a player in the city: a small card with mute and report
 {let down=null;const rc=new THREE.Raycaster(),v2=new THREE.Vector2(),isCv=e=>typeof R!=='undefined'&&R&&e.target===R.domElement;
   addEventListener('pointerdown',e=>{if(!isCv(e))return;down={x:e.clientX,y:e.clientY,t:performance.now(),joy:joy.on&&joy.id===e.pointerId}},true);
-  addEventListener('pointerup',e=>{if(!isCv(e))return;const cv=R.domElement,d=down;down=null;if(!d||d.joy||!introDone||panelOpen||Math.hypot(e.clientX-d.x,e.clientY-d.y)>7||performance.now()-d.t>400||!MP.peers||!MP.peers.size)return;
+  addEventListener('pointerup',e=>{if(!isCv(e))return;const cv=R.domElement,d=down;down=null;if(!d||d.joy||!introDone||panelOpen||DK.on||Math.hypot(e.clientX-d.x,e.clientY-d.y)>7||performance.now()-d.t>400||!MP.peers||!MP.peers.size)return;
     const r=cv.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(v2,cam);
     const list=[...MP.peers.values()].filter(p=>p.g.visible&&p.name);if(!list.length)return;const hit=rc.intersectObjects(list.map(p=>p.g),true)[0];if(!hit)return;
     let o=hit.object;const P=list.find(p=>{let q=o;while(q){if(q===p.g)return true;q=q.parent}return false});if(P)pcOpen(P,e.clientX,e.clientY)})}
@@ -6140,7 +6141,7 @@ function dkTick(dt){dkFlipTick(dt);DK.f+=((DK.on?1:0)-DK.f)*Math.min(1,dt*1.8);i
   const vg=$('#dkVig');if(vg){DK.dmg=Math.max(0,DK.dmg-dt*2.2);vg.style.opacity=(.55+DK.dmg*.45).toFixed(3);vg.style.boxShadow=`inset 0 0 ${120+DK.dmg*120}px ${DK.dmg>0?'#ff1a2acc':'#2a0610cc'}`}
   if(frame%30===0){for(const f of DK.feed)if(performance.now()-f.t>8000){DK.feed=DK.feed.filter(x=>performance.now()-x.t<8000);dkFeed();break}if(frame%60===0)dkHud()}}
 // ---- updates: the live server tells open pages when a new build is uploaded; the page reloads itself when the player is free ----
-const BUILD='20261213060712';
+const BUILD='20261214194302';
 function gnBuildCheck(b){if(!b||b===BUILD||BUILD==='dev')return;let tried='';try{tried=sessionStorage.getItem('gnReloadFor')||''}catch(e){}if(tried===b)return;gnCountdown(b)}
 // owner pressed Hard refresh in the mod panel: news.php's 'refresh' id changes, every open page counts down and reloads
 let RF0=null;function rfCheck(id){id=String(id||'');if(RF0===null){RF0=id;return}if(id&&id!==RF0){RF0=id;gnCountdown('r'+id)}}
