@@ -5005,7 +5005,7 @@ function vcSetVol(n,v){v=Math.max(0,Math.min(200,+v||0));if(n==='*'){const was=V
 card.addEventListener('input',e=>{if(panelOpen!=='voice')return;const r=e.target.closest('[data-vcv]');if(!r)return;const n=r.dataset.vcv,v=+r.value;vcSetVol(n,v);const row=r.closest('.fmrow'),o=row&&row.querySelector('output'),ic=row&&row.querySelector('.fme');
   if(o)o.textContent=v?v+'%':vc('off0');if(ic){ic.textContent=v?'🔊':'🔇';if(n!=='*')ic.dataset.vc=v?'mute':'unmute'}r.style.setProperty('--p',(v/2)+'%')});
 card.addEventListener('change',e=>{if(panelOpen==='voice'&&e.target.closest('[data-vcv]')){sfx('click');vcUi()}});
-const roleName=(n,r)=>(r==='broadcaster'?'👑 ':r==='admin'?'★ ':r==='mod'?'🛡 ':'')+n;
+const roleName=(n,r)=>(r==='broadcaster'?'👑 ':'')+n;
 const RANK={'':0,mod:1,admin:2,broadcaster:3};
 const MDT={en:{tpIn:'Teleport (inside)',findAll:'Search players or accounts…',findOnline:'Search online players…',search:'Search',tPlayers:'Players',tMuted:'Muted',tTeam:'Team',accounts:'Other accounts',offline:'offline',player:'player',noActions:'Nothing you can do here.',doneMute:'Muted',doneUnmute:'Unmuted',doneRole:'Role updated',find:'Find a player',findPh:'Name…',noFound:'No player with that name.',broadcaster:'Broadcaster',makeAdmin:'Make admin',removeRole:'Remove role',title:'Moderation',admin:'Admin',mod:'Moderator',ideas:'{n} ideas waiting',openIdeas:'Review ideas',online:'Online now',nobody:'Nobody else is online.',tp:'Teleport',mute:'Mute',m10:'10 min',m60:'1 h',m1d:'1 day',unmute:'Unmute',muted:'muted · {t}',
   guest:'guest',makeMod:'Make mod',removeMod:'Remove mod',mods:'Moderators',noMods:'No moderators yet.',mutes:'Muted players',noMutes:'Nobody is muted.',inside:'They are inside a building.',far:'Teleported to {n}',noLive:'The live server is not reachable.',
@@ -6415,7 +6415,7 @@ function chUI(){let b=$('#chatBox');if(b)return b;if(isTouch)document.body.class
 function chOpen(){if(!introDone)return;const b=chUI();CH.open=true;b.classList.add('open');$('#chatDot').hidden=true;const i=$('#chatIn');i.placeholder=GP?chT('ph'):chT('join');i.disabled=!GP;chRender();setTimeout(()=>{if(GP)i.focus()},20);const l=$('#chatLog');l.scrollTop=l.scrollHeight}
 function chClose(){CH.open=false;const b=$('#chatBox');if(!b)return;b.classList.remove('open');const i=$('#chatIn');i.blur();chRender()}
 function chSend(){const i=$('#chatIn'),t=i.value.trim();if(!t){chClose();return}if(!GP){toast(chT('join'));return}if(!MP.ws||MP.ws.readyState!==1)return;MP.ws.send(JSON.stringify({t:'ch',m:t}));i.value='';if(isTouch)chClose()}
-function chLine(e){const me=e.u===MP.id,nm=String(e.n||'?'),badge=e.r==='broadcaster'?'👑 ':(e.r==='mod'||e.r==='admin')?'🛡️ ':'',myN=String(mpName()||'').replace(/^Guest .*/,'').toLowerCase(),men=!me&&myN.length>2&&e.m.toLowerCase().includes(myN);
+function chLine(e){const me=e.u===MP.id,nm=String(e.n||'?'),badge=e.r==='broadcaster'?'👑 ':'',myN=String(mpName()||'').replace(/^Guest .*/,'').toLowerCase(),men=!me&&myN.length>2&&e.m.toLowerCase().includes(myN);
   const age=(Date.now()-e.ts)/1000;return `<div class="chl${men?' men':''}${me?' me':''}${!CH.open&&age>14?' old':''}" data-ts="${e.ts}"><b style="color:hsl(${chHue(nm)} 90% 68%)">${badge}${esc(nm)}</b> <span>${esc(e.m)}</span>${CH.open&&chIsMod()?`<button class="chdel" data-chd="${e.id}" title="${esc(chT('del'))}">✕</button>`:''}</div>`}
 function chRender(){const l=$('#chatLog');if(!l)return;const L=CH.open?CH.list.slice(-40):CH.list.slice(-6);const stick=l.scrollTop+l.clientHeight>=l.scrollHeight-30;l.innerHTML=L.map(chLine).join('');if(stick||!CH.open)l.scrollTop=l.scrollHeight}
 setInterval(()=>{if(CH.open||!CH.list.length)return;document.querySelectorAll('#chatLog .chl:not(.old)').forEach(d=>{if(Date.now()-(+d.dataset.ts)>14000)d.classList.add('old')})},1000);
@@ -6442,7 +6442,7 @@ window.__chKey=(e=>{if(e.key!=='Enter'||e.repeat||CH.open||!introDone||panelOpen
   b.addEventListener('click',e=>{e.stopPropagation();if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de,{navigationUI:'hide'});r&&r.catch&&r.catch(()=>{})}});
   document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd);upd()}}
 // ---- updates: the live server tells open pages when a new build is uploaded; the page reloads itself when the player is free ----
-const BUILD='20261219131947';
+const BUILD='20261219134154';
 function gnBuildCheck(b){if(!b||b===BUILD||BUILD==='dev')return;let tried='';try{tried=sessionStorage.getItem('gnReloadFor')||''}catch(e){}if(tried===b)return;gnCountdown(b)}
 // owner pressed Hard refresh in the mod panel: news.php's 'refresh' id changes, every open page counts down and reloads
 let RF0=null;function rfCheck(id){id=String(id||'');if(RF0===null){RF0=id;return}if(id&&id!==RF0){RF0=id;gnCountdown('r'+id)}}

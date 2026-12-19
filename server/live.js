@@ -38,6 +38,7 @@ const clients = new Map();   // id -> client
 const perIp = new Map();
 let seq = 0;
 
+const pubRole = r => r === 'broadcaster' ? r : '';   // mods and admins are not shown to other players
 const clean = n => String(n || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 22) || 'Guest';
 const num = (v, lim) => (typeof v === 'number' && isFinite(v) && Math.abs(v) <= lim) ? Math.round(v * 100) / 100 : null;
 const send = (ws, obj) => { if (ws.readyState === 1 && ws.bufferedAmount < 256 * 1024) ws.send(JSON.stringify(obj)); };
@@ -53,7 +54,7 @@ server.on('upgrade', (req, sock, head) => {
     clients.set(id, c); perIp.set(ip, (perIp.get(ip) || 0) + 1);
     // hello: your id, everyone's names and last positions
     setTimeout(() => { if (ws.readyState === 1 && CHAT.length) send(ws, { t: 'chh', l: CHAT.slice(-30) }); }, 300);
-    send(ws, { t: 'w', ts: Date.now(), build: BUILD, you: id, dk: [...clients.values()].filter(o => o.bld === 'dark').map(o => o.id), c: clients.size, cv: CV.id ? cvMsg() : null, all: [...clients.values()].filter(o => o !== c && o.named).map(o => { const st = (o.st || [0, 0, 0, 0, 0, Date.now(), '']).slice(0, 7); if (o.bld && o.bld[0] === 'h' && /\d/.test(o.bld)) st[4] = 0; return [o.id, o.name, ...st, o.look, o.role || '']; }) });
+    send(ws, { t: 'w', ts: Date.now(), build: BUILD, you: id, dk: [...clients.values()].filter(o => o.bld === 'dark').map(o => o.id), c: clients.size, cv: CV.id ? cvMsg() : null, all: [...clients.values()].filter(o => o !== c && o.named).map(o => { const st = (o.st || [0, 0, 0, 0, 0, Date.now(), '']).slice(0, 7); if (o.bld && o.bld[0] === 'h' && /\d/.test(o.bld)) st[4] = 0; return [o.id, o.name, ...st, o.look, pubRole(o.role)]; }) });
     send(ws, queueState());
     ws.on('message', raw => {
       c.last = Date.now();
@@ -65,7 +66,7 @@ server.on('upgrade', (req, sock, head) => {
         // (see accountBind), guests are "Guest xxxx" with the default look.
         if (!c.voice) { c.name = 'Guest ' + id.slice(-4).toUpperCase(); c.look = {}; }
         const first = !c.named; c.named = true;
-        if (first || !c.voice) broadcast({ t: 'n', id, n: c.name, l: c.look || {}, r: c.role || '' }, c);
+        if (first || !c.voice) broadcast({ t: 'n', id, n: c.name, l: c.look || {}, r: pubRole(c.role) }, c);
         send(ws, { t: 'me', n: c.name, l: c.look || {} });
       } else if (m.t === 'p') {
         const x = num(m.x, 5000), y = num(m.y, 500), z = num(m.z, 5000), r = num(typeof m.r === 'number' ? Math.atan2(Math.sin(m.r), Math.cos(m.r)) : 0, 4);
@@ -525,7 +526,7 @@ function chatSay(c, m) {
   if (c.chT.length >= 5) return send(c.ws, { t: 'chx', e: 'slow' });
   if (c.chLast === text && now - (c.chLastT || 0) < 30000) return send(c.ws, { t: 'chx', e: 'same' });
   c.chT.push(now); c.chLast = text; c.chLastT = now;
-  const e = { id: ++CHN, u: c.id, uid: c.voice, n: c.name, r: c.role || '', m: text, ts: now };
+  const e = { id: ++CHN, u: c.id, uid: c.voice, n: c.name, r: pubRole(c.role), m: text, ts: now };
   CHAT.push(e); if (CHAT.length > 40) CHAT.shift();
   broadcast(Object.assign({ t: 'ch' }, e));
 }
@@ -544,7 +545,7 @@ function voiceBind(c, tk) {
   const P = tkOk(tk) && vpending.get(tk); if (!P || P.exp < Date.now()) return;
   vpending.delete(tk); c.voice = P.uid; c.name = P.name || c.name; c.look = P.look || {}; c.vmute = P.mute || 0; c.role = P.role || '';
   send(c.ws, { t: 'vok' }); send(c.ws, { t: 'me', n: c.name, l: c.look, r: c.role }); if (c.vmute > Date.now()) send(c.ws, { t: 'muted', until: c.vmute });
-  if (c.named) broadcast({ t: 'n', id: c.id, n: c.name, l: c.look, r: c.role }, c);
+  if (c.named) broadcast({ t: 'n', id: c.id, n: c.name, l: c.look, r: pubRole(c.role) }, c);
   seen(P.uid).live = Date.now();
 }
 function voiceFrame(c, buf) {
@@ -679,7 +680,7 @@ function accountLocal(req, res) {
     req.on('end', () => { let b = {}; try { b = JSON.parse(body); } catch {}
       for (const c of clients.values()) if (c.voice && c.voice === +b.uid) {
         if (u.pathname === '/_amute') { c.vmute = +b.until || 0; send(c.ws, { t: 'muted', until: c.vmute }); }
-        else { c.role = ['broadcaster', 'admin', 'mod'].includes(b.role) ? b.role : ''; broadcast({ t: 'n', id: c.id, n: c.name, l: c.look || {}, r: c.role }); send(c.ws, { t: 'me', n: c.name, l: c.look || {}, r: c.role }); }
+        else { c.role = ['broadcaster', 'admin', 'mod'].includes(b.role) ? b.role : ''; broadcast({ t: 'n', id: c.id, n: c.name, l: c.look || {}, r: pubRole(c.role) }); send(c.ws, { t: 'me', n: c.name, l: c.look || {}, r: c.role }); }
       }
       out({ ok: true }); });
     return;
