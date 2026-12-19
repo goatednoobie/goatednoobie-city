@@ -827,6 +827,23 @@ body.dark canvas{cursor:crosshair}
 .gfp-al{display:flex;align-items:center;gap:6px;flex:1;min-width:150px;font-weight:800}.gfp-al input{flex:1}.gfp-al b{width:42px;font-size:13px}
 .gfp-bot .gf-send{margin-inline-start:auto;border:0;border-radius:14px;padding:11px 22px;font:900 17px Cairo,sans-serif;color:#fff;background:linear-gradient(90deg,#ff2d55,#ff7a1a);cursor:pointer;box-shadow:0 4px 18px #ff2d5555}
 @media (max-width:820px){.gfp{grid-template-columns:1fr}.gfp-mid{order:-1}.gfp-cols{grid-template-columns:repeat(12,1fr)}.gfp-pal{display:flex;flex-direction:column}.gfp-tools{grid-template-columns:repeat(7,1fr)}.gfp-t{font-size:17px}.gfp-t.wide{grid-column:span 3}.gfp-bot .gf-send{width:100%}}
+
+#chatBox{position:fixed;left:14px;bottom:max(58px,env(safe-area-inset-bottom));z-index:34;width:min(370px,calc(100vw - 28px));font-family:Cairo,sans-serif;pointer-events:none}
+#chatLog{max-height:150px;overflow:hidden;display:flex;flex-direction:column;gap:3px;padding:4px 2px;mask-image:linear-gradient(#0000,#000 22px)}
+.chl{align-self:flex-start;max-width:100%;padding:3px 10px;border-radius:12px;background:#0a0614a8;color:#fff;font-size:14px;line-height:1.35;word-break:break-word;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity .8s,transform .8s;border:1px solid #ffffff14;text-shadow:0 1px 2px #000}
+.chl b{font-weight:800}.chl.old{opacity:0;transform:translateX(-8px)}.chl.men{border-color:#ffd23f;background:#3a2a00cc}.chl.me{border-color:#ff2d5566}
+.chdel{margin-inline-start:6px;border:0;background:#ff3b4a;color:#fff;border-radius:6px;font-size:10px;padding:0 5px;cursor:pointer;pointer-events:auto}
+#chatForm{display:none;gap:6px;margin-top:6px;pointer-events:auto}
+#chatForm input{flex:1;min-width:0;border-radius:999px;border:2px solid #ff2d55;background:#140b26ee;color:#fff;padding:9px 16px;font:700 15px Cairo,sans-serif;outline:none;box-shadow:0 0 18px #ff2d5544}
+#chatForm input:disabled{border-color:#ffffff33;opacity:.8}
+#chatForm button{width:42px;border:0;border-radius:50%;background:linear-gradient(135deg,#ff2d55,#ff7a1a);color:#fff;font-size:17px;cursor:pointer}
+#chatBox.open #chatLog{max-height:min(280px,40vh);overflow-y:auto;pointer-events:auto;padding:8px;border-radius:16px;background:#0a061499;mask-image:none;scrollbar-width:thin}
+#chatBox.open .chl.old{opacity:1;transform:none}#chatBox.open #chatForm{display:flex}#chatBox.open #chatHint{display:none}
+#chatBtn{display:none;position:relative;pointer-events:auto;width:46px;height:46px;border-radius:50%;border:2px solid #ff2d55;background:#140b26e6;font-size:20px;cursor:pointer;margin-top:6px}
+#chatDot{position:absolute;right:-2px;top:-2px;width:12px;height:12px;border-radius:50%;background:#ff2d55;box-shadow:0 0 8px #ff2d55}
+#chatHint{display:inline-block;margin-top:2px;padding:1px 8px;border-radius:8px;background:#0a061480;color:#fff9;font-size:11px}
+body.touch #chatBox{bottom:auto;top:268px;width:min(300px,62vw)}body.touch #chatBtn{display:block}body.touch #chatHint{display:none}body.touch #chatLog{max-height:110px}
+body.dark #chatBox{bottom:max(150px,env(safe-area-inset-bottom))}
 #rechud{position:fixed;left:50%;top:max(64px,env(safe-area-inset-top));transform:translateX(-50%);z-index:31;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 10px;border-radius:999px;background:#140b26e6;border:2px solid var(--c,#b14cff);box-shadow:0 0 18px color-mix(in srgb,var(--c,#b14cff) 50%,transparent);color:#fff;font-family:Cairo,sans-serif;pointer-events:none}
 #rechud i{font-style:normal;font-size:26px;animation:upSpin 2.2s linear infinite}#rechud small{display:block;font-size:11px;opacity:.7;font-weight:700}#rechud b{display:block;font-size:16px;font-weight:900;max-width:60vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
@@ -889,6 +906,7 @@ body.dark canvas{cursor:crosshair}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script>setTimeout(function(){if(!window.__gnReady){var s=document.getElementById('istatus');if(s)s.textContent='The 3D engine is slow to load. Check your connection and refresh.'}},25000)</script>
 <script type="module">
+addEventListener('keydown',e=>{if(window.__chKey)window.__chKey(e)},true);   // the chat's Enter goes first
 import * as THREE from 'three';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
@@ -3978,7 +3996,7 @@ function mpInit(){if(MP.ws||!SRV||!/^https?:$/.test(location.protocol))return;le
     else if(m.t==='g')fbGoal(m)
     else if(m.t==='mQ')mqMsg(m)
     else if(m.t==='vok'){VC.ok=true;vcUi()}
-    else if(m.t==='build')gnBuildCheck(m.build);else if(m.t==='em')emRecv(m);else if(m.t==='cv')cvSet(m);else if(m.t==='kc')kcRecv(m);else if(m.t==='vy')recSet(m);else if(m.t==='vh')recPeer(m);else if(m.t==='hs')hRecv(m);else if(m.t==='ks')kRecv(m);else if(m.t==='gf')gfLoad();else if(m.t==='dk'||m.t==='dlb'||m.t==='dme'||m.t==='dres'||m.t==='dh'||m.t==='dpk'||m.t==='dt'||m.t==='dkill'||m.t==='dn')dkMsg(m);else if(m.t==='b')(m.g||[]).forEach(g=>{if(g==='farm')return fmFetchSoon();if(g==='sub')return sbQueue(m.sub);if(g==='fame')return m.fame?fameSet(m.fame):fameLoad();if(boardCache[g])boardCache[g].t=-1e9;if(g==='race'||(panelOpen==='race'&&lbTab===g))setTimeout(()=>loadBoard(g,true),Math.random()*1200)})};   // a leaderboard changed somewhere: refresh it
+    else if(m.t==='build')gnBuildCheck(m.build);else if(m.t==='em')emRecv(m);else if(m.t==='cv')cvSet(m);else if(m.t==='kc')kcRecv(m);else if(m.t==='vy')recSet(m);else if(m.t==='vh')recPeer(m);else if(m.t==='hs')hRecv(m);else if(m.t==='ks')kRecv(m);else if(m.t==='gf')gfLoad();else if(m.t==='ch'||m.t==='chh'||m.t==='chd'||m.t==='chx')chMsg(m);else if(m.t==='dk'||m.t==='dlb'||m.t==='dme'||m.t==='dres'||m.t==='dh'||m.t==='dpk'||m.t==='dt'||m.t==='dkill'||m.t==='dn')dkMsg(m);else if(m.t==='b')(m.g||[]).forEach(g=>{if(g==='farm')return fmFetchSoon();if(g==='sub')return sbQueue(m.sub);if(g==='fame')return m.fame?fameSet(m.fame):fameLoad();if(boardCache[g])boardCache[g].t=-1e9;if(g==='race'||(panelOpen==='race'&&lbTab===g))setTimeout(()=>loadBoard(g,true),Math.random()*1200)})};   // a leaderboard changed somewhere: refresh it
   ws.onclose=()=>{const was=MP.on;MP.on=false;MP.ws=null;for(const id of [...MP.peers.keys()])mpDrop(id);mpHud();if(++MP.tries<=(was?30:3)){clearTimeout(MP.timer);MP.timer=setTimeout(mpInit,Math.min(30000,1500*MP.tries))}};
   ws.onerror=()=>{}}
 function mpRetrack(){if(MP.on&&MP.ws&&MP.ws.readyState===1)MP.ws.send(JSON.stringify({t:'n',n:mpName(),l:myLook}))}
@@ -6361,8 +6379,50 @@ async function gfSend(){if(GF.busy)return;const c=$('#gfCan');if(!c)return;const
       if(GF.cine&&!GF.cine.back&&sl>=0){GF.fromCine=false;GF.open=false;const el=$('#gfPanel');if(el)el.hidden=true;gfGo(sl)}else gfWallView()}
     else{const j=r.j||{};toast(j.error==='signed_out'?gT('join'):j.error==='cooldown'?gT('cool',{t:gfAgo(j.wait)}):j.error==='taken'?gT('taken',{t:gfAgo(j.wait)}):j.error==='too_large'?gT('big'):gT('err'))}}
   catch(x){toast(gT('err'))}GF.busy=false;if(btn)btn.disabled=false}
+
+/* ================= TEXT CHAT (bottom left): Enter to talk, bubbles over heads, mods can delete ================= */
+const CH={list:[],open:false,bub:[]};
+const CHTX={en:{ph:'Say something…',join:'Sign in with Kick to chat',muted:'A mod muted you: {t}',slow:'Slow down a little',same:'You just said that',send:'Send',hint:'Enter to chat',del:'Delete'},
+  fr:{ph:'Dis quelque chose…',join:'Connecte-toi avec Kick pour écrire',muted:'Un mod t’a rendu muet : {t}',slow:'Doucement',same:'Tu viens de le dire',send:'Envoyer',hint:'Entrée pour écrire',del:'Supprimer'},
+  ar:{ph:'كتب شي حاجة…',join:'دخل بـ Kick باش تكتب',muted:'شي مود سكتك: {t}',slow:'بشوية عليك',same:'ياك عاد قلتيها',send:'صيفط',hint:'Enter باش تكتب',del:'مسح'}};
+function chT(k,o){let s=(CHTX[lang]||CHTX.en)[k]||CHTX.en[k];if(o)for(const x in o)s=s.split('{'+x+'}').join(o[x]);return s}
+function chHue(n){let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))>>>0;return h%360}
+function chIsMod(){return!!(GP&&['broadcaster','admin','mod'].includes(GP.role))}
+function chUI(){let b=$('#chatBox');if(b)return b;if(isTouch)document.body.classList.add('touch');b=document.createElement('div');b.id='chatBox';
+  b.innerHTML=`<div id="chatLog" role="log" aria-live="polite"></div><form id="chatForm" autocomplete="off"><input id="chatIn" maxlength="160" enterkeyhint="send"><button type="submit" aria-label="${esc(chT('send'))}">➤</button></form><button id="chatBtn" aria-label="chat">💬<i id="chatDot" hidden></i></button><small id="chatHint">⏎ ${esc(chT('hint'))}</small>`;
+  document.body.appendChild(b);
+  const inp=$('#chatIn');
+  $('#chatForm').addEventListener('submit',e=>{e.preventDefault();chSend()});
+  inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();chClose()}});
+  inp.addEventListener('keyup',e=>e.stopPropagation());
+  $('#chatBtn').addEventListener('click',()=>CH.open?chClose():chOpen());
+  $('#chatLog').addEventListener('click',e=>{const d=e.target.closest('[data-chd]');if(d&&chIsMod()&&MP.ws&&MP.ws.readyState===1)MP.ws.send(JSON.stringify({t:'chd',id:+d.dataset.chd}))});
+  return b}
+function chOpen(){if(!introDone)return;const b=chUI();CH.open=true;b.classList.add('open');$('#chatDot').hidden=true;const i=$('#chatIn');i.placeholder=GP?chT('ph'):chT('join');i.disabled=!GP;chRender();setTimeout(()=>{if(GP)i.focus()},20);const l=$('#chatLog');l.scrollTop=l.scrollHeight}
+function chClose(){CH.open=false;const b=$('#chatBox');if(!b)return;b.classList.remove('open');const i=$('#chatIn');i.blur();chRender()}
+function chSend(){const i=$('#chatIn'),t=i.value.trim();if(!t){chClose();return}if(!GP){toast(chT('join'));return}if(!MP.ws||MP.ws.readyState!==1)return;MP.ws.send(JSON.stringify({t:'ch',m:t}));i.value='';if(isTouch)chClose()}
+function chLine(e){const me=e.u===MP.id,nm=String(e.n||'?'),badge=e.r==='broadcaster'?'👑 ':(e.r==='mod'||e.r==='admin')?'🛡️ ':'',myN=String(mpName()||'').replace(/^Guest .*/,'').toLowerCase(),men=!me&&myN.length>2&&e.m.toLowerCase().includes(myN);
+  const age=(Date.now()-e.ts)/1000;return `<div class="chl${men?' men':''}${me?' me':''}${!CH.open&&age>14?' old':''}" data-ts="${e.ts}"><b style="color:hsl(${chHue(nm)} 90% 68%)">${badge}${esc(nm)}</b> <span>${esc(e.m)}</span>${CH.open&&chIsMod()?`<button class="chdel" data-chd="${e.id}" title="${esc(chT('del'))}">✕</button>`:''}</div>`}
+function chRender(){const l=$('#chatLog');if(!l)return;const L=CH.open?CH.list.slice(-40):CH.list.slice(-6);const stick=l.scrollTop+l.clientHeight>=l.scrollHeight-30;l.innerHTML=L.map(chLine).join('');if(stick||!CH.open)l.scrollTop=l.scrollHeight}
+setInterval(()=>{if(CH.open||!CH.list.length)return;document.querySelectorAll('#chatLog .chl:not(.old)').forEach(d=>{if(Date.now()-(+d.dataset.ts)>14000)d.classList.add('old')})},1000);
+setInterval(()=>{const b=$('#chatBox');const show=introDone&&!xrSession;if(!b&&show)chUI();if(b)b.hidden=!show;
+  if(CH.open){const i=$('#chatIn');if(i&&i.disabled===!!GP){i.disabled=!GP;i.placeholder=GP?chT('ph'):chT('join');if(GP)i.focus()}}},500);
+function chMsg(m){if(m.t==='chh'){CH.list=(m.l||[]).slice(-40);chUI();chRender();return}
+  if(m.t==='chd'){CH.list=CH.list.filter(e=>e.id!==m.id);chRender();return}
+  if(m.t==='chx'){toast(m.e==='muted'?chT('muted',{t:fmtLeft(m.until)}):chT(m.e));return}
+  if(m.t==='ch'){CH.list.push(m);if(CH.list.length>60)CH.list.shift();chUI();chRender();if(!CH.open&&m.u!==MP.id)$('#chatDot').hidden=false;chBubble(m)}}
+// ---- a bubble over the speaker's head ----
+function chBubble(m){const tgt=m.u===MP.id?'me':MP.peers.get(m.u);if(!tgt)return;CH.bub=CH.bub.filter(b=>{if(b.u===m.u){scene.remove(b.s);b.s.material.map.dispose();b.s.material.dispose();return false}return true});
+  const c=document.createElement('canvas'),g=c.getContext('2d'),txt=m.m.length>60?m.m.slice(0,58)+'…':m.m;g.font='700 34px Cairo, sans-serif';const w=Math.min(900,Math.ceil(g.measureText(txt).width)+44);c.width=w;c.height=86;
+  g.fillStyle='#ffffffee';g.beginPath();g.roundRect(2,2,w-4,64,24);g.fill();g.beginPath();g.moveTo(w/2-12,64);g.lineTo(w/2,82);g.lineTo(w/2+12,64);g.fill();g.fillStyle='#140b26';g.font='700 34px Cairo, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,35);
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false,transparent:true}));s.renderOrder=20;const H=.75;s.scale.set(H*w/86,H,1);scene.add(s);
+  CH.bub.push({u:m.u,s,until:performance.now()+5500+txt.length*60})}
+(function chLoop(){requestAnimationFrame(chLoop);if(!CH.bub.length)return;const now=performance.now();CH.bub=CH.bub.filter(b=>{const p=b.u===MP.id?null:MP.peers.get(b.u);const pos=b.u===MP.id?player.pos:p&&p.g.visible?p.g.position:null;
+  if(!pos||now>b.until){scene.remove(b.s);b.s.material.map.dispose();b.s.material.dispose();return false}b.s.position.set(pos.x,(pos.y||0)+3.35,pos.z);b.s.material.opacity=Math.min(1,(b.until-now)/500);return true})})();
+// Enter opens the chat (when nothing else is open)
+window.__chKey=(e=>{if(e.key!=='Enter'||e.repeat||CH.open||!introDone||panelOpen||(typeof GF!=='undefined'&&(GF.open||GF.cine)))return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;e.preventDefault();e.stopImmediatePropagation();chOpen()});
 // ---- updates: the live server tells open pages when a new build is uploaded; the page reloads itself when the player is free ----
-const BUILD='20261219122858';
+const BUILD='20261219130858';
 function gnBuildCheck(b){if(!b||b===BUILD||BUILD==='dev')return;let tried='';try{tried=sessionStorage.getItem('gnReloadFor')||''}catch(e){}if(tried===b)return;gnCountdown(b)}
 // owner pressed Hard refresh in the mod panel: news.php's 'refresh' id changes, every open page counts down and reloads
 let RF0=null;function rfCheck(id){id=String(id||'');if(RF0===null){RF0=id;return}if(id&&id!==RF0){RF0=id;gnCountdown('r'+id)}}

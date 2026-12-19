@@ -52,6 +52,7 @@ server.on('upgrade', (req, sock, head) => {
     const c = { id, ws, ip, name: 'Guest', st: null, dirty: false, named: false, tokens: 60, last: Date.now(), vtok: 40, listen: true };
     clients.set(id, c); perIp.set(ip, (perIp.get(ip) || 0) + 1);
     // hello: your id, everyone's names and last positions
+    setTimeout(() => { if (ws.readyState === 1 && CHAT.length) send(ws, { t: 'chh', l: CHAT.slice(-30) }); }, 300);
     send(ws, { t: 'w', ts: Date.now(), build: BUILD, you: id, dk: [...clients.values()].filter(o => o.bld === 'dark').map(o => o.id), c: clients.size, cv: CV.id ? cvMsg() : null, all: [...clients.values()].filter(o => o !== c && o.named).map(o => { const st = (o.st || [0, 0, 0, 0, 0, Date.now(), '']).slice(0, 7); if (o.bld && o.bld[0] === 'h' && /\d/.test(o.bld)) st[4] = 0; return [o.id, o.name, ...st, o.look, o.role || '']; }) });
     send(ws, queueState());
     ws.on('message', raw => {
@@ -84,6 +85,8 @@ server.on('upgrade', (req, sock, head) => {
       const now = Date.now(); if (c.bld !== 'studio' || now - (c.vyAt || 0) < 1200) return; c.vyAt = now;
       const id = typeof m.id === 'string' && /^(s:[^<>]{1,80}|u:\/?music\/[A-Za-z0-9 _\-.()]{1,80}|y:[A-Za-z0-9_-]{11})$/.test(m.id) ? m.id : '';
       VY = { id, n: id ? String(m.n || '').replace(/[<>]/g, '').slice(0, 80) : '', by: id ? String(c.name || '').slice(0, 24) : '', at: now }; vyTo(); return;
+      } else if (m.t === 'ch') { chatSay(c, m);
+      } else if (m.t === 'chd') { chatDel(c, m);
       } else if (m.t === 'ds') { dkShoot(c, m);
       } else if (m.t === 'dp') { dkPick(c, m);
       } else if (m.t === 'kx') {   // the kitchen: grab / put / use / start
@@ -502,6 +505,28 @@ setInterval(() => {
   }
   matchTick(now);
 }, 33);
+
+// ================= text chat (bottom left of the page) =================
+// Only players signed in with Kick can write; players muted by a mod can't. 5 messages per 10 s, no repeats.
+// The last 40 messages are kept in memory and sent to people who join. Mods can delete a message.
+const CHAT = []; let CHN = 0;
+function chatSay(c, m) {
+  if (!c.voice) return send(c.ws, { t: 'chx', e: 'join' });
+  if (c.vmute && c.vmute > Date.now()) return send(c.ws, { t: 'chx', e: 'muted', until: c.vmute });
+  const text = String(m.m || '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e]/g, '').replace(/\s+/g, ' ').trim().slice(0, 160); if (!text) return;
+  const now = Date.now(); c.chT = (c.chT || []).filter(t => now - t < 10000);
+  if (c.chT.length >= 5) return send(c.ws, { t: 'chx', e: 'slow' });
+  if (c.chLast === text && now - (c.chLastT || 0) < 30000) return send(c.ws, { t: 'chx', e: 'same' });
+  c.chT.push(now); c.chLast = text; c.chLastT = now;
+  const e = { id: ++CHN, u: c.id, uid: c.voice, n: c.name, r: c.role || '', m: text, ts: now };
+  CHAT.push(e); if (CHAT.length > 40) CHAT.shift();
+  broadcast(Object.assign({ t: 'ch' }, e));
+}
+function chatDel(c, m) {
+  if (!['broadcaster', 'admin', 'mod'].includes(c.role)) return;
+  const id = +m.id, i = CHAT.findIndex(e => e.id === id); if (i >= 0) CHAT.splice(i, 1);
+  broadcast({ t: 'chd', id });
+}
 
 // ================= voice chat (push to talk) =================
 // Only signed-in visitors can talk: the PHP API gives them a one-time ticket. Frames are 16 kHz
