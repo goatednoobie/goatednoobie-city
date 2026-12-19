@@ -85,6 +85,6 @@ if ($a === 'put') {
     $db->prepare('INSERT INTO graffiti (slot, uid, name, mime, data, at) VALUES (?,?,?,?,?,?)')->execute([$slot, $uid, mb_substr((string)$u['name'], 0, 64), $m[1], base64_encode($bin), time()]);
     gn_tx_commit();
     gn_live('/_agf', ['x' => 1]);
-    gn_json(['ok' => true, 'wall' => gf_wall()]);
+    gn_json(['ok' => true, 'wall' => gf_wall(), 'slot' => $slot]);
 }
 gn_json(['error' => 'bad'], 400);
