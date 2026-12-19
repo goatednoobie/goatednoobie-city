@@ -4,7 +4,8 @@
 // Mods (and the painter) can erase a piece. Erased and painted-over pieces are kept for the mods' log.
 //   GET                -> the pieces on the wall now
 //   GET ?img=<id>      -> the picture of one piece
-//   POST {a:'put', img}   POST {a:'del', id}
+//   POST {a:'put', img}            a new piece
+//   POST {a:'put', img, id}        edit your own piece: same spot, same place in the order   POST {a:'del', id}
 declare(strict_types=1);
 require_once __DIR__ . '/_gp.php';
 const GF_SLOTS = 100, GF_MINE = 2, GF_COOL = 90, GF_MAX = 210000;
@@ -57,6 +58,18 @@ if ($a === 'put') {
     if (!preg_match('~^data:(image/(?:webp|png));base64,([A-Za-z0-9+/=]+)$~', $img, $m)) gn_json(['error' => 'image'], 400);
     $bin = base64_decode($m[2], true); if ($bin === false || strlen($bin) > 150000) gn_json(['error' => 'too_large'], 413);
     $sz = @getimagesizefromstring($bin); if (!$sz || $sz[0] !== 512 || $sz[1] !== 256 || $sz['mime'] !== $m[1]) gn_json(['error' => 'image'], 400);
+    $eid = $b['id'] ?? 0;
+    if (is_int($eid) && $eid > 0) {
+        $q = $db->prepare('SELECT slot, uid, at FROM graffiti WHERE id=? AND del=0'); $q->execute([$eid]); $old = $q->fetch(PDO::FETCH_ASSOC);
+        if (!$old) gn_json(['error' => 'gone'], 404);
+        if ((int)$old['uid'] !== $uid) gn_json(['error' => 'not_allowed'], 403);
+        gn_tx_begin();
+        $db->prepare('UPDATE graffiti SET del=4, del_by=?, del_at=? WHERE id=?')->execute([$uid, time(), $eid]);
+        $db->prepare('INSERT INTO graffiti (slot, uid, name, mime, data, at) VALUES (?,?,?,?,?,?)')->execute([(int)$old['slot'], $uid, mb_substr((string)$u['name'], 0, 64), $m[1], base64_encode($bin), (int)$old['at']]);
+        gn_tx_commit();
+        gn_live('/_agf', ['x' => 1]);
+        gn_json(['ok' => true, 'wall' => gf_wall(), 'edited' => (int)$old['slot']]);
+    }
     $q = $db->prepare('SELECT MAX(at) FROM graffiti WHERE uid=?'); $q->execute([$uid]); $last = (int)$q->fetchColumn();
     if (!gp_is_mod($u) && time() - $last < GF_COOL) gn_json(['error' => 'cooldown', 'wait' => GF_COOL - (time() - $last)], 429);
     gn_tx_begin();
