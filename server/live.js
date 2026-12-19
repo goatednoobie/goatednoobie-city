@@ -89,6 +89,7 @@ server.on('upgrade', (req, sock, head) => {
       } else if (m.t === 'chd') { chatDel(c, m);
       } else if (m.t === 'ds') { dkShoot(c, m);
       } else if (m.t === 'dp') { dkPick(c, m);
+      } else if (m.t === 'dhp') { dkHeal(c, m);
       } else if (m.t === 'kx') {   // the kitchen: grab / put / use / start
         const now2 = Date.now(); if (now2 - (c.kxAt || 0) < 70) return; c.kxAt = now2; kitAct(c, m);
       } else if (m.t === 'em') {
@@ -241,12 +242,17 @@ const dlbTop = () => Object.values(DLB).sort((a, b) => b.k - a.k).slice(0, 5).ma
 function dlbAdd(c) { const k = dlbKey(c), e = DLB[k] || (DLB[k] = { n: '', k: 0 }); e.n = String(c.name || '?').slice(0, 24); e.k++;
   dkSend({ t: 'dlb', top: dlbTop() }); clearTimeout(dlbSave); dlbSave = setTimeout(() => { fs.writeFile(DLB_FILE, JSON.stringify(DLB), () => {}); }, 3000); }
 const DP = DPICK.map(() => 0);   // when each weapon crate comes back (0 = there)
+// health kits: +50 health (up to 100), back after 25 s; only taken when you're hurt
+const DHEALP = [[78, 48], [-36, -60], [-66, 30], [12, -48], [-30, 54], [36, 12], [60, -36], [-36, 18]];
+const DHT = DHEALP.map(() => 0);
+function dkHeal(c, m) { const i = m.i | 0, P = DHEALP[i]; if (c.bld !== 'dark' || !P || DHT[i] || !c.st || c.hp <= 0 || c.hp >= DHP || Math.hypot(c.st[0] - P[0], c.st[2] - P[1]) > 3) return;
+  DHT[i] = Date.now() + 25000; c.hp = Math.min(DHP, c.hp + 50); dkSend({ t: 'dme', hp: c.hp, wp: c.wp, kills: c.kills || 0, heal: 1 }, c); dkSend({ t: 'dh', id: c.id, hp: c.hp }); dkSend({ t: 'dhk', a: DHT.map(t => t ? 0 : 1) }); }
 const dkIn = () => [...clients.values()].filter(c => c.bld === 'dark' && c.named);
 function dkSend(o, only) { const s = JSON.stringify(o); for (const c of only ? [only] : dkIn()) if (c.ws.readyState === 1 && c.ws.bufferedAmount < 256 * 1024) c.ws.send(s); }
 function dkOpen(x, z) { for (const f of DFREE) if (Math.abs(f[0] - x) < 4.6 && Math.abs(f[1] - z) < 4.6) return true; return false; }
 function dkResp() { return DRESP[Math.floor(Math.random() * DRESP.length)]; }
 function dkEnter(c) { c.hp = DHP; c.wp = 'pistol'; c.kills = c.kills || 0; c.shotAt = 0; broadcast({ t: 'dk', id: c.id, on: 1 });
-  dkSend({ t: 'dme', hp: c.hp, wp: c.wp, kills: c.kills }, c); dkSend({ t: 'dpk', a: DP.map(t => t ? 0 : 1) }, c); dkSend({ t: 'dlb', top: dlbTop() }, c);
+  dkSend({ t: 'dme', hp: c.hp, wp: c.wp, kills: c.kills }, c); dkSend({ t: 'dpk', a: DP.map(t => t ? 0 : 1) }, c); dkSend({ t: 'dhk', a: DHT.map(t => t ? 0 : 1) }, c); dkSend({ t: 'dlb', top: dlbTop() }, c);
   for (const o of dkIn()) if (o !== c) dkSend({ t: 'dh', id: o.id, hp: o.hp }, c); }
 function dkLeave(c) { broadcast({ t: 'dk', id: c.id, on: 0 }); }
 // damage a player; at 0 they're taken out and sent to a respawn point
@@ -274,6 +280,7 @@ function dkPick(c, m) { const i = m.i | 0, P = DPICK[i]; if (c.bld !== 'dark' ||
 setInterval(() => {
   const P = dkIn().filter(c => c.st && c.hp > 0), now = Date.now(); let pk = false;
   DP.forEach((t, i) => { if (t && now > t) { DP[i] = 0; pk = true; } }); if (pk) dkSend({ t: 'dpk', a: DP.map(t => t ? 0 : 1) });
+  let hk = false; DHT.forEach((t, i) => { if (t && now > t) { DHT[i] = 0; hk = true; } }); if (hk) dkSend({ t: 'dhk', a: DHT.map(t => t ? 0 : 1) });
   if (!P.length) return;
   for (const n of DN) {
     if (n.dead) { if (now > n.dead) { n.dead = 0; n.hp = DNPC_HP; n.x = n.hx; n.z = n.hz; } else continue; }

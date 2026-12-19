@@ -844,6 +844,14 @@ body.dark canvas{cursor:crosshair}
 #chatHint{display:inline-block;margin-top:2px;padding:1px 8px;border-radius:8px;background:#0a061480;color:#fff9;font-size:11px}
 body.touch #chatBox{bottom:auto;top:268px;width:min(300px,62vw)}body.touch #chatBtn{display:block}body.touch #chatHint{display:none}body.touch #chatLog{max-height:110px}
 body.dark #chatBox{bottom:max(150px,env(safe-area-inset-bottom))}
+
+/* kitchen orders: a compact column on the right edge, so they never cover the kitchen */
+#kHud.k-play{left:auto;right:max(10px,env(safe-area-inset-right));top:max(70px,env(safe-area-inset-top));transform:none;width:auto;align-items:flex-end}
+#kHud.k-play .k-orders{flex-direction:column;flex-wrap:wrap-reverse;align-content:flex-end;align-items:flex-end;max-height:calc(100vh - 190px);gap:6px}
+#kHud.k-play .kt{width:auto;min-width:150px;max-width:190px;flex-direction:row;flex-wrap:wrap;align-items:center;gap:0 8px;padding:5px 8px;background:#fff8ecdb}
+#kHud.k-play .kt img{width:38px;height:38px;margin:0}#kHud.k-play .kt span{font-size:20px}
+#kHud.k-play .kt b{text-align:start;flex:1}#kHud.k-play .kt small{display:none}#kHud.k-play .kt-bar{flex-basis:100%}
+@media (max-height:520px){#kHud.k-play{top:max(74px,env(safe-area-inset-top))}#kHud.k-play .kt{min-width:118px}#kHud.k-play .kt img{width:28px;height:28px}#kHud.k-play .k-orders{max-height:calc(100vh - 150px)}}
 #rechud{position:fixed;left:50%;top:max(64px,env(safe-area-inset-top));transform:translateX(-50%);z-index:31;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 10px;border-radius:999px;background:#140b26e6;border:2px solid var(--c,#b14cff);box-shadow:0 0 18px color-mix(in srgb,var(--c,#b14cff) 50%,transparent);color:#fff;font-family:Cairo,sans-serif;pointer-events:none}
 #rechud i{font-style:normal;font-size:26px;animation:upSpin 2.2s linear infinite}#rechud small{display:block;font-size:11px;opacity:.7;font-weight:700}#rechud b{display:block;font-size:16px;font-weight:900;max-width:60vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
@@ -868,7 +876,7 @@ body.dark #chatBox{bottom:max(150px,env(safe-area-inset-bottom))}
   <div class="tl"><div class="tl-row"><span class="brand">GoatedNoobie</span><div id="music" class="mp3"><span class="mp3-ring"></span><div class="mp3-rim"><button id="mPrev"><svg viewBox="0 0 24 12"><path d="M12 1v10L4 6zM20 1v10l-8-5z"/></svg></button><button id="mNext"><svg viewBox="0 0 24 12"><path d="M4 1v10l8-5zM12 1v10l8-5z"/></svg></button><label class="mp3-vol"><span>VOL</span><input id="mVol" type="range" min="0" max="10" step="1"></label></div><div class="mp3-body"><span class="mp3-dots"><i></i><i></i><i></i></span><button id="mMute" class="mp3-play"></button><div class="mp3-scr"><i class="mp3-t">DIGITAL MP3 PLAYER</i><div class="mp3-lcd"><span class="mp3-eq"><b></b><b></b><b></b><b></b></span><div class="mp3-mq"><span id="mName"></span></div></div><i class="mp3-t">MP3/WMA/REC</i></div><div class="mp3-cap"><i>USB</i></div></div></div></div><span class="chip"><span data-i="tagines"></span> <b id="eggs">0/10</b></span><button id="bDark" class="chip dk-btn" hidden></button><canvas id="mini" width="236" height="236" aria-label="Map"></canvas></div>
   <div class="tr">
     <div class="hudbar">
-      <button class="hb gpbtn" id="bGP" title="GNPASS"><i><span class="gnc"></span></i><b id="gpCoins">GNPASS</b></button><button class="hb" id="bCar" hidden title="G">🏎️</button><span class="hb live" id="bLive" hidden title="Live visitors"><i></i><b id="liveN">1</b></span><button class="hb ico" id="bVoice" hidden title="Voice chat"><i>🎧</i></button><button class="hb ico" id="bMod" hidden title="Moderation"><i>🛡️</i></button><button class="hb join" id="bJoin"><img id="joinAv" alt="" referrerpolicy="no-referrer" hidden><span id="joinTx">Join</span></button><button class="hb ico" id="bMenu" aria-expanded="false" aria-label="Settings"><span class="burger"><i></i><i></i><i></i></span></button>
+      <button class="hb gpbtn" id="bGP" title="GNPASS"><i><span class="gnc"></span></i><b id="gpCoins">GNPASS</b></button><button class="hb" id="bCar" hidden title="G">🏎️</button><span class="hb live" id="bLive" hidden title="Live visitors"><i></i><b id="liveN">1</b></span><button class="hb ico" id="bVoice" hidden title="Voice chat"><i>🎧</i></button><button class="hb ico" id="bMod" hidden title="Moderation"><i>🛡️</i></button><button class="hb join" id="bJoin"><img id="joinAv" alt="" referrerpolicy="no-referrer" hidden><span id="joinTx">Join</span></button><button class="hb ico" id="bFs" title="Fullscreen" aria-label="Fullscreen" hidden><i id="bFsI">⛶</i></button><button class="hb ico" id="bMenu" aria-expanded="false" aria-label="Settings"><span class="burger"><i></i><i></i><i></i></span></button>
     </div>
     <div class="hudmenu" id="hudMenu">
       <button class="tile" id="bTime"></button><button class="tile" id="bAch" data-i="ach"></button><button class="tile" id="bQual" hidden></button><button class="tile" id="bSound"></button><button class="tile" id="bLang"></button><button class="tile" id="bStuck" data-i="stuck"></button><button class="tile" id="bStick" hidden></button><button class="tile" id="bVR" hidden>VR</button><button class="tile" id="bHelp" aria-label="Controls" hidden>Controls</button>
@@ -3996,7 +4004,7 @@ function mpInit(){if(MP.ws||!SRV||!/^https?:$/.test(location.protocol))return;le
     else if(m.t==='g')fbGoal(m)
     else if(m.t==='mQ')mqMsg(m)
     else if(m.t==='vok'){VC.ok=true;vcUi()}
-    else if(m.t==='build')gnBuildCheck(m.build);else if(m.t==='em')emRecv(m);else if(m.t==='cv')cvSet(m);else if(m.t==='kc')kcRecv(m);else if(m.t==='vy')recSet(m);else if(m.t==='vh')recPeer(m);else if(m.t==='hs')hRecv(m);else if(m.t==='ks')kRecv(m);else if(m.t==='gf')gfLoad();else if(m.t==='ch'||m.t==='chh'||m.t==='chd'||m.t==='chx')chMsg(m);else if(m.t==='dk'||m.t==='dlb'||m.t==='dme'||m.t==='dres'||m.t==='dh'||m.t==='dpk'||m.t==='dt'||m.t==='dkill'||m.t==='dn')dkMsg(m);else if(m.t==='b')(m.g||[]).forEach(g=>{if(g==='farm')return fmFetchSoon();if(g==='sub')return sbQueue(m.sub);if(g==='fame')return m.fame?fameSet(m.fame):fameLoad();if(boardCache[g])boardCache[g].t=-1e9;if(g==='race'||(panelOpen==='race'&&lbTab===g))setTimeout(()=>loadBoard(g,true),Math.random()*1200)})};   // a leaderboard changed somewhere: refresh it
+    else if(m.t==='build')gnBuildCheck(m.build);else if(m.t==='em')emRecv(m);else if(m.t==='cv')cvSet(m);else if(m.t==='kc')kcRecv(m);else if(m.t==='vy')recSet(m);else if(m.t==='vh')recPeer(m);else if(m.t==='hs')hRecv(m);else if(m.t==='ks')kRecv(m);else if(m.t==='gf')gfLoad();else if(m.t==='ch'||m.t==='chh'||m.t==='chd'||m.t==='chx')chMsg(m);else if(m.t==='dk'||m.t==='dhk'||m.t==='dlb'||m.t==='dme'||m.t==='dres'||m.t==='dh'||m.t==='dpk'||m.t==='dt'||m.t==='dkill'||m.t==='dn')dkMsg(m);else if(m.t==='b')(m.g||[]).forEach(g=>{if(g==='farm')return fmFetchSoon();if(g==='sub')return sbQueue(m.sub);if(g==='fame')return m.fame?fameSet(m.fame):fameLoad();if(boardCache[g])boardCache[g].t=-1e9;if(g==='race'||(panelOpen==='race'&&lbTab===g))setTimeout(()=>loadBoard(g,true),Math.random()*1200)})};   // a leaderboard changed somewhere: refresh it
   ws.onclose=()=>{const was=MP.on;MP.on=false;MP.ws=null;for(const id of [...MP.peers.keys()])mpDrop(id);mpHud();if(++MP.tries<=(was?30:3)){clearTimeout(MP.timer);MP.timer=setTimeout(mpInit,Math.min(30000,1500*MP.tries))}};
   ws.onerror=()=>{}}
 function mpRetrack(){if(MP.on&&MP.ws&&MP.ws.readyState===1)MP.ws.send(JSON.stringify({t:'n',n:mpName(),l:myLook}))}
@@ -6089,16 +6097,17 @@ function hMKExt(){const d=HDOORS.find(q=>(HOUSE.list[hidOf(q)]||{}).mk);if(!d||h
 
 /* ================= THE DARK SIDE: find the 10 golden tagines, flip the city upside down, survive the criminals and the other players ================= */
 const DWP={pistol:{cd:380,rng:30,spread:.8,col:'#ffd23f'},rifle:{cd:140,rng:36,spread:.75,col:'#25f4ee'},shotgun:{cd:900,rng:12,spread:1.6,col:'#ff7a1a'},npc:{col:'#ff3b3b'}};
+const DHEALP=[[78,48],[-36,-60],[-66,30],[12,-48],[-30,54],[36,12],[60,-36],[-36,18]];
 const DPICK=[[36,-18,'rifle'],[0,-24,'shotgun'],[36,-60,'rifle'],[54,30,'shotgun'],[24,36,'rifle'],[-60,6,'shotgun']];
 const DKC={fa:new THREE.Color('#141a2a'),fb:new THREE.Color('#3a0b14'),l:new THREE.Color('#7f8fb8'),s:new THREE.Color('#05070d'),flash:new THREE.Color('#ff3b4a')};
-const DK={on:false,f:0,roll:0,flipT:-1,want:false,switched:false,ids:new Set(),hp:100,wp:'pistol',kills:0,dead:false,npc:new Map(),hpOf:{},pa:[1,1,1,1,1,1],picks:[],pickT:0,tracers:[],fire:false,aim:null,lastShot:0,flash:0,nextFlash:0,feed:[],gun:null,gunW:'',drone:null,world:null,dmg:0};
+const DK={ha:[1,1,1,1,1,1,1,1],heals:[],healT:0,on:false,f:0,roll:0,flipT:-1,want:false,switched:false,ids:new Set(),hp:100,wp:'pistol',kills:0,dead:false,npc:new Map(),hpOf:{},pa:[1,1,1,1,1,1],picks:[],pickT:0,tracers:[],fire:false,aim:null,lastShot:0,flash:0,nextFlash:0,feed:[],gun:null,gunW:'',drone:null,world:null,dmg:0};
 const DTX={
   en:{keys:'Click where you want to shoot',keysT:'Tap where you want to shoot',killed:'{k} killed {v}',top:'Top killers',none:'No kills yet',btn:'Dark Side',back:'Back to the light',need:'Find all 10 golden tagines to open the Dark Side',online:'The Dark Side needs the online server: try again in a moment',doors:'The doors won’t open on the Dark Side…',noveh:'No vehicles on the Dark Side',kills:'Kills',out:'Taken out',by:'by {n}',wait:'Back in a moment…',got:'Picked up: {w}',
-    w_pistol:'Pistol',w_rifle:'Rifle',w_shotgun:'Shotgun',w_npc:'Criminal',crim:'Criminal',enter:'You crossed into the Dark Side…',leave:'Back in the light ☀️',hint:'Visitors against visitors: everyone can shoot everyone. Weapon crates: rifle 🟦 and shotgun 🟧.'},
+    w_pistol:'Pistol',w_rifle:'Rifle',w_shotgun:'Shotgun',w_npc:'Criminal',crim:'Criminal',enter:'You crossed into the Dark Side…',leave:'Back in the light ☀️',hint:'Visitors against visitors: everyone can shoot everyone. Weapon crates: rifle 🟦 and shotgun 🟧. Green boxes 💚 heal you.'},
   fr:{keys:'Clique là où tu veux tirer',keysT:'Touche l’écran là où tu veux tirer',killed:'{k} a éliminé {v}',top:'Meilleurs tueurs',none:'Aucune élimination',btn:'Côté obscur',back:'Retour à la lumière',need:'Trouve les 10 tajines dorés pour ouvrir le Côté obscur',online:'Le Côté obscur a besoin du serveur en ligne : réessaie dans un instant',doors:'Les portes ne s’ouvrent pas du Côté obscur…',noveh:'Pas de véhicules du Côté obscur',kills:'Éliminations',out:'Éliminé',by:'par {n}',wait:'Retour dans un instant…',got:'Ramassé : {w}',
-    w_pistol:'Pistolet',w_rifle:'Fusil',w_shotgun:'Fusil à pompe',w_npc:'Criminel',crim:'Criminel',enter:'Tu es passé du Côté obscur…',leave:'De retour à la lumière ☀️',hint:'Visiteurs contre visiteurs : tout le monde peut tirer sur tout le monde. Caisses d’armes : fusil 🟦 et fusil à pompe 🟧.'},
+    w_pistol:'Pistolet',w_rifle:'Fusil',w_shotgun:'Fusil à pompe',w_npc:'Criminel',crim:'Criminel',enter:'Tu es passé du Côté obscur…',leave:'De retour à la lumière ☀️',hint:'Visiteurs contre visiteurs : tout le monde peut tirer sur tout le monde. Caisses d’armes : fusil 🟦 et fusil à pompe 🟧. Les caisses vertes 💚 te soignent.'},
   ar:{keys:'كليك فين بغيتي تضرب',keysT:'ضغط فالشاشة فين بغيتي تضرب',killed:'{k} قتل {v}',top:'أحسن القتالين',none:'حتى واحد ما قتل باقي',btn:'الجانب المظلم',back:'رجع للضو',need:'لقى الطواجن الذهبية العشرة باش يتحل الجانب المظلم',online:'الجانب المظلم خاصو السيرفور: عاود من بعد شوية',doors:'البيبان ما كيتحلوش فالجانب المظلم…',noveh:'ما كاينش الطوموبيلات فالجانب المظلم',kills:'قتلات',out:'طحتي',by:'على يد {n}',wait:'غترجع دابا…',got:'خديتي: {w}',
-    w_pistol:'فردي',w_rifle:'رشاش',w_shotgun:'جويجة',w_npc:'مجرم',crim:'مجرم',enter:'دخلتي للجانب المظلم…',leave:'رجعتي للضو ☀️',hint:'الزوار ضد الزوار: كولشي يقدر يضرب كولشي. صناديق السلاح: رشاش 🟦 وجويجة 🟧.'}};
+    w_pistol:'فردي',w_rifle:'رشاش',w_shotgun:'جويجة',w_npc:'مجرم',crim:'مجرم',enter:'دخلتي للجانب المظلم…',leave:'رجعتي للضو ☀️',hint:'الزوار ضد الزوار: كولشي يقدر يضرب كولشي. صناديق السلاح: رشاش 🟦 وجويجة 🟧. الصناديق الخضرين 💚 كيداويوك.'}};
 function dT(k,o){let s=(DTX[lang]||DTX.en)[k]||DTX.en[k]||k;if(o)for(const x in o)s=s.split('{'+x+'}').join(o[x]);return s}
 function dkAllowed(){return eggCount>=10}
 // ---- the button next to the golden tagines ----
@@ -6124,6 +6133,8 @@ function dkDrone(on){if(!AC)return;if(!on){if(DK.drone){const g=DK.drone.g;g.gai
 function dkWorld(){if(DK.world)return DK.world;const W=new THREE.Group();W.visible=false;scene.add(W);DK.world=W;
   DPICK.forEach((p,i)=>{const g=new THREE.Group();g.position.set(p[0],0,p[1]);const L=[],col=p[2]==='rifle'?'#25f4ee':'#ff7a1a';bx(L,1,.5,.7,0,.25,0,'#2a2a30');bx(L,1.04,.08,.74,0,.5,0,col);bx(L,.3,.12,.02,0,.28,.36,col);iMesh(g,L);
     const gun=dkGunMesh(p[2]);gun.scale.setScalar(2.2);gun.position.y=1.1;g.add(gun);const ring=new THREE.Mesh(new THREE.TorusGeometry(.9,.05,6,30),glow(col,2.2));ring.rotation.x=Math.PI/2;ring.position.y=.05;g.add(ring);W.add(g);DK.picks.push({g,gun})});
+  DHEALP.forEach(p=>{const g=new THREE.Group();g.position.set(p[0],0,p[1]);const k=new THREE.Group(),L=[];bx(L,.9,.9,.9,0,0,0,'#1fae4b');bx(L,.6,.18,.92,0,0,0,'#ffffff');bx(L,.18,.6,.92,0,0,0,'#ffffff');bx(L,.92,.18,.6,0,0,0,'#ffffff');bx(L,.92,.6,.18,0,0,0,'#ffffff');
+    k.add(new THREE.Mesh(mergeGeometries(L),vcMat()));k.position.y=1.1;g.add(k);const ring=new THREE.Mesh(new THREE.TorusGeometry(.9,.05,6,30),glow('#53fc18',2.4));ring.rotation.x=Math.PI/2;ring.position.y=.05;g.add(ring);W.add(g);DK.heals.push({g,k})});
   return W}
 function dkGunMesh(w){const L=[],c=w==='rifle'?'#25f4ee':w==='shotgun'?'#ff7a1a':'#ffd23f',G=new THREE.Group();
   if(w==='rifle'){bx(L,.07,.09,.55,0,0,.12,'#1c1c22');bx(L,.075,.03,.3,0,.05,.1,c);bx(L,.05,.14,.06,0,-.09,-.02,'#1c1c22');bx(L,.06,.08,.18,0,-.02,-.22,'#3a3a44')}
@@ -6151,11 +6162,12 @@ addEventListener('pointerdown',e=>{if(!DK.on||e.target!==R.domElement||document.
 addEventListener('pointerup',e=>{const T=DK.tap;if(!DK.on||!T||T.id!==e.pointerId)return;DK.tap=null;if(Math.hypot(e.clientX-T.x,e.clientY-T.y)<14&&performance.now()-T.t<350)dkShoot(dkAimAt(e))},true);
 // ---- messages from the server ----
 function dkMsg(m){if(m.t==='dk'){if(m.on)DK.ids.add(m.id);else{DK.ids.delete(m.id);delete DK.hpOf[m.id]}return}
-  if(m.t==='dme'){const was=DK.hp;DK.hp=m.hp;DK.wp=m.wp||DK.wp;DK.kills=m.kills|0;if(m.hit){DK.dmg=1;sfx('hit')}if(m.got){toast('🔫 '+dT('got',{w:dT('w_'+m.got)}));sfx('collect')}
+  if(m.t==='dme'){const was=DK.hp;DK.hp=m.hp;DK.wp=m.wp||DK.wp;DK.kills=m.kills|0;if(m.hit){DK.dmg=1;sfx('hit')}if(m.got){toast('🔫 '+dT('got',{w:dT('w_'+m.got)}));sfx('collect')}if(m.heal){toast('💚 +50');sfx('good');for(let i=0;i<14;i++)emit(player.pos.x,1+Math.random(),player.pos.z,(Math.random()-.5)*2,1.5+Math.random(),(Math.random()-.5)*2,'#53fc18',.12,.8,-1)}
     if(m.dead&&!DK.dead){DK.dead=true;DK.fire=false;sfx('bad');const d=$('#dkDead');if(d){d.hidden=false;d.innerHTML=`<b>💀 ${esc(dT('out'))}</b><span>${esc(dT('by',{n:m.by||'?'}))}</span><small>${esc(dT('wait'))}</small>`}}dkHud();return}
   if(m.t==='dres'){DK.dead=false;DK.hp=m.hp;DK.wp=m.wp;DK.kills=m.kills|0;player.pos.set(m.x,0,m.z);player.vel.set(0,0,0);player.safe.copy(player.pos);snapCam();const d=$('#dkDead');if(d)d.hidden=true;dkHud();return}
   if(m.t==='dh'){DK.hpOf[m.id]=m.hp;return}
   if(m.t==='dpk'){DK.pa=m.a||DK.pa;return}
+  if(m.t==='dhk'){DK.ha=m.a||DK.ha;return}
   if(m.t==='dlb'){DK.top=m.top||[];dkBoard();return}
   if(m.t==='dt'){if(m.id===MP.id||!DK.on)return;dkTracer(m.x,m.z,m.x2,m.z2,(DWP[m.w]||DWP.pistol).col,false);return}
   if(m.t==='dkill'){DK.feed.unshift({k:m.k,v:m.v,w:m.w,ki:m.ki,vi:m.vi,t:performance.now()});DK.feed.length=Math.min(DK.feed.length,5);dkFeed();sfx('click');return}
@@ -6184,6 +6196,8 @@ function dkTick(dt){dkFlipTick(dt);DK.f+=((DK.on?1:0)-DK.f)*Math.min(1,dt*1.8);i
     const down=n.hp<=0;g.rotation.x+=((down?-Math.PI/2:0)-g.rotation.x)*Math.min(1,dt*6);dkBarSet(n.bar,n.hp,60)}
   DPICK.forEach((p,i)=>{const P=DK.picks[i];if(!P)return;const on=!!DK.pa[i];P.g.visible=on;if(!on)return;P.gun.rotation.y=time*1.5;P.gun.position.y=1.1+Math.sin(time*2+i)*.12;
     if(!DK.dead&&Math.hypot(player.pos.x-p[0],player.pos.z-p[1])<1.8&&performance.now()>DK.pickT){DK.pickT=performance.now()+1500;MP.ws&&MP.ws.readyState===1&&MP.ws.send(JSON.stringify({t:'dp',i}))}});
+  DHEALP.forEach((p,i)=>{const H=DK.heals[i];if(!H)return;const on=!!DK.ha[i];H.g.visible=on;if(!on)return;H.k.rotation.y=time*1.2;H.k.position.y=1.1+Math.sin(time*2.4+i)*.14;
+    if(!DK.dead&&DK.hp<100&&Math.hypot(player.pos.x-p[0],player.pos.z-p[1])<1.8&&performance.now()>DK.healT){DK.healT=performance.now()+1200;MP.ws&&MP.ws.readyState===1&&MP.ws.send(JSON.stringify({t:'dhp',i}))}});
   // your gun, and the other players' guns and health bars
   if(heroP&&(!DK.gun||DK.gun.parent!==hero||DK.gunW!==DK.wp)){if(DK.gun&&DK.gun.parent)DK.gun.parent.remove(DK.gun);DK.gun=dkGunMesh(DK.wp);DK.gun.scale.setScalar(1.3);DK.gun.position.set(.36,.95,.36);hero.add(DK.gun);DK.gunW=DK.wp}
   for(const [id,p] of MP.peers){if(!DK.ids.has(id))continue;if(!p.dkGun||p.dkGun.parent!==p.g){p.dkGun=dkGunMesh('pistol');p.dkGun.scale.setScalar(1.3);p.dkGun.position.set(.36,.95,.36);p.g.add(p.dkGun);p.dkBar=dkBar('#53fc18');p.dkBar.position.y=2.95;p.g.add(p.dkBar)}dkBarSet(p.dkBar,DK.hpOf[id]??100,100);p.g.rotation.x=(DK.hpOf[id]??100)<=0?-Math.PI/2:0}
@@ -6421,8 +6435,14 @@ function chBubble(m){const tgt=m.u===MP.id?'me':MP.peers.get(m.u);if(!tgt)return
   if(!pos||now>b.until){scene.remove(b.s);b.s.material.map.dispose();b.s.material.dispose();return false}b.s.position.set(pos.x,(pos.y||0)+3.35,pos.z);b.s.material.opacity=Math.min(1,(b.until-now)/500);return true})})();
 // Enter opens the chat (when nothing else is open)
 window.__chKey=(e=>{if(e.key!=='Enter'||e.repeat||CH.open||!introDone||panelOpen||(typeof GF!=='undefined'&&(GF.open||GF.cine)))return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;e.preventDefault();e.stopImmediatePropagation();chOpen()});
+
+/* ---- fullscreen button in the top bar ---- */
+{const b=$('#bFs'),de=document.documentElement,can=!!(de.requestFullscreen||de.webkitRequestFullscreen);if(b&&can){b.hidden=false;
+  const upd=()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement);$('#bFsI').textContent=on?'🗗':'⛶';b.title=b.ariaLabel=({en:on?'Exit fullscreen':'Fullscreen',fr:on?'Quitter le plein écran':'Plein écran',ar:on?'خرج من الشاشة الكاملة':'الشاشة الكاملة'})[lang]||'Fullscreen'};
+  b.addEventListener('click',e=>{e.stopPropagation();if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de,{navigationUI:'hide'});r&&r.catch&&r.catch(()=>{})}});
+  document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd);upd()}}
 // ---- updates: the live server tells open pages when a new build is uploaded; the page reloads itself when the player is free ----
-const BUILD='20261219130858';
+const BUILD='20261219131947';
 function gnBuildCheck(b){if(!b||b===BUILD||BUILD==='dev')return;let tried='';try{tried=sessionStorage.getItem('gnReloadFor')||''}catch(e){}if(tried===b)return;gnCountdown(b)}
 // owner pressed Hard refresh in the mod panel: news.php's 'refresh' id changes, every open page counts down and reloads
 let RF0=null;function rfCheck(id){id=String(id||'');if(RF0===null){RF0=id;return}if(id&&id!==RF0){RF0=id;gnCountdown('r'+id)}}
